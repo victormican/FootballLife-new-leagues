@@ -6509,11 +6509,16 @@ static void poko_ko(int i, void* started)
 
 static void kcup_tick(void);
 static void brasil_tick(void);   /* lab 18/11/2026: Serie C/D (brasil_engine.h) */
+static void colombia_tick(void); /* Colombia Primera C / C1 (colombia_primera_c_engine.h) */
+static void col_b_tick(void);   /* Colombia Categoría B (col_b_engine.h) */
+static int col_cp_of(uint16_t reg);
 static void lpre_fill_days(void)
 {
   stcup_tick();
   kcup_tick();
   brasil_tick();                                  /* lab 18/11/2026: Serie D knockout, Serie C quadrangulares */
+  colombia_tick();                                /* Primera C 2026: 27 grupos, siete fases; ascensos por octavos */
+  col_b_tick();                                   /* Primera B: semestres, cuadrangulares y repechaje */
   for (int i = 0; i < g_nlpre; i++) {
     lpre_fill(i);
     lib8_swap(i);
@@ -8693,6 +8698,36 @@ static void orc_list(uint16_t reg, const uint32_t* cl, unsigned n)
 
 #include "brasil_engine.h"
 
+/* Colombia's engines share the knockout helpers above. Their CP page ids sit after Brazil's. */
+#ifndef CP_COL_BASE
+#define CP_COL_BASE 260
+#endif
+#ifndef CP_COL_B_BASE
+#define CP_COL_B_BASE 270
+#endif
+#include "colombia_primera_c_engine.h"
+#include "col_b_engine.h"
+
+/* fl26join asks the swiss DLL who goes up from a whole pyramid (rgroup up=255). Keep one export. */
+__declspec(dllexport) int fl26_swiss_promoted_all(uint32_t reg, uint32_t* out, int cap)
+{
+  int n = fl26_swiss_promoted(reg, out, cap);
+  if (n) return n;
+  n = fl26_col_promoted(reg, out, cap);
+  if (n) return n;
+  return fl26_col_b_sem_promoted(reg, out, cap);
+}
+
+static int col_round_key(uint16_t reg, uint32_t kind)
+{
+  for (int cp = CP_COL_BASE; cp < CP_COL_BASE + 3; cp++) {
+    uint16_t rg[16]; uint8_t kd[16], rd[16];
+    int n = col_cp_entries(cp, rg, kd, rd, 16);
+    for (int i = 0; i < n; i++)
+      if (rg[i] == reg && kd[i] == kind) return (int)(0xC000u + reg * 8u + rd[i]);
+  }
+  return -1;
+}
 
 /* B236: a cup of ours goes by its played final -- the two clubs its match was played between and
    its score -- before the game's rights code, which named the club the holder knocked out in the
@@ -10446,11 +10481,13 @@ static int cp_of_reg(uint16_t reg)
 {
   if (!reg || reg == 0xffff) return -1;
   if (g_kc.on && reg == g_kc.reg) return 0;
+  { int cp = col_cp_of(reg); if (cp >= 0) return cp; }
   return -1;
 }
 static uint16_t cp_main(int cp)
 {
-  if (cp >= CP_BR_BASE) return (uint16_t)br_cp_reg(cp);
+  if (cp >= CP_COL_BASE && cp < CP_COL_B_BASE) return (uint16_t)col_cp_reg(cp);
+  if (cp >= CP_BR_BASE && cp < CP_COL_BASE) return (uint16_t)br_cp_reg(cp);
   if (cp >= CP_CC_BASE) return cp - CP_CC_BASE < g_nccup ? g_ccup[cp - CP_CC_BASE].ko : 0xffff;
   return cp == 0 ? g_kc.reg : 0xffff;
 }
@@ -10464,7 +10501,8 @@ static int cp_of_comp(uint32_t c)
 static int cp_entries(int cp, int pick, uint16_t* reg, uint8_t* kind, uint8_t* round, int max)
 {
   int n = 0;
-  if (cp >= CP_BR_BASE) { (void)pick; return br_cp_entries(cp, reg, kind, round, max); }
+  if (cp >= CP_COL_BASE && cp < CP_COL_B_BASE) { (void)pick; return col_cp_entries(cp, reg, kind, round, max); }
+  if (cp >= CP_BR_BASE && cp < CP_COL_BASE) { (void)pick; return br_cp_entries(cp, reg, kind, round, max); }
   if (cp >= CP_CC_BASE) {      /* lphase: a ccup straight knockout -- its rounds that hold ties, in order */
     (void)pick;
     if (cp - CP_CC_BASE >= g_nccup) return 0;
@@ -10570,6 +10608,7 @@ uint64_t kct_handler(void* out, void* info, uint64_t a3, uint64_t a4, uint64_t a
   uint64_t r = ((kct_fn)(uintptr_t)g_tramp_kct)(out, info, a3, a4, a5, a6);
   if (info && out) {   /* lab 18/11/2026: the Serie D's / C's rounds (brasil_engine.h), the same key */
     int bk = br_round_key(*(uint16_t*)info, *(const uint16_t*)((const unsigned char*)info + 4));
+    if (bk < 0) bk = col_round_key(*(uint16_t*)info, *(const uint16_t*)((const unsigned char*)info + 4));
     for (int k = 0; bk >= 0 && k < g_nlpn; k++)
       if (g_lpn[k].reg == (uint32_t)bk) {
         ((sassign_fn)(uintptr_t)(g_base + STRASSIGN_RVA))(out, g_lpn[k].name, strlen(g_lpn[k].name));
@@ -13731,6 +13770,7 @@ static int lph_menu(ci_vec_t* v, uint32_t comp)
     } else {
       for (int k = 0; k < g_nccup; k++) if (g_ccup[k].ko == g_lph[i].reg) cp = CP_CC_BASE + k;
       if (cp < 0) cp = br_cp_of(g_lph[i].reg);       /* lab 18/11/2026: the Serie D / C engines' regulations */
+      if (cp < 0) cp = col_cp_of(g_lph[i].reg);      /* Colombia's Primera C / cuadrangulares */
       if (cp < 0) continue;
       uint16_t rg[8]; uint8_t kd[8], rd[8];
       it.type = 0; it.text = g_lph[i].text == 2 ? PLO_TEXT : PPO_TEXT;

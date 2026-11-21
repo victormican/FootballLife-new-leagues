@@ -1581,7 +1581,8 @@ static void regional_exchange(const uint16_t* closed, int nclosed, unsigned char
   }
   HMODULE sw0 = GetModuleHandleA("fl26swiss.dll");
   seasonyr_fn syr = sw0 ? (seasonyr_fn)(void*)GetProcAddress(sw0, "fl26_swiss_season_year") : 0;
-  promoted_fn prom = sw0 ? (promoted_fn)(void*)GetProcAddress(sw0, "fl26_swiss_promoted") : 0;
+  promoted_fn prom = sw0 ? (promoted_fn)(void*)GetProcAddress(sw0, "fl26_swiss_promoted_all") : 0;
+  if (!prom && sw0) prom = (promoted_fn)(void*)GetProcAddress(sw0, "fl26_swiss_promoted");
   int season = syr ? syr() : -1;
   {   /* lab 18/11/2026: the season just closed is the leagues' own (+0x2fc): at New Year the calendar still reads the
          old year with the day back at 0, and fl26_swiss_season_year said 2026 for the 2027 season */
