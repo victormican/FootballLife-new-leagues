@@ -179,15 +179,16 @@ static void col_sort(col_row_t* r, int n)
  *   7..8 clubs  -> top 3 qualify
  *   9..10 clubs -> top 4 qualify
  *   11..12+     -> top 5 qualify
+ *
+ * The real 2026 cup hands out 88 of those places, but the game bracket is 64 clubs. We send the
+ * top two of every group (54) plus the ten best third-placed by reclasificación = 64, so the
+ * seven-round bracket still has its eight-tie Cuarta fase (octavos), which is the round the
+ * 15-promotion rule is defined on. All 27 real groups and their 221 clubs still take part.
  */
 static int col_group_quota(uint16_t greg)
 {
-  unsigned char* rec = get_rec(greg);
-  int cnt = rec ? (int)rec_count(rec) : 0;
-  if (cnt <= 6) return 2;
-  if (cnt <= 8) return 3;
-  if (cnt <= 10) return 4;
-  return 5;
+  (void)greg;
+  return 2;
 }
 
 static int col_make_kind(uint16_t reg, uint8_t kind, uint32_t* cl, unsigned n, uint16_t d1, uint16_t d2, const char* what)
@@ -383,7 +384,7 @@ static void pcko_tick(void)
       for (int g = 0; g < g_pc.ng; g++) over &= col_league_over(g_pc.g[g]);
       if (!over) continue;
 
-      /* Collect qualifiers per Difutbol group-size quotas + lucky losers (mejores perdedores) up to 64 */
+      /* Top two of each real group plus the ten best third-placed = 64 clubs into Segunda Fase */
       uint32_t qual[64], pool[64];
       int nq = 0, np = 0;
       for (int g = 0; g < g_pc.ng; g++) {
@@ -392,7 +393,7 @@ static void pcko_tick(void)
           uint32_t c = pc_place(g, pos);
           if (c) qual[nq++] = c;
         }
-        /* Next best club in each group enters the lucky-loser pool */
+        /* The third place of each group enters the lucky-loser pool (best ten go through) */
         uint32_t extra = pc_place(g, q);
         if (extra && np < 64) pool[np++] = extra;
       }
@@ -437,11 +438,16 @@ static void pcko_tick(void)
       pc_pair(cl + n, w[0], w[3], year); n += 2;
       pc_pair(cl + n, w[1], w[2], year); n += 2;
     } else if (r == 5) {
-      /* Semifinales: 2 ties (4 clubs) */
+      /* Semifinales: the 2 winners of Sexta fase + its 2 losers (mejor perdedor) = 4 clubs */
       int nt = pc_round(4, year, t);
       if (nt != 2) continue;
-      pc_pair(cl + n, t[0][2], t[1][2], year);
-      n += 2;
+      uint32_t semi[4];
+      semi[0] = t[0][2]; semi[1] = t[1][2];
+      semi[2] = same_club(t[0][2], t[0][0]) ? t[0][1] : t[0][0];
+      semi[3] = same_club(t[1][2], t[1][0]) ? t[1][1] : t[1][0];
+      pc_by_campaign(semi, 4, year);
+      pc_pair(cl + n, semi[0], semi[3], year); n += 2;
+      pc_pair(cl + n, semi[1], semi[2], year); n += 2;
     } else {
       /* Gran Final */
       int nt = pc_round(5, year, t);

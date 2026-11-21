@@ -36,7 +36,11 @@ def numbered(prefix, n):
 def recipe():
     L = []
 
-    # ---- Uruguay (Liga AUF 16, Segunda 14, Divisional C 28, Divisional D 20) -------------------
+    # ---- Uruguay (Liga AUF 16, Segunda 14, Divisional C 28, Divisional D 12) -------------------
+    # Wikipedia 2026: AUF has Apertura/Clausura + Intermedio and 3 descents by averages; Segunda
+    # has 3 promotions (champion, runner-up and a play-off of the next four) and 2 descents; C has
+    # 2 ascents to Segunda and explicitly NO descents to D; D has 12 clubs and 2 ascents to C.
+    # The builder only models a two-way exchange, so C<->D sends two down as well as two up.
     L.append(
         league(
             "Liga AUF Uruguaya",
@@ -71,14 +75,19 @@ def recipe():
         league(
             "Divisional D",
             "Uruguay",
-            20,
+            12,
             above="Primera Divisional C",
             exchange=2,
-            club_names=numbered("Divisional D", 20),
+            club_names=numbered("Divisional D", 12),
         )
     )
 
     # ---- Bolivia (Profesional 16, Simon Bolivar 69 -> 8 groups, Asociaciones 16) ---------------
+    # Wikipedia 2026: 9 departmental associations enter 8 clubs each (72, 69 effective) into the
+    # Simón Bolívar preliminary phase; 24 reach the national phase in 6 groups of 4, then octavos
+    # onwards; the champion goes up and the runner-up plays the penultimate Profesional club.
+    # The builder's two-way exchange cannot express the 72 -> 24 funnel, so the 8x8 lower group
+    # set stands in for the departmental phase and one promotion for the whole Simón Bolívar.
     L.append(
         league(
             "Division Profesional",
@@ -146,8 +155,8 @@ def recipe():
     )
     # The 27 regional groups of the 2026 Primera C, exactly as published by Wikipedia:
     # 16 Centro + 8 Caribe + 3 Santanderes, 5 to 11 clubs each (221 names in the tables; the
-    # infobox declares 219 participants after the early withdrawals). The engine uses the real
-    # club count of each group to decide how many qualify (2..5), so sizes must not be rounded.
+    # infobox declares 219 participants after the early withdrawals). Sizes must not be rounded:
+    # the engine takes the top two of each group plus the ten best thirds = 64 into the knockout.
     with open(PC_DATA, encoding="utf-8") as f:
         pc = json.load(f)
     for g in pc["groups"]:
@@ -164,7 +173,11 @@ def recipe():
             )
         )
 
-    # ---- Brazil (Serie A 20, B 20, C 24, D 96 in 16 groups) -----------------------------------
+    # ---- Brazil (Serie A 20, B 20, C 20, D 96 in 16 groups) -----------------------------------
+    # Wikipedia 2026: Serie A/B are 20-club double round robins with 4 up and 4 down; Serie C is
+    # 20 clubs (not the 24-club 2027 single round robin), 4 promotions to B, 2 descents to D;
+    # Serie D is 96 clubs in 16 groups of 6 with 6 promotions (not 4). 2028 is not published.
+    # The builder's two-way exchange makes Serie C send 6 down to D instead of the real 2.
     L.append(
         league(
             "Brasileirao Serie A",
@@ -189,11 +202,11 @@ def recipe():
         league(
             "Brasileirao Serie C",
             "Brazil",
-            24,
+            20,
             legs=1,
             above="Brasileirao Serie B",
             exchange=4,
-            club_names=numbered("Serie C", 24),
+            club_names=numbered("Serie C", 20),
         )
     )
     for i in range(16):
@@ -203,7 +216,7 @@ def recipe():
                 "Brazil",
                 6,
                 above="Brasileirao Serie C",
-                exchange=0 if i else 4,
+                exchange=1 if i < 6 else 0,
                 club_names=numbered("Serie D %02d" % (i + 1), 6),
             )
         )
