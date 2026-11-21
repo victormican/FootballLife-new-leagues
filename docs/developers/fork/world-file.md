@@ -56,6 +56,11 @@ tables (`python tools/fl26world.py --root <world>`), but it only knows `league`,
 | `gset` | `gset 0 up=82:4 low=11:1:82,49:1:82,60:2:82` | `leaguebuilder.group_world_lines` (`fl26world.group_lines`) | fl26chain (`fl26_chain_gsets`) |
 | `ghome` | `ghome 49 <team id>,...` | `leaguebuilder.group_world_lines` | fl26chain (`fl26_chain_ghomes`) |
 | `poff` | `poff 255 up=82 low=60 hold=60:2 entry=60:2,60:5,60:3,60:4` | `leaguebuilder.poff_lines` | fl26chain (`fl26_chain_playoffs`) |
+| `lphase` | `lphase 223 224 3` | `leaguebuilder.lphase_lines` (`group_of`; text 2 and 4 by a country's script) | fl26swiss (`fl26_swiss_lphase`) |
+| `lpname` | `lpname 224 Grupo A2` | `leaguebuilder.lphase_lines` (`group_label`; others by a country's script) | fl26swiss (`fl26_swiss_lphase_name`) |
+| `rgroup`, `rhome`, `rmap` | `rgroup 223 tier=12 size=6 up=255 down=0 slot=155` | a country's script ([Brazil](brasil-serie-c-d.md)) | fl26joindll -> fl26join.dll (`fl26_join_regional`) |
+| `xline` | `xline fl26_swiss_cqleague 221 222` | a country's script | fl26swiss: the named export of fl26swiss.dll, given the numbers |
+| `jline` | `jline fl26_join_rdown 219 2026 2` | a country's script | fl26joindll: the named export of fl26join.dll, given the numbers |
 
 ## `league` keys
 
