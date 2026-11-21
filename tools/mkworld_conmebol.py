@@ -15,8 +15,11 @@ world file separately; this recipe only produces the builder's leagues and cups.
 """
 
 import json
+import os
 import sys
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+PC_DATA = os.path.join(HERE, "data", "primera_c_2026.json")
 WORLD = "_FL27ConmebolTest"
 
 
@@ -108,7 +111,7 @@ def recipe():
         )
     )
 
-    # ---- Colombia (Primera A 20, Primera B 16, Especial 30, Primera C 216 in 27 groups) --------
+    # ---- Colombia (Primera A 20, Primera B 16, Especial 30, Primera C 221 in 27 groups) --------
     L.append(
         league(
             "Liga BetPlay",
@@ -141,15 +144,23 @@ def recipe():
             club_names=numbered("Primera C Especial", 30),
         )
     )
-    for i in range(27):
+    # The 27 regional groups of the 2026 Primera C, exactly as published by Wikipedia:
+    # 16 Centro + 8 Caribe + 3 Santanderes, 5 to 11 clubs each (221 names in the tables; the
+    # infobox declares 219 participants after the early withdrawals). The engine uses the real
+    # club count of each group to decide how many qualify (2..5), so sizes must not be rounded.
+    with open(PC_DATA, encoding="utf-8") as f:
+        pc = json.load(f)
+    for g in pc["groups"]:
+        i = g["group"]
+        names = g["teams"]
         L.append(
             league(
-                "Primera C %02d" % (i + 1),
+                "Primera C %02d" % i,
                 "Colombia",
-                8,
+                len(names),
                 above="Primera C Especial",
-                exchange=1 if i < 15 else 0,
-                club_names=numbered("Primera C %02d" % (i + 1), 8),
+                exchange=1 if i <= 15 else 0,
+                club_names=names,
             )
         )
 

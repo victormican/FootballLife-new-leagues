@@ -9,6 +9,7 @@ import os
 import sys
 
 sys.path.insert(0, "tools")
+import conmebol_world_lines as W
 import leaguebuilder as B
 import mkworld_conmebol as M
 
@@ -33,6 +34,7 @@ def main():
     said = []
     B.build(pl, B.base_dir(BASE), GAME, True, log=said.append)
     world = os.path.join(GAME, "SiderAddons", "livecpk", recipe["world"])
+    W.wire(os.path.join(world, "fl26world.txt"))
     print("WORLD", world)
     print("LOG", len(said), "lines")
     for line in said[:20]:

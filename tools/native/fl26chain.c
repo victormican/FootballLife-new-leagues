@@ -934,6 +934,13 @@ static uint16_t pin_of(uint32_t h, const uint32_t* pin_h, const uint16_t* pin_to
   for (int i = 0; i < npin; i++) if (same_club(pin_h[i], h)) return pin_to[i];
   return 0;
 }
+/* A group with n=255 does not send its table's top n: fl26swiss names the promoted clubs for the
+   whole set (Colombia's Primera C: the eight octavistas but the worst of the eight losers). Its
+   regulation is taken from the first group that says 255; every named club is picked up from
+   whichever group of the set has it in its final standings. */
+typedef int (*gprom_fn)(uint32_t reg, uint32_t* out, int cap);
+static uint32_t g_gprom[64]; static int g_ngprom = 0;
+
 /* The set's new lists, pure: no game memory (tools/native/test_chain_groups.c). m[k] for k < nup
    are the upper leagues, the rest the groups below; n[k] the clubs each sends; pref[k] (groups) the
    upper index it names or -1; po: play-off results {W, C} pairs, npo of them. out[k]/nout[k] the
@@ -953,13 +960,24 @@ static int group_plan(gl_t* const* m, const int* n, const int* pref, int nup, in
   static uint32_t leave[2 * MAX_GSIDE][MAX_CLUBS], recv[2 * MAX_GSIDE][MAX_CLUBS];
   int nleave[2 * MAX_GSIDE], nrecv[2 * MAX_GSIDE];
   if (nup < 1 || nlow < 1 || nm > 2 * MAX_GSIDE) { snprintf(why, cap, "%d upper and %d lower leagues", nup, nlow); return -1; }
+  int eng = 0, eng_reg = 0;
+  for (int k = nup; k < nm; k++) if (n[k] == 255) { eng = 1; eng_reg = m[k]->id; break; }
+  if (eng) {
+    gprom_fn prom = (gprom_fn)(uintptr_t)swiss_export("fl26_swiss_promoted_all");
+    g_ngprom = prom ? prom(eng_reg, g_gprom, 64) : 0;
+    if (!g_ngprom) { snprintf(why, cap, "no promoted clubs from fl26swiss"); return -1; }
+  }
   for (int k = 0; k < nm; k++) {
     if (m[k]->nstand <= 0) { snprintf(why, cap, "%u has no final standings", m[k]->id); return -1; }
     if (m[k]->nlist <= 0) { snprintf(why, cap, "%u has no clubs", m[k]->id); return -1; }
-    if (n[k] < 0 || n[k] >= m[k]->nstand) { snprintf(why, cap, "%u sends %d of %d clubs", m[k]->id, n[k], m[k]->nstand); return -1; }
+    if (n[k] != 255 && (n[k] < 0 || n[k] >= m[k]->nstand)) { snprintf(why, cap, "%u sends %d of %d clubs", m[k]->id, n[k], m[k]->nstand); return -1; }
     nleave[k] = nrecv[k] = 0;
     if (k < nup) {
       for (int i = m[k]->nstand - n[k]; i < m[k]->nstand; i++) leave[k][nleave[k]++] = m[k]->stand[i];
+    } else if (eng) {
+      for (int u = 0; u < g_ngprom && nleave[k] < MAX_CLUBS; u++)
+        if (in_list(m[k]->stand, m[k]->nstand, g_gprom[u]) && !in_list(leave[k], nleave[k], g_gprom[u]))
+          leave[k][nleave[k]++] = g_gprom[u];
     } else {
       for (int i = 0; i < m[k]->nstand && nleave[k] < n[k]; i++)
         if (!eligible || eligible(m[k]->stand[i])) leave[k][nleave[k]++] = m[k]->stand[i];

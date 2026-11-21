@@ -1624,7 +1624,7 @@ static void regional_exchange(const uint16_t* closed, int nclosed, unsigned char
     for (int k = 0; k < g_nrdn; k++) if (g_rdn_reg[k] == g_rg[g].reg && g_rdn_year[k] == season) down = g_rdn_down[k];
     for (int i = 0; i < n; i++) if (c[i].g == g && c[i].rank > rows - down) c[i].tier = g_rg[g].tier + 1;
     if (g_rg[g].up == 255) {                                 /* lab 18/11/2026: fl26swiss names who goes up */
-      uint32_t up[8]; int nu = prom ? prom(g_rg[g].reg, up, 8) : 0;
+      uint32_t up[16]; int nu = prom ? prom(g_rg[g].reg, up, 16) : 0;
       if (!nu) logf("new year: regional -- league %u: no promoted clubs from fl26swiss (season %d); nobody of it goes up", g_rg[g].reg, season);
       for (int u = 0; u < nu; u++) {
         int i = rcl_find(c, n, up[u]);
