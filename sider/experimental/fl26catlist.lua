@@ -483,7 +483,9 @@ local function install_links(world)
       end
     end
   end
-  if n == 0 and next(down) == nil then return end
+  local nd = 0
+  for _ in pairs(down) do nd = nd + 1 end
+  if n == 0 and nd == 0 then return end
   for _, s in ipairs(LINKS) do
     local got = bin2hex(memory.read(s[1], #s[2] / 2))
     if got ~= s[2] then
@@ -518,8 +520,6 @@ local function install_links(world)
   for k, s in ipairs(LINKS) do
     memory.write(s[1], "\232" .. into[k] .. "\144\144\144")   -- call stub ; three nops
   end
-  local nd = 0
-  for _ in pairs(down) do nd = nd + 1 end
   log(string.format("fl26catlist: League Info promotion -- stubs at 0x%x, %d leagues with one above, %d with one below",
                     stub, n, nd))
   install_lower(stub + 0x2000, down)
