@@ -64,13 +64,21 @@ def merged_recipe():
 
 def main():
     os.makedirs(os.path.join(GAME, "SiderAddons", "livecpk"), exist_ok=True)
+    modules = os.path.join(GAME, "SiderAddons", "modules")
+    os.makedirs(modules, exist_ok=True)
+    with open(os.path.join(modules, "fl26caps.lua"), "w", encoding="utf-8") as f:
+        f.write(
+            "-- build-only caps stub: 8000 clubs (as in the test game), playable\n"
+            "-- player table still 65533 (Sider's stock CTABLE_PLAYER)\n"
+            "Caps: teams=8000 coaches=10000 regulations=2000 players=65533 pk32=0\n"
+        )
     with open(os.path.join(GAME, "FL_2027.exe"), "wb") as f:
         f.write(b"MZ")
     B.use_game(GAME)
-    # The installed fl26caps.lua raises FL27 to 8000 clubs / 180017 players; the
-    # stock values read from the base tables are too small for a full CONMEBOL world.
-    B.TEAM_CAP = 8000
-    B.PLAYER_CAP = 180017
+    # The fl26caps.lua stub in this output folder raises FL27 to 8000 clubs;
+    # Sider's CTABLE_PLAYER is still stock, so the playable cap stays 65533.
+    # 18 players per new club fit the full CONMEBOL world in that table.
+    B.SQUAD_FIT = 18
     recipe = G.annotate(merged_recipe())
     pl = B.plan(recipe, B.base_dir(BASE))
     said = []
