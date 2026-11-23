@@ -6,6 +6,7 @@ import sys
 
 os.environ["FL26_CIDWIDE"] = "1"
 sys.path.insert(0, "tools")
+import conmebol_groups as G
 import conmebol_world_lines as W
 import leaguebuilder as B
 import mkworld_conmebol as M
@@ -66,12 +67,14 @@ def main():
     with open(os.path.join(GAME, "FL_2027.exe"), "wb") as f:
         f.write(b"MZ")
     B.use_game(GAME)
-    recipe = merged_recipe()
+    recipe = G.annotate(merged_recipe())
     pl = B.plan(recipe, B.base_dir(BASE))
     said = []
     B.build(pl, B.base_dir(BASE), GAME, True, log=said.append)
     world = os.path.join(GAME, "SiderAddons", "livecpk", WORLD)
-    W.wire(os.path.join(world, "fl26world.txt"))
+    world_file = os.path.join(world, "fl26world.txt")
+    G.apply(pl, world_file, said.append)
+    W.wire(world_file)
     print("WORLD", world)
     print("LOG", len(said), "lines")
     for line in said[:40]:

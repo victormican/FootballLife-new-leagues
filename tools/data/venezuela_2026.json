@@ -1,0 +1,62 @@
+{
+  "source": "NewLife-1.6b4-South-America.zip clubs.csv (Venezuela 153) + https://es.wikipedia.org/wiki/Tercera_Divisi%C3%B3n_de_Venezuela",
+  "note": "Liga FUTVE y FUTVE 2 salen de NewLife; la tercera categoría usa los diecinueve clubes verificados de la tabla de participantes.",
+  "leagues": {
+    "premier": [
+      "Deportivo Táchira F.C.",
+      "Caracas Fútbol Club",
+      "Estudiantes de Mérida",
+      "Deportivo Rayo Zuliano",
+      "Anzoátegui Fútbol Club",
+      "Monagas Sport Club",
+      "Carabobo",
+      "Metropolitanos",
+      "Portuguesa Fútbol Club",
+      "Trujillanos Fútbol Club",
+      "Zamora Fútbol Club",
+      "Deportivo La Guaira",
+      "Academia Puerto Cabello",
+      "UCV"
+    ],
+    "segunda": [
+      "Mineros de Guayana",
+      "Bolívar Sports Club",
+      "Marítimo La Guaira",
+      "Deportivo Miranda",
+      "Barquisimeto Sport Club",
+      "Academia Puerto Cabello B",
+      "Aragua Fútbol Club",
+      "Atlético El Vigía",
+      "Deportivo Lara",
+      "Yaracuyanos F.C.",
+      "Ureña Sport Club",
+      "Monagas Sport Club B",
+      "Real Frontera S.C.",
+      "Dynamo Puerto",
+      "A.C Club Deportivo Atletico Barinas",
+      "Ávila Fútbol Club",
+      "Zamora Fútbol Club B"
+    ],
+    "tercera": [
+      "Academia Emeritense",
+      "Academia Erick Ortega",
+      "Academia Jiménez",
+      "Alianza Nueva Esparta",
+      "Catia FC",
+      "Centro Hispano F.C",
+      "Deportivo Zamora F.C",
+      "El Guamo F.C",
+      "El Morro F.C",
+      "FundaUAM",
+      "Guarico F.C",
+      "Jesus Yendis F.C",
+      "JGD F.C",
+      "Optidelpa F.C",
+      "Parcell F.C",
+      "Talentos de Primera F.C",
+      "Unión Lara S.C",
+      "Ureña F.C",
+      "Yaritagua FC"
+    ]
+  }
+}

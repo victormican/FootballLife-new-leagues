@@ -20,15 +20,17 @@ catalog (tools/data/argentina_2027.json): the FL27 caps set allows at most 22
 player records per new club, which is not enough squads for another 1,109 teams.
 The catalog is not presented as a playable implementation.
 
-Bolivia follows the 2026 FBF/Wikipedia pyramid: 16-club División Profesional,
-a 24-club national Copa Simón Bolívar phase in six groups of four, and a
-departmental phase of 69 effective qualifiers from the nine associations.
-Since 2027 the directly relegated Primera club enters from the first phase.
+Bolivia follows the Wikipedia league system: 16-club División Profesional,
+the 37-38 club Copa Simón Bolívar (three best of each Primera A plus the nine
+Torneo Interprovincial winners and the Primera relegations), nine departmental
+Primera A leagues and their Primera B. The 2026 edition's 24-club national
+phase in six groups of four is recorded in tools/data/bolivia_2026.json. Since
+2027 the directly relegated Primera club enters from the first phase.
 
 With FL27 the builder accepts 4..32 clubs per league. Wide tiers (Colombia
-Primera C, Ecuador Segunda Categoria, Brazil Serie D, Bolivia's two Simon
-Bolivar phases, Argentine Regional Federal Amateur) are group sets: several
-leagues under one `above`, each with a subset of the clubs.
+Primera C, Ecuador Segunda Categoria, Brazil Serie D, Bolivia's Simon Bolivar
+and Primera A phases, Argentine Regional Federal Amateur) are group sets:
+several leagues under one `above`, each with a subset of the clubs.
 
 Primera C Especial is the 30-club, one-leg all-play-all with 15 descents
 (`exchange=15`). The 15 clubs coming up are decided by
@@ -47,8 +49,12 @@ DATA = os.path.join(HERE, "data")
 PC_DATA = os.path.join(DATA, "primera_c_2026.json")
 BR_STATES = os.path.join(DATA, "brazil_state_clubs.json")
 BR_D = os.path.join(DATA, "serie_d_2026.json")
+BR_C = os.path.join(DATA, "serie_c_2026.json")
 ARG = os.path.join(DATA, "argentina_2027.json")
 BOL = os.path.join(DATA, "bolivia_2026.json")
+CHL = os.path.join(DATA, "chile_2026.json")
+PRY = os.path.join(DATA, "paraguay_2026.json")
+VEN = os.path.join(DATA, "venezuela_2026.json")
 WORLD = "_FL27ConmebolTest"
 
 # The 2027 source reuses a few short names for different clubs in different
@@ -258,12 +264,12 @@ def recipe():
         )
     )
 
-    # ---- Bolivia (Profesional 16, Simon Bolivar national 24, departmental 69) -------------------
-    # FBF + Wikipedia 2026: nine associations qualify eight clubs each (72 declared, 69 effective
-    # after three withdrawals). Those 69 play the departmental phase; 24 advance to the national
-    # phase in six groups of four, then octavos onwards. The champion goes up. FBF circular 21/2026
-    # adds that from 2027 the directly relegated Primera club enters from the first phase: the
-    # builder's one-for-one exchange between Profesional and the national phase models that path.
+    # ---- Bolivia (Profesional 16, Copa Simon Bolivar 38, Primera A x9, Primera B x9) ------------
+    # Wikipedia's four-level system. The Copa's 38 clubs exceed the engine's 32-club cap, so they
+    # are split into two 19-club groups sharing one exchange with the Primera. The nine Primera A
+    # leagues use the sizes published for each department; the names verified in the 2026 Copa
+    # participant list are kept and the remainder are numbered placeholders. The Torneo Nacional
+    # Interprovincial supplies the nine departmental winners that enter the Copa's first phase.
     bol = load(BOL)
     profesional = names(bol["profesional"]["teams"])
     L.append(
@@ -275,38 +281,69 @@ def recipe():
             club_names=profesional,
         )
     )
-    # The 24 qualifiers really play six groups of four, then octavos. The builder needs a
-    # two-way exchange at every link (a parent cannot send all its clubs down), so the six
-    # groups plus the knockout are collapsed into three 8-club national leagues: four real
-    # group qualifiers plus four promoted departments each, sending two up to the 16-club
-    # Primera. Six promotions a year is higher than reality; it is the closest topology the
-    # builder can express, and the exact 69-club departmental phase is kept below.
-    for i in range(3):
+    cn = bol["copa_nacional"]
+    kop = names(["Clasificado Copa %02d" % (n + 1) for n in range(cn["clubs"])])
+    for i, chunk in enumerate(chunked(kop, cn["per_group"])):
         L.append(
             league(
-                "Copa Simon Bolivar Nacional %s" % chr(65 + i),
+                "Copa Simon Bolivar %s" % chr(65 + i),
                 "Bolivia",
-                8,
+                len(chunk),
                 legs=2,
                 above="Division Profesional",
                 exchange=2 if i == 0 else 0,
-                club_names=["Clasificado %s%d" % (chr(65 + i), n + 1) for n in range(4)]
-                + ["Promovido %s%d" % (chr(65 + i), n + 1) for n in range(4)],
+                club_names=chunk,
             )
         )
-    # Each association keeps its own group with its real 2026 size (7 or 8). Two climb to
-    # the national phase: 9 x 2 = 18, shared evenly as six promoted clubs per national group.
-    for i, assoc in enumerate(bol["simon_bolivar"]["associations"]):
-        parent = "Copa Simon Bolivar Nacional %s" % chr(65 + i // 3)
+    inter = names(bol["interprovincial"]["teams"])
+    L.append(
+        league(
+            "Torneo Nacional Interprovincial",
+            "Bolivia",
+            len(inter),
+            legs=2,
+            above="Copa Simon Bolivar A",
+            exchange=0,
+            club_names=inter,
+        )
+    )
+    for i, assoc in enumerate(bol["associations"]):
+        dept = assoc["name"]
+        a = names(assoc["primera_a"])
+        a += names(
+            [
+                "Primera A %s %02d" % (dept, n + 1)
+                for n in range(max(0, assoc["primera_a_size"] - len(a)))
+            ]
+        )
+        a_name = "Primera A %s" % dept
         L.append(
             league(
-                "Copa Simon Bolivar %s" % assoc["name"].split("(")[0].strip(),
+                a_name,
                 "Bolivia",
-                len(assoc["teams"]),
+                len(a),
                 legs=2,
-                above=parent,
+                above="Copa Simon Bolivar A",
+                exchange=3 if i == 0 else 0,
+                club_names=a,
+            )
+        )
+        b = names(assoc["provincial"][1:])
+        b += names(
+            [
+                "Primera B %s %02d" % (dept, n + 1)
+                for n in range(max(0, assoc["primera_b_size"] - len(b)))
+            ]
+        )
+        L.append(
+            league(
+                "Primera B %s" % dept,
+                "Bolivia",
+                len(b),
+                legs=2,
+                above=a_name,
                 exchange=2,
-                club_names=names(assoc["teams"]),
+                club_names=b,
             )
         )
 
@@ -356,19 +393,21 @@ def recipe():
 
     # ---- Brazil --------------------------------------------------------------------------------
     # A and B are GigaPack's own competitions (cid 21 and its B partner): this world must not
-    # create a second pair. Serie C keeps the builder's external reference to GigaPack's B.
+    # create a second pair. Serie C keeps the builder's external reference to GigaPack's B and
+    # now uses the twenty real 2026 participants instead of numbered placeholders.
     # The 96 Serie D clubs are the real 2026 participants from Wikipedia. The 27 state top
     # flights use club names from each federation's Wikipedia category; they are a verifiable
     # reconstruction of the field, not the issue #167 roster tables (which were not published).
+    serie_c = names(load(BR_C)["clubs"])
     L.append(
         league(
             "Brasileirao Serie C",
             "Brazil",
-            20,
+            len(serie_c),
             legs=1,
             above=163,
             exchange=4,
-            club_names=numbered("Serie C", 20),
+            club_names=serie_c,
         )
     )
     serie_d = load(BR_D)
@@ -509,6 +548,177 @@ def recipe():
                 club_names=numbered("Segunda Cat " + chr(65 + i), 6),
             )
         )
+
+    # ---- Chile ----------------------------------------------------------------------------------
+    # GigaPack already ships the top flight (CHILE_D1_LEAGUE, cid 23 / rid 67 / region 18) and its
+    # cup (cid 56); the recipe hangs the rest of the pyramid off rid 67 and never recreates it.
+    # Clubs: NewLife 1.6b4 South-America (country 147); Tercera B's two 14-club zones: 2026 ANFA
+    # tables published by Wikipedia. Tercera B is a genuine two-group set under Tercera A.
+    chl = load(CHL)["leagues"]
+    chl_b = names(chl["primera_b"])
+    L.append(
+        league(
+            "Primera B Chile",
+            "Chile",
+            len(chl_b),
+            above=67,
+            exchange=2,
+            club_names=chl_b,
+        )
+    )
+    chl_2 = names(chl["segunda"])
+    L.append(
+        league(
+            "Segunda Division Chile",
+            "Chile",
+            len(chl_2),
+            above="Primera B Chile",
+            exchange=2,
+            club_names=chl_2,
+        )
+    )
+    chl_3a = names(chl["tercera_a"])
+    L.append(
+        league(
+            "Tercera A Chile",
+            "Chile",
+            len(chl_3a),
+            above="Segunda Division Chile",
+            exchange=2,
+            club_names=chl_3a,
+        )
+    )
+    chl_3bn = names(chl["tercera_b_norte"])
+    L.append(
+        league(
+            "Tercera B Chile Norte",
+            "Chile",
+            len(chl_3bn),
+            above="Tercera A Chile",
+            exchange=2,
+            club_names=chl_3bn,
+        )
+    )
+    chl_3bs = names(chl["tercera_b_sur"])
+    L.append(
+        league(
+            "Tercera B Chile Sur",
+            "Chile",
+            len(chl_3bs),
+            above="Tercera A Chile",
+            exchange=0,
+            club_names=chl_3bs,
+        )
+    )
+
+    # ---- Paraguay --------------------------------------------------------------------------------
+    # No Paraguayan competition is in the game's base tables. NewLife 1.6b4 (country 150) supplies
+    # the first six divisions; the 14-club Primera B Nacional follows Wikipedia's 2026 participant
+    # list, where NewLife only carries five placeholders. The two B divisions share the two
+    # promotions to Intermedia as one group set.
+    pry = load(PRY)["leagues"]
+    pry_1 = names(pry["primera"])
+    L.append(
+        league(
+            "Primera Division Paraguay",
+            "Paraguay",
+            len(pry_1),
+            cup="Copa Paraguay",
+            club_names=pry_1,
+        )
+    )
+    pry_2 = names(pry["intermedia"])
+    L.append(
+        league(
+            "Division Intermedia",
+            "Paraguay",
+            len(pry_2),
+            above="Primera Division Paraguay",
+            exchange=2,
+            club_names=pry_2,
+        )
+    )
+    pry_bm = names(pry["primera_b_metropolitana"])
+    L.append(
+        league(
+            "Primera B Metropolitana Paraguay",
+            "Paraguay",
+            len(pry_bm),
+            above="Division Intermedia",
+            exchange=1,
+            club_names=pry_bm,
+        )
+    )
+    pry_bn = names(pry["primera_b_nacional"])
+    L.append(
+        league(
+            "Primera B Nacional Paraguay",
+            "Paraguay",
+            len(pry_bn),
+            above="Division Intermedia",
+            exchange=1,
+            club_names=pry_bn,
+        )
+    )
+    pry_c = names(pry["primera_c"])
+    L.append(
+        league(
+            "Primera C Paraguay",
+            "Paraguay",
+            len(pry_c),
+            above="Primera B Metropolitana",
+            exchange=2,
+            club_names=pry_c,
+        )
+    )
+    pry_u = names(pry["interior_ufi"])
+    L.append(
+        league(
+            "Interior UFI",
+            "Paraguay",
+            len(pry_u),
+            above="Primera B Nacional Paraguay",
+            exchange=2,
+            club_names=pry_u,
+        )
+    )
+
+    # ---- Venezuela -------------------------------------------------------------------------------
+    # No Venezuelan competition is shipped either. FUTVE and FUTVE 2 come from NewLife 1.6b4
+    # (country 153), the third tier from the 19 verified participants of Wikipedia's 2026 table.
+    ven = load(VEN)["leagues"]
+    ven_1 = names(ven["premier"])
+    L.append(
+        league(
+            "Liga FUTVE",
+            "Venezuela",
+            len(ven_1),
+            cup="Copa Venezuela",
+            club_names=ven_1,
+        )
+    )
+    ven_2 = names(ven["segunda"])
+    L.append(
+        league(
+            "Liga FUTVE 2",
+            "Venezuela",
+            len(ven_2),
+            above="Liga FUTVE",
+            exchange=2,
+            club_names=ven_2,
+        )
+    )
+    ven_3 = names(ven["tercera"])
+    L.append(
+        league(
+            "Liga FUTVE 3",
+            "Venezuela",
+            len(ven_3),
+            above="Liga FUTVE 2",
+            exchange=2,
+            club_names=ven_3,
+        )
+    )
 
     return {"world": WORLD, "leagues": L}
 
