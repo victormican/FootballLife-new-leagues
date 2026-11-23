@@ -1,0 +1,83 @@
+"""Build the merged South America world: the author's Argentina (PR #171) plus our five countries."""
+
+import json
+import os
+import sys
+
+os.environ["FL26_CIDWIDE"] = "1"
+sys.path.insert(0, "tools")
+import conmebol_world_lines as W
+import leaguebuilder as B
+import mkworld_conmebol as M
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+BASE = os.environ.get("FL26_PESDB") or os.path.join(
+    os.path.dirname(ROOT), "pesdb", "_base"
+)
+GAME = os.path.join(ROOT, "out", "world-south-america-arg")
+WORLD = "_FL26SouthAmerica"
+AUTHOR_PLAN = os.path.join(
+    ROOT,
+    "out",
+    "argentina-pr171-20261123-134746",
+    "world",
+    "SiderAddons",
+    "livecpk",
+    "_FL26ArgentinaPack",
+    "leaguebuilder-plan.json",
+)
+
+
+def merged_recipe():
+    author = B.recipe_from_plan(
+        json.load(open(AUTHOR_PLAN, encoding="utf-8-sig")), B.base_dir(BASE)
+    )
+    for L in author.get("leagues") or []:
+        L["mover"] = L.get("mover") or "regional"
+    ours = M.recipe()
+    return {
+        "world": WORLD,
+        "leagues": (author.get("leagues") or [])
+        + [
+            L
+            for L in (ours.get("leagues") or [])
+            if str(L.get("country", "")).lower() != "argentina"
+        ],
+        "edits": author.get("edits") or {},
+        "players": author.get("players") or {},
+        "uecl": author.get("uecl"),
+        "uecl_logo": author.get("uecl_logo"),
+        "uecl_name": author.get("uecl_name"),
+        "editable_kits": author.get("editable_kits"),
+        "game_seasons": author.get("game_seasons"),
+        "cafsc": author.get("cafsc"),
+        "club_money": author.get("club_money"),
+        "conmebol_associations": author.get("conmebol_associations"),
+        "squad": author.get("squad"),
+        "trophies": author.get("trophies"),
+        "trophy_variants": author.get("trophy_variants"),
+        "country_rules": ["argentina"],
+    }
+
+
+def main():
+    os.makedirs(os.path.join(GAME, "SiderAddons", "livecpk"), exist_ok=True)
+    with open(os.path.join(GAME, "FL_2027.exe"), "wb") as f:
+        f.write(b"MZ")
+    B.use_game(GAME)
+    recipe = merged_recipe()
+    pl = B.plan(recipe, B.base_dir(BASE))
+    said = []
+    B.build(pl, B.base_dir(BASE), GAME, True, log=said.append)
+    world = os.path.join(GAME, "SiderAddons", "livecpk", WORLD)
+    W.wire(os.path.join(world, "fl26world.txt"))
+    print("WORLD", world)
+    print("LOG", len(said), "lines")
+    for line in said[:40]:
+        print(line)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
