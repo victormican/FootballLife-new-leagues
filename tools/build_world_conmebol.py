@@ -27,8 +27,7 @@ def main():
     if not os.path.exists(exe):
         with open(exe, "wb") as f:
             f.write(b"MZ")
-    B.FL27 = True
-    B.CLUBS_MIN = 4
+    B.use_game(GAME)
     recipe = M.recipe()
     pl = B.plan(recipe, B.base_dir(BASE))
     said = []

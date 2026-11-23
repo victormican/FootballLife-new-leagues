@@ -1,13 +1,17 @@
+import os
 import sys
 
-sys.path.insert(0, "tools")
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
 import leaguebuilder as B
 import mkworld_conmebol as M
 
-B.FL27 = True
-B.CLUBS_MIN = 4
+GAME = os.path.join(ROOT, "out", "world-conmebol-game")
+BASE = os.path.join(ROOT, "out", "conmebol-base")
+B.use_game(GAME)
 r = M.recipe()
-base = B.base_dir("C:/Users/viarm/test-carpeta/pesdb/_base")
+base = B.base_dir(BASE)
 try:
     pl = B.plan(r, base)
     print("OK", len(pl["leagues"]), "leagues", len(pl.get("gsets", [])), "gsets")

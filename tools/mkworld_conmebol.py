@@ -1,26 +1,141 @@
 r"""python tools/mkworld_conmebol.py > out/world-conmebol.json
 
-Generate the test world's recipe: Uruguay, Bolivia, Colombia, Brazil and Ecuador with their
-full pyramids and cups, using placeholder club names. The structure follows the research in
-docs/developers/fork/south-america-world.md (Wikipedia 2026 editions, oldids recorded there).
+Recipe for the reconstructed CONMEBOL world: Uruguay, Bolivia, Colombia, Brazil
+and Ecuador with their pyramids, plus the Argentine divisions GigaPack does not
+ship. Club names come from verifiable Wikipedia pages collected by
+fetch_state_clubs.py, fetch_serie_d_2026.py and fetch_argentina_2026.py.
 
-With FL27 the builder accepts 4..32 clubs per league. The wide third tiers (Colombia Primera C,
-Ecuador Segunda Categoria, Brazil Serie D, Bolivia Simon Bolivar) are group sets: several leagues
+This is a reconstruction, not a copy of the Brazilian Expansion's BIN tables:
+the issue #167 attachment contains code and a recipe delta but not the nine
+external BIN tables its runtime needs. A and B are deliberately not created here
+because GigaPack already ships them.
+
+With FL27 the builder accepts 4..32 clubs per league. The wide third tiers
+(Colombia Primera C, Ecuador Segunda Categoria, Brazil Serie D, Bolivia Simon
+Bolivar, Argentine Regional Federal Amateur) are group sets: several leagues
 under one `above`, each with a subset of the clubs.
 
-Primera C Especial is the 30-club, one-leg all-play-all with 15 descents (`exchange=15`). The 15
-clubs coming up are decided by `tools/native/colombia_primera_c_engine.h`: all eight octavistas
-except the worst of the eight losers. The knockout and the `xline` config are added to the built
+Primera C Especial is the 30-club, one-leg all-play-all with 15 descents
+(`exchange=15`). The 15 clubs coming up are decided by
+tools/native/colombia_primera_c_engine.h: all eight octavistas except the worst
+of the eight losers. The knockout and the `xline` config are added to the built
 world file separately; this recipe only produces the builder's leagues and cups.
 """
 
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-PC_DATA = os.path.join(HERE, "data", "primera_c_2026.json")
+DATA = os.path.join(HERE, "data")
+PC_DATA = os.path.join(DATA, "primera_c_2026.json")
+BR_STATES = os.path.join(DATA, "brazil_state_clubs.json")
+BR_D = os.path.join(DATA, "serie_d_2026.json")
+ARG = os.path.join(DATA, "argentina_2026.json")
 WORLD = "_FL27ConmebolTest"
+
+STATE_NAMES = {
+    "AC": "Acreano",
+    "AL": "Alagoano",
+    "AP": "Amapaense",
+    "AM": "Amazonense",
+    "BA": "Baiano",
+    "CE": "Cearense",
+    "DF": "Candango",
+    "ES": "Capixaba",
+    "GO": "Goiano",
+    "MA": "Maranhense",
+    "MT": "Mato-Grossense",
+    "MS": "Sul-Mato-Grossense",
+    "MG": "Mineiro",
+    "PA": "Paraense",
+    "PB": "Paraibano",
+    "PR": "Paranaense",
+    "PE": "Pernambucano",
+    "PI": "Piauiense",
+    "RJ": "Carioca",
+    "RN": "Potiguar",
+    "RO": "Rondoniense",
+    "RR": "Roraimense",
+    "RS": "Gaucho",
+    "SC": "Catarinense",
+    "SE": "Sergipano",
+    "SP": "Paulista",
+    "TO": "Tocantinense",
+}
+
+# Opening field sizes published in issue #167's catalog of the 27 state top flights.
+STATE_SIZES = {
+    "AC": 8,
+    "AL": 8,
+    "AP": 8,
+    "AM": 8,
+    "BA": 10,
+    "CE": 10,
+    "DF": 10,
+    "ES": 10,
+    "GO": 12,
+    "MA": 8,
+    "MT": 10,
+    "MS": 10,
+    "MG": 12,
+    "PA": 12,
+    "PB": 10,
+    "PR": 12,
+    "PE": 10,
+    "PI": 8,
+    "RJ": 12,
+    "RN": 8,
+    "RO": 8,
+    "RR": 8,
+    "RS": 12,
+    "SC": 10,
+    "SE": 10,
+    "SP": 16,
+    "TO": 8,
+}
+
+# Campeonato Roraimense de Futebol de 2026, participant list (Wikipedia).
+RR_EXTRA = ["Baré", "Atlético Roraima", "Real-RR", "Rio Negro-RR"]
+
+PREFIXES = (
+    "Associação Atlética ",
+    "Associação Desportiva ",
+    "Associação Cultural e Desportiva ",
+    "Club Atlético ",
+    "Club Sportivo ",
+    "Clube Atlético ",
+    "Clube Esportivo ",
+    "Clube de Futebol ",
+    "Esporte Clube ",
+    "Futebol Clube ",
+    "Grêmio Esportivo ",
+    "Grêmio Atlético ",
+    "Sociedade Esportiva ",
+    "Sport Club ",
+)
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def short(name):
+    """Display name out of a Wikipedia article title or template label."""
+    name = re.sub(r"\s*\([^)]*\)\s*$", "", name.strip())
+    name = re.sub(r"\s*\(.*?\)", "", name)
+    for prefix in PREFIXES:
+        if name.startswith(prefix):
+            name = name[len(prefix) :]
+            break
+    name = re.sub(r"\s+", " ", name).strip(" ,.-")
+    return name[:30]
+
+
+def key(name):
+    return re.sub(r"[^a-z0-9]", "", name.lower())
 
 
 def league(name, country, clubs, legs=2, **kw):
@@ -35,6 +150,18 @@ def numbered(prefix, n):
 
 def recipe():
     L = []
+    used = set()
+
+    def names(raw):
+        """Unique, shortened club names; the builder gives each a new team id."""
+        out = []
+        for value in raw:
+            nm = short(value)
+            k = key(nm)
+            if nm and k not in used:
+                used.add(k)
+                out.append(nm)
+        return out
 
     # ---- Uruguay (Liga AUF 16, Segunda 14, Divisional C 28, Divisional D 12) -------------------
     # Wikipedia 2026: AUF has Apertura/Clausura + Intermedio and 3 descents by averages; Segunda
@@ -157,67 +284,112 @@ def recipe():
     # 16 Centro + 8 Caribe + 3 Santanderes, 5 to 11 clubs each (221 names in the tables; the
     # infobox declares 219 participants after the early withdrawals). Sizes must not be rounded:
     # the engine takes the top two of each group plus the ten best thirds = 64 into the knockout.
-    with open(PC_DATA, encoding="utf-8") as f:
-        pc = json.load(f)
+    pc = load(PC_DATA)
     for g in pc["groups"]:
         i = g["group"]
-        names = g["teams"]
+        club_list = names(g["teams"])
         L.append(
             league(
                 "Primera C %02d" % i,
                 "Colombia",
-                len(names),
+                len(club_list),
                 above="Primera C Especial",
                 exchange=1 if i <= 15 else 0,
-                club_names=names,
+                club_names=club_list,
             )
         )
 
-    # ---- Brazil (Serie A 20, B 20, C 20, D 96 in 16 groups) -----------------------------------
-    # Wikipedia 2026: Serie A/B are 20-club double round robins with 4 up and 4 down; Serie C is
-    # 20 clubs (not the 24-club 2027 single round robin), 4 promotions to B, 2 descents to D;
-    # Serie D is 96 clubs in 16 groups of 6 with 6 promotions (not 4). 2028 is not published.
-    # The builder's two-way exchange makes Serie C send 6 down to D instead of the real 2.
-    L.append(
-        league(
-            "Brasileirao Serie A",
-            "Brazil",
-            20,
-            season="calendar",
-            cup="Copa do Brasil",
-            club_names=numbered("Serie A", 20),
-        )
-    )
-    L.append(
-        league(
-            "Brasileirao Serie B",
-            "Brazil",
-            20,
-            above="Brasileirao Serie A",
-            exchange=4,
-            club_names=numbered("Serie B", 20),
-        )
-    )
+    # ---- Brazil --------------------------------------------------------------------------------
+    # A and B are GigaPack's own competitions (cid 21 and its B partner): this world must not
+    # create a second pair. Serie C keeps the builder's external reference to GigaPack's B.
+    # The 96 Serie D clubs are the real 2026 participants from Wikipedia. The 27 state top
+    # flights use club names from each federation's Wikipedia category; they are a verifiable
+    # reconstruction of the field, not the issue #167 roster tables (which were not published).
     L.append(
         league(
             "Brasileirao Serie C",
             "Brazil",
             20,
             legs=1,
-            above="Brasileirao Serie B",
+            above=163,
             exchange=4,
             club_names=numbered("Serie C", 20),
         )
     )
-    for i in range(16):
+    serie_d = load(BR_D)
+    for g in serie_d:
+        club_list = names(t["name"] for t in g["teams"])
         L.append(
             league(
-                "Brasileirao Serie D %02d" % (i + 1),
+                "Brasileirao Serie D %02d" % g["group"],
                 "Brazil",
-                6,
+                len(club_list),
                 above="Brasileirao Serie C",
-                exchange=1 if i < 6 else 0,
-                club_names=numbered("Serie D %02d" % (i + 1), 6),
+                exchange=1 if g["group"] <= 6 else 0,
+                club_names=club_list,
+            )
+        )
+    states = load(BR_STATES)
+    d_names = set(key(t["name"]) for g in serie_d for t in g["teams"])
+    for uf, label in STATE_NAMES.items():
+        raw = list(states.get(uf) or [])
+        if uf == "RR":
+            raw += RR_EXTRA
+        club_list = names(n for n in raw if key(short(n)) not in d_names)
+        club_list = club_list[: STATE_SIZES[uf]]
+        L.append(
+            league(
+                "Campeonato %s" % label,
+                "Brazil",
+                len(club_list),
+                club_names=club_list,
+            )
+        )
+
+    # ---- Argentina -----------------------------------------------------------------------------
+    # GigaPack already ships the top division (cid 22), both Primera Nacional zones (218/219)
+    # and Primera B Metropolitana (220). Only the divisions below those are new here. The
+    # participants are the 2026 edition lists on Spanish Wikipedia; the Regional Federal
+    # Amateur's 230 entrants are split into eight group sets because the builder caps a
+    # single league at 32 clubs.
+    arg = load(ARG)
+    federal_a = names(arg["federal_a"]["teams"])
+    primera_c = names(arg["primera_c"]["teams"])
+    for i, chunk in enumerate((federal_a[:17], federal_a[17:])):
+        L.append(
+            league(
+                "Torneo Federal A Zona %s" % chr(65 + i),
+                "Argentina",
+                len(chunk),
+                above=333,
+                exchange=1,
+                club_names=chunk,
+            )
+        )
+    L.append(
+        league(
+            "Primera C Argentina",
+            "Argentina",
+            len(primera_c),
+            above=335,
+            exchange=2,
+            club_names=primera_c,
+        )
+    )
+    regional = names(arg["regional"]["teams"])
+    for i in range(8):
+        chunk = regional[i * 29 : (i + 1) * 29]
+        if len(chunk) < 4:
+            break
+        L.append(
+            league(
+                "Regional Federal Amateur %s" % chr(65 + i),
+                "Argentina",
+                len(chunk),
+                legs=1,
+                above="Torneo Federal A Zona A",
+                exchange=2 if i == 0 else 0,
+                club_names=chunk,
             )
         )
 
