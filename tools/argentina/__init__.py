@@ -216,7 +216,20 @@ def apply(pl, root, base, log=print):
         for tid, (nm, _ab) in B.game_clubs(d).items():
             gnames.setdefault(tid, nm)
     lpf_tid = {gnames.get(t): t for t in lpf_ids}
-    cl = [(0, ("team", lpf_tid[lpf.GAME_NAME[b]]), ("team", lpf_tid[lpf.GAME_NAME[a]])) for a, b in lpf.PAIRS]
+    # the clasicos' pairs may name clubs that are not part of the LPF league itself
+    # (promoted clubs, or names that differ slightly from Team.bin's); resolve them
+    # against the world's clubs, as the y1 cups already do, with a tolerant name match
+    def _tid_for(name):
+        if name in lpf_tid:
+            return lpf_tid[name]
+        for tid, nm in gnames.items():
+            if nm == name:
+                return tid
+        for tid, nm in gnames.items():
+            if nm and (name in nm or nm in name):
+                return tid
+        raise KeyError(name)
+    cl = [(0, ("team", _tid_for(lpf.GAME_NAME[b])), ("team", _tid_for(lpf.GAME_NAME[a]))) for a, b in lpf.PAIRS]
     clasicos = dict(code="LPF-CL", name="Clássicos (2º jogo)", host="LPF", et=False, pens=False, tier=1, fill="10-25",
                     rounds=[(1, 0, lpf.CLASICOS_DAY, None)], names=["Clássicos"], ties=cl, rtie=[], izone=["LPF"])
     CUPS[:] = [c for c in CUPS if not c.get("izone") and not c["code"].startswith("PM-") and not c["code"].startswith("LPF-")]         + iz.cups(by) + PROMOS + lpf.CUPS + [clasicos]
@@ -318,10 +331,19 @@ def apply(pl, root, base, log=print):
             for L in by.values():
                 for t, nm in zip(L.get("teams") or [], L.get("club_names") or []):
                     tid_of.setdefault(nm, int(t))
-            miss = [nm for pr in pairs for nm in pr if nm not in tid_of]
+            for tid, nm in gnames.items():
+                if nm:
+                    tid_of.setdefault(nm, tid)
+            miss = []
+            for pr in pairs:
+                for nm in pr:
+                    try:
+                        _tid_for(nm)
+                    except KeyError:
+                        miss.append(nm)
             if miss:
                 raise SystemExit("%s %d: club(s) not in this world: %s" % (c["code"], yr, miss))
-            y = [c["rid"], yr, len(pairs)] + [0x50000000 | tid_of[nm] for pr in pairs for nm in pr]
+            y = [c["rid"], yr, len(pairs)] + [0x50000000 | _tid_for(nm) for pr in pairs for nm in pr]
             lines.append("sline fl26_swiss_tcupy " + " ".join(str(x) for x in y))
         if c.get("izone"):
             lines.append("sline fl26_swiss_izone %d %d %s" % (c["rid"], len(c["izone"]), " ".join(str(by[z]["rid"]) for z in c["izone"])))
@@ -510,7 +532,7 @@ def apply(pl, root, base, log=print):
         lines.append("uefa %d %d %d %d" % (reg_, pos, comp_, alt))
     seed = []
     for nm, (p24, p25) in lpf.PROM_SEED.items():
-        tid = lpf_tid[lpf.GAME_NAME[nm]]
+        tid = _tid_for(lpf.GAME_NAME[nm])
         for y, p in ((2024, p24), (2025, p25)):
             if p is not None:
                 seed += [tid, y, p, lpf.PROM_PJ[y]]

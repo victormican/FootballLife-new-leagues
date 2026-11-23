@@ -14229,6 +14229,9 @@ def region_modules(pl, root, game, log=print):
     import flpaths
 
     exe = flpaths.game_exe(game)
+    if not os.path.isfile(exe) or os.path.getsize(exe) < 1024 * 1024:
+        if os.path.isfile(flpaths.EXE) and os.path.getsize(flpaths.EXE) >= 1024 * 1024:
+            exe = flpaths.EXE
     if not os.path.exists(exe):
         log("  no region headings: no %s" % exe)
         return
@@ -14307,6 +14310,9 @@ def regnames_for_exe(root, game, log=print):
     import flpaths, mkregnames
 
     exe = flpaths.game_exe(game)
+    if not os.path.isfile(exe) or os.path.getsize(exe) < 1024 * 1024:
+        if os.path.isfile(flpaths.EXE) and os.path.getsize(flpaths.EXE) >= 1024 * 1024:
+            exe = flpaths.EXE
     if not os.path.exists(exe):
         return
     flpaths.EXE = exe
