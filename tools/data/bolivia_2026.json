@@ -1,0 +1,175 @@
+{
+ "sources": {
+  "pyramid": "https://es.wikipedia.org/wiki/Sistema_de_ligas_de_f%C3%BAtbol_de_Bolivia",
+  "profesional": "https://es.wikipedia.org/wiki/Primera_Divisi%C3%B3n_de_Bolivia_2026",
+  "simon_bolivar": "https://es.wikipedia.org/wiki/Copa_Sim%C3%B3n_Bol%C3%ADvar_2026_%28Bolivia%29"
+ },
+ "pyramid": {
+  "1": "División Profesional (16 clubs)",
+  "2": "Copa Simón Bolívar national phase (24 clubs, 6 groups of 4, then octavos; champion promoted, runner-up plays the penultimate Primera club)",
+  "3": "Nine departmental associations (Primera A and Torneo Provincial), 8 qualifiers each, 69 effective in 2026"
+ },
+ "note": "From 2027 the directly relegated Primera club enters Copa Simón Bolívar from its first phase (FBF circular 21/2026).",
+ "profesional": {
+  "title": "Primera División de Bolivia 2026",
+  "teams": [
+   "ABB",
+   "Always Ready",
+   "Aurora",
+   "Blooming",
+   "Bolívar",
+   "Guabirá",
+   "G.  V. San José",
+   "Independiente Petrolero",
+   "Nacional Potosí",
+   "Oriente Petrolero",
+   "Real Potosí",
+   "Real Tomayapo",
+   "San Antonio",
+   "The Strongest",
+   "Totora Real Oruro",
+   "Universitario de Vinto"
+  ]
+ },
+ "simon_bolivar": {
+  "title": "Copa Simón Bolívar 2026 (Bolivia)",
+  "declared": 72,
+  "effective": 69,
+  "national_phase": {
+   "teams": 24,
+   "groups": 6,
+   "per_group": 4
+  },
+  "associations": [
+   {
+    "name": "Beni (ABF)",
+    "teams": [
+     "Universitario del Beni",
+     "Primero de Mayo F. C.",
+     "C. D. Kivón",
+     "C. D. Germán Busch",
+     "Atlético del Beni",
+     "Deportivo A y B",
+     "The Strongest Guayaramerín"
+    ],
+    "withdrawn": [
+     "C. D. Nueva Trinidad"
+    ]
+   },
+   {
+    "name": "Chuquisaca (ACHF)",
+    "teams": [
+     "Universitario de Sucre",
+     "Atlético Sucre",
+     "Fancesa",
+     "C. A. Nacional Sucre",
+     "F. C. Flamengo",
+     "F. C. Tomina Lions",
+     "Atlético Juniors",
+     "Impacto Deportivo (CID)"
+    ],
+    "withdrawn": []
+   },
+   {
+    "name": "Cochabamba (AFC)",
+    "teams": [
+     "Tiquipaya F. C.",
+     "Atlético Independiente",
+     "Olympic",
+     "Deportivo Tigres F. C.",
+     "Israel University",
+     "Mi Llajta F. C.",
+     "Deportivo Libertad F. C.",
+     "C. D. Amanecer"
+    ],
+    "withdrawn": []
+   },
+   {
+    "name": "La Paz (AFLP)",
+    "teams": [
+     "Hiska Nacional",
+     "Torrez El Alto",
+     "Ingenio Fútbol",
+     "Virgen de Chijipata",
+     "Deportivo Fatic",
+     "Chaco Petrolero",
+     "26 de Febrero",
+     "C. D. Pucarani"
+    ],
+    "withdrawn": []
+   },
+   {
+    "name": "Oruro (AFO)",
+    "teams": [
+     "Empresa Minera Huanuni",
+     "Ingenieros",
+     "Deportivo Shalon",
+     "AFIZ",
+     "Oruro Royal",
+     "Deportivo Escara",
+     "C. D. Guadalajara",
+     "F. C. 22 de Octubre Caracollo"
+    ],
+    "withdrawn": []
+   },
+   {
+    "name": "Pando (AFP)",
+    "teams": [
+     "Chaco F. C. Pando",
+     "Asociación Libertad F. C.",
+     "Universitario de Pando",
+     "Astros de Pando F. C.",
+     "Noroeste Santa Nelly",
+     "C. D. El Sena",
+     "C. D. Filadelfia"
+    ],
+    "withdrawn": [
+     "Real Mapajo"
+    ]
+   },
+   {
+    "name": "Potosí (AFP)",
+    "teams": [
+     "10 de Noviembre Wilstermann Cooperativas",
+     "C. A. Independiente Unificada",
+     "C. D. Mineros Potosí",
+     "Highland Players",
+     "F. C. Juan Aurich",
+     "Río San Juan Humi",
+     "Atlético Minero Amayapampa"
+    ],
+    "withdrawn": [
+     "Deportivo JU. VA."
+    ]
+   },
+   {
+    "name": "Santa Cruz (ACF)",
+    "teams": [
+     "Royal Pari",
+     "Ciudad Nueva Santa Cruz Academia F. C.",
+     "Esperanza",
+     "C. D. Nueva Santa Cruz",
+     "Real Santa Cruz",
+     "Virginia U. S. C.",
+     "I. N. San Juan F. C.",
+     "Los Ángeles F. C."
+    ],
+    "withdrawn": []
+   },
+   {
+    "name": "Tarija (ATF)",
+    "teams": [
+     "Municipal",
+     "García Agreda",
+     "Nacional La Pampa San Cayetano",
+     "Universitario de Tarija",
+     "Unión Tarija",
+     "Chapaquito Nacional Senac",
+     "Deportivo San Martín",
+     "Bilbao Rioja"
+    ],
+    "withdrawn": []
+   }
+  ]
+ }
+}
