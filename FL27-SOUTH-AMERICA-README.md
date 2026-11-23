@@ -216,14 +216,16 @@ Pack: 47 modules, 11 DLLs, face-pool md5 `251cb278935327164e4b6ec86e98b0b6`.
 Installed `fl26swiss.dll` md5 `E52D45DC0307ED4EDB311048CD3CAD7F` matches the freshly
 compiled one.
 
-**Runtime smoke test so far**: the earlier 73-league world started in `- pruebas` with
-every Sider module loaded without an error in `sider.log`. The rebuilt 109-league world
-has been compiled and wired offline but its in-game startup has to be repeated after the
-install in §6.
+**Runtime smoke test**: the rebuilt 109-league world was installed in `- pruebas` and
+FL27 was launched through `FL 2027 start.exe`. Sider produced 1,564,109 bytes of log with
+**zero error/failed/exception/traceback lines**, including
+`fl26swiss: league calendars for 109 leagues of the world file`,
+`league-phase draw -- countries of 109 league slot(s)` and
+`104 league(s) on a real calendar`. The game was then closed.
 
 **Verification boundary**: there is no desktop-UI automation in this environment, so a
 full match, season rollover, save/load or championship cycle was not played through.
-Startup is clean for the previous build; that is as far as automated verification goes.
+Startup is clean for the 109-league build; that is as far as automated verification goes.
 
 `test_b494_colombia_chain.py` skips the GigaPack beta 3 world because
 `E:/FL/objava_b4/_FL26Megapack-beta3.zip` is not present.
