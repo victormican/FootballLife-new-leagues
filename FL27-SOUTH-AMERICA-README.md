@@ -12,9 +12,12 @@ Bring Nissin's draft PR #161 into FL Mod Studio 0.4.0 / FL27 without losing any 
 feature, then build a test world with Uruguay, Bolivia, Colombia, Brazil, Ecuador **and
 the missing Argentine divisions**. Brazil Série A and Série B are deliberately **not**
 created again — GigaPack already ships them (cid 21 and the B partner, regulation 163).
-The exact Colombian promotion rule is kept (§4), all club names for the new Brazilian and
-Argentine leagues come from published 2026 Wikipedia lists, and the world is installed
-only in a throwaway FL27 copy.
+The same applies to Colombia's Liga BetPlay (shipped cid 122 / regulation 168) and to
+Argentina's top three divisions (shipped cids 22, 218/219 and 220): they are referenced
+as `above`, never duplicated. The exact Colombian promotion rule is kept (§4), the
+Argentine clubs come from Ligas Argentinas' 2027 dataset for **both branches**
+(Metropolitana and Federal), the Bolivian pyramid from the 2026 FBF/Wikipedia tables,
+and the world is installed only in a throwaway FL27 copy.
 
 ## 2. Commits, in order
 
@@ -31,8 +34,10 @@ only in a throwaway FL27 copy.
 | `7d2db1f` | Collect verifiable Brazilian state, Série D and Argentine club names |
 | `3db2379` | Audit issue #167 expansion BIN dependencies |
 | `b78ef09` | Rebuild CONMEBOL world with real clubs and full Brazilian and Argentine pyramids |
+| `30d44b4`…`dbba1ae` | Rebuilt pack, zip and documentation for the 109-league world |
+| `4123524` | 2027 Argentina (both branches), researched Bolivia, Colombia chain without a duplicate Primera A |
 
-Vault entries: 439–443 and the entry for this reconstruction.
+Vault entries: 439–443 and the entries for these reconstructions.
 
 ## 3. What was integrated from PR #161
 
@@ -90,7 +95,9 @@ Implementation:
 * `tools/test_col_bracket_model.py` — regression test for the 64-qualifier model and
   the complete bracket.
 
-Primera C Especial is regulation 113, 30 clubs, one leg, `exchange=15`.
+Primera C Especial is regulation 121 in the current build, 30 clubs, one leg,
+`exchange=15`; its `above` is Primera B (regulation 114), which in turn hangs off the
+shipped Liga BetPlay I (regulation 168).
 
 ### Why 64 qualifiers and not the real 88
 
@@ -111,17 +118,17 @@ Two engine bugs were found and fixed in `ec10d0b`:
 
 ## 5. The world
 
-`_FL27ConmebolTest`, **109 leagues**, 417 world-file lines, competition ids up to 247 and
-regulation ids up to 337. Generated offline in
+`_FL27ConmebolTest`, **114 leagues**, 461 world-file lines, 7 group sets, competition ids
+up to 252 and regulation ids up to 342. Generated offline in
 `out/world-conmebol-game/SiderAddons/livecpk/_FL27ConmebolTest`.
 
 | Country | Leagues |
 |---|---|
 | Uruguay | Liga AUF Uruguaya (16, Apertura/Clausura + Intermedio), Segunda (14), Primera Divisional C (28), Divisional D (12), Copa AUF Uruguay |
-| Bolivia | División Profesional (16), Copa Simón Bolívar (8×8 lower set), Copa Bolivia, Asociaciones Departamentales |
-| Colombia | Liga BetPlay (20), Primera B (16), Primera C Especial (30), Primera C (27 groups, 221 clubs), Copa Colombia |
+| Bolivia | División Profesional (16 real names), Copa Simón Bolívar Nacional A–C (3×8: 4 real national qualifiers + 4 promoted departments each), 9 Copa Simón Bolívar departmental leagues (69 effective clubs, 7–8 each), Copa Bolivia |
+| Colombia | **Liga BetPlay reused from GigaPack** (cid 122 / reg 168); Primera B (16), Primera C Especial (30), Primera C (27 groups, 221 clubs), Copa Colombia |
 | Brazil | **Série A/B reused from GigaPack**; Série C (20, `above=163`), Série D (16 groups × 6 = 96 real 2026 clubs), **27 state top flights** (Acreano … Tocantinense, 8–16 clubs each from Wikipedia federation categories), Copa do Brasil |
-| Argentina | GigaPack's Primera División and both Primera Nacional zones kept; Torneo Federal A (2 zones of 17, below regulation 333), Primera C (28 clubs, below 335), Regional Federal Amateur (8 zones, 230 clubs) |
+| Argentina 2027 | GigaPack's top three divisions kept. **Metropolitana:** Primera C (29, one leg, below reg 335), Promocional Amateur (16). **Federal:** Torneo Federal A (17+16, below reg 333), new Torneo Argentino del Interior (4), Regional Federal Amateur (9 zones, 245 clubs). The 1,109 Ligas Regionales are a catalog only (§5.1) |
 | Ecuador | LigaPro Serie A (16 with 6/4/6 split), Serie B (12), Segunda Categoría (8×6 = 48), Copa Ecuador |
 
 ### Wikipedia sources (oldids and data files)
@@ -140,10 +147,28 @@ regulation ids up to 337. Generated offline in
   distinct names across 27 UFs; RR was completed from the 2026 Roraimense participant list.
 * Brazil Série D 2026 — `tools/fetch_serie_d_2026.py` → `tools/data/serie_d_2026.json`,
   96 clubs in the 16 published group templates, names expanded from `{{Futebol ...}}`.
-* Argentina 2026 — `tools/fetch_argentina_2026.py` → `tools/data/argentina_2026.json`,
-  participant tables from Spanish Wikipedia for Federal A, Primera C and the 230-team
-  Regional Federal Amateur (28 first-division / 35 Nacional / 43 Primera B names are
-  also collected for reference but those leagues stay as GigaPack ships them).
+* Argentina 2027 — `tools/fetch_argentina_2027.py` → `tools/data/argentina_2027.json`,
+  hydrated from the `YEARS`/`TEAMS`/`historia`/`afiliacion` arrays in the site's
+  `9311.e408b4e1.chunk.js` bundle. Counts: Liga Profesional 29, Primera Nacional 35,
+  Primera B 23 (Metropolitana), Federal A 33, Primera C 29 (Metropolitana),
+  Torneo Argentino del Interior 4, Promocional Amateur 16 (Metropolitana),
+  Regional Federal Amateur 245 and Ligas Regionales 1,109 (Federal). The season has not
+  been played: the site repeats the 2026 roster until the AFA confirms it.
+* Bolivia 2026 — `tools/fetch_bolivia_2026.py` → `tools/data/bolivia_2026.json`, from the
+  FBF announcement `arranca-la-copa-simon-bolivar-2026` and Wikipedia: 16 Primera clubs,
+  9 associations with 69 effective clubs (72 declared minus three withdrawals) and the
+  24-club national phase in six groups of four. FBF circular 21/2026 sends the directly
+  relegated Primera club into the first phase from 2027.
+
+### 5.1 The Argentine sixth tier is a catalog, not a playable league
+
+`Ligas Regionales` has 1,109 clubs in the source. The FL27 caps set allocates a minimum
+of 22 player records per new club and the base already holds 135,094 players out of
+180,017, leaving room for about 2,041 new clubs. Adding 1,109 squads would consume most
+of that headroom and leave no margin for the other reconstructed leagues. The names are
+kept in `tools/data/argentina_2027.json` for reference and are **not** presented as an
+implemented pyramid. The same dataset is only a snapshot: the 2027 pyramid has nine
+levels, with Torneo Argentino del Interior as the new fourth federal tier.
 
 ### Model limitations (documented, not hidden)
 
@@ -156,16 +181,22 @@ This is a **reconstruction**, not the Brazilian Expansion's own pack:
   completed with published 2026 participants or a shorter field.
 * **Série D** uses the real 96 2026 participants in 16 groups of six. The engine's
   promotion/assignment model is our own, not the expansion's `brseriedgroup` runtime.
-* **Argentina** adds only the divisions GigaPack lacks; Federal A, Primera C and the
-  Regional Federal Amateur use real names but not the exact AFA competition format.
-  Federal A is two 17-club zones so it stays within the 32-club builder limit.
-* Uruguay, Bolivia and Ecuador keep the generic club names of the earlier five-country
-  world. They are inherited, not presented as faithful 2026 rosters.
+* **Argentina** adds only the divisions GigaPack lacks, using the 2027 lists of both
+  branches. Federal A is 17+16 clubs so it stays within the 32-club builder limit; the
+  Regional Federal Amateur is split into nine zones. Exact AFA formats (zones,
+  play-offs, promotion counts) are not reproduced. The 1,109-club sixth tier is a
+  catalog only (§5.1).
+* Bolivia now uses the real 16 Primera names and all 69 effective departmental clubs.
+  Uruguay and Ecuador still keep the generic club names of the earlier five-country
+  world; they are inherited, not presented as faithful 2026 rosters.
 * The builder only expresses a **two-way exchange** between adjacent divisions:
   * Uruguay C sends two clubs down to D, although Wikipedia says there are no descents
     from C to D (D only promotes two).
-  * Bolivia's 9 associations × 8 clubs = 72 (69 effective) feeding a 24-club national
-    phase cannot be expressed as a funnel; the 8×8 set stands in for it.
+  * Bolivia's 69 clubs feeding a 24-club national phase cannot be expressed as a funnel.
+    The nine departmental leagues promote two each (18) into three 8-club national
+    leagues, which send two each to Primera. The three national leagues stand in for the
+    six real groups of four plus the octavos; six promotions a year is higher than the
+    real one.
   * Brazil Série C has 20 clubs and `above=163`; the six promotions are balanced by six
     descents in this builder, unlike the real 24→28 transition of the #167 patch.
   * Colombia remains a 64-club model (§4), not the real 88-club knockout.
@@ -179,14 +210,14 @@ Python virtualenv: `.venv` in the repo. Native tests need
 
 ```
 python tools/prepare_conmebol_base.py           # GigaPack teams + shipped comps + ARG cids 218-220
-python tools/check_world_conmebol.py            # OK 109 leagues 6 gsets
-python tools/build_world_conmebol.py            # rebuild + wire, 417 lines
+python tools/check_world_conmebol.py            # OK 114 leagues 7 gsets
+python tools/build_world_conmebol.py            # rebuild + wire, 461 lines
 python tools/install_conmebol_test.py           # - pruebas ONLY
 ```
 
 `prepare_conmebol_base.py` copies GigaPack's player and team tables but keeps the shipped
 competition tables and inserts Argentina's cids 218/219/220 as regulations 333/334/335.
-This leaves room for 109 new leagues while the built world still rides on GigaPack's
+This leaves room for 114 new leagues while the built world still rides on GigaPack's
 roster. `install_conmebol_test.py` uses the builder's own `install_modules` and
 `switch_on`, so every replaced file gets a restore point, and it refuses to write to the
 original `D:\SP Football Life 2027`. Destination used: `D:\SP Football Life 2027 - pruebas`.
@@ -196,7 +227,7 @@ After installation, `fl26world.txt` must contain:
 
 ```
 xline fl26_col_pcko 314 27 <27 group regs> 210 230 250 270 290 310 330 <14 days>
-gset ... up=113:15 ... low=<first reg>:255,<other 26>:0,...
+gset ... up=121:15 ... low=<first reg>:255,<other 26>:0,...
 ```
 
 ## 7. Verification
@@ -216,16 +247,17 @@ Pack: 47 modules, 11 DLLs, face-pool md5 `251cb278935327164e4b6ec86e98b0b6`.
 Installed `fl26swiss.dll` md5 `E52D45DC0307ED4EDB311048CD3CAD7F` matches the freshly
 compiled one.
 
-**Runtime smoke test**: the rebuilt 109-league world was installed in `- pruebas` and
-FL27 was launched through `FL 2027 start.exe`. Sider produced 1,564,109 bytes of log with
+**Runtime smoke test**: the rebuilt 114-league world was installed in `- pruebas` and
+FL27 was launched through `FL 2027 start.exe`. Sider produced 1,552,076 bytes of log with
 **zero error/failed/exception/traceback lines**, including
-`fl26swiss: league calendars for 109 leagues of the world file`,
-`league-phase draw -- countries of 109 league slot(s)` and
-`104 league(s) on a real calendar`. The game was then closed.
+`fl26catlist: world file -- 114 leagues, 4 countries of their own`,
+`fl26swiss: league calendars for 114 leagues of the world file`,
+`league-phase draw -- countries of 114 league slot(s)` and
+`111 league(s) on a real calendar`. The game was then closed.
 
 **Verification boundary**: there is no desktop-UI automation in this environment, so a
 full match, season rollover, save/load or championship cycle was not played through.
-Startup is clean for the 109-league build; that is as far as automated verification goes.
+Startup is clean for the 114-league build; that is as far as automated verification goes.
 
 `test_b494_colombia_chain.py` skips the GigaPack beta 3 world because
 `E:/FL/objava_b4/_FL26Megapack-beta3.zip` is not present.
@@ -243,9 +275,11 @@ New: `tools/mkworld_conmebol.py`, `tools/build_world_conmebol.py`,
 `tools/prepare_brazil_expansion.py`, `tools/prepare_conmebol_base.py`,
 `tools/make_south_america_zip.py`,
 `tools/fetch_state_clubs.py`, `tools/fetch_serie_d_2026.py`,
-`tools/fetch_argentina_2026.py`, `tools/data/brazil_state_clubs.json`,
+`tools/fetch_argentina_2026.py`, `tools/fetch_argentina_2027.py`,
+`tools/fetch_bolivia_2026.py`, `tools/data/brazil_state_clubs.json`,
 `tools/data/serie_d_2026.json`, `tools/data/serie_d_raw.json`,
-`tools/data/argentina_2026.json`,
+`tools/data/argentina_2026.json`, `tools/data/argentina_2027.json`,
+`tools/data/bolivia_2026.json`,
 `docs/developers/fork/brasil-serie-c-d.md`,
 `docs/developers/fork/fl27-baseline-2026-11-20.md`.
 
