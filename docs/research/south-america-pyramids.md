@@ -67,6 +67,20 @@ NewLife: la temporada 2026 declara 39 clubes más 9 reservas, pero no hay una
 lista fiable de los 48 participantes y el motor admite 32 clubes por liga, así
 que no se rellena con marcadores.
 
+## Perú — implementada
+
+| Nivel | Sistema 2026 | Implementación |
+| --- | --- | --- |
+| 1 | Liga 1, 18 clubes | `Liga 1 Peru`, 18 clubes reales NewLife + Copa Perú |
+| 2 | Liga 2, 18 clubes | `Liga 2 Peru`, 18 |
+| 3 | Liga 3, 36 clubes | `Liga 3 Peru A/B`, 18 cada una (sibling groups) |
+| 4 | Copa Perú, fase nacional 64 clubes | `Copa Peru A/B`, 32 cada una (sibling groups) |
+| 5-8 | Ligas Departamentales, Provinciales y Distritales | No implementadas: 25 ligas x varias divisiones exceden el límite de 4 niveles sin `fl26rank.lua` |
+
+Los nombres reales de NewLife 1.6b4 (18/15/25/38) se completan con marcadores
+numerados hasta los tamaños publicados. En Select Team: carpeta `Peru` con
+`Liga 1`, `Liga 2`, `Liga 3` (Grupos A/B) y `Copa Perú` (Grupos A/B).
+
 ## Brazil — corregida
 
 Série A y B siguen siendo las del GigaPack (cid 21 y su par), sin duplicar.
@@ -77,6 +91,7 @@ Estaduais` dentro de Select Team.
 
 ## Estado
 
-Bolivia, Chile, Paraguay y Venezuela entran en el mundo fusionado. Queda por
-cotejar en juego el quinto nivel de Chile (Tercera B, requiere `fl26rank.lua`)
-y completar las plantillas 2026 de la B Nacional paraguaya y la FUTVE 3.
+Los 10 países CONMEBOL entran en el mundo fusionado (218 ligas). Cada país
+tiene sus ligas agrupadas en carpetas de Select Team. Queda por cotejar en
+juego el quinto nivel de Chile (requiere `fl26rank.lua`) y los niveles 5-8 de
+Perú (ligas departamentales/provinciales/distritales).

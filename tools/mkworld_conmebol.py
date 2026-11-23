@@ -55,6 +55,7 @@ BOL = os.path.join(DATA, "bolivia_2026.json")
 CHL = os.path.join(DATA, "chile_2026.json")
 PRY = os.path.join(DATA, "paraguay_2026.json")
 VEN = os.path.join(DATA, "venezuela_2026.json")
+PER = os.path.join(DATA, "peru_2026.json")
 WORLD = "_FL27ConmebolTest"
 
 # The 2027 source reuses a few short names for different clubs in different
@@ -719,6 +720,61 @@ def recipe():
             club_names=ven_3,
         )
     )
+
+    # ---- Peru (Liga 1 18, Liga 2 18, Liga 3 36, Copa Perú 64) -----------------------------------
+    # Wikipedia's 2026 pyramid. NewLife 1.6b4 supplies 96 real Peruvian names; the remaining
+    # places use numbered placeholders. Liga 3 and the Copa Perú national stage exceed the
+    # engine's 32-club cap, so each runs as two sibling groups sharing one promotion link.
+    per = load(PER)["leagues"]
+    per_1 = names(per["liga1"])
+    L.append(
+        league(
+            "Liga 1 Peru",
+            "Peru",
+            len(per_1),
+            cup="Copa Peru",
+            club_names=per_1,
+        )
+    )
+    per_2 = names(per["liga2"])
+    per_2 += names(["Liga 2 Peru %02d" % (n + 1) for n in range(18 - len(per_2))])
+    L.append(
+        league(
+            "Liga 2 Peru",
+            "Peru",
+            len(per_2),
+            above="Liga 1 Peru",
+            exchange=2,
+            club_names=per_2,
+        )
+    )
+    per_3 = names(per["liga3"])
+    per_3 += names(["Liga 3 Peru %02d" % (n + 1) for n in range(36 - len(per_3))])
+    for i, chunk in enumerate(chunked(per_3, 18)):
+        L.append(
+            league(
+                "Liga 3 Peru %s" % chr(65 + i),
+                "Peru",
+                len(chunk),
+                above="Liga 2 Peru",
+                exchange=2 if i == 0 else 0,
+                club_names=chunk,
+            )
+        )
+    copa = names(per["copa_peru"])
+    copa += names(["Copa Peru %02d" % (n + 1) for n in range(64 - len(copa))])
+    for i, chunk in enumerate(chunked(copa, 32)):
+        L.append(
+            league(
+                "Copa Peru %s" % chr(65 + i),
+                "Peru",
+                len(chunk),
+                legs=1,
+                above="Liga 3 Peru A",
+                exchange=4 if i == 0 else 0,
+                club_names=chunk,
+            )
+        )
 
     return {"world": WORLD, "leagues": L}
 

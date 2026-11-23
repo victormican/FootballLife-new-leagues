@@ -47,6 +47,14 @@ def annotate(recipe):
             L["group_label"] = "Grupo %s" % name[-1]
             if name[-1] != "A":
                 L["group_of"] = "Copa Simon Bolivar A"
+        elif country == "Peru" and re.fullmatch(r"Liga 3 Peru [A-Z]", name):
+            L["group_label"] = "Grupo %s" % name[-1]
+            if name[-1] != "A":
+                L["group_of"] = "Liga 3 Peru A"
+        elif country == "Peru" and re.fullmatch(r"Copa Peru [A-Z]", name):
+            L["group_label"] = "Grupo %s" % name[-1]
+            if name[-1] != "A":
+                L["group_of"] = "Copa Peru A"
         elif country == "Ecuador" and name.startswith("Segunda Categoria "):
             L["group_of"] = "Serie B"
             L["group_label"] = "Segunda Categoria"
@@ -192,6 +200,20 @@ def _new_folders(pl, first):
     add("Liga FUTVE", ven, (by.get("Liga FUTVE") or {}).get("cid", 0), ["Liga FUTVE"])
     add("FUTVE 2", ven, (by.get("Liga FUTVE 2") or {}).get("cid", 0), ["Liga FUTVE 2"])
     add("FUTVE 3", ven, (by.get("Liga FUTVE 3") or {}).get("cid", 0), ["Liga FUTVE 3"])
+
+    per = add("Peru", 0, 0, [])
+    add("Liga 1", per, (by.get("Liga 1 Peru") or {}).get("cid", 0), ["Liga 1 Peru"])
+    add("Liga 2", per, (by.get("Liga 2 Peru") or {}).get("cid", 0), ["Liga 2 Peru"])
+    liga3 = add("Liga 3", per, 0, [])
+    for letter in "AB":
+        host = "Liga 3 Peru %s" % letter
+        if host in by:
+            add("Grupo %s" % letter, liga3, by[host]["cid"], [host])
+    copa = add("Copa Perú", per, 0, [])
+    for letter in "AB":
+        host = "Copa Peru %s" % letter
+        if host in by:
+            add("Grupo %s" % letter, copa, by[host]["cid"], [host])
     return slots, folds
 
 

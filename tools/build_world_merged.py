@@ -67,6 +67,10 @@ def main():
     with open(os.path.join(GAME, "FL_2027.exe"), "wb") as f:
         f.write(b"MZ")
     B.use_game(GAME)
+    # The installed fl26caps.lua raises FL27 to 8000 clubs / 180017 players; the
+    # stock values read from the base tables are too small for a full CONMEBOL world.
+    B.TEAM_CAP = 8000
+    B.PLAYER_CAP = 180017
     recipe = G.annotate(merged_recipe())
     pl = B.plan(recipe, B.base_dir(BASE))
     said = []
