@@ -39,6 +39,7 @@ of the eight losers. The knockout and the `xline` config are added to the built
 world file separately; this recipe only produces the builder's leagues and cups.
 """
 
+import collections
 import json
 import os
 import re
@@ -56,6 +57,10 @@ CHL = os.path.join(DATA, "chile_2026.json")
 PRY = os.path.join(DATA, "paraguay_2026.json")
 VEN = os.path.join(DATA, "venezuela_2026.json")
 PER = os.path.join(DATA, "peru_2026.json")
+MEX = os.path.join(DATA, "mexico_2026.json")
+USA = os.path.join(DATA, "usa_2026.json")
+EUR = os.path.join(DATA, "europe_2026.json")
+EUR_GAME = os.path.join(DATA, "europe_game_names.json")
 WORLD = "_FL27ConmebolTest"
 
 # The 2027 source reuses a few short names for different clubs in different
@@ -218,6 +223,54 @@ def recipe():
             used.add(k)
             out.append(nm)
         return out
+
+    def na_names(raw, tag):
+        """North American club names; a short tag disambiguates names shared by two leagues."""
+        out = []
+        for value in raw:
+            nm = short(value)
+            if not nm:
+                continue
+            k = key(nm)
+            if k in used:
+                nm = ("%s %s" % (nm[:25], tag))[:30]
+                k = key(nm)
+                if k in used:
+                    continue
+            used.add(k)
+            out.append(nm)
+        return out
+
+    eur = load(EUR)
+    eur_game = load(EUR_GAME)
+
+    def eur_names(cid, source):
+        """NewLife Europe clubs that are neither shipped nor already in this recipe."""
+        out = []
+        owned = set(eur_game.get(str(cid)) or ())
+        for value in eur.get(str(cid), {}).get(source) or ():
+            nm = short(value)
+            k = key(nm)
+            if not nm or k in owned or k in used:
+                continue
+            used.add(k)
+            out.append(nm)
+        return out
+
+    def add_eur(cid, country, source, name, above, **kw):
+        clubs = eur_names(cid, source)
+        if len(clubs) < 4:
+            return
+        L.append(
+            league(
+                name,
+                country,
+                len(clubs),
+                above=above,
+                club_names=clubs,
+                **kw,
+            )
+        )
 
     # ---- Uruguay (Liga AUF 16, Segunda 14, Divisional C 28, Divisional D 12) -------------------
     # Wikipedia 2026: AUF has Apertura/Clausura + Intermedio and 3 descents by averages; Segunda
@@ -775,6 +828,425 @@ def recipe():
                 club_names=chunk,
             )
         )
+
+    # ---- Mexico (Liga MX, Expansion, Premier A/B) ------------------------------------------------
+    # The game ships no Mexican division (its top-division table has no country 124), so the whole
+    # pyramid is new. Liga MX keeps the Apertura/Clausura format with an eight-team Liguilla; the
+    # other links are simulated promotions because the real Expansion -> Liga MX promotion is
+    # suspended. Liga TDP's 247 clubs would exceed the club and player caps, so the fourth level
+    # stops at the 48 real clubs of Liga Premier's Serie A and Serie B.
+    mex = load(MEX)["leagues"]
+    mx1 = na_names(mex["liga_mx"], "MX1")
+    L.append(
+        league(
+            "Liga MX",
+            "Mexico",
+            len(mx1),
+            apertura={"playoff": 8},
+            club_names=mx1,
+        )
+    )
+    mx2 = na_names(mex["expansion"], "MX2")
+    L.append(
+        league(
+            "Liga de Expansion MX",
+            "Mexico",
+            len(mx2),
+            above="Liga MX",
+            exchange=2,
+            club_names=mx2,
+        )
+    )
+    for label, source in (("Serie A", "premier_a"), ("Serie B", "premier_b")):
+        clubs = na_names(mex[source], "PMX")
+        L.append(
+            league(
+                "Liga Premier %s" % label,
+                "Mexico",
+                len(clubs),
+                above="Liga de Expansion MX"
+                if label == "Serie A"
+                else "Liga Premier Serie A",
+                exchange=2,
+                club_names=clubs,
+            )
+        )
+
+    # ---- USA (MLS already shipped: USL Championship below it, then four more levels) ------------
+    # MLS is competition 166/167 in the base game: it is referenced as `above`, never recreated.
+    # The 2026 USL Championship, MLS Next Pro and USL League One fields come from Wikipedia; the
+    # lower amateur tiers come from NewLife's USA clubs. NewLife lists only one or two clubs in a
+    # few NPSL/USSL divisions, so those are padded with numbered places to keep every league
+    # playable (the builder's minimum is four clubs outside a regional pyramid).
+    usa = load(USA)["leagues"]
+    usl = na_names(usa["usl_championship"], "USLC")
+    L.append(
+        league(
+            "USL Championship",
+            "Usa",
+            len(usl),
+            above=166,
+            exchange=2,
+            club_names=usl,
+        )
+    )
+    mnp = na_names(usa["mls_next_pro"], "MNP")
+    L.append(
+        league(
+            "MLS Next Pro",
+            "Usa",
+            len(mnp),
+            legs=1,
+            above="USL Championship",
+            exchange=2,
+            club_names=mnp,
+        )
+    )
+    usl1 = na_names(usa["usl_league_one"], "USL1")
+    L.append(
+        league(
+            "USL League One",
+            "Usa",
+            len(usl1),
+            above="MLS Next Pro",
+            exchange=2,
+            club_names=usl1,
+        )
+    )
+    upsl_a = na_names(usa["upsl_a"], "UPSA")
+    L.append(
+        league(
+            "United Premier Soccer League A",
+            "Usa",
+            len(upsl_a),
+            above="USL League One",
+            exchange=2,
+            club_names=upsl_a,
+        )
+    )
+    upsl_b = na_names(usa["upsl_b"], "UPSB")
+    L.append(
+        league(
+            "United Premier Soccer League B",
+            "Usa",
+            len(upsl_b),
+            above="USL League One",
+            exchange=2,
+            club_names=upsl_b,
+        )
+    )
+    for region in ("East", "South", "West"):
+        clubs = na_names(usa["npsl"][region], "NPSL")
+        L.append(
+            league(
+                "NPSL %s" % region,
+                "Usa",
+                len(clubs),
+                above="United Premier Soccer League B",
+                exchange=1 if region == "East" else 0,
+                club_names=clubs,
+            )
+        )
+    usslc = na_names(usa["ussl_championship"], "USSL")
+    L.append(
+        league(
+            "USSL Championship",
+            "Usa",
+            len(usslc),
+            above="United Premier Soccer League B",
+            exchange=1,
+            club_names=usslc,
+        )
+    )
+    for i, (division, source) in enumerate(sorted(usa["ussl_d2"].items())):
+        clubs = na_names(source, "UD2")
+        L.append(
+            league(
+                "USSL D2 %s Division" % division,
+                "Usa",
+                len(clubs),
+                above="USSL Championship",
+                exchange=1 if i == 0 else 0,
+                club_names=clubs,
+            )
+        )
+
+    # ---- Europe: complete the pyramids below the divisions the game already ships ------------
+    # Only NewLife clubs absent from Team.bin are used, so no shipped club is duplicated. Every
+    # group with fewer than four available clubs is skipped (the builder's minimum outside a
+    # regional chain). The shipped top divisions are referenced by competition id, never remade.
+    seen_eur = set()
+
+    def add_eu(cid, country, source, name, above, **kw):
+        if name in seen_eur:
+            return
+        before = len(L)
+        add_eur(cid, country, source, name, above, **kw)
+        if len(L) > before:
+            seen_eur.add(name)
+
+    # England: Premier League (cid 9) and Championship (rid 79) are shipped.
+    for src, nm, above in (
+        ("Sky Bet League One", "EFL League One", 79),
+        ("Sky Bet League Two", "EFL League Two", "EFL League One"),
+        ("Enterprise National League", "National League", "EFL League Two"),
+        (
+            "Enterprise National League North",
+            "National League North",
+            "National League",
+        ),
+        (
+            "Enterprise National League South",
+            "National League South",
+            "National League",
+        ),
+        (
+            "English Isthmian League Premier Division",
+            "Isthmian League Premier",
+            "National League South",
+        ),
+        (
+            "English Southern League Premier Central",
+            "Southern League Premier Central",
+            "National League North",
+        ),
+        (
+            "English Southern League Premier South",
+            "Southern League Premier South",
+            "National League South",
+        ),
+        (
+            "English Northern Premier League Premier Division",
+            "Northern Premier League Premier",
+            "National League North",
+        ),
+    ):
+        add_eu(204, "England", src, nm, above)
+
+    # France: Ligue 1 (cid 12) and Ligue 2 (rid 81) are shipped.
+    add_eu(208, "France", "French National", "Championnat National", 81)
+    for letter in "ABC":
+        add_eu(
+            208,
+            "France",
+            "French National 2 - %s" % letter,
+            "National 2 %s" % letter,
+            "Championnat National",
+        )
+    n2 = [x for x in "ABC" if "National 2 %s" % x in seen_eur]
+    n3 = []
+    for letter in "ABCDEFGH":
+        name = "National 3 %s" % letter
+        add_eu(
+            208,
+            "France",
+            "French National 3 - Group %s" % letter,
+            name,
+            "National 2 %s" % n2[len(n3) % len(n2)] if n2 else "Championnat National",
+            exchange=1,
+        )
+        if name in seen_eur:
+            n3.append(letter)
+    for i, src in enumerate(sorted(eur["208"])):
+        if not src.startswith("French Regional 1 - "):
+            continue
+        label = src.replace("French Regional 1 - ", "")
+        label = re.sub(r"\s*-?\s*Group\s*([A-Z])$", r" \1", label, flags=re.I)
+        add_eu(
+            208,
+            "France",
+            src,
+            "Regional 1 %s" % label,
+            "National 3 %s" % n3[i % len(n3)] if n3 else "Championnat National",
+            exchange=1,
+        )
+
+    # Germany: only the Bundesliga (rid 50) is shipped.
+    add_eu(210, "Germany", "Bundesliga 2", "2. Bundesliga", 50)
+    add_eu(210, "Germany", "3. Liga", "3. Liga", "2. Bundesliga")
+    for src in sorted(eur["210"]):
+        if src.startswith("German Regional Division "):
+            region = src[len("German Regional Division ") :]
+            add_eu(210, "Germany", src, "Regionalliga %s" % region, "3. Liga")
+    de_above = {
+        "Baden-Württemberg": "Regionalliga Southwest",
+        "Bavaria North": "Regionalliga Bavaria",
+        "Bavaria South": "Regionalliga Bavaria",
+        "Hamburg": "Regionalliga North",
+        "Hessia": "Regionalliga West",
+        "Lower Rhine": "Regionalliga West",
+        "Lower Saxony": "Regionalliga North",
+        "Middle Rhine": "Regionalliga West",
+        "North East - North": "Regionalliga Northeast",
+        "North East - South": "Regionalliga Northeast",
+        "Rhineland-Palatinate/Saar": "Regionalliga Southwest",
+        "Schleswig-Holstein": "Regionalliga North",
+        "Westphalia": "Regionalliga West",
+    }
+    de_counts = collections.Counter()
+    for src in sorted(eur["210"]):
+        if not src.startswith("German Div. "):
+            continue
+        region = src[len("German Div. ") :]
+        name = "Oberliga %s" % region
+        add_eu(210, "Germany", src, name, de_above.get(region, "3. Liga"), exchange=1)
+        if name in seen_eur:
+            de_counts[de_above.get(region, "3. Liga")] += 1
+    for x in L:
+        if x["name"] in de_counts:
+            x["relegate"] = de_counts[x["name"]]
+
+    # Italy: Serie A (10) and Serie B (69) are shipped.
+    it_above = {
+        "A": "A",
+        "B": "B",
+        "C": "B",
+        "D": "C",
+        "E": "C",
+        "F": "C",
+        "G": "C",
+        "H": "C",
+        "I": "C",
+    }
+    for letter in "ABC":
+        add_eu(
+            215,
+            "Italy",
+            "Italian Serie C/%s" % letter,
+            "Serie C %s" % letter,
+            82,
+        )
+    for letter in "ABCDEFGHI":
+        add_eu(
+            215,
+            "Italy",
+            "Italian Serie D Grp. %s" % letter,
+            "Serie D %s" % letter,
+            "Serie C %s" % it_above[letter],
+        )
+    it_prima = {
+        "Campania": "Serie D H",
+        "Molise": "Serie D B",
+        "Sicilia": "Serie D I",
+    }
+    for src in sorted(eur["215"]):
+        if not src.startswith("Italian Prima Categoria "):
+            continue
+        label = src[len("Italian Prima Categoria ") :]
+        label = re.sub(r"\s*Grp\.\s*", " ", label, flags=re.I)
+        region = label.split()[0]
+        add_eu(
+            215,
+            "Italy",
+            src,
+            "Prima Categoria %s" % label,
+            it_prima.get(region, "Serie D A"),
+            exchange=1,
+        )
+
+    # Portugal: only the Primeira Liga (rid 22) is shipped.
+    add_eu(228, "Portugal", "Portuguese Second League", "Liga Portugal 2", 22)
+    for letter in "ABCD":
+        add_eu(
+            228,
+            "Portugal",
+            "Portugal Championship - Group %s" % letter,
+            "Campeonato de Portugal %s" % letter,
+            "Liga Portugal 2",
+        )
+    for region in ("North", "South"):
+        add_eu(
+            228,
+            "Portugal",
+            "Portuguese Third Division - %s" % region,
+            "Liga 3 %s" % region,
+            "Campeonato de Portugal A",
+        )
+
+    # Spain: LaLiga (cid 11) and LaLiga 2 (rid 80) are shipped.
+    for letter in "AB":
+        add_eu(
+            236,
+            "Spain",
+            "Spanish Federation First Division %s" % letter,
+            "Primera Federacion %s" % letter,
+            80,
+        )
+    for n in range(1, 6):
+        add_eu(
+            236,
+            "Spain",
+            "Spanish Federation Second Group %d" % n,
+            "Segunda Federacion %d" % n,
+            "Primera Federacion A",
+        )
+    es_counts = collections.Counter()
+    for n in range(1, 19):
+        name = "Tercera Federacion %d" % n
+        parent = "Segunda Federacion %d" % min(5, (n - 1) // 4 + 1)
+        add_eu(
+            236,
+            "Spain",
+            "Spanish Federation Third Group %d" % n,
+            name,
+            parent,
+            exchange=1,
+        )
+        if name in seen_eur:
+            es_counts[parent] += 1
+    for x in L:
+        if x["name"] in es_counts:
+            x["relegate"] = es_counts[x["name"]]
+    tercera = [n for n in range(1, 19) if "Tercera Federacion %d" % n in seen_eur]
+    for i, src in enumerate(sorted(eur["236"])):
+        if not src.startswith("Spanish ") or len(eur["236"][src]) < 8:
+            continue
+        if any(
+            x in src
+            for x in (
+                "Federation",
+                "Regional Division",
+                "U19",
+                "First Division",
+                "Second Division",
+            )
+        ):
+            continue
+        label = src[len("Spanish ") :]
+        label = re.sub(r"\s*Gr\.\s*", " ", label, flags=re.I)
+        parent = (
+            "Tercera Federacion %d" % tercera[i % len(tercera)]
+            if tercera
+            else "Segunda Federacion 1"
+        )
+        add_eu(
+            236,
+            "Spain",
+            src,
+            "Preferente %s" % label,
+            parent,
+            exchange=1,
+        )
+
+    # A set of groups sends up the sum of its `exchange`; when the groups share out between
+    # several leagues above them the builder needs to know how many each of those sends down.
+    def balance(prefix):
+        counts = collections.Counter(
+            x["above"] for x in L if x["name"].startswith(prefix)
+        )
+        for x in L:
+            if x["name"] in counts:
+                x["relegate"] = counts[x["name"]]
+
+    for p in (
+        "National 3 ",
+        "Regional 1 ",
+        "Oberliga ",
+        "Prima Categoria ",
+        "Tercera Federacion ",
+        "Preferente ",
+    ):
+        balance(p)
 
     return {"world": WORLD, "leagues": L}
 

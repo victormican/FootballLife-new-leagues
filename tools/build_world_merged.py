@@ -1,7 +1,8 @@
-"""Build the merged South America world: the author's Argentina (PR #171) plus our five countries."""
+"""Build the merged world: the author's Argentina (PR #171) plus CONMEBOL, Mexico and USA."""
 
 import json
 import os
+import shutil
 import sys
 
 os.environ["FL26_CIDWIDE"] = "1"
@@ -17,6 +18,7 @@ BASE = os.environ.get("FL26_PESDB") or os.path.join(
     os.path.dirname(ROOT), "pesdb", "_base"
 )
 GAME = os.path.join(ROOT, "out", "world-south-america-arg")
+CAPS_GAME = os.environ.get("FL26_CAPS_GAME") or r"D:\SP Football Life 2027 - pruebas"
 WORLD = "_FL26SouthAmerica"
 AUTHOR_PLAN = os.path.join(
     ROOT,
@@ -66,21 +68,40 @@ def main():
     os.makedirs(os.path.join(GAME, "SiderAddons", "livecpk"), exist_ok=True)
     modules = os.path.join(GAME, "SiderAddons", "modules")
     os.makedirs(modules, exist_ok=True)
-    with open(os.path.join(modules, "fl26caps.lua"), "w", encoding="utf-8") as f:
-        f.write(
-            "-- build-only caps stub: 8000 clubs (as in the test game), playable\n"
-            "-- player table still 65533 (Sider's stock CTABLE_PLAYER)\n"
-            "Caps: teams=8000 coaches=10000 regulations=2000 players=65533 pk32=0\n"
-        )
+    srcmods = os.path.join(B.siderdir.find(CAPS_GAME), "modules")
+    for name in ("fl26caps.lua", "fl26match.lua", "fl26slots250.lua"):
+        src = os.path.join(srcmods, name)
+        if not os.path.exists(src):
+            raise SystemExit("missing installed module: " + src)
+        shutil.copy2(src, os.path.join(modules, name))
     with open(os.path.join(GAME, "FL_2027.exe"), "wb") as f:
         f.write(b"MZ")
     B.use_game(GAME)
-    # The fl26caps.lua stub in this output folder raises FL27 to 8000 clubs;
-    # Sider's CTABLE_PLAYER is still stock, so the playable cap stays 65533.
-    # 18 players per new club fit the full CONMEBOL world in that table.
-    B.SQUAD_FIT = 18
+    # The build folder copies the installed caps set (8000 clubs, 180017 players
+    # with pk32), so the European pyramids fit without shrinking every squad.
+    B.SQUAD_FIT = 17
     recipe = G.annotate(merged_recipe())
     pl = B.plan(recipe, B.base_dir(BASE))
+    regional = [
+        L
+        for L in pl["leagues"]
+        if L["country"] == 144 and L["name"].startswith("Regional ")
+    ]
+    assert len(regional) == 70, "Argentina must keep the author's 70 regional zones"
+    assert not any("Major League Soccer" in L["name"] for L in pl["leagues"]), (
+        "MLS is shipped; do not create a second one"
+    )
+    europe = {204, 208, 210, 215, 228, 236}
+    eu_leagues = [L for L in pl["leagues"] if L.get("country") in europe]
+    assert len(eu_leagues) >= 120, "six European pyramids are missing leagues"
+    print(
+        "CHECK Argentina regional zones=%d, MLS duplicated=%s, Europe leagues=%d"
+        % (
+            len(regional),
+            any("Major League Soccer" in L["name"] for L in pl["leagues"]),
+            len(eu_leagues),
+        )
+    )
     said = []
     B.build(pl, B.base_dir(BASE), GAME, True, log=said.append)
     world = os.path.join(GAME, "SiderAddons", "livecpk", WORLD)

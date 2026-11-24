@@ -1,6 +1,7 @@
-"""Install the merged South America world (Argentina PR #171 + five countries) into the FL27 test copy."""
+"""Install the merged world (CONMEBOL + Mexico + USA) into the FL27 test copy."""
 
 import os
+import re
 import shutil
 import sys
 
@@ -15,6 +16,31 @@ WORLD = "_FL26SouthAmerica"
 SRC = os.path.join(
     ROOT, "out", "world-south-america-arg", "SiderAddons", "livecpk", WORLD
 )
+
+
+def normalize_roots():
+    """Keep exactly one league-builder world active in Sider's cpk.root list."""
+    ini = os.path.join(B.siderdir.find(GAME), "sider.ini")
+    with open(ini, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+    keep = 'cpk.root = ".\\livecpk\\%s"' % WORLD
+    kept = []
+    quoted = re.compile(r'"([^"]+)"')
+    for line in lines:
+        stripped = line.strip()
+        if stripped.lower().startswith("cpk.root"):
+            m = quoted.search(stripped)
+            target = os.path.basename(m.group(1).replace("/", "\\")) if m else ""
+            if target.lower() == WORLD.lower():
+                if keep not in kept:
+                    kept.append(keep)
+                continue
+            if target.lower().startswith(("_fl26", "_fl27")):
+                continue
+        kept.append(line)
+    with open(ini, "w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(kept) + "\n")
+    print("sider.ini: one active world:", WORLD)
 
 
 def main():
@@ -68,6 +94,7 @@ def main():
             shutil.copy2(srcp, os.path.join(moddir, name))
             print("copied", lua_map and name)
     B.switch_on(WORLD, GAME, log=print)
+    normalize_roots()
     live = B.live_world(GAME)
     print("live world:", live)
     if live != WORLD:

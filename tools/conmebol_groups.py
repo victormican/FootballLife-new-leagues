@@ -58,6 +58,26 @@ def annotate(recipe):
         elif country == "Ecuador" and name.startswith("Segunda Categoria "):
             L["group_of"] = "Serie B"
             L["group_label"] = "Segunda Categoria"
+        elif country == "Mexico" and name.startswith("Liga Premier "):
+            series = name.rsplit(" ", 1)[-1]
+            L["group_label"] = "Serie %s" % series[-1]
+            if series == "B":
+                L["group_of"] = "Liga Premier Serie A"
+        elif country == "Usa" and name.startswith("United Premier Soccer League "):
+            letter = name.rsplit(" ", 1)[-1]
+            L["group_label"] = "Group %s" % letter
+            if letter == "B":
+                L["group_of"] = "United Premier Soccer League A"
+        elif country == "Usa" and name.startswith("NPSL "):
+            region = name[5:]
+            L["group_label"] = region
+            if region != "East":
+                L["group_of"] = "NPSL East"
+        elif country == "Usa" and name.startswith("USSL D2 "):
+            division = name[8:-9]
+            L["group_label"] = division
+            if division != "Great Plains":
+                L["group_of"] = "USSL D2 Great Plains Division"
     return recipe
 
 
@@ -214,6 +234,106 @@ def _new_folders(pl, first):
         host = "Copa Peru %s" % letter
         if host in by:
             add("Grupo %s" % letter, copa, by[host]["cid"], [host])
+
+    mex = add("Mexico", 0, 0, [])
+    add("Liga MX", mex, (by.get("Liga MX") or {}).get("cid", 0), ["Liga MX"])
+    add(
+        "Liga de Expansion MX",
+        mex,
+        (by.get("Liga de Expansion MX") or {}).get("cid", 0),
+        ["Liga de Expansion MX"],
+    )
+    premier = add("Liga Premier", mex, 0, [])
+    for series in "AB":
+        host = "Liga Premier Serie %s" % series
+        if host in by:
+            add("Serie %s" % series, premier, by[host]["cid"], [host])
+
+    us = add("USA", 0, 0, [])
+    for name in (
+        "USL Championship",
+        "MLS Next Pro",
+        "USL League One",
+    ):
+        add(name, us, (by.get(name) or {}).get("cid", 0), [name])
+    upsl = add("United Premier Soccer League", us, 0, [])
+    for letter in "AB":
+        host = "United Premier Soccer League %s" % letter
+        if host in by:
+            add("Group %s" % letter, upsl, by[host]["cid"], [host])
+    npsl = add("NPSL", us, 0, [])
+    for region in ("East", "South", "West"):
+        host = "NPSL %s" % region
+        if host in by:
+            add(region, npsl, by[host]["cid"], [host])
+    add(
+        "USSL Championship",
+        us,
+        (by.get("USSL Championship") or {}).get("cid", 0),
+        ["USSL Championship"],
+    )
+    ussl = add("USSL D2", us, 0, [])
+    for name in by:
+        if name.startswith("USSL D2 "):
+            add(name[8:-9], ussl, by[name]["cid"], [name])
+
+    def europe_family(name):
+        for prefix in (
+            "EFL League One",
+            "EFL League Two",
+            "National League North",
+            "National League South",
+            "National League",
+            "Championnat National",
+            "2. Bundesliga",
+            "3. Liga",
+            "Liga Portugal 2",
+        ):
+            if name == prefix:
+                return prefix
+        rules = (
+            ("Southern League Premier ", "Non-League Premier"),
+            ("Northern Premier League Premier ", "Non-League Premier"),
+            ("Isthmian League Premier", "Non-League Premier"),
+            ("National 2 ", "National 2"),
+            ("National 3 ", "National 3"),
+            ("Regional 1 ", "Regional 1"),
+            ("Regionalliga ", "Regionalliga"),
+            ("Oberliga ", "Oberliga"),
+            ("Serie C ", "Serie C"),
+            ("Serie D ", "Serie D"),
+            ("Prima Categoria ", "Prima Categoria"),
+            ("Campeonato de Portugal ", "Campeonato de Portugal"),
+            ("Liga 3 ", "Liga 3"),
+            ("Primera Federacion ", "Primera Federacion"),
+            ("Segunda Federacion ", "Segunda Federacion"),
+            ("Tercera Federacion ", "Tercera Federacion"),
+            ("Preferente ", "Regional Preferente"),
+        )
+        for prefix, folder in rules:
+            if name.startswith(prefix):
+                return folder
+        return "Non-League Premier" if name.endswith(" Premier") else None
+
+    for cid, country in (
+        (204, "England"),
+        (208, "France"),
+        (210, "Germany"),
+        (215, "Italy"),
+        (228, "Portugal"),
+        (236, "Spain"),
+    ):
+        root = add(country, 0, 0, [])
+        families = {}
+        for name in by:
+            L = by[name]
+            if L.get("country") != cid:
+                continue
+            folder = europe_family(name)
+            if folder:
+                families.setdefault(folder, []).append(name)
+        for folder, names in sorted(families.items()):
+            add(folder, root, by[names[0]].get("cid", 0), sorted(names))
     return slots, folds
 
 
