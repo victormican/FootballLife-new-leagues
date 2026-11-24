@@ -469,6 +469,7 @@ def use_game(game):
     # and the competition ids: past 255 only when the caps set in the game has the cidwide step
     W.set_cid_wide(bool(game) and cid_wide(game))
     use_top_band(game)
+    use_wide_band(game)
     fl26world.set_slot_count(slot_count(game) if game else fl26world.SLOT_BASE)
     use_regions(game)
     use_calendar(game)  # B335: FL27 plays Argentina February-December
@@ -524,12 +525,24 @@ def cid_wide(game):
 # puts there from the pack -- since a league on an id the stub leaves out gets no fixture dates
 # and is never scheduled. FL26_TOPBAND=1 says yes without looking (research builds and tests).
 TOP_BAND = os.environ.get("FL26_TOPBAND") == "1"
+WIDE_BAND = os.environ.get("FL26_WIDE_BAND") == "1"
 DATE_STUB = re.compile(r'\{va=0x163000000, old="0*", new="([0-9a-f]+)"')
 
 
-def dates_top_band(path):
-    """the fl26caps lua at `path` has the wide date stub (datecave.py) with a league calendar for
-    every id of fl26world.TOP_BAND; False when the file is missing, has no stub or a narrow one"""
+def date_table(stub):
+    """the stub's calendar table: its length is the imm32 of the `cmp eax, imm32` at +4"""
+    import datecave
+
+    if len(stub) < 0x68:
+        return b""
+    size = int.from_bytes(stub[4:8], "little")
+    if size not in (datecave.SMALL_TABLE, datecave.TABLE_SIZE, datecave.WIDE_TABLE_SIZE):
+        return b""
+    return stub[len(stub) - size :] if len(stub) >= size else b""
+
+
+def dates_ids(path, ids):
+    """the fl26caps lua at `path` dates every regulation id in `ids` with a league calendar"""
     import datecave
 
     try:
@@ -539,16 +552,38 @@ def dates_top_band(path):
         return False
     if not m:
         return False
-    stub = bytes.fromhex(m.group(1))
-    table = (
-        stub[len(stub) - datecave.TABLE_SIZE :]
-        if len(stub) > datecave.TABLE_SIZE
-        else b""
-    )
+    table = date_table(bytes.fromhex(m.group(1)))
     return bool(table) and all(
-        table[r] != datecave.NO_CALENDAR and not table[r] & datecave.CUP_BIT
-        for r in fl26world.TOP_BAND
+        r < len(table) and table[r] != datecave.NO_CALENDAR and not table[r] & datecave.CUP_BIT
+        for r in ids
     )
+
+
+def dates_top_band(path):
+    """the fl26caps lua at `path` dates every id of fl26world.TOP_BAND"""
+    return dates_ids(path, fl26world.TOP_BAND)
+
+
+def dates_wide_band(path):
+    """the fl26caps lua at `path` dates every id of the optional 1024+ band"""
+    return dates_ids(path, fl26world.WIDE_IDS)
+
+
+def wide_band(game):
+    """the game's caps set dates the optional 1024+ band, and so does the copy Install would put
+    there from the pack. FL26_WIDE_BAND=1 says yes without looking (prototype builds and tests)"""
+    if os.environ.get("FL26_WIDE_BAND") == "1":
+        return True
+    try:
+        mods = os.path.join(siderdir.find(game), "modules")
+    except Exception:
+        return False
+    paths = [os.path.join(mods, "fl26caps.lua")]
+    try:
+        paths.append(shipped_source(os.path.join(pack_dir(), "modules"), "fl26caps.lua", game))
+    except (BuildError, OSError):
+        pass
+    return all(dates_wide_band(p) for p in paths)
 
 
 def top_band(game):
@@ -611,6 +646,13 @@ def use_top_band(game):
     global TOP_BAND
     TOP_BAND = bool(game) and top_band(game)
     return TOP_BAND
+
+
+def use_wide_band(game):
+    """WIDE_BAND for this process: on when the caps set dates the optional 1024+ band"""
+    global WIDE_BAND
+    WIDE_BAND = bool(game) and wide_band(game)
+    return WIDE_BAND
 
 
 def use_regions(game, caps=None):
@@ -4669,6 +4711,18 @@ def plan(recipe, base, prev=None):
                 "date -- Install the modules of this Mod Studio, then Build again"
                 % (", ".join(top), "is" if len(top) == 1 else "are")
             )
+    if not WIDE_BAND:
+        wide = sorted(
+            nm
+            for nm in names
+            if (pins.get(nm.lower()) or {}).get("rid") in fl26world.WIDE_IDS
+        )
+        if wide:
+            raise BuildError(
+                "%s %s on regulation ids 1024+, which this game's caps set does not "
+                "date -- Install the modules of this Mod Studio, then Build again"
+                % (", ".join(wide), "is" if len(wide) == 1 else "are")
+            )
     # mkworld's order (the free list, 145 moved to 190), keeping only ids with a slot
     # nor one of the top band a cup of the last Build holds (a cup took 500..1023 before band-wide)
     cup_top = cup_regs((prev or {}).get("cup_ids")) & set(fl26world.TOP_BAND)
@@ -4684,10 +4738,15 @@ def plan(recipe, base, prev=None):
         ):  # slotted since slots-wide, still only with the band on
             continue
         if (
+            r in fl26world.WIDE_IDS and not WIDE_BAND
+        ):  # the optional band needs its own caps set and slots
+            continue
+        if (
             r in fl26world.DEFAULT_SLOT
             or r in fl26world.NO_SLOT_IDS
             or r in fl26world.SHARED_IDS
             or (TOP_BAND and r in fl26world.TOP_BAND)
+            or (WIDE_BAND and r in fl26world.WIDE_IDS)
         ) and r not in regrow:
             free.append(r)
     free.sort(

@@ -1069,7 +1069,11 @@ typedef void (*push16_fn)(void* vec, const uint16_t* v);
 typedef char (*start_fn)(uint64_t id);
 unsigned char* g_tramp_prog = 0;
 static uint32_t g_uecl_list[48]; static unsigned g_uecl_n = 0;   /* from the loader */
+#ifdef FL26_WIDE
+static unsigned char g_prog_seen[2048];
+#else
 static unsigned char g_prog_seen[1024];
+#endif
 
 static char start_stage(void* started, uint16_t id)
 {
@@ -1918,7 +1922,11 @@ static const access_t ACCESS[] = {
 #define NACCESS (sizeof ACCESS / sizeof ACCESS[0])
 /* the list in use: the compiled one above, or the one the loader passes (fl26_swiss_access) --
    a world with other regulation ids carries its own list in fl26swiss.lua */
-#define ACCESS_MAX 1024     /* 256 until the limits branch: 209 lines with 80 leagues, ~600 at 250 */
+#ifdef FL26_WIDE
+#define ACCESS_MAX 2048
+#else
+#define ACCESS_MAX 1024
+#endif     /* 256 until the limits branch: 209 lines with 80 leagues, ~600 at 250 */
 static access_t g_access_buf[ACCESS_MAX];
 static const access_t* g_access = ACCESS;
 static size_t g_naccess = NACCESS;
@@ -1927,7 +1935,11 @@ static int g_access_cfg = 0;
 typedef struct { uint16_t reg; uint16_t n; int day; uint32_t club[FINAL_MAX]; } final_t;
 /* 64 until B160: a world of 86 leagues filled it by day 176, and the leagues kept after that
    (Vietnam, Jordan, Kuwait, Bahrain, Oman) sent their clubs by the live table */
-#define FINAL_N 1024        /* 256 until the limits branch: ~190 at 250 leagues */
+#ifdef FL26_WIDE
+#define FINAL_N 2048
+#else
+#define FINAL_N 1024
+#endif        /* 256 until the limits branch: ~190 at 250 leagues */
 static final_t g_final[FINAL_N]; static int g_nfinal = 0;
 static final_t* final_new(uint16_t reg)
 {
@@ -7063,7 +7075,11 @@ __declspec(dllexport) int fl26_swiss_kept_table(uint16_t reg, int max_age, uint3
  * filled and started this way with no match record at all, and none was ever played (mp30,
  * 08.11.2026: 0 records on 10 and 25 June). The same went for the cups filled at the end of a
  * split phase (733-747). */
-static int g_lg_over[1024];                /* 1 + the season a league's progression was asked in */
+#ifdef FL26_WIDE
+static int g_lg_over[2048];
+#else
+static int g_lg_over[1024];
+#endif                /* 1 + the season a league's progression was asked in */
 static void ccup_fill_leagues_over(uint16_t r, void* started)
 {
   int d = today();
@@ -10670,6 +10686,9 @@ static int q_rolling(uint16_t r)
 static int native_group_stage(uint16_t r)
 {
   if (r >= 1024) return 0;
+  /* a wide-band league sits 1024 above one of our own base ids; that record is a league, not a
+     group phase of a game competition (the false positive would change progression and awards) */
+  if (ours(r)) return 0;
   for (int ci = 0; ci < 3; ci++)
     if (r == CUPS[ci].league || r == CUPS[ci].row || r == CUPS[ci].po || r == CUPS[ci].ko) return 0;
   for (int k = 0; k < g_nccup; k++)
@@ -11760,7 +11779,11 @@ void plist_handler(void* self, void* out, uint16_t** regs)
 #define RANK_ROWS 40
 #define RANK_ACC 640
 typedef unsigned char* (*rank_fn)(uint64_t reg, uint64_t key, uint64_t assists);
+#ifdef FL26_WIDE
+static unsigned char g_rank_buf[0x800];
+#else
 static unsigned char g_rank_buf[0x400];
+#endif
 typedef struct { uint32_t player; unsigned key; unsigned char row[0x14]; } rank_acc_t;
 static rank_acc_t g_rank_acc[RANK_ACC];
 static unsigned rank_key(const unsigned char* r) { return *(const uint32_t*)(r + 0x10); }
@@ -12361,7 +12384,11 @@ static const uint32_t KO_DAYS[3][7] = {
  * rounds, which runs into June).
  * Twenty clubs twice is 38 and is left exactly as it was. */
 /* The built-in list: the ids the world builder hands out; a world file replaces it (fl26_swiss_leagues). */
+#ifdef FL26_WIDE
+#define MAX_OUR_LEAGUES 1024   /* 256 until the league band (fl26world 320..499): ~250 leagues */
+#else
 #define MAX_OUR_LEAGUES 512   /* 256 until the league band (fl26world 320..499): ~250 leagues */
+#endif
 static uint16_t OUR_LEAGUES[MAX_OUR_LEAGUES] = {
   11, 49, 60, 61, 62, 74, 76, 93, 94, 96, 98, 100, 109, 110, 111, 112, 113, 114, 121, 138, 139,
   140, 143, 144, 145, 146, 170, 171, 173, 174, 176, 178, 179, 180, 181, 182, 183, 184, 185, 190 };
@@ -12587,7 +12614,11 @@ static int natcup_fix(uint16_t id, void* vec)
  * the days its cups play on (`cupdays <reg> <day> ...`, leaguebuilder.cupdays_lines: the game's
  * cups by the dates the exe ships, a new country's by the cup each is dated like), and a round
  * keeps a day clear of each of them at every level but the last (rest_dates' level 3). */
-#define CUPD_MAX 1024       /* 256 until the limits branch: a line per league with a country cup */
+#ifdef FL26_WIDE
+#define CUPD_MAX 2048
+#else
+#define CUPD_MAX 1024
+#endif       /* 256 until the limits branch: a line per league with a country cup */
 #define CUPD_DAYS 48
 typedef struct { uint16_t reg, n, d[CUPD_DAYS]; } cupd_t;
 static cupd_t g_cupd[CUPD_MAX]; static int g_ncupd = 0;
@@ -12928,7 +12959,11 @@ enum {
   BZ_NTQ       /* a day of their qualifiers' international windows, every year (B254) */
 };
 typedef struct { uint16_t day; uint8_t kind; } busy_t;
+#ifdef FL26_WIDE
+#define BUSY_MAX 2048
+#else
 #define BUSY_MAX 1024
+#endif
 static int busy_set(uint16_t id, busy_t* out);
 /* the days of a calendar-year league's cup, dated like the national cups (`dates <cup> like=23`,
    with or without explicit days): see cal_cup_days below the date lines */
@@ -13088,7 +13123,11 @@ static int respace(date_t* r, uint32_t n, const uint8_t* bad, int gap, int jit)
  * (sider.log of players: "reg 22 -- starts in July: first round day 219, was 233"), so a league
  * whose country's super cup the game plays before its first round starts no earlier than a week
  * after that cup (B36). */
+#ifdef FL26_WIDE
+#define MAX_JULY 1024
+#else
 #define MAX_JULY 512
+#endif
 static uint16_t g_july[MAX_JULY][2]; static int g_njuly = 0;
 __declspec(dllexport) int fl26_swiss_july(const uint16_t* v, int n)
 {
@@ -13196,7 +13235,11 @@ static void rest_dates(uint16_t id, date_t* r, uint32_t n)
  * first weekend after it in the first season (RCAL_SEASON1), the real one from the July rollover
  * on. Weekdays are the season's own (wday: 2025/26 from the game date's year), and so are the
  * fixed European days, moved within their week (eday). */
+#ifdef FL26_WIDE
+#define MAX_RCAL 1024
+#else
 #define MAX_RCAL 512
+#endif
 #define RCAL_SEASON1 219          /* Saturday 8 August, the first weekend of a new career */
 typedef struct { uint16_t reg, first, last, b0, b1, days, also, eu; } rcal_t;
 static rcal_t g_rcal[MAX_RCAL]; static int g_nrcal = 0;
@@ -15459,7 +15502,11 @@ static uint64_t split_dates(uint16_t id, uint64_t reg, void* vec, int part, cons
  * date, and was never played (CUPT world, 2026-09-28: regulations 197 and 198, 20 records, all
  * undated). It is a copy of a shipped cup with the same bracket, so it takes that cup's dates:
  * the world file's `dates <ours> like=<shipped>` lines (fl26_swiss_datelike). */
+#ifdef FL26_WIDE
+#define MAX_DATELIKE 1024    /* 32 until the limits branch: 46 with 80 leagues (14 cups went undated) */
+#else
 #define MAX_DATELIKE 512    /* 32 until the limits branch: 46 with 80 leagues (14 cups went undated) */
+#endif
 static uint16_t g_dlike[MAX_DATELIKE][2]; static int g_ndlike = 0;
 
 /* Optional day shift for `dates <ours> like=<shipped> shift=<days>`.

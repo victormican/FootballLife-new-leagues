@@ -56,17 +56,24 @@
 #define REG_STRIDE    0x314
 #define REG_CAP       lay_regcap() /* the caps set's rows: 600 (0.3.0), 1200 (limits set); unused rows carry id 0 */
 
+#ifdef FL26_WIDE
+#define MAX_IDS   2048       /* the optional 1024+ band: stage-1 records of base ids with no
+                                 cup or game competition; per-id tables cover the full 16-bit id */
+#define MAX_LIST  9216       /* keep the same headroom over MAX_IDS as the base build */
+#define ID_SLOTS  2048
+#else
 #define MAX_IDS   1024       /* our competitions (64 until the limits branch: a world of 75+ leagues;
                                 256 until the league band 320..499, ~250 leagues and their cups) */
 #define MAX_LIST  8192       /* merged include list: the shipped one and every id of ours (join_pre
                                 refuses a list longer than MAX_LIST - MAX_IDS). 2048 until the
                                 limits branch: fl26swiss's teardown list (TD_MAX 4096, ~256 cups
                                 of ours and their rows) comes in here before ours are added */
+#define ID_SLOTS  1024
+#endif
 /* Per-id memory (g_moved_conf, g_door_yes, g_cal_shut) is indexed by the regulation id itself:
    every base id, 1..1023 (a regulation id is stage << 10 | base id). Until the league band it was
    256, and an id of 256 or more silently skipped the bookkeeping -- for a January-December league
    of ours that is the doubled schedule and the missing second season the comments below describe. */
-#define ID_SLOTS  1024
 
 /* 15 whole instructions worth of prologue at each site, checked before anything is written */
 static const unsigned char SIG_JOIN[16] = {

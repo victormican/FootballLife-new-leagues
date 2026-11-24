@@ -220,21 +220,40 @@ SLOT_MAX = TOP_SLOT_FROM + len(TOP_IDS)      # 465: fl26slots250.fl27.lua (mkslo
 SLOT_COUNT = SLOT_BASE
 TOP_SLOT = {}
 
+# Optional 1024+ band (FL26_WIDE_BAND=1). A regulation id is stage << 10 | base id, so an id here
+# is stage 1 of a base id: 256..319 (the prototype) and 500..720, 285 ids in all -- the 285
+# Select Team slots past the shipped 465 in a 750-slot module. No base here is held by a league
+# of ours (320..499, 920..1022); 500..720 are the bases of some of our cups, so the engine may
+# read a stage-1 record as the next season of that cup: the risk of this experimental band.
+# Needs a 2048-byte date stub, 750 Select Team slots and DLLs widened to 2048 ids.
+WIDE_BASES = tuple(range(256, 320)) + tuple(range(500, 721))
+WIDE_IDS = tuple(1024 + b for b in WIDE_BASES)
+WIDE_SLOT_FROM = 465
+WIDE_SLOT_MAX = 750                              # mkslots.py 750 --big 8000
+WIDE = os.environ.get("FL26_WIDE_BAND") == "1"
+WIDE_SLOT = {}
+
 
 def set_slot_count(n):
     """the installed fl26slots makes `n` slots: the top ids below it get theirs (TOP_SLOT, in
-    DEFAULT_SLOT: 920 -> 362 ... 1022 -> 464), the rest none. Returns TOP_SLOT"""
-    global SLOT_COUNT, TOP_SLOT
-    for r in TOP_SLOT:
+    DEFAULT_SLOT: 920 -> 362 ... 1022 -> 464), then the wide band 465..749, the rest none."""
+    global SLOT_COUNT, TOP_SLOT, WIDE_SLOT
+    for r in list(TOP_SLOT) + list(WIDE_SLOT):
         DEFAULT_SLOT.pop(r, None)
-    SLOT_COUNT = max(SLOT_BASE, min(int(n), SLOT_MAX))
+    cap = WIDE_SLOT_MAX if WIDE else SLOT_MAX
+    SLOT_COUNT = max(SLOT_BASE, min(int(n), cap))
     TOP_SLOT = {r: TOP_SLOT_FROM + i for i, r in enumerate(TOP_IDS) if TOP_SLOT_FROM + i < SLOT_COUNT}
     DEFAULT_SLOT.update(TOP_SLOT)
+    WIDE_SLOT = (
+        {r: WIDE_SLOT_FROM + i for i, r in enumerate(WIDE_IDS) if WIDE_SLOT_FROM + i < SLOT_COUNT}
+        if WIDE else {}
+    )
+    DEFAULT_SLOT.update(WIDE_SLOT)
     return TOP_SLOT
 
 
-BASE_ID_LIMIT = 1024    # regulation base ids are 10 bits (the date stub's table, fl26join, comptab)
-LEAGUE_IDS = tuple(LEAGUE_BAND) + TOP_IDS     # every id past the 97 a league may take
+BASE_ID_LIMIT = 2048 if WIDE else 1024    # 10 bits, or the optional stage-1 band
+LEAGUE_IDS = tuple(LEAGUE_BAND) + TOP_IDS + (WIDE_IDS if WIDE else ())
 
 
 def band_shift(r):
@@ -266,6 +285,8 @@ def id_rank(r):
         return (5, 0)           # ... and the ids that share a slot after the ones with their own
     if r in TOP_BAND:
         return (6, 0 if r in TOP_SLOT else 1)   # ... and the top band after the whole 277
+    if r in WIDE_IDS:
+        return (7, 0 if r in WIDE_SLOT else 1)  # ... and the 1024+ band last of all
     s = DEFAULT_SLOT.get(r)
     if s is None:
         return (2, 0)
