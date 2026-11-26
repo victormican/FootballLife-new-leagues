@@ -496,7 +496,7 @@ local function install_links(world)
   end
   local stub
   for _, pref in ipairs({ 0x15eb00000, 0x15fb00000, 0x161b00000, 0x162b00000, 0x171b00000 }) do
-    local p = ffi.C.VirtualAlloc(ffi.cast("void*", pref), 0x7000, 0x3000, 0x40)  -- PAGE_EXECUTE_READWRITE
+    local p = ffi.C.VirtualAlloc(ffi.cast("void*", pref), 0x9000, 0x3000, 0x40)  -- PAGE_EXECUTE_READWRITE
     if p ~= nil then stub = tonumber(ffi.cast("uint64_t", p)); break end
   end
   if not stub then log("fl26catlist: VirtualAlloc for the links stubs failed -- League Info promotion left alone"); return end
