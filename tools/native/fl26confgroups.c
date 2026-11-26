@@ -239,7 +239,7 @@ static int g_emb[NG];                     /* group -> the competition id of its 
    <name>|...` names a folder, its parent (0: the country's level) and its row's emblem (a competition id, 0: its first
    league's). A folder's row is "+ Name (n)" -- n its leagues, sub-folders' too -- and opens a level of its own under
    "- Name"; Back goes to the parent's level, the cursor on the folder's row. */
-#define NFOLD 512
+#define NFOLD 1024
 static uint16_t g_sfold[1024];            /* slot -> folder, 0 none */
 static uint16_t g_fpar[NFOLD];            /* folder -> its parent, 0 the country */
 static int g_femb[NFOLD];                 /* folder -> emblem competition id, 0 none */

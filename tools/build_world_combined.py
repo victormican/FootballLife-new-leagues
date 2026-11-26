@@ -1243,6 +1243,28 @@ def enforce_giga_real_pyramids(merged):
     )
 
 
+def enforce_portugal_pyramid(merged):
+    """Put Liga 3 above the Campeonato de Portugal, as the real system has it."""
+    by_name = {L.get("name"): L for L in merged["leagues"]}
+    for name in ("Liga 3 North", "Liga 3 South"):
+        league = by_name.get(name)
+        if league is None:
+            raise B.BuildError("%s: Portugal league is missing" % name)
+        league["above"] = "Liga Portugal 2"
+    by_name["Liga 3 North"]["exchange"] = 4
+    for group in "ABCD":
+        name = "Campeonato de Portugal " + group
+        league = by_name.get(name)
+        if league is None:
+            raise B.BuildError("%s: Portugal league is missing" % name)
+        league["above"] = "Liga 3 North"
+        league["exchange"] = 1
+    print(
+        "Portugal pyramid: Liga 3 above the four Campeonato de Portugal series",
+        flush=True,
+    )
+
+
 def add_ofc_pro_league(merged):
     """The real OFC Professional League (2026), beside the playable OFC Select XI league."""
     if any(L.get("name") == "OFC Pro League" for L in merged["leagues"]):
@@ -1605,6 +1627,7 @@ def main():
     add_world_coverage(merged, base)
     add_new_zealand_pyramid(merged)
     enforce_giga_real_pyramids(merged)
+    enforce_portugal_pyramid(merged)
     add_concacaf_cups(merged, base)
     add_ofc_league(merged)
     add_ofc_pro_league(merged)
@@ -1681,7 +1704,7 @@ def main():
     wire_home_cwc(world, pl)
     wire_icc(world, pl)
     W.wire(os.path.join(world, "fl26world.txt"))
-    LF.apply(pl, os.path.join(world, "fl26world.txt"), log=print)
+    LF.apply(pl, os.path.join(world, "fl26world.txt"), log=print, base=base)
     print("build done", len(log), "log lines", flush=True)
     add_missing_nations(staging, base)
     normalize_national_squads(staging, base)
