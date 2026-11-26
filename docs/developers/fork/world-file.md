@@ -44,6 +44,7 @@ tables (`python tools/fl26world.py --root <world>`), but it only knows `league`,
 | `lphase` | `lphase 49 300 1` | `tools/argentina` | fl26swiss.lua (`fl26_swiss_lphase`): an item of a competition's Competition Info menu ([argentina.md](argentina.md)) |
 | `lpname` | `lpname 300 Final do 1º acesso` | `tools/argentina` | fl26swiss.lua: the item's or a round's name |
 | `sline` | `sline fl26_swiss_tcup 300 ...` | `tools/argentina` | fl26swiss.lua: calls that export of fl26swiss.dll with the numbers |
+| `sline fl26_swiss_icc` | `sline fl26_swiss_icc 1 2026 16 1678 280 10 281 4 238 262 343 346 350` | `build_world_combined.wire_icc` | fl26swiss (`fl26_swiss_icc`): competition 1's five-match Intercontinental Cup, AFC/CAF rotation |
 | `jline` | `jline fl26_join_regional ...` | `tools/argentina` | fl26joindll.lua: calls that export of fl26join.dll with the numbers |
 | `confsub` | `confsub slots=49:1,40:1` | `tools/argentina` | fl26confgroups.lua (`fl26_confgroups_fold`): Select Team folders inside a country |
 | `confsubnames` | `confsubnames 1:0:0:Primera Nacional` | `tools/argentina` | fl26confgroups.lua (`fl26_confgroups_fname`) |

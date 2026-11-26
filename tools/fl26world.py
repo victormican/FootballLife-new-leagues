@@ -80,6 +80,7 @@ What comes from where:
 "Ours" are the league regulations (type 4) the shipped tables do not have. --base is the folder
 with the shipped tables (Competition*.bin, Country.bin); default FL26_PESDB, else out/base-pesdb.
 """
+
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -88,15 +89,41 @@ import pesdb
 import mkleague as M
 
 FORMAT = "# fl26world 1"
-KEYS = ("cid", "region", "country", "conf", "slot", "tier", "above", "splittotal", "promote", "demote", "clubs", "legs",
-        "cup", "exhibition", "scup", "kickoff", "cupall", "cuptop", "cuplow", "cupn",
-        "lcup", "lcuplow", "lcupn", "lcuptop", "cupthird", "pick", "group")
+KEYS = (
+    "cid",
+    "region",
+    "country",
+    "conf",
+    "slot",
+    "tier",
+    "above",
+    "splittotal",
+    "promote",
+    "demote",
+    "clubs",
+    "legs",
+    "cup",
+    "exhibition",
+    "scup",
+    "kickoff",
+    "cupall",
+    "cuptop",
+    "cuplow",
+    "cupn",
+    "lcup",
+    "lcuplow",
+    "lcupn",
+    "lcuptop",
+    "cupthird",
+    "pick",
+    "group",
+)
 NO_SLOT = 123
 
 # fl26chain.dll keeps this many cups to their leagues (fl26chain.c MAX_CUPS) and drops the rest;
 # fl26chain.lua sends the national cups first and the league cups (lcup=) after them
-MAX_CHAIN_CUPS = 512                # 16 until B178: eu5's 18th cup, the Greek Cup, played one round;
-                                    # 128 until the league band (a cup or two for each of ~150 countries)
+MAX_CHAIN_CUPS = 512  # 16 until B178: eu5's 18th cup, the Greek Cup, played one round;
+# 128 until the league band (a cup or two for each of ~150 countries)
 
 
 def chain_cups(leagues):
@@ -104,22 +131,48 @@ def chain_cups(leagues):
     league lines, in its order: the national cups (cup=), then the league cups (lcup=); only
     the first MAX_CHAIN_CUPS reach the DLL"""
     cups, lcups = [], []
-    has = lambda L, *ks: all(L.get(k) is not None for k in ks)     # Lua: 0 is true, nil is not
+    has = lambda L, *ks: all(
+        L.get(k) is not None for k in ks
+    )  # Lua: 0 is true, nil is not
     for L in leagues:
         if has(L, "cup", "cuptop", "cuplow"):
-            cups.append((L["cup"], L["cuptop"], L["cuplow"], L.get("cupall") != 0, L.get("cupn")))
+            cups.append(
+                (
+                    L["cup"],
+                    L["cuptop"],
+                    L["cuplow"],
+                    L.get("cupall") != 0,
+                    L.get("cupn"),
+                )
+            )
         elif has(L, "cup", "above"):
-            cups.append((L["cup"], L["above"], L["id"], L.get("cupall") == 1, L.get("cupn")))
+            cups.append(
+                (L["cup"], L["above"], L["id"], L.get("cupall") == 1, L.get("cupn"))
+            )
         if has(L, "lcup", "lcupn"):
-            lcups.append((L["lcup"], L.get("lcuptop") or L["id"], L.get("lcuplow") or 0, True, L["lcupn"]))
+            lcups.append(
+                (
+                    L["lcup"],
+                    L.get("lcuptop") or L["id"],
+                    L.get("lcuplow") or 0,
+                    True,
+                    L["lcupn"],
+                )
+            )
     return cups + lcups
 
 
 def cup_thirds(leagues):
     """[(cup, third division)] fl26chain.lua sends after the cups (fl26_chain_cupthird): a shipped
     cup of the game's two divisions that the first clubs of a new third one join, cupn in all (B228)"""
-    return [(L["cup"], L["cupthird"]) for L in leagues
-            if L.get("cupthird") and L.get("cup") is not None and L.get("cuptop") is not None]
+    return [
+        (L["cup"], L["cupthird"])
+        for L in leagues
+        if L.get("cupthird")
+        and L.get("cup") is not None
+        and L.get("cuptop") is not None
+    ]
+
 
 # The Select Team slot each regulation id mkworld hands out ends up on, in the exe's competition
 # parameter table: the ones fl26comptab places (appended rows, and 49/74/100 moved, 76 reshaped)
@@ -127,10 +180,43 @@ def cup_thirds(leagues):
 # the comptab and editlist boot lines of sider.log, 2026-09-27. 145 and 190 share 112 on purpose
 # (fl26comptab SHARED_OK); a world has one or the other.
 DEFAULT_SLOT = {
-    11: 28, 49: 49, 60: 40, 61: 41, 62: 42, 74: 74, 76: 80, 93: 61, 94: 62, 96: 64, 98: 66,
-    100: 81, 109: 82, 110: 83, 111: 84, 112: 85, 113: 86, 114: 87, 121: 68, 138: 107, 139: 108,
-    140: 109, 143: 110, 144: 111, 145: 112, 146: 113, 170: 22, 171: 29, 173: 43, 174: 69,
-    176: 71, 178: 72, 179: 73, 180: 75, 181: 76, 182: 77, 190: 112,
+    11: 28,
+    49: 49,
+    60: 40,
+    61: 41,
+    62: 42,
+    74: 74,
+    76: 80,
+    93: 61,
+    94: 62,
+    96: 64,
+    98: 66,
+    100: 81,
+    109: 82,
+    110: 83,
+    111: 84,
+    112: 85,
+    113: 86,
+    114: 87,
+    121: 68,
+    138: 107,
+    139: 108,
+    140: 109,
+    143: 110,
+    144: 111,
+    145: 112,
+    146: 113,
+    170: 22,
+    171: 29,
+    173: 43,
+    174: 69,
+    176: 71,
+    178: 72,
+    179: 73,
+    180: 75,
+    181: 76,
+    182: 77,
+    190: 112,
 }
 # Regulation ids a world may still use, but with no Select Team slot: the league plays its season
 # and is not in the Select Team / Kick Off list. Until 28 September these took slots 6, 5 and 4 --
@@ -144,8 +230,12 @@ PROTECTED_SLOTS = (4, 5, 6)
 # (GitHub #73: Other European and Other Latin American gone with 36 leagues). The builder hands
 # these ids out last, in this order: the two small groups before the hidden ids above, the two
 # big ones (Sparta Prague, APOEL ... / Penarol, LDU Quito ...) only after them.
-POOL_SLOTS = {75: "Other Clubs (Africa)", 71: "Other", 73: "Other Latin American Teams",
-              69: "Other European Leagues"}
+POOL_SLOTS = {
+    75: "Other Clubs (Africa)",
+    71: "Other",
+    73: "Other Latin American Teams",
+    69: "Other European Leagues",
+}
 POOL_BEFORE_HIDDEN = (75, 71)
 POOL_AFTER_HIDDEN = (73, 69)
 # a league's recipe "select_team": the group whose place it takes, whatever the order (vmican
@@ -161,7 +251,7 @@ POOL_PICK = {"europe": 69, "latam": 73, "africa": 75, "other": 71}
 # and the date stub (datecave.py) knew ids up to 255 only -- so 36 + 3 + 58 = 97 leagues was
 # the ceiling of this layout.
 EXTRA_IDS = tuple(range(254, 196, -1))
-EXTRA_SLOT = {r: 124 + i for i, r in enumerate(EXTRA_IDS)}      # 254 -> 124 ... 197 -> 181
+EXTRA_SLOT = {r: 124 + i for i, r in enumerate(EXTRA_IDS)}  # 254 -> 124 ... 197 -> 181
 DEFAULT_SLOT.update(EXTRA_SLOT)
 # Past the 97: the league band 320..499 (wall97.md, step 2). Above every regulation id a world
 # of ours has used so far (cups went up to 309), so no old world or career sees an id change,
@@ -174,20 +264,24 @@ DEFAULT_SLOT.update(EXTRA_SLOT)
 # world of up to 97 leagues gets exactly the ids and slots it got before the band existed.
 LEAGUE_BAND = range(320, 500)
 EXTRA2_IDS = tuple(range(320, 388))
-EXTRA2_SLOT = {r: 182 + i for i, r in enumerate(EXTRA2_IDS)}    # 320 -> 182 ... 387 -> 249
+EXTRA2_SLOT = {
+    r: 182 + i for i, r in enumerate(EXTRA2_IDS)
+}  # 320 -> 182 ... 387 -> 249
 SHARED_IDS = tuple(range(388, 500))
 DEFAULT_SLOT.update(EXTRA2_SLOT)
 # B346 (07.11.): a league on a shared slot played its season with the clubs (and the count) of
 # the slot's first league -- the game fills a league from its slot's list. So the shared ids get
 # slots of their own too, 250..361 (fl26slots250 makes 362 slots; fl26slot7 leaves a club of
 # such a league on 7, as a league with no slot); the name stays, for the worlds built before.
-SHARED_SLOT = {r: 250 + i for i, r in enumerate(SHARED_IDS)}   # 388 -> 250 ... 499 -> 361
+SHARED_SLOT = {
+    r: 250 + i for i, r in enumerate(SHARED_IDS)
+}  # 388 -> 250 ... 499 -> 361
 # mp40 (08.11.): slot 257 is the game's own "Other" heading too -- the pseudo-slot Select Team and
 # Edit fill with six special teams (0x140cbb7a0, research-findings "fl26editlist"). National 1
 # Groupe A of the Megapack sat on it (id 395) and the list showed it as "Other". So the id on
 # 257 goes to no league: 111 shared ids, 379 leagues in all. No released world reaches it (166+).
 OTHER_SLOT = 257
-SKIP_IDS = tuple(r for r, s in SHARED_SLOT.items() if s == OTHER_SLOT)     # (395,)
+SKIP_IDS = tuple(r for r, s in SHARED_SLOT.items() if s == OTHER_SLOT)  # (395,)
 for _r in SKIP_IDS:
     del SHARED_SLOT[_r]
 SHARED_IDS = tuple(r for r in SHARED_IDS if r not in SKIP_IDS)
@@ -214,22 +308,24 @@ TOP_IDS = tuple(TOP_BAND)
 # SLOT_COUNT is what the game's fl26slots makes, read at Build (leaguebuilder.slot_count ->
 # set_slot_count): 465 with FL 2027's new module, 362 with FL26's or an FL 2027 one installed before
 # slots-wide; 362 until then (no game: tests, the command line). A top id past it has no slot.
-TOP_SLOT_FROM = 362     # the first slot past SHARED_SLOT's
-SLOT_BASE = 362         # fl26slots250 since B346, FL26's copy still
-SLOT_MAX = TOP_SLOT_FROM + len(TOP_IDS)      # 465: fl26slots250.fl27.lua (mkslots.py 465), comptab / editlist NSLOTS
+TOP_SLOT_FROM = 362  # the first slot past SHARED_SLOT's
+SLOT_BASE = 362  # fl26slots250 since B346, FL26's copy still
+SLOT_MAX = TOP_SLOT_FROM + len(
+    TOP_IDS
+)  # 465: fl26slots250.fl27.lua (mkslots.py 465), comptab / editlist NSLOTS
 SLOT_COUNT = SLOT_BASE
 TOP_SLOT = {}
 
 # Optional 1024+ band (FL26_WIDE_BAND=1). A regulation id is stage << 10 | base id, so an id here
-# is stage 1 of a base id: 256..319 (the prototype) and 500..720, 285 ids in all -- the 285
-# Select Team slots past the shipped 465 in a 750-slot module. No base here is held by a league
-# of ours (320..499, 920..1022); 500..720 are the bases of some of our cups, so the engine may
+# is stage 1 of a base id: 256..319 (the prototype) and 500..919, 484 ids in all -- the 484
+# Select Team slots past the shipped 465 in a 949-slot module. No base here is held by a league
+# of ours (320..499, 920..1022); 500..919 are the bases of some of our cups, so the engine may
 # read a stage-1 record as the next season of that cup: the risk of this experimental band.
-# Needs a 2048-byte date stub, 750 Select Team slots and DLLs widened to 2048 ids.
-WIDE_BASES = tuple(range(256, 320)) + tuple(range(500, 721))
+# Needs a 2048-byte date stub, 949 Select Team slots and DLLs widened to 2048 ids.
+WIDE_BASES = tuple(range(256, 320)) + tuple(range(500, 920))
 WIDE_IDS = tuple(1024 + b for b in WIDE_BASES)
 WIDE_SLOT_FROM = 465
-WIDE_SLOT_MAX = 750                              # mkslots.py 750 --big 8000
+WIDE_SLOT_MAX = 949  # mkslots.py 949 --big 8000
 WIDE = os.environ.get("FL26_WIDE_BAND") == "1"
 WIDE_SLOT = {}
 
@@ -242,17 +338,26 @@ def set_slot_count(n):
         DEFAULT_SLOT.pop(r, None)
     cap = WIDE_SLOT_MAX if WIDE else SLOT_MAX
     SLOT_COUNT = max(SLOT_BASE, min(int(n), cap))
-    TOP_SLOT = {r: TOP_SLOT_FROM + i for i, r in enumerate(TOP_IDS) if TOP_SLOT_FROM + i < SLOT_COUNT}
+    TOP_SLOT = {
+        r: TOP_SLOT_FROM + i
+        for i, r in enumerate(TOP_IDS)
+        if TOP_SLOT_FROM + i < SLOT_COUNT
+    }
     DEFAULT_SLOT.update(TOP_SLOT)
     WIDE_SLOT = (
-        {r: WIDE_SLOT_FROM + i for i, r in enumerate(WIDE_IDS) if WIDE_SLOT_FROM + i < SLOT_COUNT}
-        if WIDE else {}
+        {
+            r: WIDE_SLOT_FROM + i
+            for i, r in enumerate(WIDE_IDS)
+            if WIDE_SLOT_FROM + i < SLOT_COUNT
+        }
+        if WIDE
+        else {}
     )
     DEFAULT_SLOT.update(WIDE_SLOT)
     return TOP_SLOT
 
 
-BASE_ID_LIMIT = 2048 if WIDE else 1024    # 10 bits, or the optional stage-1 band
+BASE_ID_LIMIT = 2048 if WIDE else 1024  # 10 bits, or the optional stage-1 band
 LEAGUE_IDS = tuple(LEAGUE_BAND) + TOP_IDS + (WIDE_IDS if WIDE else ())
 
 
@@ -280,18 +385,21 @@ def id_rank(r):
     the league band: its ids with a slot of their own, then the ones that share one, then the
     top band (920..1022) last of all"""
     if r in EXTRA2_SLOT:
-        return (4, 0)           # the band, after every id of the 97 ...
+        return (4, 0)  # the band, after every id of the 97 ...
     if r in SHARED_IDS:
-        return (5, 0)           # ... and the ids that share a slot after the ones with their own
+        return (5, 0)  # ... and the ids that share a slot after the ones with their own
     if r in TOP_BAND:
-        return (6, 0 if r in TOP_SLOT else 1)   # ... and the top band after the whole 277
+        return (
+            6,
+            0 if r in TOP_SLOT else 1,
+        )  # ... and the top band after the whole 277
     if r in WIDE_IDS:
         return (7, 0 if r in WIDE_SLOT else 1)  # ... and the 1024+ band last of all
     s = DEFAULT_SLOT.get(r)
     if s is None:
         return (2, 0)
     if r in EXTRA_SLOT:
-        return (0, 1)           # after the shipped slots, before any id that hides a group
+        return (0, 1)  # after the shipped slots, before any id that hides a group
     if s in POOL_BEFORE_HIDDEN:
         return (1, POOL_BEFORE_HIDDEN.index(s))
     if s in POOL_AFTER_HIDDEN:
@@ -301,9 +409,17 @@ def id_rank(r):
 
 # The competitions of a uefa line (fl26swiss's ACCESS comment): the number is what the line
 # carries, the name what a person picks.
-COMPETITIONS = [(0, "Champions League"), (10, "Champions League qualifying"), (1, "Europa League"),
-                (11, "Europa League qualifying"), (2, "Conference League"), (12, "Conference League qualifying"),
-                (3, "Libertadores"), (4, "Libertadores qualifying"), (5, "AFC Champions League")]
+COMPETITIONS = [
+    (0, "Champions League"),
+    (10, "Champions League qualifying"),
+    (1, "Europa League"),
+    (11, "Europa League qualifying"),
+    (2, "Conference League"),
+    (12, "Conference League qualifying"),
+    (3, "Libertadores"),
+    (4, "Libertadores qualifying"),
+    (5, "AFC Champions League"),
+]
 # 10, 11, 12: the play-offs in August, sixteen clubs each. The Champions League's eight winners
 # join it and its eight losers the Europa League; the Europa League's winners join it and its
 # losers the Conference League; the Conference League's winners join it and its losers are out.
@@ -311,7 +427,7 @@ COMPETITIONS = [(0, "Champions League"), (10, "Champions League qualifying"), (1
 UCLQ, UELQ, UECLQ, PLAYOFF = 10, 11, 12, 16
 # each play-off: (the competition its winners join, the one its losers drop to or None)
 PLAYOFFS = {UCLQ: (0, 1), UELQ: (1, 2), UECLQ: (2, None)}
-UEFA_LINE = {c for c, _n in COMPETITIONS}        # the ones a uefa line carries
+UEFA_LINE = {c for c, _n in COMPETITIONS}  # the ones a uefa line carries
 
 # Logical Mod Studio access targets for the modern CONMEBOL stages.
 # These are NOT competition ids from the game and deliberately are not
@@ -337,17 +453,27 @@ CONMEBOL_STAGE_IDS = set(CONMEBOL_STAGE_TARGETS)
 # Conference League eliminates eight and costs eight more clubs: 116 in Europe with the three
 # play-offs, 132 with all nine rounds. A round is (competition 0..2, stage 0..2; stage 3 the first
 # qualifying round in July, FL 2027 only: Q1_CONFIG).
-QSTAGES = ("play-off", "third qualifying round", "second qualifying round", "first qualifying round")
-QROUND_NUMBER = {0: 0, 1: 3, 2: 2, 3: 1}         # stage -> the round a qround line names (0: C_CONFIG's play-offs)
+QSTAGES = (
+    "play-off",
+    "third qualifying round",
+    "second qualifying round",
+    "first qualifying round",
+)
+QROUND_NUMBER = {
+    0: 0,
+    1: 3,
+    2: 2,
+    3: 1,
+}  # stage -> the round a qround line names (0: C_CONFIG's play-offs)
 _ALL = [(c, s) for s in range(3) for c in range(3)]
 # the round sets the League Builder picks from, the most rounds first (pick_rounds): every one
 # needs (Champions League, Europa League, Conference League) new qualifying clubs as noted
 QCONFIGS = [
-    _ALL,                                                            # 32 / 16 / 16
-    [r for r in _ALL if r != (2, 2)],                                # 32 / 16 / 8
-    [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (2, 0)],                # 32 / 8 / 8
-    [(0, 0), (0, 1), (1, 0), (2, 0)],                                # 24 / 8 / 16
-    [(0, 0), (1, 0), (2, 0)],                                        # 16 / 16 / 16: the play-offs
+    _ALL,  # 32 / 16 / 16
+    [r for r in _ALL if r != (2, 2)],  # 32 / 16 / 8
+    [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1), (2, 0)],  # 32 / 8 / 8
+    [(0, 0), (0, 1), (1, 0), (2, 0)],  # 24 / 8 / 16
+    [(0, 0), (1, 0), (2, 0)],  # 16 / 16 / 16: the play-offs
 ]
 # FL 2027 only (mato 06.11., notes/uefa-q1-srpanj.md "Prijedlog A"): a first qualifying round
 # (stage 3) in July for the Champions League and the Conference League, 32 clubs each, and their
@@ -359,7 +485,18 @@ QCONFIGS = [
 # fill it (pick_rounds_q1); an FL 2026 world never has a stage 3. fl26swiss.dll plays the first
 # round from a career's second summer; in the first, the second rounds take the clubs it would
 # have sent them.
-Q1_CONFIG = [(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (2, 0), (2, 1), (2, 2), (2, 3)]
+Q1_CONFIG = [
+    (0, 0),
+    (0, 1),
+    (0, 2),
+    (0, 3),
+    (1, 0),
+    (1, 1),
+    (2, 0),
+    (2, 1),
+    (2, 2),
+    (2, 3),
+]
 # FL 2027 only, "Prijedlog C" (mato 07.11., notes/uefa-q1-srpanj.md), as UEFA's: first qualifying
 # rounds in July for the Champions League (32) and the Europa League (16), every competition's
 # second and third rounds, and the Europa League's and the Conference League's August play-offs
@@ -371,8 +508,28 @@ Q1_CONFIG = [(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (2, 0), (2, 1), (2,
 # up to the Europa League's). fl26swiss.dll plays the first rounds from a career's second summer;
 # in the first, the second rounds take their room and the qualifying places past it go to the
 # Conference League's second round.
-C_CONFIG = [(0, 0), (0, 1), (0, 2), (0, 3), (1, 0), (1, 1), (1, 2), (1, 3), (2, 0), (2, 1), (2, 2)]
-C_SIZE = {(0, 2): 32, (0, 3): 32, (1, 0): 32, (1, 1): 32, (2, 0): 32, (2, 1): 32, (2, 2): 32}
+C_CONFIG = [
+    (0, 0),
+    (0, 1),
+    (0, 2),
+    (0, 3),
+    (1, 0),
+    (1, 1),
+    (1, 2),
+    (1, 3),
+    (2, 0),
+    (2, 1),
+    (2, 2),
+]
+C_SIZE = {
+    (0, 2): 32,
+    (0, 3): 32,
+    (1, 0): 32,
+    (1, 1): 32,
+    (2, 0): 32,
+    (2, 1): 32,
+    (2, 2): 32,
+}
 # FL 2027 only, Prijedlog C with a wide Conference League (mato 07.11.: "kvalifikacije za europu
 # prosiriti ako je to moguce"; PLACES.md: 20 places in it instead of ~110): C_CONFIG and a July
 # first qualifying round for the Conference League too, every Conference League round as big as
@@ -388,9 +545,20 @@ C_SIZE = {(0, 2): 32, (0, 3): 32, (1, 0): 32, (1, 1): 32, (2, 0): 32, (2, 1): 32
 # keeps those. fl26swiss.dll plays the first rounds from a career's second summer; in the first,
 # the Conference League's second round takes the 62 new clubs its first would have sent it.
 CW_CONFIG = C_CONFIG + [(2, 3)]
-CW_SIZE = {(0, 2): 32, (0, 3): 32, (1, 0): 32, (1, 1): 32, (2, 0): 40, (2, 1): 40, (2, 2): 62, (2, 3): 62}
-QROUND_MAX = 62                   # the most clubs a qualifying round takes (31 ties; mkeuropo _copy_ties)
-C_TOPUP = 3                       # Champions League qualifying places C / CW may be short of (below)
+CW_SIZE = {
+    (0, 2): 32,
+    (0, 3): 32,
+    (1, 0): 32,
+    (1, 1): 32,
+    (2, 0): 40,
+    (2, 1): 40,
+    (2, 2): 62,
+    (2, 3): 62,
+}
+QROUND_MAX = (
+    62  # the most clubs a qualifying round takes (31 ties; mkeuropo _copy_ties)
+)
+C_TOPUP = 3  # Champions League qualifying places C / CW may be short of (below)
 
 
 def c_world(rounds):
@@ -419,7 +587,7 @@ def q_down(rounds, r):
         return None
     if s == 0:
         return "phase"
-    if s == 3 and c_world(rounds):                 # Prijedlog C: both first rounds' to the UECL Q2
+    if s == 3 and c_world(rounds):  # Prijedlog C: both first rounds' to the UECL Q2
         return (2, 2)
     if s == 3 and (c + 1, 2) not in rounds:
         return (2, 2) if (2, 2) in rounds else None
@@ -441,21 +609,29 @@ def q_size(rounds, r):
 def q_room(rounds, r):
     """round r's new clubs: its size (sixteen), less half the size of every round that feeds it
     (eight; sixteen from a round of 32)"""
-    return q_size(rounds, r) - sum(q_size(rounds, j) // 2 for j in rounds
-                                   if j != r and (q_up(rounds, j) == r or q_down(rounds, j) == r))
+    return q_size(rounds, r) - sum(
+        q_size(rounds, j) // 2
+        for j in rounds
+        if j != r and (q_up(rounds, j) == r or q_down(rounds, j) == r)
+    )
 
 
 def qual_room(rounds):
     """{UCLQ / UELQ / UECLQ: new qualifying clubs} for a set of rounds"""
-    return {q: sum(q_room(rounds, r) for r in rounds if r[0] == q - UCLQ) for q in PLAYOFFS}
+    return {
+        q: sum(q_room(rounds, r) for r in rounds if r[0] == q - UCLQ) for q in PLAYOFFS
+    }
 
 
 def qual_places(out, rounds=None):
     """{UCLQ / UELQ / UECLQ: clubs the uefa lines out send to that competition's qualifying}: its
     own places and the direct places past the competition's direct entrants (direct_room)"""
     room = direct_room(out, rounds)
-    return {q: sum(1 for e in out if e[2] == q) + max(0, sum(1 for e in out if e[2] == win) - room[win])
-            for q, (win, _l) in PLAYOFFS.items()}
+    return {
+        q: sum(1 for e in out if e[2] == q)
+        + max(0, sum(1 for e in out if e[2] == win) - room[win])
+        for q, (win, _l) in PLAYOFFS.items()
+    }
 
 
 def pick_rounds(out, uecl=True):
@@ -482,7 +658,10 @@ def pick_rounds_q1(out, uecl=True):
     if not uecl:
         return None
     have, need = qual_places(out), qual_room(Q1_CONFIG)
-    if have[UCLQ] >= need[UCLQ] and have[UELQ] + have[UECLQ] >= need[UELQ] + need[UECLQ]:
+    if (
+        have[UCLQ] >= need[UCLQ]
+        and have[UELQ] + have[UECLQ] >= need[UELQ] + need[UECLQ]
+    ):
         return list(Q1_CONFIG)
     return None
 
@@ -545,8 +724,13 @@ def c_places(out, rank=None, rounds=None):
 def rounds_text(rounds):
     """'Champions League: second qualifying round, third qualifying round, play-off; ...'"""
     names = dict(COMPETITIONS)
-    return "; ".join("%s: %s" % (names[c], ", ".join(QSTAGES[s] for s in (3, 2, 1, 0) if (c, s) in rounds))
-                     for c in range(3) if any(r[0] == c for r in rounds))
+    return "; ".join(
+        "%s: %s"
+        % (names[c], ", ".join(QSTAGES[s] for s in (3, 2, 1, 0) if (c, s) in rounds))
+        for c in range(3)
+        if any(r[0] == c for r in rounds)
+    )
+
 
 # Continental cups the game does not have, built by tools/mkccup.py and run by fl26swiss.dll from
 # the world file's ccup lines: groups of four, then a knockout of the winners and runners-up (or a
@@ -556,14 +740,34 @@ def rounds_text(rounds):
 # not. A cup is built only in a world where some league names it.
 _J1, _CSL, _SPL, _MLS = 52, 120, 162, 51
 _BRA, _ARG, _CHI, _COL = 29, 30, 67, 168
-_COL_SEASON = 119                 # Colombia's whole season (168 + 169), when a world gives it places as one
+_COL_SEASON = (
+    119  # Colombia's whole season (168 + 169), when a world gives it places as one
+)
 CCUPS = [
     (6, "CAF Champions League", "FL_CAFCL", 5, []),
     (7, "CAF Confederation Cup", "FL_CAFCC", 5, []),
-    (8, "AFC Champions League Two", "FL_AFCCL2", 3,
-     [(r, p) for k in range(6) for r, p in ((_J1, 5 + k), (_CSL, 4 + k), (_SPL, 5 + k))]),
-    (9, "Copa Sudamericana", "FL_SUDAM", 4,
-     [(r, p) for k in range(8) for r, p in ((_BRA, 7 + k), (_ARG, 7 + k), (_CHI, 3 + k), (_COL, 3 + k))]),
+    (
+        8,
+        "AFC Champions League Two",
+        "FL_AFCCL2",
+        3,
+        [
+            (r, p)
+            for k in range(6)
+            for r, p in ((_J1, 5 + k), (_CSL, 4 + k), (_SPL, 5 + k))
+        ],
+    ),
+    (
+        9,
+        "Copa Sudamericana",
+        "FL_SUDAM",
+        4,
+        [
+            (r, p)
+            for k in range(8)
+            for r, p in ((_BRA, 7 + k), (_ARG, 7 + k), (_CHI, 3 + k), (_COL, 3 + k))
+        ],
+    ),
     # 0.2.0: North and Central America and Oceania, asked for since 0.1.5 (#81: MLS to a CONCACAF
     # cup). The CONCACAF Champions Cup is a straight knockout, as the real one is (CCUP_KNOCKOUT);
     # MLS fills it from the top down after the world's own places. The OFC Champions League has
@@ -572,17 +776,44 @@ CCUPS = [
     (14, "OFC Champions League", "FL_OFCCL", 7, []),
     # 0.2.0: the AFC's third cup, under the Champions League Two (Discord, 2026-10-07: "acl, acl 2
     # and Challenge League"); the shipped Asian leagues fill it from the places after ACL Two's.
-    (15, "AFC Challenge League", "FL_AFCCHL", 3,
-     [(r, p) for k in range(4) for r, p in ((_J1, 11 + k), (_CSL, 10 + k), (_SPL, 11 + k))]),
+    (
+        15,
+        "AFC Challenge League",
+        "FL_AFCCHL",
+        3,
+        [
+            (r, p)
+            for k in range(4)
+            for r, p in ((_J1, 11 + k), (_CSL, 10 + k), (_SPL, 11 + k))
+        ],
+    ),
+    # 20: the last CONCACAF club competition, the CFU Club Shield. A straight knockout of
+    # eight Caribbean clubs, seeded by build_world_combined; it feeds the Champions Cup.
+    (20, "CFU Club Shield", "FL_CFU", 6, []),
+    # PR #172's CONCACAF club competitions.  MLS is only referenced (never rebuilt), the
+    # Liga MX field comes from our own league, and the regional cups come from the world's
+    # own Central American and Caribbean leagues.
+    (21, "Leagues Cup", "FL_LEAGUESCUP", 6, [(_MLS, p) for p in range(1, 17)]),
+    (22, "Caribbean Cup", "FL_CRBCC", 6, []),
+    (23, "Central American Cup", "FL_CENTRO", 6, []),
 ]
-CCUP_KNOCKOUT = {13}              # cups that play no groups: a knockout of 16 (or 8, 4) from the start
+CCUP_KNOCKOUT = {
+    13,
+    20,
+}  # cups that play no groups: a knockout of 16 (or 8, 4) from the start
 COMPETITIONS += [(c, n) for c, n, _code, _conf, _fill in CCUPS]
 COMPETITIONS += [(c, v[0]) for c, v in CONMEBOL_STAGE_TARGETS.items()]
 # The shipped leagues that fill the cups above, by regulation (for Check the plan).
-FILL_NAMES = {_BRA: "Brasileirão Série A (Brazil)", _ARG: "Liga Profesional (Argentina)",
-              _CHI: "Liga de Primera (Chile)", _COL: "Liga BetPlay (Colombia)", _J1: "J1 League (Japan)",
-              _CSL: "Chinese Super League (China)", _SPL: "Saudi Pro League (Saudi Arabia)",
-              _MLS: "Major League Soccer (USA)"}
+FILL_NAMES = {
+    _BRA: "Brasileirão Série A (Brazil)",
+    _ARG: "Liga Profesional (Argentina)",
+    _CHI: "Liga de Primera (Chile)",
+    _COL: "Liga BetPlay (Colombia)",
+    _J1: "J1 League (Japan)",
+    _CSL: "Chinese Super League (China)",
+    _SPL: "Saudi Pro League (Saudi Arabia)",
+    _MLS: "Major League Soccer (USA)",
+}
 # The game's own Libertadores places of its South American leagues: the rows of the exe's rights
 # table (0x1434f1fa0, targets 3 and 4 -- regulation 9, the group stage, and 8, the qualifying
 # round), which the game's Competition Info shows as the Libertadores' criteria. (league, group
@@ -593,7 +824,7 @@ SAM_GAME = [
     (_CHI, "1st and the Copa Chile winner", "2nd-3rd"),
     (_COL, "the winners of the two playoffs (I and II)", "the Copa BetPlay winner"),
 ]
-FIELD = 36                        # clubs in each UEFA league phase; places past it get nothing
+FIELD = 36  # clubs in each UEFA league phase; places past it get nothing
 
 # The DLL's own access list (tools/native/fl26swiss.c, ACCESS): the shipped leagues' European
 # places, which every world has under the same regulation ids. A world file with uefa lines
@@ -606,45 +837,153 @@ _GRE, _TUR, _SCO, _DEN, _BEL = 117, 118, 134, 147, 155
 # (knockout regs 4 and 6) to the Champions League, the Conference League winner (187) to the
 # Europa League; alt = the big-five league whose next club takes a place no holder is known for.
 HOLDERS = [(4, 0, 0, _ENG), (6, 0, 0, _ESP), (187, 0, 1, _ITA)]
-SHIPPED_ACCESS = sorted(HOLDERS + [(r, n, c, 0) for r, n, c in (
-    # Champions League
-    (_ENG, 1, 0), (_ITA, 1, 0), (_ESP, 1, 0), (_GER, 1, 0), (_FRA, 1, 0), (_NED, 1, 0), (_POR, 1, 0),
-    (_BEL, 1, 0), (_TUR, 1, 0),
-    (_ENG, 2, 0), (_ITA, 2, 0), (_ESP, 2, 0), (_GER, 2, 0), (_FRA, 2, 0), (_NED, 2, 0),
-    (_ENG, 3, 0), (_ITA, 3, 0), (_ESP, 3, 0), (_GER, 3, 0), (_FRA, 3, 0),
-    (_ENG, 4, 0), (_ITA, 4, 0), (_ESP, 4, 0), (_GER, 4, 0),
-    (_ENG, 5, 0), (_ESP, 5, 0),
-    # the Champions League play-off
-    (_POR, 2, 10), (_SCO, 1, 10), (_GRE, 1, 10), (_FRA, 4, 10), (_NED, 3, 10), (_BEL, 2, 10),
-    (_DEN, 1, 10), (_TUR, 2, 10), (_SCO, 2, 10), (_GRE, 2, 10), (_POR, 3, 10), (_BEL, 3, 10),
-    (_NED, 4, 10), (_DEN, 2, 10), (_TUR, 3, 10), (_SCO, 3, 10),
-    # Europa League
-    (_ENG, 6, 1), (_ITA, 5, 1), (_ESP, 6, 1), (_GER, 5, 1), (_FRA, 5, 1),
-    (_ENG, 7, 1), (_ITA, 6, 1), (_ESP, 7, 1), (_GER, 6, 1), (_FRA, 6, 1),
-    (_NED, 5, 1), (_POR, 4, 1), (_BEL, 4, 1),
-    (_TUR, 4, 1), (_SCO, 4, 1), (_GRE, 3, 1), (_DEN, 3, 1), (_NED, 6, 1), (_POR, 5, 1),
-    # the Europa League play-off
-    (_ENG, 8, 11), (_ITA, 7, 11), (_ESP, 8, 11), (_GER, 7, 11), (_FRA, 7, 11),
-    (_BEL, 5, 11), (_TUR, 5, 11), (_SCO, 5, 11), (_GRE, 4, 11), (_DEN, 4, 11),
-    (_NED, 7, 11), (_POR, 6, 11), (_BEL, 6, 11), (_TUR, 6, 11), (_GRE, 5, 11), (_DEN, 5, 11),
-    # Conference League
-    (_ENG, 9, 2), (_ITA, 8, 2), (_ESP, 9, 2), (_GER, 8, 2), (_FRA, 8, 2),
-    (_NED, 8, 2), (_POR, 7, 2), (_BEL, 7, 2), (_TUR, 7, 2), (_SCO, 6, 2), (_GRE, 6, 2), (_DEN, 6, 2),
-    (_NED, 9, 2), (_POR, 8, 2), (_BEL, 8, 2), (_TUR, 8, 2), (_GRE, 7, 2), (_SCO, 7, 2), (_DEN, 7, 2),
-    (_ENG, 10, 2),
-    # the Conference League play-off
-    (_ITA, 9, 12), (_ESP, 10, 12), (_GER, 9, 12), (_FRA, 9, 12), (_NED, 10, 12), (_POR, 9, 12),
-    (_BEL, 9, 12), (_TUR, 9, 12), (_GRE, 8, 12), (_SCO, 8, 12), (_DEN, 8, 12), (_ENG, 11, 12),
-    (_ITA, 10, 12), (_ESP, 11, 12), (_GER, 10, 12), (_FRA, 10, 12),
-)], key=lambda e: [c for c, _n in COMPETITIONS].index(e[2]))   # stable: each section's holders stay first
+SHIPPED_ACCESS = sorted(
+    HOLDERS
+    + [
+        (r, n, c, 0)
+        for r, n, c in (
+            # Champions League
+            (_ENG, 1, 0),
+            (_ITA, 1, 0),
+            (_ESP, 1, 0),
+            (_GER, 1, 0),
+            (_FRA, 1, 0),
+            (_NED, 1, 0),
+            (_POR, 1, 0),
+            (_BEL, 1, 0),
+            (_TUR, 1, 0),
+            (_ENG, 2, 0),
+            (_ITA, 2, 0),
+            (_ESP, 2, 0),
+            (_GER, 2, 0),
+            (_FRA, 2, 0),
+            (_NED, 2, 0),
+            (_ENG, 3, 0),
+            (_ITA, 3, 0),
+            (_ESP, 3, 0),
+            (_GER, 3, 0),
+            (_FRA, 3, 0),
+            (_ENG, 4, 0),
+            (_ITA, 4, 0),
+            (_ESP, 4, 0),
+            (_GER, 4, 0),
+            (_ENG, 5, 0),
+            (_ESP, 5, 0),
+            # the Champions League play-off
+            (_POR, 2, 10),
+            (_SCO, 1, 10),
+            (_GRE, 1, 10),
+            (_FRA, 4, 10),
+            (_NED, 3, 10),
+            (_BEL, 2, 10),
+            (_DEN, 1, 10),
+            (_TUR, 2, 10),
+            (_SCO, 2, 10),
+            (_GRE, 2, 10),
+            (_POR, 3, 10),
+            (_BEL, 3, 10),
+            (_NED, 4, 10),
+            (_DEN, 2, 10),
+            (_TUR, 3, 10),
+            (_SCO, 3, 10),
+            # Europa League
+            (_ENG, 6, 1),
+            (_ITA, 5, 1),
+            (_ESP, 6, 1),
+            (_GER, 5, 1),
+            (_FRA, 5, 1),
+            (_ENG, 7, 1),
+            (_ITA, 6, 1),
+            (_ESP, 7, 1),
+            (_GER, 6, 1),
+            (_FRA, 6, 1),
+            (_NED, 5, 1),
+            (_POR, 4, 1),
+            (_BEL, 4, 1),
+            (_TUR, 4, 1),
+            (_SCO, 4, 1),
+            (_GRE, 3, 1),
+            (_DEN, 3, 1),
+            (_NED, 6, 1),
+            (_POR, 5, 1),
+            # the Europa League play-off
+            (_ENG, 8, 11),
+            (_ITA, 7, 11),
+            (_ESP, 8, 11),
+            (_GER, 7, 11),
+            (_FRA, 7, 11),
+            (_BEL, 5, 11),
+            (_TUR, 5, 11),
+            (_SCO, 5, 11),
+            (_GRE, 4, 11),
+            (_DEN, 4, 11),
+            (_NED, 7, 11),
+            (_POR, 6, 11),
+            (_BEL, 6, 11),
+            (_TUR, 6, 11),
+            (_GRE, 5, 11),
+            (_DEN, 5, 11),
+            # Conference League
+            (_ENG, 9, 2),
+            (_ITA, 8, 2),
+            (_ESP, 9, 2),
+            (_GER, 8, 2),
+            (_FRA, 8, 2),
+            (_NED, 8, 2),
+            (_POR, 7, 2),
+            (_BEL, 7, 2),
+            (_TUR, 7, 2),
+            (_SCO, 6, 2),
+            (_GRE, 6, 2),
+            (_DEN, 6, 2),
+            (_NED, 9, 2),
+            (_POR, 8, 2),
+            (_BEL, 8, 2),
+            (_TUR, 8, 2),
+            (_GRE, 7, 2),
+            (_SCO, 7, 2),
+            (_DEN, 7, 2),
+            (_ENG, 10, 2),
+            # the Conference League play-off
+            (_ITA, 9, 12),
+            (_ESP, 10, 12),
+            (_GER, 9, 12),
+            (_FRA, 9, 12),
+            (_NED, 10, 12),
+            (_POR, 9, 12),
+            (_BEL, 9, 12),
+            (_TUR, 9, 12),
+            (_GRE, 8, 12),
+            (_SCO, 8, 12),
+            (_DEN, 8, 12),
+            (_ENG, 11, 12),
+            (_ITA, 10, 12),
+            (_ESP, 11, 12),
+            (_GER, 10, 12),
+            (_FRA, 10, 12),
+        )
+    ],
+    key=lambda e: [c for c, _n in COMPETITIONS].index(e[2]),
+)  # stable: each section's holders stay first
 
 
 # the countries of the access list's regulations, as uefakey.DEFAULT_ORDER names them: the
 # association rank of a shipped place (uefa_places, rank)
-ACCESS_COUNTRY = {_ENG: "England", _ITA: "Italy", _ESP: "Spain", _FRA: "France", _NED: "Netherlands",
-                  _POR: "Portugal", _GER: "Germany", _GRE: "Greece", _TUR: "Turkey", _SCO: "Scotland",
-                  _DEN: "Denmark", _BEL: "Belgium"}
-UNRANKED = 999                    # a place whose league has no association rank: after the ranked ones
+ACCESS_COUNTRY = {
+    _ENG: "England",
+    _ITA: "Italy",
+    _ESP: "Spain",
+    _FRA: "France",
+    _NED: "Netherlands",
+    _POR: "Portugal",
+    _GER: "Germany",
+    _GRE: "Greece",
+    _TUR: "Turkey",
+    _SCO: "Scotland",
+    _DEN: "Denmark",
+    _BEL: "Belgium",
+}
+UNRANKED = 999  # a place whose league has no association rank: after the ranked ones
 
 # Request #5 (06.11.): FL 2027 plays Belgium's top division as one league of 18, regulation
 # 115, with no split -- the access list's 155 (FL26's regular phase) is not in its tables, the DLL
@@ -668,7 +1007,9 @@ def place_league(e):
     return e[0] if e[1] else e[3]
 
 
-def uefa_places(own, replace=(), uecl=True, rank=None, alias=None, extra=(), rounds=None):
+def uefa_places(
+    own, replace=(), uecl=True, rank=None, alias=None, extra=(), rounds=None
+):
     """the uefa lines of a world whose own leagues have places: the shipped list and the world's
     places, competition by competition (Champions League first, as fl26swiss hands them out in
     list order), each competition's shipped places before the world's -- except the play-off,
@@ -703,9 +1044,13 @@ def uefa_places(own, replace=(), uecl=True, rank=None, alias=None, extra=(), rou
     for c, _n in COMPETITIONS:
         if c in UEFA_LINE:
             mine = [e for e in own if e[2] == c]
-            shipped = [e for e in shipped_access(alias) if e[2] == c and e[0] not in replace]
+            shipped = [
+                e for e in shipped_access(alias) if e[2] == c and e[0] not in replace
+            ]
             if c in PLAYOFFS and rank:
-                out += sorted(mine + shipped, key=lambda e: rank.get(place_league(e), UNRANKED))
+                out += sorted(
+                    mine + shipped, key=lambda e: rank.get(place_league(e), UNRANKED)
+                )
             else:
                 out += mine + shipped if c in PLAYOFFS else shipped + mine
             if c == UCLQ:
@@ -713,7 +1058,7 @@ def uefa_places(own, replace=(), uecl=True, rank=None, alias=None, extra=(), rou
     own = own + extra
     if c_world(rounds):
         out, moved = c_places(out, rank, rounds)
-        for e in moved:                              # the world's own moved up count as the Europa League's
+        for e in moved:  # the world's own moved up count as the Europa League's
             if e in own:
                 own[own.index(e)] = (e[0], e[1], UELQ, e[3])
     return out, crowded(out, own, pick_rounds(out, uecl) if rounds is None else rounds)
@@ -770,14 +1115,16 @@ def crowded(out, own, rounds=None):
     # FL 2027's first qualifying round: the Europa League's qualifying places go to the Conference
     # League's first round (fl26swiss) and count against its room
     merge = rounds is not None and (2, 3) in rounds and not qroom[UELQ]
-    cw = c_world(rounds)                              # C_CONFIG: every qualifying on, listed or not
+    cw = c_world(rounds)  # C_CONFIG: every qualifying on, listed or not
     for q, (win, _lose) in PLAYOFFS.items():
         if not (cw or any(e[2] == q for e in out)) or (merge and q == UELQ):
             continue
         spill = max(0, sum(1 for e in out if e[2] == win) - room[win])
         n = spill + sum(1 for e in own if e[2] == q)
         if merge and q == UECLQ:
-            n += max(0, sum(1 for e in out if e[2] == 1) - room[1]) + sum(1 for e in own if e[2] == UELQ)
+            n += max(0, sum(1 for e in out if e[2] == 1) - room[1]) + sum(
+                1 for e in own if e[2] == UELQ
+            )
         if n > qroom[q]:
             over[q] = (n, qroom[q])
     for c in (0, 1, 2):
@@ -792,6 +1139,7 @@ def read_uefa(path):
     """the uefa lines of a world file, read as fl26swiss.lua reads them:
     ^%s*uefa%s+(%d+)%s+(%d+)%s+(%d+)%s+(%d+)"""
     import re
+
     pat = re.compile(r"^\s*uefa\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)")
     out = []
     for line in open(path, encoding="utf-8"):
@@ -805,7 +1153,9 @@ def read_uefa(path):
 ALIASES = {"SOUTH KOREA": "Republic of Korea", "KOREA REPUBLIC": "Republic of Korea"}
 
 
-def write_world(path, name, leagues, splits=(), uefa=(), uecl=(), ccups=(), qrounds=(), groups=()):
+def write_world(
+    path, name, leagues, splits=(), uefa=(), uecl=(), ccups=(), qrounds=(), groups=()
+):
     """leagues: list of dicts with 'id', any of KEYS, and 'name'; splits: (total, regular,
     [groups]) for the split seasons among them; uefa: (regulation, position, competition, alt)
     places; uecl: the Conference League's first-season team ids; ccups: the ccup lines as
@@ -820,15 +1170,25 @@ def write_world(path, name, leagues, splits=(), uefa=(), uecl=(), ccups=(), qrou
             parts.append("name=%s" % L["name"].replace("\n", " ").strip())
         lines.append(" ".join(parts))
     seen = set()
-    for L in leagues:                    # B425: a split season of the game's own a league stands under
+    for L in leagues:  # B425: a split season of the game's own a league stands under
         g = L.get("gsplit")
         if g and g[0] not in seen:
             seen.add(g[0])
-            lines.append("gsplit %d regular=%d groups=%s" % (g[0], g[1], ",".join(map(str, g[2]))))
-    for s in splits:                     # (total, regular, [groups], extra words ...)
+            lines.append(
+                "gsplit %d regular=%d groups=%s"
+                % (g[0], g[1], ",".join(map(str, g[2])))
+            )
+    for s in splits:  # (total, regular, [groups], extra words ...)
         total, regular, phases = s[:3]
-        lines.append("split %d regular=%d groups=%s%s" % (total, regular, ",".join(map(str, phases)),
-                                                          "".join(" " + w for w in s[3:])))
+        lines.append(
+            "split %d regular=%d groups=%s%s"
+            % (
+                total,
+                regular,
+                ",".join(map(str, phases)),
+                "".join(" " + w for w in s[3:]),
+            )
+        )
     for e in uefa:
         lines.append("uefa %d %d %d %d" % tuple(e))
     if uecl:
@@ -847,17 +1207,34 @@ def group_lines(gsets=(), homes=(), poffs=(), borders=None):
     borders (16.11.2026, zone_border): {group: [(team id, neighbour group)]} in the recipe's order"""
     out = []
     for k, (ups, lows) in enumerate(gsets):
-        out.append("gset %d up=%s low=%s" % (k, ",".join("%d:%d" % tuple(u) for u in ups),
-                                             ",".join("%d:%d:%d" % tuple(l) for l in lows)))
+        out.append(
+            "gset %d up=%s low=%s"
+            % (
+                k,
+                ",".join("%d:%d" % tuple(u) for u in ups),
+                ",".join("%d:%d:%d" % tuple(l) for l in lows),
+            )
+        )
     for lid in sorted(homes):
         if homes[lid]:
             out.append("ghome %d %s" % (lid, ",".join(str(t) for t in homes[lid])))
     for cup, up, low, hold, entry in poffs:
-        out.append("poff %d up=%d low=%d%s entry=%s" % (cup, up, low, " hold=%d:%d" % tuple(hold) if hold else "",
-                                                       ",".join("%d:%d" % tuple(e) for e in entry)))
+        out.append(
+            "poff %d up=%d low=%d%s entry=%s"
+            % (
+                cup,
+                up,
+                low,
+                " hold=%d:%d" % tuple(hold) if hold else "",
+                ",".join("%d:%d" % tuple(e) for e in entry),
+            )
+        )
     for lid in sorted(borders or {}):
         if borders[lid]:
-            out.append("gborder %d %s" % (lid, ",".join("%d:%d" % tuple(e) for e in borders[lid])))
+            out.append(
+                "gborder %d %s"
+                % (lid, ",".join("%d:%d" % tuple(e) for e in borders[lid]))
+            )
     return out
 
 
@@ -868,7 +1245,9 @@ def read_borders(path):
     for line in open(path, encoding="utf-8"):
         w = line.split()
         if len(w) >= 3 and w[0] == "gborder" and w[1].isdigit():
-            out.setdefault(int(w[1]), []).extend(tuple(int(x) for x in e.split(":")) for e in w[2].split(",") if e)
+            out.setdefault(int(w[1]), []).extend(
+                tuple(int(x) for x in e.split(":")) for e in w[2].split(",") if e
+            )
     return out
 
 
@@ -886,8 +1265,12 @@ def read_groups(path):
         elif w[0] == "ghome" and len(w) >= 3:
             homes[int(w[1])] = [int(t) for t in w[2].split(",") if t]
         elif w[0] == "poff" and "entry" in kv:
-            hold = tuple(int(x) for x in kv["hold"].split(":")) if "hold" in kv else None
-            poffs.append((int(w[1]), int(kv["up"]), int(kv["low"]), hold, pairs(kv["entry"])))
+            hold = (
+                tuple(int(x) for x in kv["hold"].split(":")) if "hold" in kv else None
+            )
+            poffs.append(
+                (int(w[1]), int(kv["up"]), int(kv["low"]), hold, pairs(kv["entry"]))
+            )
     return gsets, homes, poffs
 
 
@@ -916,19 +1299,29 @@ def read_world(path):
 def access_from_lua(path):
     """the { regulation, position, competition, alt } rows of `local ACCESS = {` in a module"""
     import re
+
     src = open(path, encoding="utf-8").read()
     m = re.search(r"^local ACCESS = \{\r?\n(.*?)^\}", src, re.S | re.M)
     if not m:
         raise SystemExit("no `local ACCESS = {` table in %s" % path)
     body = re.sub(r"--[^\n]*", "", m.group(1))
-    return [tuple(int(x) for x in e) for e in re.findall(r"\{\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\s*\}", body)]
+    return [
+        tuple(int(x) for x in e)
+        for e in re.findall(r"\{\s*(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\s*\}", body)
+    ]
 
 
 def base_dir(opt):
-    for d in (opt, os.environ.get("FL26_PESDB"), os.path.join(HERE, "..", "out", "base-pesdb")):
+    for d in (
+        opt,
+        os.environ.get("FL26_PESDB"),
+        os.path.join(HERE, "..", "out", "base-pesdb"),
+    ):
         if d and os.path.exists(os.path.join(d, "CompetitionRegulation.bin")):
             return d
-    raise SystemExit("no shipped tables: pass --base <folder with CompetitionRegulation.bin>")
+    raise SystemExit(
+        "no shipped tables: pass --base <folder with CompetitionRegulation.bin>"
+    )
 
 
 def load(d, n):
@@ -944,7 +1337,7 @@ SEASON_TOTAL, F_SEASON_TOTAL, F_SEASON_HALVES = 5, 6, (7, 8)
 
 
 def fmt(g):
-    return (int.from_bytes(g[0x0c:0x10], "little") >> 12) & 0x3f
+    return (int.from_bytes(g[0x0C:0x10], "little") >> 12) & 0x3F
 
 
 def from_tables(root, base, countries_file=None):
@@ -953,13 +1346,26 @@ def from_tables(root, base, countries_file=None):
     and a split line naming its phases, which are not leagues of their own to the modules."""
     p = os.path.join(root, "common", "etc", "pesdb")
     comp, regs = load(p, "Competition.bin"), load(p, "CompetitionRegulation.bin")
-    shipped = {int.from_bytes(load(base, "CompetitionRegulation.bin")[i * M.REG + M.R_ID:i * M.REG + M.R_ID + 2], "little")
-               for i in range(len(load(base, "CompetitionRegulation.bin")) // M.REG)}
-    region = {M.comp_cid(comp, i * M.COMP): M.dec_region(comp[i * M.COMP + M.REGION_OFF])
-              for i in range(len(comp) // M.COMP)}
-    rows = [regs[i * M.REG:(i + 1) * M.REG] for i in range(len(regs) // M.REG)]
-    rid = lambda g: int.from_bytes(g[M.R_ID:M.R_ID + 2], "little")
-    below = {rid(g): int.from_bytes(g[M.R_BELOW:M.R_BELOW + 2], "little") for g in rows if g[M.R_TYPE] == 4}
+    shipped = {
+        int.from_bytes(
+            load(base, "CompetitionRegulation.bin")[
+                i * M.REG + M.R_ID : i * M.REG + M.R_ID + 2
+            ],
+            "little",
+        )
+        for i in range(len(load(base, "CompetitionRegulation.bin")) // M.REG)
+    }
+    region = {
+        M.comp_cid(comp, i * M.COMP): M.dec_region(comp[i * M.COMP + M.REGION_OFF])
+        for i in range(len(comp) // M.COMP)
+    }
+    rows = [regs[i * M.REG : (i + 1) * M.REG] for i in range(len(regs) // M.REG)]
+    rid = lambda g: int.from_bytes(g[M.R_ID : M.R_ID + 2], "little")
+    below = {
+        rid(g): int.from_bytes(g[M.R_BELOW : M.R_BELOW + 2], "little")
+        for g in rows
+        if g[M.R_TYPE] == 4
+    }
     above = {b: a for a, b in below.items() if b}
 
     leagues, phases = [], {}
@@ -971,10 +1377,19 @@ def from_tables(root, base, countries_file=None):
             phases.setdefault(M.reg_cid(g), []).append((fmt(g), i))
             continue
         legs = (int.from_bytes(g[0x10:0x14], "little") >> 12) & 7
-        L = {"id": i, "cid": M.reg_cid(g), "region": region.get(M.reg_cid(g)), "tier": M.get_tier(g),
-             "clubs": g[M.R_TEAMS] & 0x3f, "legs": legs or None,
-             "name": pesdb.cstr(g[M.R_NAME:M.R_NAME + M.NAME_SLOT]) if hasattr(pesdb, "cstr")
-                     else bytes(g[M.R_NAME:M.R_NAME + M.NAME_SLOT]).split(b"\0")[0].decode("utf-8", "replace")}
+        L = {
+            "id": i,
+            "cid": M.reg_cid(g),
+            "region": region.get(M.reg_cid(g)),
+            "tier": M.get_tier(g),
+            "clubs": g[M.R_TEAMS] & 0x3F,
+            "legs": legs or None,
+            "name": pesdb.cstr(g[M.R_NAME : M.R_NAME + M.NAME_SLOT])
+            if hasattr(pesdb, "cstr")
+            else bytes(g[M.R_NAME : M.R_NAME + M.NAME_SLOT])
+            .split(b"\0")[0]
+            .decode("utf-8", "replace"),
+        }
         # a link counts only downwards: the shipped J1 (52) still names 145, the old J2, as the
         # league below it, and a first division of ours on 145 must not take J1's relegated clubs
         up = above.get(i)
@@ -994,14 +1409,37 @@ def from_tables(root, base, countries_file=None):
     byid = {rid(g): g for g in rows}
     for L in leagues:
         up = byid.get(L.get("above"))
-        if L.get("above") in shipped and up is not None and up[M.R_TYPE] == 4 and fmt(up) == F_REGULAR:
-            tot = next((rid(h) for h in rows if h[M.R_TYPE] == SPLIT_TOTAL and M.reg_cid(h) == M.reg_cid(up)), None)
+        if (
+            L.get("above") in shipped
+            and up is not None
+            and up[M.R_TYPE] == 4
+            and fmt(up) == F_REGULAR
+        ):
+            tot = next(
+                (
+                    rid(h)
+                    for h in rows
+                    if h[M.R_TYPE] == SPLIT_TOTAL and M.reg_cid(h) == M.reg_cid(up)
+                ),
+                None,
+            )
             if tot is not None:
                 L["splittotal"] = tot
                 # B425: the season's groups too (formats 13 and 14: the top and the bottom one), for
                 # the `gsplit` line -- a play-off's place of the regular phase is the final table's
-                grp = [next((rid(h) for h in rows if h[M.R_TYPE] == 4 and M.reg_cid(h) == M.reg_cid(up) and fmt(h) == f), None)
-                       for f in F_GROUPS[:2]]
+                grp = [
+                    next(
+                        (
+                            rid(h)
+                            for h in rows
+                            if h[M.R_TYPE] == 4
+                            and M.reg_cid(h) == M.reg_cid(up)
+                            and fmt(h) == f
+                        ),
+                        None,
+                    )
+                    for f in F_GROUPS[:2]
+                ]
                 if None not in grp:
                     L["gsplit"] = (tot, L["above"], grp)
     splits = []
@@ -1013,6 +1451,7 @@ def from_tables(root, base, countries_file=None):
     # countries: the file first, then a guess from the name
     try:
         import mkflags
+
         cty = mkflags.countries(mkflags.table("Country", [base]))
     except SystemExit as e:
         print("  note: no Country.bin (%s) -- no countries" % e)
@@ -1021,8 +1460,11 @@ def from_tables(root, base, countries_file=None):
     for L in leagues:
         fid = None
         for kind, key, f in rules:
-            if (kind == "id" and key == L["id"]) or (kind == "region" and key == L.get("region")) \
-                    or (kind == "name" and key == (L.get("name") or "").upper()):
+            if (
+                (kind == "id" and key == L["id"])
+                or (kind == "region" and key == L.get("region"))
+                or (kind == "name" and key == (L.get("name") or "").upper())
+            ):
                 fid = f
         for alias, country in ALIASES.items():
             if fid is None and alias in (L.get("name") or "").upper():
@@ -1043,7 +1485,12 @@ def main():
         name, leagues = read_world(get("--show"))
         print("world %s, %d leagues" % (name, len(leagues)))
         for L in leagues:
-            print("  " + "  ".join("%s=%s" % (k, L[k]) for k in ("id",) + KEYS + ("name",) if k in L))
+            print(
+                "  "
+                + "  ".join(
+                    "%s=%s" % (k, L[k]) for k in ("id",) + KEYS + ("name",) if k in L
+                )
+            )
         return 0
     root = get("--root")
     if not root:
@@ -1055,11 +1502,25 @@ def main():
     write_world(out, os.path.basename(os.path.normpath(root)), leagues, splits, uefa)
     print("%d leagues -> %s" % (len(leagues), out))
     for L in leagues:
-        print("  %3d  region %2s  tier %s  slot %3s  country %4s  %2d clubs x%s  above %-4s %s"
-              % (L["id"], L.get("region"), L.get("tier"), L.get("slot", "-"), L.get("country", "-"),
-                 L["clubs"], L.get("legs"), L.get("above", "-"), L.get("name")))
+        print(
+            "  %3d  region %2s  tier %s  slot %3s  country %4s  %2d clubs x%s  above %-4s %s"
+            % (
+                L["id"],
+                L.get("region"),
+                L.get("tier"),
+                L.get("slot", "-"),
+                L.get("country", "-"),
+                L["clubs"],
+                L.get("legs"),
+                L.get("above", "-"),
+                L.get("name"),
+            )
+        )
     for total, regular, groups in splits:
-        print("  split %d: regular phase %d, groups %s" % (total, regular, " ".join(map(str, groups))))
+        print(
+            "  split %d: regular phase %d, groups %s"
+            % (total, regular, " ".join(map(str, groups)))
+        )
     if uefa:
         print("  %d UEFA places" % len(uefa))
     return 0

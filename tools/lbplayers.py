@@ -56,36 +56,63 @@ common/render/symbol/coach/coach_<coach id>.png, 256 pixels square (1001 of them
 A club names its manager in Team.bin +0x00, so the picture goes under the id of the club's
 manager in the world: the shipped one for a game club, the one mkcoaches added for a new club.
 """
+
 import collections, csv, functools, os, re
 
 import pesdb
 import playeredit as E
-from lbrating import FIELDS as RATING_FIELDS, move, rating, shift_to, shifted   # what Mod Studio shows (B53)
+from lbrating import (
+    FIELDS as RATING_FIELDS,
+    move,
+    rating,
+    shift_to,
+    shifted,
+)  # what Mod Studio shows (B53)
 
 P_REC, P_ID = E.P_REC, E.P_ID
 A_REC = E.A_REC
-SQUAD = 30            # places of a new club: leaguebuilder.SQUAD, which Build sets here (run3: the Modpack's)
-MIN_SQUAD = 18        # a new club may lose players down to this: eleven and seven on the bench
+SQUAD = 30  # places of a new club: leaguebuilder.SQUAD, which Build sets here (run3: the Modpack's)
+MIN_SQUAD = (
+    18  # a new club may lose players down to this: eleven and seven on the bench
+)
 FIELDS = list(E.FIELDS)
-CLUB_MAX = 40         # the most players a shipped club has
-NATIONAL_MAX = 26     # the most a shipped national team has
+CLUB_MAX = 40  # the most players a shipped club has
+NATIONAL_MAX = 26  # the most a shipped national team has
 # what to do when the ids run out (B161, vmican 19.10.: a world of 90 leagues stopped Build with
 # only this, and the game kept the world of the last Build, so "Remove does nothing")
-FULL = (" -- the world has too many players. Take out a league or two (Leagues > Remove), then Build "
-        "again")
-PID_MAX = 262143      # a player id Mod Studio hands out stays below this: the engine packs a
-                      # player id into 18 bits (handle = id << 14 | n), and a world with a player
-                      # id of 262144 or more crashes when a new Master League is created
-                      # (FL_2026.exe+0xf325a4, the player lookup returns nothing; measured 14.10.2026)
-STAND_IN = 1 << 30    # a player's id while _keep_ids moves him (B282): past any real one, never kept
-T_NATIONAL = 0x53     # Team.bin: top bit set on the 144 national teams (leaguebuilder.T_NATIONAL)
-T_COUNTRY = 0x46      # Team.bin: the country, 9 bits from bit 2 (144 of 144 national teams)
-T_COACH = 0x00        # Team.bin: the id of the club's manager in Coach.bin (mkcoaches.T_COACH)
-PORTRAIT = 256        # a manager's portrait is a PNG this many pixels square
-PLAYER_PORTRAIT = 128  # a player's portrait (mini face) is a DDS this many pixels square: the game's
-                      # own size; FL27 does not survive bigger ones (180 until 02.11., lbpack.PORTRAIT)
+FULL = (
+    " -- the world has too many players. Take out a league or two (Leagues > Remove), then Build "
+    "again"
+)
+PID_MAX = (
+    320000  # the FL27 caps set holds 320017 player records; fl26match.lua (lift16f)
+)
+# finds a player past 16-bit indices by his full 32-bit id, so ids above
+# the old 262143 bound are reachable in a career (pl_key's id fallback)
+STAND_IN = (
+    1 << 30
+)  # a player's id while _keep_ids moves him (B282): past any real one, never kept
+T_NATIONAL = (
+    0x53  # Team.bin: top bit set on the 144 national teams (leaguebuilder.T_NATIONAL)
+)
+T_COUNTRY = 0x46  # Team.bin: the country, 9 bits from bit 2 (144 of 144 national teams)
+T_COACH = (
+    0x00  # Team.bin: the id of the club's manager in Coach.bin (mkcoaches.T_COACH)
+)
+PORTRAIT = 256  # a manager's portrait is a PNG this many pixels square
+PLAYER_PORTRAIT = (
+    128  # a player's portrait (mini face) is a DDS this many pixels square: the game's
+)
+# own size; FL27 does not survive bigger ones (180 until 02.11., lbpack.PORTRAIT)
 PICTURES = (".png", ".jpg", ".jpeg", ".bmp", ".webp", ".dds")
-BASIC = ["Registered Position", "Age", "Height (cm)", "Weight (kg)", "Stronger Foot", "Nationality"]
+BASIC = [
+    "Registered Position",
+    "Age",
+    "Height (cm)",
+    "Weight (kg)",
+    "Stronger Foot",
+    "Nationality",
+]
 KEYS = ["name", "shirt", "order"] + FIELDS
 
 
@@ -94,7 +121,7 @@ class Error(Exception):
 
 
 def u32(b, o):
-    return int.from_bytes(b[o:o + 4], "little")
+    return int.from_bytes(b[o : o + 4], "little")
 
 
 def load(d, n):
@@ -125,19 +152,43 @@ def split_ref(ref):
 def teams(base):
     """{team id: (national, country id)} from Team.bin"""
     import mkworld as W
+
     raw = load(base, "Team.bin")
     out = {}
     for o in range(0, len(raw) - W.T_REC + 1, W.T_REC):
-        c = (u32(raw, o + T_COUNTRY) >> 2) & 0x1ff
+        c = (u32(raw, o + T_COUNTRY) >> 2) & 0x1FF
         out[u32(raw, o + W.T_ID)] = (bool(raw[o + T_NATIONAL] & 0x80), c)
     return out
 
 
 # the abilities the overall rating of each kind of position is the mean of
-RATED = {"GK": ["GK Awareness", "GK Catching", "GK Clearing", "GK Reflexes", "GK Reach"],
-         "CB": ["Defensive Awareness", "Ball Winning", "Speed", "Physical Contact", "Heading", "Jump"],
-         "DMF": ["Low Pass", "Lofted Pass", "Ball Control", "Stamina", "Ball Winning", "Offensive Awareness"],
-         "CF": ["Offensive Awareness", "Ball Control", "Dribbling", "Finishing", "Speed", "Acceleration"]}
+RATED = {
+    "GK": ["GK Awareness", "GK Catching", "GK Clearing", "GK Reflexes", "GK Reach"],
+    "CB": [
+        "Defensive Awareness",
+        "Ball Winning",
+        "Speed",
+        "Physical Contact",
+        "Heading",
+        "Jump",
+    ],
+    "DMF": [
+        "Low Pass",
+        "Lofted Pass",
+        "Ball Control",
+        "Stamina",
+        "Ball Winning",
+        "Offensive Awareness",
+    ],
+    "CF": [
+        "Offensive Awareness",
+        "Ball Control",
+        "Dribbling",
+        "Finishing",
+        "Speed",
+        "Acceleration",
+    ],
+}
 
 
 def overall(row):
@@ -157,13 +208,31 @@ def overall(row):
 
 
 # the letters NFKD leaves whole, that one database folds to plain Latin anyway
-FOLD = str.maketrans({"\u0142": "l", "\u0141": "l", "\u00f8": "o", "\u00d8": "o",
-                      "\u0111": "d", "\u0110": "d", "\u00e6": "ae", "\u00c6": "ae",
-                      "\u0153": "oe", "\u0152": "oe",
-                      # the Turkish dotless i: "Y\u0131ld\u0131z" is "Yildiz" in the game (B31); \u00df, \u00fe, \u00f0, \u0127, \u0140
-                      "\u0131": "i", "\u00df": "ss", "\u00fe": "th", "\u00de": "th",
-                      "\u00f0": "d", "\u00d0": "d", "\u0127": "h", "\u0126": "h",
-                      "\u0140": "l", "\u013f": "l"})
+FOLD = str.maketrans(
+    {
+        "\u0142": "l",
+        "\u0141": "l",
+        "\u00f8": "o",
+        "\u00d8": "o",
+        "\u0111": "d",
+        "\u0110": "d",
+        "\u00e6": "ae",
+        "\u00c6": "ae",
+        "\u0153": "oe",
+        "\u0152": "oe",
+        # the Turkish dotless i: "Y\u0131ld\u0131z" is "Yildiz" in the game (B31); \u00df, \u00fe, \u00f0, \u0127, \u0140
+        "\u0131": "i",
+        "\u00df": "ss",
+        "\u00fe": "th",
+        "\u00de": "th",
+        "\u00f0": "d",
+        "\u00d0": "d",
+        "\u0127": "h",
+        "\u0126": "h",
+        "\u0140": "l",
+        "\u013f": "l",
+    }
+)
 
 
 @functools.lru_cache(maxsize=1 << 18)
@@ -171,6 +240,7 @@ def _letters(s):
     """B303: cached -- B102's look-up compares every release row with the game's players of his
     surname, three and a half million calls for one league, ten seconds of a frozen window"""
     import unicodedata
+
     s = unicodedata.normalize("NFKD", s.casefold()).translate(FOLD)
     return "".join(ch for ch in s if ch.isalnum())
 
@@ -179,6 +249,7 @@ def _words(s):
     """the words of a name; a full stop or a hyphen splits as a space does, so an initial
     without its space ("K.Swiderski") is still its own word"""
     import re
+
     return [w for w in re.split(r"[\s\-.\u2013\u2014]+", s.strip()) if w]
 
 
@@ -191,17 +262,22 @@ def same_name(a, b):
     wa, wb = _words(a), _words(b)
     if len(wa) < 2 or len(wb) < 2:
         return False
-    if sorted(map(_letters, wa)) == sorted(map(_letters, wb)):   # the surname first
+    if sorted(map(_letters, wa)) == sorted(map(_letters, wb)):  # the surname first
         return True
-    if (_letters(wa[0])[:1] == _letters(wb[0])[:1]
-            and _letters("".join(wa[1:])) == _letters("".join(wb[1:]))):
+    if _letters(wa[0])[:1] == _letters(wb[0])[:1] and _letters(
+        "".join(wa[1:])
+    ) == _letters("".join(wb[1:])):
         return True
     # a middle name one database leaves out ("Yann Aurel Bisseck" / "Yann Bisseck", B31): the
     # same first and last name, and every middle word of the shorter name in the longer one
     la, lb = list(map(_letters, wa)), list(map(_letters, wb))
     short, full = (la, lb) if len(la) < len(lb) else (lb, la)
-    return (len(short) < len(full) and short[0] == full[0] and short[-1] == full[-1]
-            and all(w in full[1:-1] for w in short[1:-1]))
+    return (
+        len(short) < len(full)
+        and short[0] == full[0]
+        and short[-1] == full[-1]
+        and all(w in full[1:-1] for w in short[1:-1])
+    )
 
 
 def same_player(a, b):
@@ -237,7 +313,11 @@ def loose_name(a, b):
     if sorted(wa) == sorted(wb) or "".join(wa) == "".join(wb):
         return "same"
     short, full = (wa, wb) if len(wa) <= len(wb) else (wb, wa)
-    if len(short) < len(full) and all(w in full for w in short) and max(map(len, short)) >= 4:
+    if (
+        len(short) < len(full)
+        and all(w in full for w in short)
+        and max(map(len, short)) >= 4
+    ):
         return "one" if len(short) == 1 else "part"
     if wa[-1] == wb[-1] and len(wa[-1]) >= 3 and wa[0][:1] == wb[0][:1]:
         f, g = sorted((wa[0], wb[0]), key=len)
@@ -254,25 +334,38 @@ class Squads:
         self.db = db
         self.players = load(db, "Player.bin")
         self.assigns = load(db, "PlayerAssignment.bin")
-        self.index = {u32(self.players, i * P_REC + P_ID): i * P_REC for i in range(len(self.players) // P_REC)}
+        self.index = {
+            u32(self.players, i * P_REC + P_ID): i * P_REC
+            for i in range(len(self.players) // P_REC)
+        }
         self.by_club = collections.defaultdict(list)
         self.file_order = collections.defaultdict(list)
         for i in range(len(self.assigns) // A_REC):
             o = i * A_REC
             pack = u32(self.assigns, o + E.A_PACK)
             self.by_club[u32(self.assigns, o + E.A_TID)].append(
-                ((pack & E.ORDER_MASK) >> E.ORDER_SHIFT, u32(self.assigns, o + E.A_PID), E.shirt_of(pack), o))
-            self.file_order[u32(self.assigns, o + E.A_TID)].append(u32(self.assigns, o + E.A_PID))
+                (
+                    (pack & E.ORDER_MASK) >> E.ORDER_SHIFT,
+                    u32(self.assigns, o + E.A_PID),
+                    E.shirt_of(pack),
+                    o,
+                )
+            )
+            self.file_order[u32(self.assigns, o + E.A_TID)].append(
+                u32(self.assigns, o + E.A_PID)
+            )
         for v in self.by_club.values():
             v.sort()
-        self.clubs_of = collections.defaultdict(list)     # player id -> [team id] (club and national)
+        self.clubs_of = collections.defaultdict(
+            list
+        )  # player id -> [team id] (club and national)
         for tid, v in self.by_club.items():
             for _order, pid, _shirt, _o in v:
                 self.clubs_of[pid].append(tid)
 
     def name(self, pid):
         o = self.index[pid]
-        return E.cstr(self.players[o + E.P_NAME:o + E.P_NAME + E.P_NAME_LEN])
+        return E.cstr(self.players[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN])
 
     def summary(self):
         """[{player, name, Nationality, Registered Position, Age, rating, clubs}] of every player,
@@ -284,10 +377,10 @@ class Squads:
             need |= set(RATING_FIELDS)
             out = []
             for pid, o in self.index.items():
-                rec = self.players[o:o + P_REC]
+                rec = self.players[o : o + P_REC]
                 r = {n: E.show(n, E.getf(rec, n)) for n in need}
                 r["player"] = str(pid)
-                r["name"] = E.cstr(rec[E.P_NAME:E.P_NAME + E.P_NAME_LEN])
+                r["name"] = E.cstr(rec[E.P_NAME : E.P_NAME + E.P_NAME_LEN])
                 r["rating"] = rating(r)
                 r["clubs"] = list(self.clubs_of.get(pid, []))
                 out.append(r)
@@ -296,8 +389,11 @@ class Squads:
 
     def row(self, pid, shirt=None, order=None):
         o = self.index[pid]
-        rec = self.players[o:o + P_REC]
-        r = {"player": str(pid), "name": E.cstr(rec[E.P_NAME:E.P_NAME + E.P_NAME_LEN])}
+        rec = self.players[o : o + P_REC]
+        r = {
+            "player": str(pid),
+            "name": E.cstr(rec[E.P_NAME : E.P_NAME + E.P_NAME_LEN]),
+        }
         if shirt is not None:
             r["shirt"], r["order"] = str(shirt), str(order)
         for n in FIELDS:
@@ -306,20 +402,29 @@ class Squads:
 
     def squad(self, tid):
         """[row] of a club, in squad order"""
-        return [self.row(pid, shirt, order) for order, pid, shirt, _o in self.by_club.get(tid, [])
-                if pid in self.index]
+        return [
+            self.row(pid, shirt, order)
+            for order, pid, shirt, _o in self.by_club.get(tid, [])
+            if pid in self.index
+        ]
 
     def proto(self, per=None):
         """the squad every new club starts with (mkplayers.py picks it the same way)"""
-        per = SQUAD if per is None else per        # the world's (leaguebuilder.use_squad), not 30 for good
-        tid = next((c for c in sorted(self.by_club) if len(self.by_club[c]) >= per), None)
+        per = (
+            SQUAD if per is None else per
+        )  # the world's (leaguebuilder.use_squad), not 30 for good
+        tid = next(
+            (c for c in sorted(self.by_club) if len(self.by_club[c]) >= per), None
+        )
         if tid is None:
             return []
-        keep = set(self.file_order[tid][:per])            # mkplayers copies the first `per` in the file
+        keep = set(
+            self.file_order[tid][:per]
+        )  # mkplayers copies the first `per` in the file
         rows = [r for r in self.squad(tid) if int(r["player"]) in keep]
         for k, r in enumerate(rows):
             r["player"] = str(k)
-            r["name"] = ""                       # mkplayers names them FL Pnnnnn
+            r["name"] = ""  # mkplayers names them FL Pnnnnn
         return rows
 
 
@@ -334,6 +439,7 @@ def level(row):
     """the rating Build measures a player with: the game's own in FL 2027, overall() in FL26"""
     if EXACT:
         import lbrating
+
         return lbrating.rating(row)
     return overall(row)
 
@@ -350,9 +456,12 @@ def at_level(row, want):
     (as Mod Studio's Squad level does: abilities stop at 40 and 99)"""
     if EXACT:
         import lbrating
+
         return lbrating.shifted(row, lbrating.shift_to([row], want))
     d = want - overall(row)
-    return {n: str(max(40, min(99, int(row.get(n) or 40) + d))) for n, _b in E.ABILITIES}
+    return {
+        n: str(max(40, min(99, int(row.get(n) or 40) + d))) for n, _b in E.ABILITIES
+    }
 
 
 def keeper_side(a, b):
@@ -374,10 +483,19 @@ def new_position(a, pos, rows, want):
     like = next((r for r in rows if r.get("player") == str(a.get("like"))), None)
     src = None
     if like is not None and keeper_side(like.get("Registered Position"), pos):
-        kind = [r for r in rows if r.get("player") and not keeper_side(r.get("Registered Position"), pos)]
+        kind = [
+            r
+            for r in rows
+            if r.get("player") and not keeper_side(r.get("Registered Position"), pos)
+        ]
         if kind:
-            src = min(kind, key=lambda r: (r.get("Registered Position") != pos,
-                                           abs(rating(r) - want) if want else 0))
+            src = min(
+                kind,
+                key=lambda r: (
+                    r.get("Registered Position") != pos,
+                    abs(rating(r) - want) if want else 0,
+                ),
+            )
             for n, _b in E.ABILITIES:
                 a.pop(n, None)
             for p in E.POSITIONS:
@@ -394,7 +512,9 @@ def new_position(a, pos, rows, want):
     return src
 
 
-SQUAD_MADE = 30      # the places a NewLife squad of the recipe was made for when it does not say
+SQUAD_MADE = (
+    30  # the places a NewLife squad of the recipe was made for when it does not say
+)
 
 
 def fit_places(c):
@@ -419,6 +539,7 @@ def fill_newlife(pl, base, log=print):
     in a Polish fourth division). Those are brought to the division's level (TIER_LEVEL), as
     fill_tiers does for a new club with no squad."""
     import copy
+
     out = copy.deepcopy(pl.get("players") or {})
     mine = {p["rid"]: p for p in pl.get("leagues") or [] if "rid" in p}
     proto, n, nt = None, 0, 0
@@ -431,7 +552,14 @@ def fill_newlife(pl, base, log=print):
             if c is not None:
                 fit_places(c)
         clubs = [out.get(new_key(L["name"], k)) or {} for k in range(len(nl))]
-        own = [[level(ch) for ch in (c.get("edits") or {}).values() if "Registered Position" in ch] for c in clubs]
+        own = [
+            [
+                level(ch)
+                for ch in (c.get("edits") or {}).values()
+                if "Registered Position" in ch
+            ]
+            for c in clubs
+        ]
         league = [x for xs in own for x in xs]
         # B433 (Xxspedd's Build log, 12.11.2026): a club of the game that plays in this league has
         # its own squad and is no club Build makes. It got a squad of prototypes here all the same,
@@ -440,9 +568,9 @@ def fill_newlife(pl, base, log=print):
         game = {int(k) for k in (L.get("game_clubs") or {})}
         for k, c in enumerate(clubs):
             if k in game and not c:
-                continue                  # the game's own club: its squad is the game's
+                continue  # the game's own club: its squad is the game's
             if not c.get("edits") and c.get("join"):
-                continue                  # the game's players take its places
+                continue  # the game's players take its places
             if proto is None:
                 proto = Squads(base).proto()
                 if not proto:
@@ -450,23 +578,32 @@ def fill_newlife(pl, base, log=print):
             want = fill_level(own[k], league) if c.get("edits") else None
             d = None
             if want is None:
-                d = round(TIER_LEVEL[min(tier_of(L, mine), len(TIER_LEVEL)) - 1]
-                          - sum(level(r) for r in proto) / len(proto))
+                d = round(
+                    TIER_LEVEL[min(tier_of(L, mine), len(TIER_LEVEL)) - 1]
+                    - sum(level(r) for r in proto) / len(proto)
+                )
             edits = c.setdefault("edits", {})
             gone = set(c.get("remove") or [])
             for place in range(min(SQUAD, len(proto))):
                 key = str(place)
                 if key not in edits and key not in gone:
-                    edits[key] = at_level(proto[place], want if d is None else level(proto[place]) + d)
+                    edits[key] = at_level(
+                        proto[place], want if d is None else level(proto[place]) + d
+                    )
                     n += 1
                     nt += d is not None
             if edits and new_key(L["name"], k) not in out:
                 out[new_key(L["name"], k)] = c
     if n - nt:
-        log("  %d prototype players at NewLife clubs brought to their club's level" % (n - nt))
+        log(
+            "  %d prototype players at NewLife clubs brought to their club's level"
+            % (n - nt)
+        )
     if nt:
-        log("  %d prototype players at NewLife clubs with no rated player brought to their division's level"
-            % nt)
+        log(
+            "  %d prototype players at NewLife clubs with no rated player brought to their division's level"
+            % nt
+        )
     return out
 
 
@@ -496,14 +633,17 @@ def fill_tiers(pl, base, log=print):
     (TIER_LEVEL): every player by the same amount, so the squad keeps its spread. A place the
     recipe edits or removes is left alone. Returns a new players dict; pl is not changed."""
     import copy
+
     out = copy.deepcopy(pl.get("players") or {})
     mine = {p["rid"]: p for p in pl.get("leagues") or [] if "rid" in p}
     proto, n, clubs = None, 0, 0
     for p in pl.get("leagues") or []:
         if (p.get("newlife") or {}).get("clubs"):
-            continue                      # fill_newlife's: the release's squads
+            continue  # fill_newlife's: the release's squads
         game = {int(k) for k in (p.get("game_clubs") or {})}
-        want = p.get("level") or TIER_LEVEL[min(tier_of(p, mine), len(TIER_LEVEL)) - 1]   # 14/11: a league's own level
+        want = (
+            p.get("level") or TIER_LEVEL[min(tier_of(p, mine), len(TIER_LEVEL)) - 1]
+        )  # 14/11: a league's own level
         for k in range(len(p.get("teams") or [])):
             if k in game:
                 continue
@@ -527,30 +667,90 @@ def fill_tiers(pl, base, log=print):
             n += moved
             clubs += 1 if moved else 0
     if n:
-        log("  placeholder squads of %d clubs brought to their division's level (%s)"
-            % (clubs, ", ".join("%d. %d" % (i + 1, v) for i, v in enumerate(TIER_LEVEL))))
+        log(
+            "  placeholder squads of %d clubs brought to their division's level (%s)"
+            % (
+                clubs,
+                ", ".join("%d. %d" % (i + 1, v) for i, v in enumerate(TIER_LEVEL)),
+            )
+        )
     return out
 
 
-LINEUP = ["GK", "CB", "CB", "RB", "LB", "DMF", "DMF", "RMF", "LMF", "AMF", "CF"]   # 4-2-3-1
+LINEUP = [
+    "GK",
+    "CB",
+    "CB",
+    "RB",
+    "LB",
+    "DMF",
+    "DMF",
+    "RMF",
+    "LMF",
+    "AMF",
+    "CF",
+]  # 4-2-3-1
 
 
-SECOND_POS = 6   # a player at a position he can also play (rating 1) counts with this much off
+SECOND_POS = (
+    6  # a player at a position he can also play (rating 1) counts with this much off
+)
 
 # ismael 22.10.: a new club kept the shirt numbers of the squad Build cloned for it, place by
 # place, so a striker wore 1 and a keeper 10. Now the eleven wear the numbers of their places
 # (the keeper 1, the full backs 2 and 3, the centre backs 4 and 5, the striker 9 ...), most
 # particular place first, and the rest of the squad the usual numbers of their line
-ROLE_SHIRTS = {"GK": (1,), "RB": (2,), "LB": (3,), "CF": (9, 10, 11, 7), "AMF": (10, 8, 7, 11),
-               "DMF": (6, 8, 5, 4), "CB": (4, 5, 3, 2, 6), "CMF": (8, 6, 10, 14), "RWF": (7, 11, 10),
-               "LWF": (11, 7, 10), "RMF": (7, 11, 8), "LMF": (11, 7, 10), "SS": (10, 9, 11, 7)}
-ROLE_FIRST = ["GK", "RB", "LB", "CF", "AMF", "DMF", "CB", "CMF", "RWF", "LWF", "RMF", "LMF", "SS"]
-LINE_OF = {"GK": "GK", "CB": "DEF", "LB": "DEF", "RB": "DEF", "DMF": "MID", "CMF": "MID", "LMF": "MID",
-           "RMF": "MID", "AMF": "MID", "LWF": "FWD", "RWF": "FWD", "SS": "FWD", "CF": "FWD"}
-LINE_SHIRTS = {"GK": (1, 13, 12, 25, 31, 99, 30, 40),
-               "DEF": (2, 3, 4, 5, 15, 22, 23, 24, 26, 28, 32, 33, 34, 35, 36, 38),
-               "MID": (6, 8, 10, 14, 16, 18, 20, 21, 27, 37, 39, 42, 44),
-               "FWD": (9, 7, 11, 17, 19, 21, 27, 29, 39, 45, 47, 49)}
+ROLE_SHIRTS = {
+    "GK": (1,),
+    "RB": (2,),
+    "LB": (3,),
+    "CF": (9, 10, 11, 7),
+    "AMF": (10, 8, 7, 11),
+    "DMF": (6, 8, 5, 4),
+    "CB": (4, 5, 3, 2, 6),
+    "CMF": (8, 6, 10, 14),
+    "RWF": (7, 11, 10),
+    "LWF": (11, 7, 10),
+    "RMF": (7, 11, 8),
+    "LMF": (11, 7, 10),
+    "SS": (10, 9, 11, 7),
+}
+ROLE_FIRST = [
+    "GK",
+    "RB",
+    "LB",
+    "CF",
+    "AMF",
+    "DMF",
+    "CB",
+    "CMF",
+    "RWF",
+    "LWF",
+    "RMF",
+    "LMF",
+    "SS",
+]
+LINE_OF = {
+    "GK": "GK",
+    "CB": "DEF",
+    "LB": "DEF",
+    "RB": "DEF",
+    "DMF": "MID",
+    "CMF": "MID",
+    "LMF": "MID",
+    "RMF": "MID",
+    "AMF": "MID",
+    "LWF": "FWD",
+    "RWF": "FWD",
+    "SS": "FWD",
+    "CF": "FWD",
+}
+LINE_SHIRTS = {
+    "GK": (1, 13, 12, 25, 31, 99, 30, 40),
+    "DEF": (2, 3, 4, 5, 15, 22, 23, 24, 26, 28, 32, 33, 34, 35, 36, 38),
+    "MID": (6, 8, 10, 14, 16, 18, 20, 21, 27, 37, 39, 42, 44),
+    "FWD": (9, 7, 11, 17, 19, 21, 27, 29, 39, 45, 47, 49),
+}
 
 
 def position_shirts(squad, lineup=None):
@@ -566,12 +766,17 @@ def position_shirts(squad, lineup=None):
         n = next((x for x in wants if x not in taken), None)
         if n is None:
             free = [x for x in range(1, 100) if x not in taken]
-            n = (free[0] if keeper else next((x for x in free if x not in E.KEEPER_SHIRTS), free[0]))
+            n = (
+                free[0]
+                if keeper
+                else next((x for x in free if x not in E.KEEPER_SHIRTS), free[0])
+            )
         taken.add(n)
         out[key] = n
+
     rows = sorted(squad, key=lambda r: r[1])
-    eleven = [(k, places[n], pos) for n, (k, _o, pos) in enumerate(rows[:len(places)])]
-    bench = rows[len(places):]
+    eleven = [(k, places[n], pos) for n, (k, _o, pos) in enumerate(rows[: len(places)])]
+    bench = rows[len(places) :]
     for role in ROLE_FIRST:
         for k, place, pos in eleven:
             if place == role:
@@ -580,8 +785,14 @@ def position_shirts(squad, lineup=None):
                 if pos == "GK":
                     give(k, LINE_SHIRTS["GK"], True)
                 else:
-                    give(k, ROLE_SHIRTS[role] if role != "GK" else LINE_SHIRTS[LINE_OF.get(pos, "MID")], False)
-    for k, place, pos in eleven:              # a place of no known role
+                    give(
+                        k,
+                        ROLE_SHIRTS[role]
+                        if role != "GK"
+                        else LINE_SHIRTS[LINE_OF.get(pos, "MID")],
+                        False,
+                    )
+    for k, place, pos in eleven:  # a place of no known role
         if k not in out:
             give(k, LINE_SHIRTS[LINE_OF.get(pos, "MID")], pos == "GK")
     for k, _o, pos in bench:
@@ -619,8 +830,14 @@ def unique_shirts(squad, given):
     out = {}
     for k, pos in clash:
         keeper = pos == "GK"
-        n = next((x for x in LINE_SHIRTS[LINE_OF.get(pos, "MID")] if x not in worn
-                  and (keeper or x not in E.KEEPER_SHIRTS)), None)
+        n = next(
+            (
+                x
+                for x in LINE_SHIRTS[LINE_OF.get(pos, "MID")]
+                if x not in worn and (keeper or x not in E.KEEPER_SHIRTS)
+            ),
+            None,
+        )
         if n is None:
             free = [x for x in range(1, 100) if x not in worn]
             n = next((x for x in free if (x in E.KEEPER_SHIRTS) == keeper), free[0])
@@ -642,12 +859,14 @@ def best_eleven(rows, lineup=None):
     pick = []
     places = list(lineup or LINEUP)
     for i, pos in enumerate(places):
-        later = places[i + 1:]
+        later = places[i + 1 :]
 
         def needed(r):
             """taking r for this place would leave a later place of his own position short"""
             reg = r.get("Registered Position")
-            return later.count(reg) > sum(1 for x in left if x is not r and x.get("Registered Position") == reg)
+            return later.count(reg) > sum(
+                1 for x in left if x is not r and x.get("Registered Position") == reg
+            )
 
         def score(r):
             rating = int(r.get(pos, "0") or 0) if str(r.get(pos, "")).isdigit() else 0
@@ -656,7 +875,15 @@ def best_eleven(rows, lineup=None):
             # while an outfield player is left (Dinamo Zagreb's third keeper at centre back)
             keeper = (r.get("Registered Position") == "GK") == (pos == "GK")
             o = level(dict(r, **{"Registered Position": pos}))
-            return (keeper, own or not needed(r), own or rating == 1, o - (0 if own else SECOND_POS), own, o)
+            return (
+                keeper,
+                own or not needed(r),
+                own or rating == 1,
+                o - (0 if own else SECOND_POS),
+                own,
+                o,
+            )
+
         if not left:
             break
         best = max(left, key=score)
@@ -669,12 +896,31 @@ def best_eleven(rows, lineup=None):
 # 0.2.4: a new club with no formation of its own got the engine's fixed 4-2-3-1 whatever its
 # squad (the Modpack: 1212 clubs, every one 4-2-3-1). Build now picks one of the game's
 # formations (leaguebuilder.formations) for it from its squad: pick_formation.
-PICK_FROM = 14      # the outfield players a formation is picked for: the best eleven and three more
-PLAYABLE = 0.4      # a place filled by a player who can also play there (rated 1) counts this much
+PICK_FROM = (
+    14  # the outfield players a formation is picked for: the best eleven and three more
+)
+PLAYABLE = (
+    0.4  # a place filled by a player who can also play there (rated 1) counts this much
+)
 PICK_STRENGTH = 0.25  # the best of them counts this much more than the weakest
-PICK_MARGIN = 0.5   # a formation this close to the best fit loses to a more common one
-PICK_USED = 5       # only shapes this many clubs of the game play: one club's is its coach's idea
-ROLES_OUT = ["CB", "LB", "RB", "DMF", "CMF", "LMF", "RMF", "AMF", "LWF", "RWF", "SS", "CF"]
+PICK_MARGIN = 0.5  # a formation this close to the best fit loses to a more common one
+PICK_USED = (
+    5  # only shapes this many clubs of the game play: one club's is its coach's idea
+)
+ROLES_OUT = [
+    "CB",
+    "LB",
+    "RB",
+    "DMF",
+    "CMF",
+    "LMF",
+    "RMF",
+    "AMF",
+    "LWF",
+    "RWF",
+    "SS",
+    "CF",
+]
 
 
 def formation_fit(players, roles):
@@ -683,8 +929,15 @@ def formation_fit(players, roles):
     first, then a place left empty is filled by moving a player over when someone else takes
     his place (a CB who is also a DMF moves up when a free CB can take his). Returns the total."""
     left = collections.Counter(r for r in roles if r != "GK")
-    pairs = sorted(((-w * f, i, r) for i, (w, fits) in enumerate(players) for r, f in fits.items() if f > 0))
-    at = {}                                     # player -> role he plays
+    pairs = sorted(
+        (
+            (-w * f, i, r)
+            for i, (w, fits) in enumerate(players)
+            for r, f in fits.items()
+            if f > 0
+        )
+    )
+    at = {}  # player -> role he plays
     for _v, i, r in pairs:
         if i not in at and left[r] > 0:
             at[i] = r
@@ -693,10 +946,11 @@ def formation_fit(players, roles):
     def val(i, r):
         w, fits = players[i]
         return w * fits.get(r, 0)
+
     for _round in range(len(roles)):
         best = None
         for r in [r for r in left if left[r] > 0]:
-            for i, q in at.items():              # i moves from q to r, someone free takes q
+            for i, q in at.items():  # i moves from q to r, someone free takes q
                 if val(i, r) <= 0:
                     continue
                 for j in range(len(players)):
@@ -743,12 +997,13 @@ def pick_formation(rows, formations):
             v = str(r.get(role, "") or "")
             if role == r.get("Registered Position"):
                 fits[role] = 1.0
-            elif v == "2":                      # as good, but his own position goes first
+            elif v == "2":  # as good, but his own position goes first
                 fits[role] = 1.0 - 1e-6
             elif v == "1":
                 fits[role] = PLAYABLE
         players.append((1 + PICK_STRENGTH * (o - lo) / max(1, hi - lo), fits))
     import mktactics
+
     scores = [formation_fit(players, mktactics.roles(e["places"])) for e in formations]
     top = max(scores)
     return next(e for e, s in zip(formations, scores) if s >= top - PICK_MARGIN)
@@ -774,6 +1029,7 @@ def club_lineups(db, base):
     """{team id: the role of each place 0-10} from the first tactics of every club that has
     any (the world's Tactics.bin, or the game's when the world writes none)"""
     import mktactics
+
     src = db if os.path.exists(os.path.join(db, "Tactics.bin")) else base
     if not os.path.exists(os.path.join(src, "Tactics.bin")):
         return {}
@@ -785,12 +1041,17 @@ def club_lineups(db, base):
     return out
 
 
-T_NATIONAL = 0x53                          # Team.bin: top bit set on the national teams
+T_NATIONAL = 0x53  # Team.bin: top bit set on the national teams
 MIN_KEEPERS = 2
-MIN_SQUAD = 18                             # eleven and a full bench; the game ships 19 at least
+MIN_SQUAD = 18  # eleven and a full bench; the game ships 19 at least
 # the shape a short squad is filled towards: how many of each kind a squad of 18 has
-SHAPE = [("GK", ("GK",), 2), ("CB", ("CB",), 4), ("FB", ("LB", "RB"), 3),
-         ("MF", ("DMF", "CMF", "AMF", "LMF", "RMF"), 5), ("FW", ("CF", "SS", "LWF", "RWF"), 4)]
+SHAPE = [
+    ("GK", ("GK",), 2),
+    ("CB", ("CB",), 4),
+    ("FB", ("LB", "RB"), 3),
+    ("MF", ("DMF", "CMF", "AMF", "LMF", "RMF"), 5),
+    ("FW", ("CF", "SS", "LWF", "RWF"), 4),
+]
 
 
 def sign_keepers(db, log=print):
@@ -801,6 +1062,7 @@ def sign_keepers(db, log=print):
     NewLife data with nobody coming in (RB Salzburg), or a NewLife squad with one keeper, had
     none to start or one to cover. Returns {team id: [player id]}."""
     import mkworld as W
+
     sq = Squads(db)
     raw = load(db, "Team.bin")
     national, clubs = set(), set()
@@ -808,11 +1070,13 @@ def sign_keepers(db, log=print):
         t = u32(raw, o + W.T_ID)
         (national if raw[o + T_NATIONAL] & 0x80 else clubs).add(t)
     taken = {pid for t, v in sq.by_club.items() if t in clubs for _o, pid, _s, _a in v}
+
     # a free agent who shares a name (and so may be the same man) with a player at a club is
     # left alone: the NewLife data can give a real player an id of its own
     def key(name):
         w = [_letters(x) for x in _words(name)]
         return (w[0][:1], "".join(w[1:])) if len(w) > 1 else ("", "".join(w))
+
     names = {key(sq.name(pid)) for pid in taken if pid in sq.index}
     pool = []
     for pid in sorted(sq.index):
@@ -820,17 +1084,23 @@ def sign_keepers(db, log=print):
             continue
         r = sq.row(pid)
         if r.get("name") and key(r["name"]) not in names:
-            pool.append((pid, level(r), int(r.get("Age") or 0), r.get("Registered Position")))
+            pool.append(
+                (pid, level(r), int(r.get("Age") or 0), r.get("Registered Position"))
+            )
     kind = {pos: k for k, poss, _n in SHAPE for pos in poss}
     assigns = sq.assigns
-    eid = max(u32(assigns, i * A_REC + E.A_EID) for i in range(len(assigns) // A_REC)) + 1
+    eid = (
+        max(u32(assigns, i * A_REC + E.A_EID) for i in range(len(assigns) // A_REC)) + 1
+    )
     signed = {}
     for tid in sorted(clubs):
         v = sq.by_club.get(tid) or []
         if not v:
             continue
         rows = [sq.row(pid) for _o, pid, _s, _a in v if pid in sq.index]
-        count = collections.Counter(kind.get(r.get("Registered Position"), "MF") for r in rows)
+        count = collections.Counter(
+            kind.get(r.get("Registered Position"), "MF") for r in rows
+        )
         need = []
         for _k in range(MIN_KEEPERS - count["GK"]):
             need.append("GK")
@@ -849,13 +1119,21 @@ def sign_keepers(db, log=print):
             fit = [g for g in pool if kind.get(g[3], "MF") == k]
             if not fit or order > E.ORDER_MASK >> E.ORDER_SHIFT:
                 break
-            best = min(fit, key=lambda g: (abs(g[1] - want) + (0 if 19 <= g[2] <= 34 else 4), g[0]))
+            best = min(
+                fit,
+                key=lambda g: (abs(g[1] - want) + (0 if 19 <= g[2] <= 34 else 4), g[0]),
+            )
             pool.remove(best)
             shirt = E.free_shirt(packs, keeper=k == "GK")
             pack = E.with_shirt(order << E.ORDER_SHIFT, shirt)
             e = bytearray(A_REC)
-            for off, x in ((E.A_EID, eid), (E.A_PID, best[0]), (E.A_TID, tid), (E.A_PACK, pack)):
-                e[off:off + 4] = x.to_bytes(4, "little")
+            for off, x in (
+                (E.A_EID, eid),
+                (E.A_PID, best[0]),
+                (E.A_TID, tid),
+                (E.A_PACK, pack),
+            ):
+                e[off : off + 4] = x.to_bytes(4, "little")
             assigns += e
             packs.append(pack)
             eid += 1
@@ -863,16 +1141,22 @@ def sign_keepers(db, log=print):
             signed.setdefault(tid, []).append(best[0])
     if signed:
         _check_orders(assigns)
-        open(os.path.join(db, "PlayerAssignment.bin"), "wb").write(pesdb.wesys_pack(bytes(assigns)))
-        log("  %d club(s) short of goalkeepers or players signed %d free agent(s)"
-            % (len(signed), sum(len(x) for x in signed.values())))
+        open(os.path.join(db, "PlayerAssignment.bin"), "wb").write(
+            pesdb.wesys_pack(bytes(assigns))
+        )
+        log(
+            "  %d club(s) short of goalkeepers or players signed %d free agent(s)"
+            % (len(signed), sum(len(x) for x in signed.values()))
+        )
     return signed
 
 
 def squad_counts(db, tids):
     """{team id: players} of the clubs in `tids`, by db's PlayerAssignment.bin"""
     assigns = load(db, "PlayerAssignment.bin")
-    count = collections.Counter(u32(assigns, i * A_REC + E.A_TID) for i in range(len(assigns) // A_REC))
+    count = collections.Counter(
+        u32(assigns, i * A_REC + E.A_TID) for i in range(len(assigns) // A_REC)
+    )
     return {tid: count.get(tid, 0) for tid in tids}
 
 
@@ -882,7 +1166,14 @@ def squad_counts(db, tids):
 # The bit of each role as the game's Game Plan > Player Settings shows it (Al Kuwait test career,
 # 18.10.: bit 0 right corners ... bit 5 captain); its "FK Taker 2" has no flag of its own
 ROLE_SHIFT = 16
-ROLES = ["right corners", "short free kicks", "left corners", "long free kicks", "penalties", "captain"]
+ROLES = [
+    "right corners",
+    "short free kicks",
+    "left corners",
+    "long free kicks",
+    "penalties",
+    "captain",
+]
 
 
 def _num(r, n):
@@ -892,11 +1183,23 @@ def _num(r, n):
 
 ROLE_KEYS = {
     "captain": lambda r: (_num(r, "Captaincy"), overall(r) + min(_num(r, "Age"), 33)),
-    "penalties": lambda r: (_num(r, "Penalty Specialist"), _num(r, "Finishing") + _num(r, "Place Kicking")),
-    "long free kicks": lambda r: (0, _num(r, "Place Kicking") * 2 + _num(r, "Kicking Power")),
+    "penalties": lambda r: (
+        _num(r, "Penalty Specialist"),
+        _num(r, "Finishing") + _num(r, "Place Kicking"),
+    ),
+    "long free kicks": lambda r: (
+        0,
+        _num(r, "Place Kicking") * 2 + _num(r, "Kicking Power"),
+    ),
     "short free kicks": lambda r: (0, _num(r, "Place Kicking") * 2 + _num(r, "Curl")),
-    "left corners": lambda r: (0, _num(r, "Place Kicking") + _num(r, "Curl") + _num(r, "Lofted Pass")),
-    "right corners": lambda r: (0, _num(r, "Place Kicking") + _num(r, "Curl") + _num(r, "Lofted Pass")),
+    "left corners": lambda r: (
+        0,
+        _num(r, "Place Kicking") + _num(r, "Curl") + _num(r, "Lofted Pass"),
+    ),
+    "right corners": lambda r: (
+        0,
+        _num(r, "Place Kicking") + _num(r, "Curl") + _num(r, "Lofted Pass"),
+    ),
 }
 
 
@@ -906,7 +1209,14 @@ def pick_roles(rows):
     strongest and most experienced; the takers the best kickers for each set piece"""
     xi = [r for r in rows if _num(r, "order") < 11] or list(rows)
     out = [r for r in xi if r.get("Registered Position") != "GK"] or xi
-    return {role: max(out, key=lambda r: (ROLE_KEYS[role](r), -_num(r, "order"))) for role in ROLES} if out else {}
+    return (
+        {
+            role: max(out, key=lambda r: (ROLE_KEYS[role](r), -_num(r, "order")))
+            for role in ROLES
+        }
+        if out
+        else {}
+    )
 
 
 def set_roles(db, tids=None, log=print):
@@ -920,7 +1230,9 @@ def set_roles(db, tids=None, log=print):
     done = {}
     for tid in sorted(tids):
         v = sq.by_club.get(tid) or []
-        if not v or any(u32(assigns, o + E.A_PACK) >> ROLE_SHIFT for _ord, _p, _s, o in v):
+        if not v or any(
+            u32(assigns, o + E.A_PACK) >> ROLE_SHIFT for _ord, _p, _s, o in v
+        ):
             continue
         rows, at = [], {}
         for order, pid, shirt, o in v:
@@ -932,10 +1244,12 @@ def set_roles(db, tids=None, log=print):
             if role in got:
                 o = at[int(got[role]["player"])]
                 pack = u32(assigns, o + E.A_PACK) | 1 << (ROLE_SHIFT + k)
-                assigns[o + E.A_PACK:o + E.A_PACK + 4] = pack.to_bytes(4, "little")
+                assigns[o + E.A_PACK : o + E.A_PACK + 4] = pack.to_bytes(4, "little")
         done[tid] = {role: int(r["player"]) for role, r in got.items()}
     if done:
-        open(os.path.join(db, "PlayerAssignment.bin"), "wb").write(pesdb.wesys_pack(bytes(assigns)))
+        open(os.path.join(db, "PlayerAssignment.bin"), "wb").write(
+            pesdb.wesys_pack(bytes(assigns))
+        )
         log("  a captain and set-piece takers for %d clubs that had none" % len(done))
     return done
 
@@ -958,12 +1272,14 @@ def role_refs(changes, tids, ids):
         got = {}
         for role, ref in sorted(want.items()):
             if role not in ROLES:
-                bad.append("roles of %s: no role %r (%s)" % (club, role, ", ".join(ROLES)))
+                bad.append(
+                    "roles of %s: no role %r (%s)" % (club, role, ", ".join(ROLES))
+                )
                 continue
             ref = str(ref).strip()
             pid = mine.get(ref)
             if pid is None and ref.isdigit() and str(club).isdigit():
-                pid = int(ref)                         # a club of the game keys its players by id
+                pid = int(ref)  # a club of the game keys its players by id
             if pid is None:
                 bad.append("roles of %s: %s -- no player %s" % (club, role, ref))
                 continue
@@ -986,7 +1302,9 @@ def recipe_roles(db, wanted, log=print):
     for tid in sorted(wanted):
         v = sq.by_club.get(tid) or []
         at = {pid: o for _ord, pid, _s, o in v}
-        rows = [sq.row(pid, shirt, order) for order, pid, shirt, _o in v if pid in sq.index]
+        rows = [
+            sq.row(pid, shirt, order) for order, pid, shirt, _o in v if pid in sq.index
+        ]
         if not rows:
             log("  roles of club %d: it has no squad, skipped" % tid)
             continue
@@ -995,18 +1313,23 @@ def recipe_roles(db, wanted, log=print):
             if pid in at:
                 got[role] = pid
             else:
-                log("  roles of club %d: player %d (%s) is not in its squad, picked instead" % (tid, pid, role))
+                log(
+                    "  roles of club %d: player %d (%s) is not in its squad, picked instead"
+                    % (tid, pid, role)
+                )
         for _ord, _pid, _s, o in v:
             pack = u32(assigns, o + E.A_PACK) & ~(((1 << len(ROLES)) - 1) << ROLE_SHIFT)
-            assigns[o + E.A_PACK:o + E.A_PACK + 4] = pack.to_bytes(4, "little")
+            assigns[o + E.A_PACK : o + E.A_PACK + 4] = pack.to_bytes(4, "little")
         for k, role in enumerate(ROLES):
             if role in got:
                 o = at[got[role]]
                 pack = u32(assigns, o + E.A_PACK) | 1 << (ROLE_SHIFT + k)
-                assigns[o + E.A_PACK:o + E.A_PACK + 4] = pack.to_bytes(4, "little")
+                assigns[o + E.A_PACK : o + E.A_PACK + 4] = pack.to_bytes(4, "little")
         done[tid] = got
     if done:
-        open(os.path.join(db, "PlayerAssignment.bin"), "wb").write(pesdb.wesys_pack(bytes(assigns)))
+        open(os.path.join(db, "PlayerAssignment.bin"), "wb").write(
+            pesdb.wesys_pack(bytes(assigns))
+        )
         log("  the recipe's captain and set-piece takers for %d clubs" % len(done))
     return done
 
@@ -1017,7 +1340,9 @@ def short_squads(db, tids, least=MIN_SQUAD):
     a Legend does not start (B28: 65 clubs of a Modpack world the placeholder squads had not
     reached). sign_keepers leaves a club with no players alone, so this is the last word."""
     assigns = load(db, "PlayerAssignment.bin")
-    count = collections.Counter(u32(assigns, i * A_REC + E.A_TID) for i in range(len(assigns) // A_REC))
+    count = collections.Counter(
+        u32(assigns, i * A_REC + E.A_TID) for i in range(len(assigns) // A_REC)
+    )
     return {tid: count.get(tid, 0) for tid in tids if count.get(tid, 0) < least}
 
 
@@ -1046,13 +1371,17 @@ def line_up(db, base, ordered=(), log=print):
         for o, n in best_eleven(rows, lu).items():
             o = int(o)
             pack = u32(assigns, o + E.A_PACK) & ~E.ORDER_MASK | int(n) << E.ORDER_SHIFT
-            assigns[o + E.A_PACK:o + E.A_PACK + 4] = pack.to_bytes(4, "little")
+            assigns[o + E.A_PACK : o + E.A_PACK + 4] = pack.to_bytes(4, "little")
         fixed[tid] = bad
     if fixed:
         _check_orders(assigns)
-        open(os.path.join(db, "PlayerAssignment.bin"), "wb").write(pesdb.wesys_pack(bytes(assigns)))
-        log("  first eleven fitted to the formation for %d teams (%d had a goalkeeper out of place)"
-            % (len(fixed), sum(1 for b in fixed.values() if "gk" in b)))
+        open(os.path.join(db, "PlayerAssignment.bin"), "wb").write(
+            pesdb.wesys_pack(bytes(assigns))
+        )
+        log(
+            "  first eleven fitted to the formation for %d teams (%d had a goalkeeper out of place)"
+            % (len(fixed), sum(1 for b in fixed.values() if "gk" in b))
+        )
     return fixed
 
 
@@ -1087,6 +1416,7 @@ def check_edit(ch):
                 err.append("%s %r is not %d-%d" % (k, v, lo, hi))
         elif k == "face":
             import lbfaces
+
             err += lbfaces.check(v)
         elif k == "portrait":
             bad = portrait_problem(v)
@@ -1095,7 +1425,10 @@ def check_edit(ch):
         elif k == "id":
             if not (v.isdigit() and 1 <= int(v) <= PID_MAX):
                 err.append("player id %r is not 1-%d" % (v, PID_MAX))
-        elif k in ("newlife_id", "birth_date"):        # who he is (IDENT): Build keeps his id by it
+        elif k in (
+            "newlife_id",
+            "birth_date",
+        ):  # who he is (IDENT): Build keeps his id by it
             if len(v) > 32:
                 err.append("%s %r is too long" % (k, v))
         elif k != "like":
@@ -1110,27 +1443,46 @@ def check(recipe):
     for club, c in (recipe.get("players") or {}).items():
         if not club.isdigit():
             lg, _s, k = club.rpartition("/")
-            if lg not in names or not k.isdigit() or int(k) >= names[lg].get("clubs", 0):
+            if (
+                lg not in names
+                or not k.isdigit()
+                or int(k) >= names[lg].get("clubs", 0)
+            ):
                 err.append("players of %s: no such new club in the recipe" % club)
                 continue
             if c.get("add"):
-                err.append("players of %s: a new club cannot take extra players (change them instead)" % club)
+                err.append(
+                    "players of %s: a new club cannot take extra players (change them instead)"
+                    % club
+                )
             # a player who joins counts towards the eleven and seven on the bench
-            if len(set(c.get("remove") or [])) - len(set(c.get("join") or [])) > SQUAD - MIN_SQUAD:
-                err.append("players of %s: a new club keeps at least %d players" % (club, MIN_SQUAD))
+            if (
+                len(set(c.get("remove") or [])) - len(set(c.get("join") or []))
+                > SQUAD - MIN_SQUAD
+            ):
+                err.append(
+                    "players of %s: a new club keeps at least %d players"
+                    % (club, MIN_SQUAD)
+                )
         if str(c.get("coach_portrait") or "").strip():
             bad = portrait_problem(c["coach_portrait"])
             if bad:
                 err.append("manager of %s: %s" % (club, bad))
         if c.get("stadium"):
             import lbstadiums
+
             bad = lbstadiums.problem(c["stadium"])
             if bad:
                 err.append("home stadium of %s: %s" % (club, bad))
         for key, ch in (c.get("edits") or {}).items():
-            err += ["players of %s, player %s: %s" % (club, key, e) for e in check_edit(ch)]
+            err += [
+                "players of %s, player %s: %s" % (club, key, e) for e in check_edit(ch)
+            ]
             if "id" in ch and (club.isdigit() or not key.isdigit()):
-                err.append("players of %s, player %s: only a new player takes an id of your own" % (club, key))
+                err.append(
+                    "players of %s, player %s: only a new player takes an id of your own"
+                    % (club, key)
+                )
         for ch in c.get("add") or []:
             err += ["players of %s, new player: %s" % (club, e) for e in check_edit(ch)]
         refs = [str(r) for r in c.get("join") or []]
@@ -1141,7 +1493,13 @@ def check(recipe):
             if src is None:
                 continue
             lg, _s, k = src.rpartition("/")
-            if lg not in names or not k.isdigit() or int(k) >= names[lg].get("clubs", 0) or n is None or n >= SQUAD:
+            if (
+                lg not in names
+                or not k.isdigit()
+                or int(k) >= names[lg].get("clubs", 0)
+                or n is None
+                or n >= SQUAD
+            ):
                 err.append("players of %s: no player %s in the recipe" % (club, ref))
             elif src == club:
                 err.append("players of %s: %s is already in this squad" % (club, ref))
@@ -1153,13 +1511,23 @@ def check(recipe):
         for ch in c.get("add") or []:
             if str(ch.get("id", "")).strip():
                 want[str(ch["id"]).strip()] += 1
-    err += ["player id %s is given to %d new players" % (i, n) for i, n in sorted(want.items()) if n > 1]
+    err += [
+        "player id %s is given to %d new players" % (i, n)
+        for i, n in sorted(want.items())
+        if n > 1
+    ]
     return err
 
 
 def has_players(recipe):
-    return any(c.get("edits") or c.get("add") or c.get("remove") or c.get("join") or c.get("coach_portrait")
-               for c in (recipe.get("players") or {}).values())
+    return any(
+        c.get("edits")
+        or c.get("add")
+        or c.get("remove")
+        or c.get("join")
+        or c.get("coach_portrait")
+        for c in (recipe.get("players") or {}).values()
+    )
 
 
 def portrait_problem(path):
@@ -1177,24 +1545,34 @@ def coach_portraits(pl, root, log=print):
     (a picture that is not square is centred on a clear background).  Needs the world's Team.bin."""
     from PIL import Image
     import mkworld as W
+
     tids = {}
     for p in pl["leagues"]:
         for k, tid in enumerate(p.get("teams") or []):
             tids[new_key(p["name"], k)] = tid
-    want = {(int(club) if club.isdigit() else tids.get(club)): c["coach_portrait"]
-            for club, c in (pl.get("players") or {}).items() if str(c.get("coach_portrait") or "").strip()}
+    want = {
+        (int(club) if club.isdigit() else tids.get(club)): c["coach_portrait"]
+        for club, c in (pl.get("players") or {}).items()
+        if str(c.get("coach_portrait") or "").strip()
+    }
     want.pop(None, None)
     if not want:
         return 0
     raw = load(os.path.join(root, "common", "etc", "pesdb"), "Team.bin")
-    coach = {u32(raw, o + W.T_ID): u32(raw, o + T_COACH) for o in range(0, len(raw) - W.T_REC + 1, W.T_REC)}
+    coach = {
+        u32(raw, o + W.T_ID): u32(raw, o + T_COACH)
+        for o in range(0, len(raw) - W.T_REC + 1, W.T_REC)
+    }
     out = os.path.join(root, "common", "render", "symbol", "coach")
     os.makedirs(out, exist_ok=True)
     done = 0
     for tid, path in sorted(want.items()):
         bad = portrait_problem(path)
         if bad or tid not in coach:
-            log("  manager portrait of club %d: %s, skipped" % (tid, bad or "no such club"))
+            log(
+                "  manager portrait of club %d: %s, skipped"
+                % (tid, bad or "no such club")
+            )
             continue
         try:
             im = Image.open(path).convert("RGBA")
@@ -1224,6 +1602,7 @@ def player_portraits(portraits, root, log=print):
     the game's own portraits and of the regen faces' (the game showed those in the Team Sheet, 30.09.). It goes after
     the faces, so it wins over a face folder's own portrait.dds."""
     from PIL import Image
+
     if not portraits:
         return 0
     out = os.path.join(root, "common", "render", "symbol", "player")
@@ -1240,7 +1619,9 @@ def player_portraits(portraits, root, log=print):
             continue
         im.thumbnail((PLAYER_PORTRAIT, PLAYER_PORTRAIT), Image.LANCZOS)
         sq = Image.new("RGBA", (PLAYER_PORTRAIT, PLAYER_PORTRAIT), (0, 0, 0, 0))
-        sq.paste(im, ((PLAYER_PORTRAIT - im.width) // 2, (PLAYER_PORTRAIT - im.height) // 2))
+        sq.paste(
+            im, ((PLAYER_PORTRAIT - im.width) // 2, (PLAYER_PORTRAIT - im.height) // 2)
+        )
         sq.save(os.path.join(out, "%d.dds" % pid), pixel_format="DXT5")
         done += 1
     log("  %d player portraits" % done)
@@ -1275,13 +1656,16 @@ def new_face_lines(base, db, faces=(), portraits=(), per=64):
     shipped, players = load(base, "Player.bin"), load(db, "Player.bin")
     game = shipped_ids(shipped)
     own = {u32(players, i * P_REC + P_ID) for i in range(len(players) // P_REC)}
-    own -= game                                        # above the game's top, or in a gap below it
+    own -= game  # above the game's top, or in a gap below it
     own -= {pid for pid, _f in faces}
     keep = own & {pid for pid, _p in portraits}
     lines = []
     for word, ids in (("newfaces", own - keep), ("newfaces3d", keep)):
         runs = _runs(ids)
-        lines += ["%s %s" % (word, " ".join(runs[k:k + per])) for k in range(0, len(runs), per)]
+        lines += [
+            "%s %s" % (word, " ".join(runs[k : k + per]))
+            for k in range(0, len(runs), per)
+        ]
     return lines + face_app_lines(faces, per)
 
 
@@ -1290,6 +1674,7 @@ def face_app_lines(faces, per=64):
     player takes that player's appearance too (fl26regen), so the body and its skin colour go
     with the head (GitHub #102)"""
     import lbfaces
+
     pairs = []
     for pid, folder in faces:
         try:
@@ -1299,11 +1684,16 @@ def face_app_lines(faces, per=64):
             continue
         if old.isdigit() and int(old) != pid:
             pairs.append("%d:%d" % (pid, int(old)))
-    return ["faceapp " + " ".join(pairs[k:k + per]) for k in range(0, len(pairs), per)]
+    return [
+        "faceapp " + " ".join(pairs[k : k + per]) for k in range(0, len(pairs), per)
+    ]
 
 
-IDENT = ("newlife_id", "birth_date")    # who a player of a NewLife squad is (players.csv of the
-                                        # release): Build keeps his id by them, not by his place
+IDENT = (
+    "newlife_id",
+    "birth_date",
+)  # who a player of a NewLife squad is (players.csv of the
+# release): Build keeps his id by them, not by his place
 
 
 def fields_set(ch):
@@ -1313,7 +1703,12 @@ def fields_set(ch):
 
 def _who(name, nl, born):
     """(NewLife id, name as letters, birth date, name as written) of a player, "" where unknown"""
-    return (str(nl or "").strip(), _letters(str(name or "")), str(born or "").strip(), str(name or "").strip())
+    return (
+        str(nl or "").strip(),
+        _letters(str(name or "")),
+        str(born or "").strip(),
+        str(name or "").strip(),
+    )
 
 
 def _same_one(a, b):
@@ -1337,12 +1732,14 @@ def _pair(old, new, how):
                 n[field(w)].append(k)
         return o, n
 
-    stages = (("newlife id", lambda w: w[0], lambda w: w[0]),
-              ("name and birth date", lambda w: (w[1], w[2]), lambda w: w[1] and w[2]),
-              # the name as written before the name without accents: "Baher El Mohamady" and
-              # "Baher Elmohamady", two players of one club in the Modpack, are one in letters
-              ("name", lambda w: w[3], lambda w: w[3]),
-              ("name", lambda w: w[1], lambda w: w[1]))
+    stages = (
+        ("newlife id", lambda w: w[0], lambda w: w[0]),
+        ("name and birth date", lambda w: (w[1], w[2]), lambda w: w[1] and w[2]),
+        # the name as written before the name without accents: "Baher El Mohamady" and
+        # "Baher Elmohamady", two players of one club in the Modpack, are one in letters
+        ("name", lambda w: w[3], lambda w: w[3]),
+        ("name", lambda w: w[1], lambda w: w[1]),
+    )
     for label, field, need in stages:
         o, n = by(field, need)
         for f, oks in o.items():
@@ -1353,10 +1750,14 @@ def _pair(old, new, how):
                 out[nks[0]] = oks[0]
                 del old[oks[0]], new[nks[0]]
                 how[label] += 1
-    for k in [k for k in new if k in old]:             # the place, for whoever is still left
+    for k in [k for k in new if k in old]:  # the place, for whoever is still left
         a, b = old[k], new[k]
         named = a[1] or b[1]
-        if (a[1] == b[1] or (not a[1] and k.startswith("+"))) and _same_one(a, b) and (named or not (a[0] or b[0])):
+        if (
+            (a[1] == b[1] or (not a[1] and k.startswith("+")))
+            and _same_one(a, b)
+            and (named or not (a[0] or b[0]))
+        ):
             # the same name (or none: a placeholder of a new club); an added player the last
             # Build named nothing is taken to be the same one, as before
             out[k] = k
@@ -1365,7 +1766,7 @@ def _pair(old, new, how):
     return out
 
 
-SIMILAR = 0.85     # (before 18.11.2026: a name this like the one before, difflib, was a respelling)
+SIMILAR = 0.85  # (before 18.11.2026: a name this like the one before, difflib, was a respelling)
 
 
 def _respelling(a, b):
@@ -1377,12 +1778,17 @@ def _respelling(a, b):
         return True
     if len(a) == len(b):
         d = [i for i in range(len(a)) if a[i] != b[i]]
-        return len(d) == 2 and d[1] == d[0] + 1 and a[d[0]] == b[d[1]] and a[d[1]] == b[d[0]]
+        return (
+            len(d) == 2
+            and d[1] == d[0] + 1
+            and a[d[0]] == b[d[1]]
+            and a[d[1]] == b[d[0]]
+        )
     if abs(len(a) - len(b)) != 1:
         return False
     s, l = (a, b) if len(a) < len(b) else (b, a)
     i = next((k for k in range(len(s)) if s[k] != l[k]), len(s))
-    return len(s) >= 4 and s[i:] == l[i + 1:]
+    return len(s) >= 4 and s[i:] == l[i + 1 :]
 
 
 def _weak_dates(*sides):
@@ -1391,10 +1797,12 @@ def _weak_dates(*sides):
     {(club, key): _who}, every player of the last Build and of this one"""
     weak, seen = set(), set()
     for side in sides:
-        count = collections.Counter((club, w[2]) for (club, _k), w in side.items() if w[2])
+        count = collections.Counter(
+            (club, w[2]) for (club, _k), w in side.items() if w[2]
+        )
         weak |= {cd for cd, n in count.items() if n > 1}
         seen |= set(count)
-    for (club, d) in seen:
+    for club, d in seen:
         if re.search(r"(^|\D)0?1[-./]0?1([-./]|$)|-01-01$", d):
             weak.add((club, d))
     return weak
@@ -1433,12 +1841,27 @@ def _named_places(left_old, left_new, how, same=None, weak=None, merged=None):
         if (not a[1] and not a[0]) or strong or respelt:
             out.append((ck, ck))
             del left_old[ck], left_new[ck]
-            how["placeholder named, or renamed with his birth date or a respelling, in his place"] += 1
+            how[
+                "placeholder named, or renamed with his birth date or a respelling, in his place"
+            ] += 1
     return out
 
 
-def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_top, prev_people=None,
-              retired=None, log=None, shipped=None, same_clubs=None):
+def _keep_ids(
+    prev,
+    prev_names,
+    changes,
+    first,
+    players,
+    assigns,
+    index,
+    game_top,
+    prev_people=None,
+    retired=None,
+    log=None,
+    shipped=None,
+    same_clubs=None,
+):
     """the ids the last Build gave the world's own players stay theirs (GitHub #126): a face linked
     to a new player by his id -- in the game's Edit mode or a face pack -- was lost when a change
     elsewhere handed the ids out in another order. prev: {club: {player key: id}} of the last
@@ -1468,7 +1891,7 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
         prev_names = {}
     if not isinstance(prev_people, dict):
         prev_people = {}
-    taken = set()                                      # ids a change sets itself: never handed out
+    taken = set()  # ids a change sets itself: never handed out
     for c in changes.values():
         for ch in list((c.get("edits") or {}).values()) + list(c.get("add") or []):
             if str(ch.get("id", "")).strip().isdigit():
@@ -1481,7 +1904,11 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
             return None
         if game_top < want <= PID_MAX:
             return want
-        return want if shipped is not None and 0 < want < game_top and want not in shipped else None
+        return (
+            want
+            if shipped is not None and 0 < want < game_top and want not in shipped
+            else None
+        )
 
     # who each player was at the last Build, and who each is now
     old_of, new_of, ids_of = {}, {}, {}
@@ -1511,19 +1938,25 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
                 ch = (c.get("edits") or {}).get(key) or {}
                 if key in gone or str(ch.get("id", "")).strip():
                     continue
-                n[key] = _who(ch.get("name"), ch.get("newlife_id"), ch.get("birth_date"))
+                n[key] = _who(
+                    ch.get("name"), ch.get("newlife_id"), ch.get("birth_date")
+                )
         for k, ch in enumerate(c.get("add") or []):
             if not str(ch.get("id", "")).strip():
-                n["+%d" % k] = _who(ch.get("name"), ch.get("newlife_id"), ch.get("birth_date"))
+                n["+%d" % k] = _who(
+                    ch.get("name"), ch.get("newlife_id"), ch.get("birth_date")
+                )
         new_of[club] = n
-    for club in first:                                 # a new club the recipe changes nothing of
+    for club in first:  # a new club the recipe changes nothing of
         if club not in new_of:
             new_of[club] = {str(k): _who("", "", "") for k in range(len(first[club]))}
 
     how = collections.Counter()
-    weak = _weak_dates({(c, k): w for c, o in old_of.items() for k, w in o.items()},
-                       {(c, k): w for c, n in new_of.items() for k, w in n.items()})
-    pairs = []                                         # (club now, key now, the id he keeps)
+    weak = _weak_dates(
+        {(c, k): w for c, o in old_of.items() for k, w in o.items()},
+        {(c, k): w for c, n in new_of.items() for k, w in n.items()},
+    )
+    pairs = []  # (club now, key now, the id he keeps)
     for club, o in old_of.items():
         if club in new_of:
             for nk, ok_ in _pair(o, new_of[club], how).items():
@@ -1532,9 +1965,14 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
     # date, both the only ones in the world
     left_old = {(club, k): w for club, o in old_of.items() for k, w in o.items()}
     left_new = {(club, k): w for club, n in new_of.items() for k, w in n.items()}
-    for label, field, need in (("newlife id, at another club", lambda w: w[0], lambda w: w[0]),
-                               ("name and birth date, at another club", lambda w: (w[1], w[2]),
-                                lambda w: w[1] and w[2])):
+    for label, field, need in (
+        ("newlife id, at another club", lambda w: w[0], lambda w: w[0]),
+        (
+            "name and birth date, at another club",
+            lambda w: (w[1], w[2]),
+            lambda w: w[1] and w[2],
+        ),
+    ):
         o, n = collections.defaultdict(list), collections.defaultdict(list)
         for k, w in left_old.items():
             if need(w):
@@ -1544,16 +1982,28 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
                 n[field(w)].append(k)
         for f, oks in o.items():
             nks = n.get(f) or []
-            if len(oks) == 1 and len(nks) == 1 and _same_one(left_old[oks[0]], left_new[nks[0]]):
+            if (
+                len(oks) == 1
+                and len(nks) == 1
+                and _same_one(left_old[oks[0]], left_new[nks[0]])
+            ):
                 pairs.append((nks[0][0], nks[0][1], ids_of[oks[0]]))
                 del left_old[oks[0]], left_new[nks[0]]
                 how[label] += 1
     merged = []
-    for (club, key), was in _named_places(left_old, left_new, how, same_clubs, weak, merged):
+    for (club, key), was in _named_places(
+        left_old, left_new, how, same_clubs, weak, merged
+    ):
         pairs.append((club, key, ids_of[was]))
-    if log and merged:                    # review 18.11.2026: which names were taken as one player
-        log("  ids: %d players kept their id under a name spelt another way: %s%s" % (
-            len(merged), "; ".join("%s -> %s" % m for m in merged[:20]), " ..." if len(merged) > 20 else ""))
+    if log and merged:  # review 18.11.2026: which names were taken as one player
+        log(
+            "  ids: %d players kept their id under a name spelt another way: %s%s"
+            % (
+                len(merged),
+                "; ".join("%s -> %s" % m for m in merged[:20]),
+                " ..." if len(merged) > 20 else "",
+            )
+        )
 
     # pin: {player id now: the id he takes}. A player is pinned once: one team id under two club
     # keys (a NewLife club listed twice) lists the same players twice, and a second pin of a
@@ -1566,7 +2016,7 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
             later[(club, key)] = want
         else:
             pid = first[club][int(key)]
-            if pid not in index or pid in pin:         # not in Player.bin, or pinned already
+            if pid not in index or pid in pin:  # not in Player.bin, or pinned already
                 continue
             pin[pid] = want
         wanted.add(want)
@@ -1576,16 +2026,26 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
     retired -= wanted | taken
     if prev:
         kept = sum(how.values())
-        log("  player ids: %d players keep the id of the last Build (%s); %d ids of players no longer "
-            "in the world are not given to anyone else" % (
-                kept, ", ".join("%d by %s" % (n, k) for k, n in how.most_common()) or "none", len(retired)))
+        log(
+            "  player ids: %d players keep the id of the last Build (%s); %d ids of players no longer "
+            "in the world are not given to anyone else"
+            % (
+                kept,
+                ", ".join("%d by %s" % (n, k) for k, n in how.most_common()) or "none",
+                len(retired),
+            )
+        )
     # every player in the way moves: those pinned to their ids, whoever holds an id someone is
     # pinned to, and whoever holds the id of a player who is gone, to a free id
-    moving = set(pin) | {pid for pid in wanted if pid in index} | {pid for pid in retired if pid in index}
+    moving = (
+        set(pin)
+        | {pid for pid in wanted if pid in index}
+        | {pid for pid in retired if pid in index}
+    )
     if not moving:
         return later
     # the first free ids above the game's own, not max + 1: a player moved out of the way and
-    # not pinned himself keeps this id, and the engine packs a player id into 18 bits (PID_MAX);
+    # not pinned himself keeps this id, and PID_MAX is the world's player cap;
     # max + 1 left 500 players of the Modpack world at 279513..289512 (14.10.2026).
     # B282 (juanjose 29.10., 1174 new clubs): every mover took a spare id on the way and kept the
     # id he left taken too, so a world's second Build ran out of ids below PID_MAX that its first
@@ -1596,7 +2056,7 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
     final = dict(pin)
     for pid in sorted(moving - set(pin)):
         final[pid] = free.take()
-    moved = {}                                         # player id before -> after
+    moved = {}  # player id before -> after
     # 0.2.4: where each player's assignments are, found once -- _renumber looked through every
     # assignment for every player it moved, and a rebuilt Modpack moves thousands (the Modpack's
     # Build in the exe took about 20 minutes, 15.10.)
@@ -1611,7 +2071,7 @@ def _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_to
         _renumber(players, assigns, index, stand_in[pid], final[pid], where)
         moved[pid] = final[pid]
     # a player moved out of the way who is not pinned and gets dropped later frees his id again
-    for club in first:                                 # every copy of a player follows him
+    for club in first:  # every copy of a player follows him
         first[club] = [moved.get(pid, pid) for pid in first[club]]
     return later
 
@@ -1636,8 +2096,11 @@ class FreeIds:
 
     def _hole(self):
         """the lowest free id in a gap below the game's own top, or None"""
-        while self.hole < self.hole_top and (self.hole in self.shipped or self.hole in self.busy
-                                             or self.hole in self.retired):
+        while self.hole < self.hole_top and (
+            self.hole in self.shipped
+            or self.hole in self.busy
+            or self.hole in self.retired
+        ):
             self.hole += 1
         if self.hole >= self.hole_top:
             return None
@@ -1657,14 +2120,15 @@ class FreeIds:
         else:
             left = sorted(self.retired - self.busy)
             if not left:
-                raise Error("no free player id left below %d (the game packs a player id into 18 bits)"
-                            % (PID_MAX + 1) + FULL)
+                raise Error("no free player id left below %d" % (PID_MAX + 1) + FULL)
             pid = left[0]
             self.retired.discard(pid)
             self.reused.append(pid)
-            self.log("  NOTE: no free player id left below %d: id %d, of a player no longer in the world, "
-                     "is given to another player -- a career started before this Build shows him as "
-                     "that player" % (PID_MAX + 1, pid))
+            self.log(
+                "  NOTE: no free player id left below %d: id %d, of a player no longer in the world, "
+                "is given to another player -- a career started before this Build shows him as "
+                "that player" % (PID_MAX + 1, pid)
+            )
         self.busy.add(pid)
         return pid
 
@@ -1673,20 +2137,39 @@ def _renumber(players, assigns, index, old, pid, where=None):
     """player `old` takes id `pid`, in Player.bin and every assignment of his; where:
     {player id: offsets of his assignments}, kept up to date (None: look through them all)"""
     o = index.pop(old)
-    players[o + P_ID:o + P_ID + 4] = pid.to_bytes(4, "little")
+    players[o + P_ID : o + P_ID + 4] = pid.to_bytes(4, "little")
     index[pid] = o
     if where is None:
-        offs = [i * A_REC for i in range(len(assigns) // A_REC) if u32(assigns, i * A_REC + E.A_PID) == old]
+        offs = [
+            i * A_REC
+            for i in range(len(assigns) // A_REC)
+            if u32(assigns, i * A_REC + E.A_PID) == old
+        ]
     else:
         offs = where.pop(old, [])
         where[pid] = where.get(pid, []) + offs
     for ao in offs:
-        assigns[ao + E.A_PID:ao + E.A_PID + 4] = pid.to_bytes(4, "little")
+        assigns[ao + E.A_PID : ao + E.A_PID + 4] = pid.to_bytes(4, "little")
 
 
-def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, portraits=None,
-          prev=None, prev_names=None, formations=None, picked=None, prev_people=None, retired=None,
-          same_clubs=None):
+def apply(
+    pl,
+    base,
+    db,
+    cap,
+    log=print,
+    faces=None,
+    lineups=None,
+    ids=None,
+    portraits=None,
+    prev=None,
+    prev_names=None,
+    formations=None,
+    picked=None,
+    prev_people=None,
+    retired=None,
+    same_clubs=None,
+):
     r"""write the recipe's player changes into the world's tables in db (the world's
     common\etc\pesdb; Player.bin and PlayerAssignment.bin come from base when the world has
     none of its own yet).  pl is the plan: its leagues carry the team ids they were given.
@@ -1708,17 +2191,19 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
     for p in pl["leagues"]:
         game = {int(k) for k in (p.get("game_clubs") or {})}
         for k, tid in enumerate(p.get("teams") or []):
-            if k not in game:                          # a club of the game goes by its team id
+            if k not in game:  # a club of the game goes by its team id
                 tids[new_key(p["name"], k)] = tid
     if not has_players(pl) and not tids:
         return 0
     src = db if os.path.exists(os.path.join(db, "Player.bin")) else base
     players, assigns = load(src, "Player.bin"), load(src, "PlayerAssignment.bin")
-    index = {u32(players, i * P_REC + P_ID): i * P_REC for i in range(len(players) // P_REC)}
+    index = {
+        u32(players, i * P_REC + P_ID): i * P_REC for i in range(len(players) // P_REC)
+    }
     shipped = load(base, "Player.bin")
-    game = shipped_ids(shipped)                        # the game's own ids: a gap between them is free
+    game = shipped_ids(shipped)  # the game's own ids: a gap between them is free
     game_top = max(game)
-    shipped_n = len(shipped)                           # records past these are the world's own
+    shipped_n = len(shipped)  # records past these are the world's own
 
     # mato 09.11.: squad_of looked at every assignment for each club -- 4433 clubs of
     # _FL26Megapack times ~160000 records, minutes per pass, and Build makes several passes. The
@@ -1736,8 +2221,8 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         if i == len(col) // 4:
             col += now
         elif i < len(col) // 4:
-            at[int.from_bytes(col[i * 4:i * 4 + 4], "little")].remove(ao)
-            col[i * 4:i * 4 + 4] = now
+            at[int.from_bytes(col[i * 4 : i * 4 + 4], "little")].remove(ao)
+            col[i * 4 : i * 4 + 4] = now
         else:
             by_tid[0] = None
             return
@@ -1745,32 +2230,64 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
 
     def squad_of(tid):
         n = len(assigns) // A_REC
-        with memoryview(assigns) as m, m[:n * A_REC] as whole, whole.cast("I") as words:
-            col = words[E.A_TID // 4::A_REC // 4].tobytes()
+        with (
+            memoryview(assigns) as m,
+            m[: n * A_REC] as whole,
+            whole.cast("I") as words,
+        ):
+            col = words[E.A_TID // 4 :: A_REC // 4].tobytes()
         if by_tid[0] != col:
             at = collections.defaultdict(list)
-            for i, t in enumerate(int.from_bytes(col[k:k + 4], "little") for k in range(0, len(col), 4)):
+            for i, t in enumerate(
+                int.from_bytes(col[k : k + 4], "little") for k in range(0, len(col), 4)
+            ):
                 at[t].append(i * A_REC)
             by_tid[:] = [bytearray(col), at]
-        return sorted(((u32(assigns, o + E.A_PACK) & E.ORDER_MASK) >> E.ORDER_SHIFT, u32(assigns, o + E.A_PID), o)
-                      for o in by_tid[1].get(tid, ()))
+        return sorted(
+            (
+                (u32(assigns, o + E.A_PACK) & E.ORDER_MASK) >> E.ORDER_SHIFT,
+                u32(assigns, o + E.A_PID),
+                o,
+            )
+            for o in by_tid[1].get(tid, ())
+        )
 
     # B331 (snellejelle_2 05.11.2026): each player's place in his club before the recipe, by (club,
     # player id): a squad whose orders clash closes up by it
     before = collections.defaultdict(list)
     for i in range(len(assigns) // A_REC):
         o = i * A_REC
-        before[u32(assigns, o + E.A_TID)].append(((u32(assigns, o + E.A_PACK) & E.ORDER_MASK) >> E.ORDER_SHIFT,
-                                                   u32(assigns, o + E.A_PID)))
-    place_before = {(tid, pid): n for tid, v in before.items() for n, (_o, pid) in enumerate(sorted(v))}
+        before[u32(assigns, o + E.A_TID)].append(
+            (
+                (u32(assigns, o + E.A_PACK) & E.ORDER_MASK) >> E.ORDER_SHIFT,
+                u32(assigns, o + E.A_PID),
+            )
+        )
+    place_before = {
+        (tid, pid): n
+        for tid, v in before.items()
+        for n, (_o, pid) in enumerate(sorted(v))
+    }
     del before
 
     # a new club's squad as mkplayers left it: place n in it is the recipe's key "n"
     first = {key: [pid for _o, pid, _a in squad_of(tid)] for key, tid in tids.items()}
-    added_ids = {}                                     # club -> [id of each "add" entry]
-    reserved = _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_top,
-                         prev_people=prev_people, retired=retired, log=log, shipped=game,
-                         same_clubs=same_clubs)
+    added_ids = {}  # club -> [id of each "add" entry]
+    reserved = _keep_ids(
+        prev,
+        prev_names,
+        changes,
+        first,
+        players,
+        assigns,
+        index,
+        game_top,
+        prev_people=prev_people,
+        retired=retired,
+        log=log,
+        shipped=game,
+        same_clubs=same_clubs,
+    )
 
     # the recipe keys a new club by its league's name as Mod Studio wrote it, the plan by the
     # name Build uses (stripped): a stray space or a change of case left a whole NewLife club
@@ -1794,9 +2311,17 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         names = p.get("club_names") or []
         for k, tid in enumerate(p.get("teams") or []):
             if k < len(nl) and int(nl[k] or 0) and tid not in built:
-                log("  NOTE: %s (%s, a NewLife club) has no squad in the recipe and plays with "
+                log(
+                    "  NOTE: %s (%s, a NewLife club) has no squad in the recipe and plays with "
                     "placeholder players -- on the NewLife page, update or add %s again"
-                    % (names[k] if k < len(names) and names[k] else "club %d" % (k + 1), p["name"], p["name"]))
+                    % (
+                        names[k]
+                        if k < len(names) and names[k]
+                        else "club %d" % (k + 1),
+                        p["name"],
+                        p["name"],
+                    )
+                )
 
     # the players named in "join" lists, found before anything moves: a new club's player by
     # his place in its squad as mkplayers left it
@@ -1805,31 +2330,46 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         for ref in c.get("join") or []:
             srcclub, n = split_ref(ref)
             if srcclub is None:
-                if n not in index:     # a player of another database (eduu: UML + a package): skip him
-                    log("  NOTE: players of %s: no player %d in the game, his transfer is skipped" % (club, n))
+                if (
+                    n not in index
+                ):  # a player of another database (eduu: UML + a package): skip him
+                    log(
+                        "  NOTE: players of %s: no player %d in the game, his transfer is skipped"
+                        % (club, n)
+                    )
                     continue
                 refs[str(ref)] = n
             else:
                 t = tids.get(srcclub)
                 if t is None:
-                    t = club_tid(srcclub)      # the league renamed since the transfer was made
+                    t = club_tid(
+                        srcclub
+                    )  # the league renamed since the transfer was made
                 sq = squad_of(t) if t is not None else []
                 if t is None:
-                    raise Error("players of %s: no player %s (was the club built?)" % (club, ref))
+                    raise Error(
+                        "players of %s: no player %s (was the club built?)"
+                        % (club, ref)
+                    )
                 if n is None or n >= len(sq):
                     # a recipe of 0.2.1 (30-man squads) may move the 23rd..30th player of a new club;
                     # since 0.2.2 a new club has 22, so he is gone: say so and go on (diwwanmago, 14.10.)
-                    log("  NOTE: players of %s: no player %s (the club has %d), his transfer is skipped"
-                        % (club, ref, len(sq)))
+                    log(
+                        "  NOTE: players of %s: no player %s (the club has %d), his transfer is skipped"
+                        % (club, ref, len(sq))
+                    )
                     continue
                 refs[str(ref)] = sq[n][1]
 
-    renamed = {}                                       # old player id -> the id of the recipe
+    renamed = {}  # old player id -> the id of the recipe
 
     def new_id(want, old=None):
         pid = int(want)
         if pid <= game_top:
-            raise Error("player id %d: a new player's id has to be above the game's own (%d)" % (pid, game_top))
+            raise Error(
+                "player id %d: a new player's id has to be above the game's own (%d)"
+                % (pid, game_top)
+            )
         if pid > PID_MAX:
             raise Error("player id %d: above %d" % (pid, PID_MAX))
         if pid in index and pid != old:
@@ -1838,28 +2378,36 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
 
     def renumber(old, pid):
         o = index.pop(old)
-        players[o + P_ID:o + P_ID + 4] = pid.to_bytes(4, "little")
+        players[o + P_ID : o + P_ID + 4] = pid.to_bytes(4, "little")
         index[pid] = o
         for i in range(len(assigns) // A_REC):
             if u32(assigns, i * A_REC + E.A_PID) == old:
-                assigns[i * A_REC + E.A_PID:i * A_REC + E.A_PID + 4] = pid.to_bytes(4, "little")
+                assigns[i * A_REC + E.A_PID : i * A_REC + E.A_PID + 4] = pid.to_bytes(
+                    4, "little"
+                )
         renamed[old] = pid
 
     changed = added = removed = joined = 0
-    reserved_ids = set(reserved.values())         # ids kept for later adds, never handed out here
-    holes = []                                    # the FreeIds of the gaps below game_top, made once
-    next_pid = game_top + 1                      # fill the gaps above the game's own ids: from
-                                                  # max(index) + 1 a rebuilt world drifts upwards
-                                                  # with every Build (220246 -> 288301 in three
-                                                  # builds, 12.-14.10.2026) until it crosses PID_MAX
-    eid = max(u32(assigns, i * A_REC + E.A_EID) for i in range(len(assigns) // A_REC)) + 1
+    reserved_ids = set(
+        reserved.values()
+    )  # ids kept for later adds, never handed out here
+    holes = []  # the FreeIds of the gaps below game_top, made once
+    next_pid = game_top + 1  # fill the gaps above the game's own ids: from
+    # max(index) + 1 a rebuilt world drifts upwards
+    # with every Build (220246 -> 288301 in three
+    # builds, 12.-14.10.2026) until it crosses PID_MAX
+    eid = (
+        max(u32(assigns, i * A_REC + E.A_EID) for i in range(len(assigns) // A_REC)) + 1
+    )
     drop = set()
-    given = set()                                      # assignments whose shirt number the recipe gives
-    came = {}                                          # (club, player id) -> n: the n-th to come in (B331)
-    touched = set()                                    # clubs whose squad order may have gaps
-    later = {}                                         # club -> {ref: changes} of players who join it
-    tsrc = next((d for d in (db, base) if os.path.exists(os.path.join(d, "Team.bin"))), None)
-    known = set(teams(tsrc)) if tsrc else None         # None: no Team.bin to tell by
+    given = set()  # assignments whose shirt number the recipe gives
+    came = {}  # (club, player id) -> n: the n-th to come in (B331)
+    touched = set()  # clubs whose squad order may have gaps
+    later = {}  # club -> {ref: changes} of players who join it
+    tsrc = next(
+        (d for d in (db, base) if os.path.exists(os.path.join(d, "Team.bin"))), None
+    )
+    known = set(teams(tsrc)) if tsrc else None  # None: no Team.bin to tell by
     for club, c in changes.items():
         tid = club_tid(club)
         if tid is None:
@@ -1869,10 +2417,13 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
             # B311: a club of the other game -- FL26 and FL27 have clubs apart (FL26's SSC Bari,
             # 319, is not in FL27, which has SS Arezzo, 4377, instead): its added players had no one
             # to be copied from and the whole Build stopped
-            log("  NOTE: players of %s: the game has no club %s (a club of the other game?), skipped" % (club, club))
+            log(
+                "  NOTE: players of %s: the game has no club %s (a club of the other game?), skipped"
+                % (club, club)
+            )
             continue
         sq = squad_of(tid)
-        where = {}                                     # recipe key -> (pid, assignment offset)
+        where = {}  # recipe key -> (pid, assignment offset)
         for n, (order, pid, ao) in enumerate(sq):
             where[str(pid) if club.isdigit() else str(n)] = (pid, ao)
         for key in c.get("remove") or []:
@@ -1885,31 +2436,53 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         for key, at in sorted((c.get("newlife_left") or {}).items()):
             if key in where:
                 o = index.get(where[key][0])
-                log("  NOTE: players of %s: %s (%s) leaves as a free agent -- NewLife has him at %s but not "
+                log(
+                    "  NOTE: players of %s: %s (%s) leaves as a free agent -- NewLife has him at %s but not "
                     "among its best %d, and this club has no room to keep him (%d at most)"
-                    % (club_label(pl, base, db, tid, club), key,
-                       E.cstr(players[o + E.P_NAME:o + E.P_NAME + E.P_NAME_LEN]) if o is not None else "?",
-                       at, SQUAD, CLUB_MAX))
+                    % (
+                        club_label(pl, base, db, tid, club),
+                        key,
+                        E.cstr(players[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN])
+                        if o is not None
+                        else "?",
+                        at,
+                        SQUAD,
+                        CLUB_MAX,
+                    )
+                )
         for ch in c.get("add") or []:
             like = str(ch.get("like", ""))
-            srcpid = int(like) if like.isdigit() and int(like) in index else (sq[0][1] if sq else None)
+            srcpid = (
+                int(like)
+                if like.isdigit() and int(like) in index
+                else (sq[0][1] if sq else None)
+            )
             if srcpid is None:
                 # B390: a club the game left empty (NewLife "Bring the game's leagues": join + add,
                 # no "like") -- its own squad has no one yet, the first player who joins it does
-                srcpid = next((refs[str(r)] for r in c.get("join") or [] if refs.get(str(r)) in index), None)
+                srcpid = next(
+                    (
+                        refs[str(r)]
+                        for r in c.get("join") or []
+                        if refs.get(str(r)) in index
+                    ),
+                    None,
+                )
             if srcpid is None:
                 raise Error("players of %s: nothing to copy a new player from" % club)
             if len(index) + 1 > cap:
                 raise Error("the player table is full (%d)" % cap)
-            rec = bytearray(players[index[srcpid]:index[srcpid] + P_REC])
+            rec = bytearray(players[index[srcpid] : index[srcpid] + P_REC])
             again = reserved.pop((club, "+%d" % len(added_ids.get(club, []))), None)
             if str(ch.get("id", "")).strip():
                 pid = new_id(ch["id"])
             elif again is not None and again not in index:
-                pid = again                            # the id the last Build gave him (#126)
+                pid = again  # the id the last Build gave him (#126)
             else:
                 pid = next_pid
-                while pid in index or pid in reserved_ids or pid in retired:   # not a gone player's id
+                while (
+                    pid in index or pid in reserved_ids or pid in retired
+                ):  # not a gone player's id
                     pid += 1
                 if pid > PID_MAX:
                     try:
@@ -1917,26 +2490,44 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
                         # set grows with what it hands out, and every other id given from here on
                         # is above the top (next_pid, new_id) or reserved already
                         if not holes:
-                            holes.append(FreeIds(PID_MAX, set(index) | reserved_ids, retired, log, game))
+                            holes.append(
+                                FreeIds(
+                                    PID_MAX,
+                                    set(index) | reserved_ids,
+                                    retired,
+                                    log,
+                                    game,
+                                )
+                            )
                         pid = holes[0].take()
                     except Error:
-                        raise Error("players of %s: no free player id left below %d (the game packs a "
-                                    "player id into 18 bits)" % (club, PID_MAX + 1) + FULL)
+                        raise Error(
+                            "players of %s: no free player id left below %d"
+                            % (club, PID_MAX + 1)
+                            + FULL
+                        )
                 else:
-                    next_pid = pid + 1                 # only a handed-out id moves the cursor: a kept
-                                                       # or chosen one near the top would skip every gap
+                    next_pid = pid + 1  # only a handed-out id moves the cursor: a kept
+                    # or chosen one near the top would skip every gap
             added_ids.setdefault(club, []).append(pid)
-            rec[P_ID:P_ID + 4] = pid.to_bytes(4, "little")
+            rec[P_ID : P_ID + 4] = pid.to_bytes(4, "little")
             index[pid] = len(players)
             players += rec
             pos = str(ch.get("Registered Position") or "").strip().upper()
             keeper = pos == "GK" if pos else E.getf(rec, "Registered Position") == 0
-            shirt = E.free_shirt((u32(assigns, ao + E.A_PACK) for _o, _p, ao in sq if ao not in drop), keeper)
+            shirt = E.free_shirt(
+                (u32(assigns, ao + E.A_PACK) for _o, _p, ao in sq if ao not in drop),
+                keeper,
+            )
             order = max((o for o, _p, _a in sq), default=-1) + 1
             e = bytearray(A_REC)
-            for off, v in ((E.A_EID, eid), (E.A_PID, pid), (E.A_TID, tid),
-                           (E.A_PACK, E.with_shirt(order << E.ORDER_SHIFT, shirt))):
-                e[off:off + 4] = v.to_bytes(4, "little")
+            for off, v in (
+                (E.A_EID, eid),
+                (E.A_PID, pid),
+                (E.A_TID, tid),
+                (E.A_PACK, E.with_shirt(order << E.ORDER_SHIFT, shirt)),
+            ):
+                e[off : off + 4] = v.to_bytes(4, "little")
             came[(tid, pid)] = len(came)
             eid += 1
             ao = len(assigns)
@@ -1952,15 +2543,23 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         for key, ch in (c.get("edits") or {}).items():
             if key not in where:
                 if key in (c.get("join") or []):
-                    later.setdefault(club, {})[key] = ch   # a player who joins: once he is there
+                    later.setdefault(club, {})[key] = (
+                        ch  # a player who joins: once he is there
+                    )
                     continue
                 if not club.isdigit() and key.isdigit() and int(key) >= len(where):
-                    beyond.append(int(key))          # a place past the squad Build made (squad_size, or 0.2.2/0.2.3's 22)
+                    beyond.append(
+                        int(key)
+                    )  # a place past the squad Build made (squad_size, or 0.2.2/0.2.3's 22)
                     continue
                 log("  players of %s: no player %s, skipped" % (club, key))
                 continue
             pid, ao = where[key]
-            if str(ch.get("id", "")).strip() and not club.isdigit() and int(ch["id"]) != pid:
+            if (
+                str(ch.get("id", "")).strip()
+                and not club.isdigit()
+                and int(ch["id"]) != pid
+            ):
                 renumber(pid, new_id(ch["id"], pid))
                 pid = int(ch["id"])
             _write(players, assigns, index[pid], ao, ch)
@@ -1969,16 +2568,21 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
             _media(faces, portraits, pid, ch)
             changed += 1
         if beyond:
-            log("  NOTE: players of %s: a new club takes %d players, %d more in the recipe (places %d-%d) "
-                "left out" % (club, len(where), len(beyond), min(beyond) + 1, max(beyond) + 1))
+            log(
+                "  NOTE: players of %s: a new club takes %d players, %d more in the recipe (places %d-%d) "
+                "left out"
+                % (club, len(where), len(beyond), min(beyond) + 1, max(beyond) + 1)
+            )
 
     # the players who join a club or a national team
     kinds = teams(base)
     for p in pl["leagues"]:
         for tid in p.get("teams") or []:
             kinds.setdefault(tid, (False, p.get("country")))
-    signed = {}                                        # player id -> the club that signed him
-    by_pid = collections.defaultdict(list)             # player id -> his assignments, in file order
+    signed = {}  # player id -> the club that signed him
+    by_pid = collections.defaultdict(
+        list
+    )  # player id -> his assignments, in file order
     for i in range(len(assigns) // A_REC):
         by_pid[u32(assigns, i * A_REC + E.A_PID)].append(i * A_REC)
     for club, c in changes.items():
@@ -1987,21 +2591,36 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
             continue
         national = kinds.get(tid, (False, 0))[0]
         for ref in c["join"]:
-            if str(ref) not in refs:                   # not in the game (NOTE above)
+            if str(ref) not in refs:  # not in the game (NOTE above)
                 continue
             pid = refs[str(ref)]
             pid = renamed.get(pid, pid)
-            rows = [(ao, u32(assigns, ao + E.A_TID)) for ao in by_pid.get(pid, ()) if ao not in drop]
+            rows = [
+                (ao, u32(assigns, ao + E.A_TID))
+                for ao in by_pid.get(pid, ())
+                if ao not in drop
+            ]
             if any(t == tid for _ao, t in rows):
                 log("  players of %s: player %d is already there" % (club, pid))
                 continue
             sq = squad_of(tid)
-            keeper = pid in index and E.getf(players[index[pid]:index[pid] + P_REC], "Registered Position") == 0
-            shirt = E.free_shirt((u32(assigns, ao + E.A_PACK) for _o, _p, ao in sq if ao not in drop), keeper)
+            keeper = (
+                pid in index
+                and E.getf(
+                    players[index[pid] : index[pid] + P_REC], "Registered Position"
+                )
+                == 0
+            )
+            shirt = E.free_shirt(
+                (u32(assigns, ao + E.A_PACK) for _o, _p, ao in sq if ao not in drop),
+                keeper,
+            )
             order = max((o for o, _p, ao in sq if ao not in drop), default=-1) + 1
-            pack = E.with_shirt(order << E.ORDER_SHIFT, shirt)     # no role flags: a newcomer
+            pack = E.with_shirt(
+                order << E.ORDER_SHIFT, shirt
+            )  # no role flags: a newcomer
             mine = [ao for ao, t in rows if kinds.get(t, (False, 0))[0] == national]
-            if national and mine:                      # one national team at a time
+            if national and mine:  # one national team at a time
                 for ao in mine:
                     drop.add(ao)
                     touched.add(u32(assigns, ao + E.A_TID))
@@ -2011,20 +2630,27 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
                     # B274 (juanjose6124, 29.10.): leagues of two packs in one world, each moving the
                     # same player of the game -- Build stopped here after minutes of work. The first
                     # club of the recipe keeps him, as a transfer of a player not in the game is skipped
-                    log("  NOTE: players of %s: player %d already joins %s in the recipe -- he stays there, "
-                        "this transfer is skipped" % (club, pid, signed[pid]))
+                    log(
+                        "  NOTE: players of %s: player %d already joins %s in the recipe -- he stays there, "
+                        "this transfer is skipped" % (club, pid, signed[pid])
+                    )
                     continue
                 signed[pid] = club
-            if mine:                                   # a transfer: his club assignment moves
+            if mine:  # a transfer: his club assignment moves
                 ao = mine[0]
                 touched.add(u32(assigns, ao + E.A_TID))
-                assigns[ao + E.A_TID:ao + E.A_TID + 4] = tid.to_bytes(4, "little")
-                assigns[ao + E.A_PACK:ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
+                assigns[ao + E.A_TID : ao + E.A_TID + 4] = tid.to_bytes(4, "little")
+                assigns[ao + E.A_PACK : ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
                 placed(ao, tid)
             else:
                 e = bytearray(A_REC)
-                for off, v in ((E.A_EID, eid), (E.A_PID, pid), (E.A_TID, tid), (E.A_PACK, pack)):
-                    e[off:off + 4] = v.to_bytes(4, "little")
+                for off, v in (
+                    (E.A_EID, eid),
+                    (E.A_PID, pid),
+                    (E.A_TID, tid),
+                    (E.A_PACK, pack),
+                ):
+                    e[off : off + 4] = v.to_bytes(4, "little")
                 eid += 1
                 ao = len(assigns)
                 assigns += e
@@ -2043,16 +2669,16 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
     # a new club starts with the prototype's squad order, which is sorted by position and
     # plays centre backs out wide; unless the recipe orders it, give it its best eleven
     lined = 0
-    lu_of = {}                                         # club id -> the roles its eleven play
+    lu_of = {}  # club id -> the roles its eleven play
     for key, tid in tids.items():
         eds = (changes.get(key) or {}).get("edits") or {}
         if any("order" in ch for ch in eds.values()):
             continue
         rows = []
         for order, pid, ao in squad_of(tid):
-            if ao in drop:                             # leaving the club: no place in the order
+            if ao in drop:  # leaving the club: no place in the order
                 continue
-            rec = players[index[pid]:index[pid] + P_REC]
+            rec = players[index[pid] : index[pid] + P_REC]
             r = {"player": str(ao), "order": str(order)}
             for n in FIELDS:
                 r[n] = E.show(n, E.getf(rec, n))
@@ -2065,6 +2691,7 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
             e = pick_formation(rows, formations)
             if e is not None:
                 import mktactics
+
                 lu = mktactics.roles(e["places"])
                 if picked is not None:
                     picked[tid] = e
@@ -2072,7 +2699,7 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         for ao, o in best_eleven(rows, lu).items():
             ao = int(ao)
             pack = u32(assigns, ao + E.A_PACK) & ~E.ORDER_MASK | int(o) << E.ORDER_SHIFT
-            assigns[ao + E.A_PACK:ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
+            assigns[ao + E.A_PACK : ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
         lined += 1 if rows else 0
     # ismael 22.10.: a new club's numbers by position (position_shirts), unless its recipe gives
     # numbers of its own
@@ -2081,15 +2708,26 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         eds = (changes.get(key) or {}).get("edits") or {}
         if any(str(ch.get("shirt", "") or "").strip() for ch in eds.values()):
             continue
-        sq = [(ao, order, E.show("Registered Position",
-                                 E.getf(players[index[pid]:index[pid] + P_REC], "Registered Position")))
-              for order, pid, ao in squad_of(tid) if ao not in drop and pid in index]
+        sq = [
+            (
+                ao,
+                order,
+                E.show(
+                    "Registered Position",
+                    E.getf(
+                        players[index[pid] : index[pid] + P_REC], "Registered Position"
+                    ),
+                ),
+            )
+            for order, pid, ao in squad_of(tid)
+            if ao not in drop and pid in index
+        ]
         if not sq:
             continue
         lu = lu_of.get(tid) or (lineups or {}).get(tid)
         for ao, n in position_shirts(sq, lu).items():
             pack = E.with_shirt(u32(assigns, ao + E.A_PACK), n)
-            assigns[ao + E.A_PACK:ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
+            assigns[ao + E.A_PACK : ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
         numbered += 1
     if numbered:
         log("  players: %d new clubs numbered by position" % numbered)
@@ -2101,23 +2739,37 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
     for club, c in changes.items():
         tid = club_tid(club)
         eds = c.get("edits") or {}
-        if tid is None or not eds or any(str(ch.get("shirt", "") or "").strip() for ch in eds.values()):
+        if (
+            tid is None
+            or not eds
+            or any(str(ch.get("shirt", "") or "").strip() for ch in eds.values())
+        ):
             continue
-        sq = [(pid, ao) for _o, pid, ao in squad_of(tid) if ao not in drop and pid in index]
-        keepers = [ao for pid, ao in sq
-                   if E.getf(players[index[pid]:index[pid] + P_REC], "Registered Position") == 0]
+        sq = [
+            (pid, ao)
+            for _o, pid, ao in squad_of(tid)
+            if ao not in drop and pid in index
+        ]
+        keepers = [
+            ao
+            for pid, ao in sq
+            if E.getf(players[index[pid] : index[pid] + P_REC], "Registered Position")
+            == 0
+        ]
         if not keepers:
             continue
         gk = keepers[0]
-        one = next((ao for _p, ao in sq if E.shirt_of(u32(assigns, ao + E.A_PACK)) == 1), None)
+        one = next(
+            (ao for _p, ao in sq if E.shirt_of(u32(assigns, ao + E.A_PACK)) == 1), None
+        )
         if one == gk:
             continue
         mine = E.shirt_of(u32(assigns, gk + E.A_PACK))
         if one is not None:
             pack = E.with_shirt(u32(assigns, one + E.A_PACK), mine)
-            assigns[one + E.A_PACK:one + E.A_PACK + 4] = pack.to_bytes(4, "little")
+            assigns[one + E.A_PACK : one + E.A_PACK + 4] = pack.to_bytes(4, "little")
         pack = E.with_shirt(u32(assigns, gk + E.A_PACK), 1)
-        assigns[gk + E.A_PACK:gk + E.A_PACK + 4] = pack.to_bytes(4, "little")
+        assigns[gk + E.A_PACK : gk + E.A_PACK + 4] = pack.to_bytes(4, "little")
         shirts += 1
     if shirts:
         log("  players: %d clubs' first keeper given the 1" % shirts)
@@ -2127,20 +2779,34 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
     given -= drop
     renumbered = 0
     for tid in sorted({u32(assigns, ao + E.A_TID) for ao in given}):
-        sq = [(ao, E.shirt_of(u32(assigns, ao + E.A_PACK)),
-               E.show("Registered Position", E.getf(players[index[pid]:index[pid] + P_REC], "Registered Position")))
-              for _o, pid, ao in squad_of(tid) if ao not in drop and pid in index]
+        sq = [
+            (
+                ao,
+                E.shirt_of(u32(assigns, ao + E.A_PACK)),
+                E.show(
+                    "Registered Position",
+                    E.getf(
+                        players[index[pid] : index[pid] + P_REC], "Registered Position"
+                    ),
+                ),
+            )
+            for _o, pid, ao in squad_of(tid)
+            if ao not in drop and pid in index
+        ]
         for ao, n in unique_shirts(sq, given).items():
             pack = E.with_shirt(u32(assigns, ao + E.A_PACK), n)
-            assigns[ao + E.A_PACK:ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
+            assigns[ao + E.A_PACK : ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
             renumbered += 1
     if renumbered:
-        log("  players: %d players took a free number, the recipe gives theirs to a teammate" % renumbered)
+        log(
+            "  players: %d players took a free number, the recipe gives theirs to a teammate"
+            % renumbered
+        )
     if drop:
         keep = bytearray()
         for i in range(len(assigns) // A_REC):
             if i * A_REC not in drop:
-                keep += assigns[i * A_REC:(i + 1) * A_REC]
+                keep += assigns[i * A_REC : (i + 1) * A_REC]
         assigns = keep
     # a player left with no club and made in this build is the placeholder a NewLife squad
     # replaced: the game lists him as a free agent (#96). A game player with no club stays --
@@ -2149,8 +2815,11 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
     base_ids = {u32(shipped, i * P_REC + P_ID) for i in range(len(shipped) // P_REC)}
     drop_ids = set(index) - assigned - base_ids
     if drop_ids:
-        players = b"".join(players[o:o + P_REC] for _pid, o in sorted(index.items(), key=lambda kv: kv[1])
-                           if _pid not in drop_ids)
+        players = b"".join(
+            players[o : o + P_REC]
+            for _pid, o in sorted(index.items(), key=lambda kv: kv[1])
+            if _pid not in drop_ids
+        )
         for pid in drop_ids:
             index.pop(pid, None)
         if faces is not None:
@@ -2167,27 +2836,44 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
     # _check_orders below stays the last word
     seen, clashing = set(), {}
     for i in range(len(assigns) // A_REC):
-        k = (u32(assigns, i * A_REC + E.A_TID), (u32(assigns, i * A_REC + E.A_PACK) & E.ORDER_MASK) >> E.ORDER_SHIFT)
+        k = (
+            u32(assigns, i * A_REC + E.A_TID),
+            (u32(assigns, i * A_REC + E.A_PACK) & E.ORDER_MASK) >> E.ORDER_SHIFT,
+        )
         if k in seen:
             clashing.setdefault(k[0], set()).add(k[1])
         seen.add(k)
     key_of = {club_tid(club): club for club in changes}
-    was = {pid: old for old, pid in renamed.items()}  # a placeholder who took an id of the recipe's
+    was = {
+        pid: old for old, pid in renamed.items()
+    }  # a placeholder who took an id of the recipe's
     # a squad someone left closes up -- orders 0, 1, 2 ... in the order they had -- so its
     # first eleven are still eleven
     for tid in touched | set(clashing):
+
         def tie(x, tid=tid):
-            return (x[0], place_before.get((tid, was.get(x[1], x[1])), 1 << 30), came.get((tid, x[1]), 0), x[1])
+            return (
+                x[0],
+                place_before.get((tid, was.get(x[1], x[1])), 1 << 30),
+                came.get((tid, x[1]), 0),
+                x[1],
+            )
+
         sq = sorted(squad_of(tid), key=tie)
         for n, (order, pid, ao) in enumerate(sq):
             if order != n:
                 pack = u32(assigns, ao + E.A_PACK) & ~E.ORDER_MASK | n << E.ORDER_SHIFT
-                assigns[ao + E.A_PACK:ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
+                assigns[ao + E.A_PACK : ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
         if tid in clashing:
-            log("  NOTE: players of %s: two players had one squad order (%s) -- the squad is closed up, orders "
+            log(
+                "  NOTE: players of %s: two players had one squad order (%s) -- the squad is closed up, orders "
                 "0-%d in the order it had; set the order on the Players page again to change it"
-                % (club_label(pl, base, db, tid, key_of.get(tid, str(tid))),
-                   ", ".join(str(o) for o in sorted(clashing[tid])), len(sq) - 1))
+                % (
+                    club_label(pl, base, db, tid, key_of.get(tid, str(tid))),
+                    ", ".join(str(o) for o in sorted(clashing[tid])),
+                    len(sq) - 1,
+                )
+            )
     # a squad past what the game holds keeps its first ones: the last to come (joins, adds) are
     # left out with a note naming the club, not a stop. 0.2.4 beta stopped the Build on "players
     # of 130: 42 players -- a club has at most 40", and the club was the same one twice in the
@@ -2204,47 +2890,74 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         cut.add(tid)
         out = sq[most:]
         gone = {ao for _o, _p, ao in out}
-        assigns = b"".join(assigns[i * A_REC:(i + 1) * A_REC] for i in range(len(assigns) // A_REC)
-                           if i * A_REC not in gone)
+        assigns = b"".join(
+            assigns[i * A_REC : (i + 1) * A_REC]
+            for i in range(len(assigns) // A_REC)
+            if i * A_REC not in gone
+        )
         assigns = bytearray(assigns)
         for n, (order, pid, ao) in enumerate(squad_of(tid)):
             if order != n:
                 pack = u32(assigns, ao + E.A_PACK) & ~E.ORDER_MASK | n << E.ORDER_SHIFT
-                assigns[ao + E.A_PACK:ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
+                assigns[ao + E.A_PACK : ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
         homes = club_homes(pl, tid)
-        log("  NOTE: players of %s: %d players, a %s has at most %d -- the last %d to come are left "
-            "out (%s)%s" % (club_label(pl, base, db, tid, club), len(sq), "national team" if national else "club",
-                            most, len(out), ", ".join(str(pid) for _o, pid, _a in out),
-                            "; the club is in your world %d times (%s): keep it in one league"
-                            % (len(homes), ", ".join(homes)) if len(homes) > 1 else ""))
+        log(
+            "  NOTE: players of %s: %d players, a %s has at most %d -- the last %d to come are left "
+            "out (%s)%s"
+            % (
+                club_label(pl, base, db, tid, club),
+                len(sq),
+                "national team" if national else "club",
+                most,
+                len(out),
+                ", ".join(str(pid) for _o, pid, _a in out),
+                "; the club is in your world %d times (%s): keep it in one league"
+                % (len(homes), ", ".join(homes))
+                if len(homes) > 1
+                else "",
+            )
+        )
     if len(players) > shipped_n:
         # Player.bin is in id order, as the game ships it (outside a career the game finds a
         # player by a binary search by id, 0x1414b80f0); an id of the recipe's own can land
         # anywhere above the game's, so the world's part is put back in order -- and once one is
         # in a gap below the game's top (FreeIds, a world past the ids above it), the whole table
-        recs = [players[o:o + P_REC] for o in range(shipped_n, len(players), P_REC)]
+        recs = [players[o : o + P_REC] for o in range(shipped_n, len(players), P_REC)]
         if any(u32(rec, P_ID) < game_top for rec in recs):
-            recs = [players[o:o + P_REC] for o in range(0, len(players), P_REC)]
+            recs = [players[o : o + P_REC] for o in range(0, len(players), P_REC)]
             players = bytearray(b"".join(sorted(recs, key=lambda rec: u32(rec, P_ID))))
         else:
-            players = players[:shipped_n] + b"".join(sorted(recs, key=lambda rec: u32(rec, P_ID)))
+            players = players[:shipped_n] + b"".join(
+                sorted(recs, key=lambda rec: u32(rec, P_ID))
+            )
     _check_orders(assigns)
-    retired -= set(index)                              # an id in use again (the recipe's own) is nobody's old one
+    retired -= set(index)  # an id in use again (the recipe's own) is nobody's old one
     if ids is not None:
         for key, pids in first.items():
             gone = set((changes.get(key) or {}).get("remove") or [])
-            ids[key] = {str(n): renamed.get(pid, pid) for n, pid in enumerate(pids)
-                        if str(n) not in gone and renamed.get(pid, pid) not in drop_ids}
+            ids[key] = {
+                str(n): renamed.get(pid, pid)
+                for n, pid in enumerate(pids)
+                if str(n) not in gone and renamed.get(pid, pid) not in drop_ids
+            }
         for club, pids in added_ids.items():
-            ids.setdefault(club, {}).update({"+%d" % n: pid for n, pid in enumerate(pids)
-                                             if pid not in drop_ids})
+            ids.setdefault(club, {}).update(
+                {"+%d" % n: pid for n, pid in enumerate(pids) if pid not in drop_ids}
+            )
     for n, b in (("Player.bin", players), ("PlayerAssignment.bin", assigns)):
         open(os.path.join(db, n), "wb").write(pesdb.wesys_pack(bytes(b)))
     if has_players(pl):
-        log("  players: %d changed, %d new, %d left their club%s%s%s" % (
-            changed, added, removed, ", %d joined a club or a national team" % joined if joined else "",
-            ", %d took an id of their own" % len(renamed) if renamed else "",
-            ", %d placeholders deleted" % len(drop_ids) if drop_ids else ""))
+        log(
+            "  players: %d changed, %d new, %d left their club%s%s%s"
+            % (
+                changed,
+                added,
+                removed,
+                ", %d joined a club or a national team" % joined if joined else "",
+                ", %d took an id of their own" % len(renamed) if renamed else "",
+                ", %d placeholders deleted" % len(drop_ids) if drop_ids else "",
+            )
+        )
     if lined:
         log("  best eleven picked for %d new clubs" % lined)
     return changed + added + removed + joined
@@ -2252,7 +2965,12 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
 
 def club_homes(pl, tid):
     """the leagues of the plan a team id plays in: more than one is the same club twice"""
-    return [p["name"] for p in pl.get("leagues") or [] for t in p.get("teams") or [] if t == tid]
+    return [
+        p["name"]
+        for p in pl.get("leagues") or []
+        for t in p.get("teams") or []
+        if t == tid
+    ]
 
 
 def club_label(pl, base, db, tid, club):
@@ -2268,23 +2986,37 @@ def club_label(pl, base, db, tid, club):
             break
     if name is None:
         import mkworld as W
+
         for src in (db, base):
             try:
                 raw = load(src, "Team.bin")
-            except (Error, OSError, ValueError, AssertionError):    # the world has no Team.bin of its own yet
+            except (
+                Error,
+                OSError,
+                ValueError,
+                AssertionError,
+            ):  # the world has no Team.bin of its own yet
                 continue
             for o in range(0, len(raw) - W.T_REC + 1, W.T_REC):
                 if u32(raw, o + W.T_ID) == tid:
-                    name = bytes(raw[o + W.T_NAME:o + W.T_NAME + W.T_NAME_LEN]).split(b"\0")[0].decode("utf-8", "replace")
+                    name = (
+                        bytes(raw[o + W.T_NAME : o + W.T_NAME + W.T_NAME_LEN])
+                        .split(b"\0")[0]
+                        .decode("utf-8", "replace")
+                    )
                     break
             if name:
                 break
     homes = club_homes(pl, tid)
-    return "%s (%s, id %d)" % (name or club, homes[0] if homes else "a league of the game", tid)
+    return "%s (%s, id %d)" % (
+        name or club,
+        homes[0] if homes else "a league of the game",
+        tid,
+    )
 
 
 def _write(players, assigns, po, ao, ch):
-    rec = bytearray(players[po:po + P_REC])
+    rec = bytearray(players[po : po + P_REC])
     old = bytes(rec)
     for n, v in ch.items():
         v = str(v).strip()
@@ -2293,21 +3025,24 @@ def _write(players, assigns, po, ao, ch):
     E.natural(rec, old, given={n for n, v in ch.items() if str(v).strip() != ""})
     name = str(ch.get("name", "")).strip()
     if name:
-        rec[E.P_NAME:E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = E.name_slots(name)
-    players[po:po + P_REC] = rec
+        rec[E.P_NAME : E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = E.name_slots(name)
+    players[po : po + P_REC] = rec
     pack = u32(assigns, ao + E.A_PACK)
     if str(ch.get("shirt", "")).strip().isdigit():
         pack = E.with_shirt(pack, int(ch["shirt"]))
     if str(ch.get("order", "")).strip().isdigit():
         pack = pack & ~E.ORDER_MASK | int(ch["order"]) << E.ORDER_SHIFT
-    assigns[ao + E.A_PACK:ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
+    assigns[ao + E.A_PACK : ao + E.A_PACK + 4] = pack.to_bytes(4, "little")
 
 
 def _check_orders(assigns):
     seen, clash = {}, []
     for i in range(len(assigns) // A_REC):
         o = i * A_REC
-        k = (u32(assigns, o + E.A_TID), (u32(assigns, o + E.A_PACK) & E.ORDER_MASK) >> E.ORDER_SHIFT)
+        k = (
+            u32(assigns, o + E.A_TID),
+            (u32(assigns, o + E.A_PACK) & E.ORDER_MASK) >> E.ORDER_SHIFT,
+        )
         if k in seen:
             clash.append("club %d: two players have squad order %d" % k)
         seen[k] = 1
@@ -2316,6 +3051,7 @@ def _check_orders(assigns):
 
 
 # ---- CSV: the same columns as playeredit.py, one club at a time ----
+
 
 def export_csv(path, rows):
     cols = ["player", "player_id", "name", "shirt", "order"] + FIELDS
@@ -2339,13 +3075,21 @@ def import_csv(path, rows, elsewhere=None):
     if not lines:
         return {}, []
     head = [c.strip() for c in lines[0]]
-    unknown = [c for c in head if c and c not in KEYS and c not in ("player", "player_id", "club", "like")]
+    unknown = [
+        c
+        for c in head
+        if c and c not in KEYS and c not in ("player", "player_id", "club", "like")
+    ]
     if unknown:
         raise Error("unknown columns: %s" % ", ".join(unknown))
     by_key = {r["player"]: r for r in rows}
     out, err, joins = {}, [], []
     for n, line in enumerate(lines[1:]):
-        cell = {h: (line[i].strip() if i < len(line) else "") for i, h in enumerate(head) if h}
+        cell = {
+            h: (line[i].strip() if i < len(line) else "")
+            for i, h in enumerate(head)
+            if h
+        }
         if not any(cell.values()):
             continue
         key = cell.get("player", "")
@@ -2355,14 +3099,24 @@ def import_csv(path, rows, elsewhere=None):
             if r is not None and key not in joins:
                 joins.append(key)
         if r is None and key and elsewhere is not None:
-            err.append("line %d: there is no player %s in the game or in this club" % (n + 2, key))
+            err.append(
+                "line %d: there is no player %s in the game or in this club"
+                % (n + 2, key)
+            )
             continue
         if r is None:
             r = rows[n] if n < len(rows) else None
         if r is None:
-            err.append("line %d: no player %s and no player in that place" % (n + 2, key or "?"))
+            err.append(
+                "line %d: no player %s and no player in that place"
+                % (n + 2, key or "?")
+            )
             continue
-        ch = {k: v for k, v in cell.items() if k in KEYS and v != "" and v != str(r.get(k, ""))}
+        ch = {
+            k: v
+            for k, v in cell.items()
+            if k in KEYS and v != "" and v != str(r.get(k, ""))
+        }
         e = check_edit(ch)
         if e:
             err += ["line %d: %s" % (n + 2, x) for x in e]
@@ -2379,18 +3133,42 @@ TRANSFER_PLAYER = ("player", "player_id", "name", "player name")
 TRANSFER_TO = ("to", "club", "to_club", "to club", "new club", "new_club")
 TRANSFER_FROM = ("from", "from_club", "from club", "old club", "old_club")
 # words a club's name has in one list and not in another (Paris Saint-Germain FC / Paris Saint-Germain)
-CLUB_WORDS = {"fc", "cf", "ac", "afc", "sc", "sv", "fk", "sk", "cd", "ca", "cs", "club", "de", "the", "1"}
+CLUB_WORDS = {
+    "fc",
+    "cf",
+    "ac",
+    "afc",
+    "sc",
+    "sv",
+    "fk",
+    "sk",
+    "cd",
+    "ca",
+    "cs",
+    "club",
+    "de",
+    "the",
+    "1",
+}
 
 
 def _norm(text):
     """a name to compare: no accents, lower case, letters and digits in single spaces"""
     import unicodedata
-    s = unicodedata.normalize("NFKD", str(text)).encode("ascii", "ignore").decode().lower()
+
+    s = (
+        unicodedata.normalize("NFKD", str(text))
+        .encode("ascii", "ignore")
+        .decode()
+        .lower()
+    )
     return " ".join(re.split(r"[^a-z0-9]+", s)).strip()
 
 
 def _club_norm(text):
-    return " ".join(w for w in _norm(text).split() if w not in CLUB_WORDS) or _norm(text)
+    return " ".join(w for w in _norm(text).split() if w not in CLUB_WORDS) or _norm(
+        text
+    )
 
 
 def import_transfers(path, players, clubs):
@@ -2411,16 +3189,23 @@ def import_transfers(path, players, clubs):
     if not lines:
         return [], ["the file is empty"]
     head = [_norm(c).replace(" ", "_") for c in lines[0]]
-    col = lambda names: next((i for i, h in enumerate(head) if h in {n.replace(" ", "_") for n in names}), None)
+    col = lambda names: next(
+        (i for i, h in enumerate(head) if h in {n.replace(" ", "_") for n in names}),
+        None,
+    )
     cp, ct, cf = col(TRANSFER_PLAYER), col(TRANSFER_TO), col(TRANSFER_FROM)
     if cp is None or ct is None:
-        raise Error("the first line needs a column player (or name) and a column to (or club); it has: %s"
-                    % (", ".join(c for c in lines[0] if c) or "nothing"))
+        raise Error(
+            "the first line needs a column player (or name) and a column to (or club); it has: %s"
+            % (", ".join(c for c in lines[0] if c) or "nothing")
+        )
     by_ref = {str(p["player"]): p for p in players}
     by_name = collections.defaultdict(list)
     for p in players:
         by_name[_norm(p.get("name") or "")].append(p)
-    by_short = collections.defaultdict(list)          # "k mbappe" for Kylian Mbappe and K. Mbappe
+    by_short = collections.defaultdict(
+        list
+    )  # "k mbappe" for Kylian Mbappe and K. Mbappe
     for p in players:
         w = _norm(p.get("name") or "").split()
         if len(w) >= 2:
@@ -2434,7 +3219,7 @@ def import_transfers(path, players, clubs):
     def club_of(text):
         t = text.strip()
         if t.isdigit():
-            return ({t} if t in club_key else set())
+            return {t} if t in club_key else set()
         return club_names.get(_norm(t)) or club_names.get(_club_norm(t)) or set()
 
     moves, err, seen = [], [], {}
@@ -2445,8 +3230,16 @@ def import_transfers(path, players, clubs):
             continue
         dest = club_of(to)
         if len(dest) != 1:
-            err.append("line %d: %s -- %s" % (n, to or "?", "no club of that name in the world" if not dest
-                                              else "%d clubs of that name" % len(dest)))
+            err.append(
+                "line %d: %s -- %s"
+                % (
+                    n,
+                    to or "?",
+                    "no club of that name in the world"
+                    if not dest
+                    else "%d clubs of that name" % len(dest),
+                )
+            )
             continue
         if who.isdigit() and who in by_ref:
             found = [by_ref[who]]
@@ -2459,12 +3252,24 @@ def import_transfers(path, players, clubs):
                 home = club_of(frm)
                 found = [p for p in found if home & set(p.get("home") or [])] or found
         if len(found) != 1:
-            err.append("line %d: %s -- %s" % (n, who or "?", "no player of that name" if not found else
-                                              "%d players of that name; a from column tells them apart" % len(found)))
+            err.append(
+                "line %d: %s -- %s"
+                % (
+                    n,
+                    who or "?",
+                    "no player of that name"
+                    if not found
+                    else "%d players of that name; a from column tells them apart"
+                    % len(found),
+                )
+            )
             continue
         ref = str(found[0]["player"])
         if ref in seen:
-            err.append("line %d: %s -- already on line %d; that line counts" % (n, who, seen[ref]))
+            err.append(
+                "line %d: %s -- already on line %d; that line counts"
+                % (n, who, seen[ref])
+            )
             continue
         seen[ref] = n
         moves.append((ref, next(iter(dest)), n))

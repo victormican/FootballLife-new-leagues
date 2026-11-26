@@ -536,7 +536,11 @@ def date_table(stub):
     if len(stub) < 0x68:
         return b""
     size = int.from_bytes(stub[4:8], "little")
-    if size not in (datecave.SMALL_TABLE, datecave.TABLE_SIZE, datecave.WIDE_TABLE_SIZE):
+    if size not in (
+        datecave.SMALL_TABLE,
+        datecave.TABLE_SIZE,
+        datecave.WIDE_TABLE_SIZE,
+    ):
         return b""
     return stub[len(stub) - size :] if len(stub) >= size else b""
 
@@ -554,7 +558,9 @@ def dates_ids(path, ids):
         return False
     table = date_table(bytes.fromhex(m.group(1)))
     return bool(table) and all(
-        r < len(table) and table[r] != datecave.NO_CALENDAR and not table[r] & datecave.CUP_BIT
+        r < len(table)
+        and table[r] != datecave.NO_CALENDAR
+        and not table[r] & datecave.CUP_BIT
         for r in ids
     )
 
@@ -580,7 +586,9 @@ def wide_band(game):
         return False
     paths = [os.path.join(mods, "fl26caps.lua")]
     try:
-        paths.append(shipped_source(os.path.join(pack_dir(), "modules"), "fl26caps.lua", game))
+        paths.append(
+            shipped_source(os.path.join(pack_dir(), "modules"), "fl26caps.lua", game)
+        )
     except (BuildError, OSError):
         pass
     return all(dates_wide_band(p) for p in paths)
@@ -937,7 +945,7 @@ CCUP_REG_FROM = 197  # its regulation ids: past the split phases' 191..196
 CCUP_KEEP = set(
     range(186, 197)
 )  # the Conference League's 186..189, 190 (moved 145), splits
-MAX_CCUP = 256  # cups fl26swiss.dll takes from the world file (MAX_CCUP; 16 until
+MAX_CCUP = 512  # cups fl26swiss.dll takes from the world file (MAX_CCUP; 16 until
 # the limits branch). Only the DLL's arrays sit behind it: each cup's
 # competition and regulation ids come from free_comp_ids, checked there
 CCUP_KNOCKOUT_MAX = 16  # a cup with no groups: four two-legged rounds at most
@@ -1457,6 +1465,10 @@ KIT_TEXTURES = "kit-textures.txt"
 # whose kits the engine names <id-65536>_ACL_ (mkkits.kit_key) -- the block the builder's own
 # clubs count up in, and new clubs are added at the end of Team.bin in id order
 CLUB_ID_MAX = 81919
+# FL26_CLUB_GAPS=1 lets a very large world reuse the free ids in the game's own club block
+# (65536..81919) after the last game club, instead of only the empty tail above it.  The builder's
+# normal numbering (clubs appended in id order at the end of Team.bin) is unchanged by default.
+CLUB_ID_MIN = 65536 if os.environ.get("FL26_CLUB_GAPS") == "1" else 0
 # the game takes a club as the same club when its id & 0x23fff is (0x1414bdb20: bits 14-16 dropped),
 # and the lists of 0x1412659c0 keep only the first of two such: the builder's 71580 was Nam Dinh's
 # 6044, 71587 Brunei's 6051 (B63, Nissin 16.10.).  The game's own ids never meet so; a new club's
@@ -1469,7 +1481,7 @@ def id_mask_clash(have):
     seen = {t & ID_MASK for t in have}
     return {
         t
-        for t in range(max(have) + 1 if have else 1, CLUB_ID_MAX + 1)
+        for t in range(CLUB_ID_MIN or (max(have) + 1 if have else 1), CLUB_ID_MAX + 1)
         if t & ID_MASK in seen
     }
 
@@ -2232,6 +2244,17 @@ def seasonsum_lines(pl):
         "seasonsum %d parts=%s" % (e[0], ",".join(str(h) for h in e[1:]))
         for e in pl.get("season_sums") or []
         if len(e) > 1
+    ]
+
+
+def cwc_access_lines(pl):
+    """`cwcaccess <cycle> <reg>:<pos>,...`: our own 32-club field and its four-year season."""
+    pairs = pl.get("cwc_access") or []
+    cycle = pl.get("cwc_cycle")
+    if not pairs or cycle is None or len(pairs) != 32:
+        return []
+    return [
+        "cwcaccess %d %s" % (cycle, ",".join("%d:%d" % (p[0], p[1]) for p in pairs))
     ]
 
 
@@ -4730,7 +4753,13 @@ def plan(recipe, base, prev=None):
     for r in range(
         1, fl26world.BASE_ID_LIMIT
     ):  # every base id (W.REG_MAX, 600, until the top band)
-        if r in regrow or r in W.BAD_REG or r in W.MOVED_REG.values() or r in cup_top:
+        if (
+            r in regrow
+            or r in W.BAD_REG
+            or r in W.MOVED_REG.values()
+            or r in cup_top
+            or r in EXTRA_RESERVED
+        ):
             continue
         r = W.MOVED_REG.get(r, r)
         if (
@@ -4785,7 +4814,12 @@ def plan(recipe, base, prev=None):
     prev_cups = ticked_cups(prev_cups, leagues, names, pins)
     cup_cids = {w.get("cid") for w in prev_cups.values() if isinstance(w, dict)}
     rest = [
-        c for c in pool if c not in taken_cid and c not in cup_cids and c not in spent_c
+        c
+        for c in pool
+        if c not in taken_cid
+        and c not in cup_cids
+        and c not in spent_c
+        and c not in AVOID_CIDS
     ]
     for i in range(len(leagues)):
         if i not in cid_of:
@@ -4831,10 +4865,12 @@ def plan(recipe, base, prev=None):
         rest.remove(new_c)
         rest.append(cid_of[i])
         cid_of[i] = new_c
-    AVOID_CIDS.clear()
-    AVOID_CIDS.update(
+    avoid = set(AVOID_CIDS)
+    avoid.update(
         c & 0xFF for i, c in cid_of.items() if split_league(leagues[i]) and c > 0xFF
     )
+    AVOID_CIDS.clear()
+    AVOID_CIDS.update(avoid)
     room = clubs_room(base)
     total = sum(new_club_count(L) for L in full["leagues"])
     if total > room and not FL27:
@@ -6252,7 +6288,7 @@ def newlife_tids(leagues, base, pins=None, avoid=(), new_avoid=()):
         ][:n]
         rows.append((n, gc, ids + [None] * (n - len(ids)), nl + [None] * (n - len(nl))))
         taken |= {t for t in ids if t}
-    top = max(have) if have else 0
+    top = CLUB_ID_MIN - 1 if CLUB_ID_MIN else (max(have) if have else 0)
     nxt = top + 1
     present = {x for _n, _gc, _ids, nl in rows for x in nl if x is not None}
     pinned = {}  # NewLife id -> its pinned world id, one club per id
@@ -6362,7 +6398,7 @@ def club_id_problems(out, base):
         int.from_bytes(raw[o + W.T_ID : o + W.T_ID + 4], "little")
         for o in range(0, len(raw), W.T_REC)
     }
-    lo = max(have) + 1
+    lo = CLUB_ID_MIN or max(have) + 1
     err, seen = [], {}
     for p in out:
         for k, tid in enumerate(p.get("club_ids") or []):
@@ -8043,6 +8079,13 @@ def ccup_pre_plan(c, name, code, conf, mine, marked, fill, pre, notes):
     knockout = size < 8 or only_ko
     if knockout:  # the strongest v the weakest, as ccup_plan's
         entry = [entry[j] for i in range(size // 2) for j in (i, size - 1 - i)]
+    pre = {"ties": pairs, "fill": CCUP_PRE_FILL, "day": CCUP_PRE_DAY}
+    if c == 13:
+        # PR #172's Champions Cup: eleven two-leg ties in early February, with
+        # the five byes already in the round of 16. The generic ccup pre-round
+        # is one match in August; this is the one cup that needs the real
+        # two-leg helper the game's Libertadores qualifying table provides.
+        pre.update(fill=1, days=(33, 40), two_leg=1)
     return {
         "number": c,
         "name": name,
@@ -8050,7 +8093,7 @@ def ccup_pre_plan(c, name, code, conf, mine, marked, fill, pre, notes):
         "conf": conf,
         "groups": 0 if knockout else size // 4,
         "entry": entry,
-        "pre": {"ties": pairs, "fill": CCUP_PRE_FILL, "day": CCUP_PRE_DAY},
+        "pre": pre,
     }
 
 
@@ -10714,6 +10757,7 @@ def build(pl, base, game, replace=False, log=print):
         + first_lines(pl)
         + order_lines(pl, base, confed)
         + seasonsum_lines(pl)
+        + cwc_access_lines(pl)
         + kickorder_lines(pl, base, confed)
         + confgroups_lines(pl, base, confed)
         + (["nopool " + " ".join(str(t) for t in nopool)] if nopool else [])
@@ -11568,6 +11612,7 @@ def prepare_cup_prelims(pl, root, db, log=print):
             continue
         code, n = cup_pre_code(cup), len(q["ties"])
         cid, (master,) = helper_ids(pl, db, CCUP_PRE_KEY + code)
+        two_leg = bool(q.get("two_leg"))
         try:
             # region 1 and no confederation, as the Sudamericana's helper: region 0 keeps its
             # regulation replicas from becoming live
@@ -11579,7 +11624,7 @@ def prepare_cup_prelims(pl, root, db, log=print):
                 cup_pre_table_name(cup),
                 [(master, n)],
                 log=log,
-                one_match=True,
+                one_match=not two_leg,
                 region=1,
                 confederation=0,
             )
@@ -11591,8 +11636,15 @@ def prepare_cup_prelims(pl, root, db, log=print):
         ]
         q["cid"], q["reg"] = cid, master
         log(
-            "  %s preliminary round: competition %d reg %d, %d clubs / %d one-match ties"
-            % (cup["name"], cid, master, 2 * n, n)
+            "  %s preliminary round: competition %d reg %d, %d clubs / %d %s ties"
+            % (
+                cup["name"],
+                cid,
+                master,
+                2 * n,
+                n,
+                "two-leg" if two_leg else "one-match",
+            )
         )
 
 
@@ -11620,15 +11672,17 @@ def cup_prelim_lines(pl):
                 )
             else:
                 words.append("%d:%d" % (int(e[0]), int(e[1])))
+        days = q.get("days") or (q["day"], q["day"])
         out.append(
-            "lpre %d cup=%d fill=%d days=%d,%d entry=%s single=1%s"
+            "lpre %d cup=%d fill=%d days=%d,%d entry=%s%s%s"
             % (
                 q["reg"],
                 cup["ko"],
                 q["fill"],
-                q["day"],
-                q["day"],
+                days[0],
+                days[1],
                 ",".join(words),
+                "" if q.get("two_leg") else " single=1",
                 (" alt=" + ",".join(alt)) if alt else "",
             )
         )
@@ -12117,6 +12171,20 @@ def pinned_ids(pl, db, key):
     )
 
 
+def safe_preround_regs(db, regs):
+    """the ids whose whole `r + 1024*k` chain is free: mkeuropo.prerounds_single gives every
+    tie of a helper competition one of those ids. A 1024+ band league already took r itself or
+    one of its stages, so `free_comp_ids`' 10-bit mask alone is not enough here."""
+    rows = M.load(db, "CompetitionRegulation.bin")
+    used = {u16(rows[i:], M.R_ID) for i in range(0, len(rows), M.REG)}
+    out = []
+    for r in regs:
+        chain = {r + 1024 * k for k in range(0, 65) if r + 1024 * k <= 0xFFFF}
+        if not chain & used:
+            out.append(r)
+    return out
+
+
 def helper_ids(pl, db, key, nregs=1):
     """a competition id and `nregs` regulation ids for one of the modern CONMEBOL helper
     competitions (the Sudamericana's first stage and play-off, the Libertadores' phases 1 and 2;
@@ -12125,6 +12193,7 @@ def helper_ids(pl, db, key, nregs=1):
     Build, so a league or cup added later moved them, and a career holds them. Returns
     (cid, [reg, ...]); the regulations' ties are reg + 1024 * k (mkeuropo.prerounds_single)"""
     cids, regs = pinned_ids(pl, db, key)
+    regs = safe_preround_regs(db, regs)
     mine = (pl.get("prev_cup_ids") or {}).get(key) or {}
     fields = ["reg"] + ["reg%d" % k for k in range(2, nregs + 1)]
     pinned = {mine.get(f) for f in fields if mine.get(f) in regs}
@@ -12217,6 +12286,9 @@ SPENT = {
     "rids": set(),
     "cids": set(),
 }  # build(): the id ledger's spent ids (plan's id_spent)
+EXTRA_RESERVED = (
+    set()
+)  # ids a later step of this build will add itself (the Club World Cup)
 
 
 def free_comp_ids(db, reserved=(), low=False, keep=(), keep_c=()):
@@ -12228,7 +12300,11 @@ def free_comp_ids(db, reserved=(), low=False, keep=(), keep_c=()):
     world's id ledger no other cup may take; keep and keep_c (a cup's own ids) still come back"""
     comp, regs = M.load(db, "Competition.bin"), M.load(db, "CompetitionRegulation.bin")
     used_cid = {M.comp_cid(comp, i) for i in range(0, len(comp), M.COMP)}
-    used_reg = {u16(regs[i:], M.R_ID) & 0x3FF for i in range(0, len(regs), M.REG)}
+    raw_reg = {u16(regs[i:], M.R_ID) for i in range(0, len(regs), M.REG)}
+    # A stage row's id is its base + 1024*k. Masking alone would offer 1024 as
+    # a new cup when a wide league already owns 1024 (or its replica), and
+    # mkcup would then find the id taken.
+    used_reg = {r & 0x3FF for r in raw_reg} | raw_reg
     taken = (
         used_reg
         | CCUP_KEEP
@@ -12242,6 +12318,7 @@ def free_comp_ids(db, reserved=(), low=False, keep=(), keep_c=()):
         | set(fl26world.SKIP_IDS)
         | (set(fl26world.TOP_BAND) - set(keep))
         | set(reserved)
+        | EXTRA_RESERVED
         | (SPENT["rids"] - set(keep))
     )
     used_cid = used_cid | (SPENT["cids"] - set(keep_c))
@@ -13255,6 +13332,7 @@ def continental(cups, root, db, log=print, start=None, want=None, low=False):
     all_c, all_r = free_comp_ids(
         db, low=low, keep=cup_regs(want), keep_c=cup_cids_of(want)
     )
+    all_r = safe_preround_regs(db, all_r)
     pin_c = {w.get("cid") for w in want.values()}
     pin_r = {v for w in want.values() for f, v in w.items() if f != "cid"}
     cids = [c for c in all_c if c not in pin_c]

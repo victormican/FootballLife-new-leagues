@@ -1,0 +1,498 @@
+"""Offline verification and headroom report for the GigaPack combined world.
+
+python tools/verify_world_combined.py [path/to/fl26world.txt]
+"""
+
+import collections
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bigjson
+import cidwide
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT = os.path.join(
+    ROOT,
+    "out",
+    "world-combined",
+    "SiderAddons",
+    "livecpk",
+    "_FL26SouthAmerica",
+    "fl26world.txt",
+)
+CUR = os.path.join(
+    ROOT,
+    "out",
+    "world-south-america-arg",
+    "SiderAddons",
+    "livecpk",
+    "_FL26SouthAmerica",
+    "fl26world.txt",
+)
+PLAN = os.path.join(ROOT, "out", "world-combined", "leaguebuilder-plan.json")
+GIGA_PLAN = os.environ.get("FL26_GIGA_PLAN") or os.path.join(
+    os.environ.get("TEMP", r"C:\Users\viarm\AppData\Local\Temp"),
+    "opencode",
+    "gigapack",
+    "SiderAddons",
+    "livecpk",
+    "_FL26Megapack",
+    "leaguebuilder-plan.json",
+)
+FIELDS = re.compile(r"(\w+)=([^\s]+)")
+
+
+def leagues_of(path):
+    rows = []
+    for line in open(path, encoding="utf-8-sig", errors="replace").read().splitlines():
+        if line.startswith("league ") and " name=" in line:
+            row = dict(FIELDS.findall(line))
+            row["name"] = line.split(" name=", 1)[1].strip()
+            rows.append(row)
+    return rows
+
+
+def caps_of(path):
+    caps = {}
+    for line in open(path, encoding="utf-8-sig", errors="replace").read().splitlines():
+        if line.startswith("game "):
+            caps = dict(FIELDS.findall(line))
+    return caps
+
+
+def nations_of(path):
+    """(national team ids, their Country.bin ids, player ids) of the staged world."""
+    import pesdb
+    import playeredit as E
+
+    db = os.path.join(os.path.dirname(path), "common", "etc", "pesdb")
+    team = pesdb.wesys_unpack(open(os.path.join(db, "Team.bin"), "rb").read())
+    player = pesdb.wesys_unpack(open(os.path.join(db, "Player.bin"), "rb").read())
+    nat = [
+        (
+            int.from_bytes(team[o + 8 : o + 12], "little"),
+            (int.from_bytes(team[o + 0x46 : o + 0x48], "little") >> 2) & 0x1FF,
+        )
+        for o in range(0, len(team), 1532)
+        if team[o + 0x53] & 0x80
+    ]
+    pids = [
+        int.from_bytes(player[o + E.P_ID : o + E.P_ID + 4], "little")
+        for o in range(0, len(player), E.P_REC)
+    ]
+    return nat, pids
+
+
+def national_squads_of(path):
+    """(tid, fid, players, keepers) for every national team in the staged world."""
+    import pesdb
+    import playeredit as E
+
+    db = os.path.join(os.path.dirname(path), "common", "etc", "pesdb")
+    player = pesdb.wesys_unpack(open(os.path.join(db, "Player.bin"), "rb").read())
+    assign = pesdb.wesys_unpack(
+        open(os.path.join(db, "PlayerAssignment.bin"), "rb").read()
+    )
+    offsets = {
+        int.from_bytes(player[o + E.P_ID : o + E.P_ID + 4], "little"): o
+        for o in range(0, len(player), E.P_REC)
+    }
+    by_team = {}
+    for i in range(0, len(assign), 16):
+        tid = int.from_bytes(assign[i + 8 : i + 12], "little")
+        by_team.setdefault(tid, []).append(
+            int.from_bytes(assign[i + 4 : i + 8], "little")
+        )
+    result = []
+    for tid, fid in nations_of(path)[0]:
+        rows = by_team.get(tid, [])
+        keepers = sum(
+            E.getf(player[offsets[pid] : offsets[pid] + E.P_REC], "Registered Position")
+            == 0
+            for pid in rows
+            if pid in offsets
+        )
+        result.append((tid, fid, len(rows), keepers))
+    return result
+
+
+def main():
+    path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
+    if not os.path.exists(path):
+        raise SystemExit("missing world file: " + path)
+    rows = leagues_of(path)
+    cur = leagues_of(CUR)
+    caps = caps_of(path)
+    cur_names = {r["name"].strip().lower() for r in cur}
+    names = [r["name"].strip().lower() for r in rows]
+    cids = [int(r["cid"]) for r in rows]
+    slots = [int(r["slot"]) for r in rows]
+    rids = [
+        int(r.split()[1])
+        for r in open(path, encoding="utf-8-sig", errors="replace")
+        if r.startswith("league ")
+    ]
+
+    regional = [
+        r
+        for r in rows
+        if r.get("country") == "144" and r["name"].lower().startswith("regional ")
+    ]
+    europe = [
+        r for r in rows if int(r.get("country", 0)) in (204, 208, 210, 215, 228, 236)
+    ]
+    dup_names = [n for n, k in collections.Counter(names).items() if k > 1]
+    dup_cids = [c for c, k in collections.Counter(cids).items() if k > 1]
+    dup_slots = [s for s, k in collections.Counter(slots).items() if k > 1]
+    missing = sorted(cur_names - set(names))
+    print("world file:", path)
+    print(
+        "leagues:",
+        len(rows),
+        "of which from the current world:",
+        len(cur) - len(missing),
+    )
+    print("unique names:", len(set(names)), "duplicates:", dup_names[:5])
+    print(
+        "cids:",
+        min(cids),
+        max(cids),
+        "unique:",
+        len(set(cids)),
+        "duplicates:",
+        dup_cids[:5],
+    )
+    print("rids:", min(rids), max(rids), "unique:", len(set(rids)))
+    print(
+        "slots:",
+        min(slots),
+        max(slots),
+        "unique:",
+        len(set(slots)),
+        "duplicates:",
+        dup_slots[:5],
+    )
+    print("current-world leagues missing:", len(missing), missing[:5])
+    print("Argentina regional zones:", len(regional), "European leagues:", len(europe))
+    for term in (
+        "Major League Soccer",
+        "Brasileirão Série A",
+        "Brasileirão Série B",
+        "Liga BetPlay",
+        "Liga de Primera",
+    ):
+        hits = [r["name"] for r in rows if term.lower() in r["name"].lower()]
+        print("  %-22s %d %s" % (term, len(hits), hits[:3]))
+    print("caps:", caps)
+    plan = bigjson.load_path(PLAN)
+    giga = bigjson.load_path(GIGA_PLAN)
+    names_of = lambda xs: {str(c.get("name")).strip().lower() for c in xs or []}
+    for key in ("ccups", "home_cups", "game_supers"):
+        have = names_of(plan.get(key))
+        want = names_of(giga.get(key))
+        missing = sorted(want - have)
+        print(
+            "cups in plan %-11s %3d, GigaPack missing: %d %s"
+            % (key, len(have), len(missing), missing[:5])
+        )
+        assert not missing, "GigaPack cups were lost from " + key
+    print(
+        "leagues with a national cup / league cup:",
+        sum(
+            1
+            for L in plan.get("leagues") or []
+            if L.get("own_cup") or L.get("league_cup")
+        ),
+    )
+    ccup_by_number = {c.get("number"): c for c in plan.get("ccups") or []}
+    champions = ccup_by_number.get(13)
+    assert champions is not None and "Champions Cup" in str(champions.get("name")), (
+        "CONCACAF Champions Cup is missing"
+    )
+    ties = len(((champions.get("pre") or {}).get("ties")) or [])
+    assert champions.get("groups") == 0 and len(champions.get("entry") or []) == 16
+    assert ties == 11, "Champions Cup: expected 11 first-round ties, got %d" % ties
+    assert (champions.get("pre") or {}).get("two_leg") == 1, (
+        "Champions Cup first round must be two-legged"
+    )
+    print(
+        "Champions Cup: %d clubs (%d direct + %d two-leg ties)"
+        % (16 - ties + ties * 2, 16 - ties, ties)
+    )
+
+    cwc = plan.get("cwc_access") or []
+    assert len(cwc) == 32 and len({tuple(p) for p in cwc}) == 32, (
+        "Club World Cup needs 32 unique league places"
+    )
+    assert plan.get("cwc_cycle") in (0, 1, 2, 3), (
+        "Club World Cup needs a four-year cycle"
+    )
+    # The home competition: its own ids, next to the native annual one. Keep these in sync
+    # with tools/build_world_combined.py.
+    home_cid, home_reg, home_ko = 900, 850, 851
+    home_regs = {home_reg, home_ko} | {home_reg + 1024 * (g + 1) for g in range(8)}
+    world_text = open(path, encoding="utf-8-sig", errors="replace").read()
+    world_lines = world_text.splitlines()
+    assert not [l for l in world_lines if l.startswith("cwcaccess ")], (
+        "fl26world.txt still reshapes the native annual Club World Cup"
+    )
+    home_lines = [l for l in world_lines if l.startswith("ccup %d " % home_reg)]
+    assert len(home_lines) == 1, "fl26world.txt has no home Club World Cup ccup line"
+    assert "ko=%d" % home_ko in home_lines[0] and "groups=8" in home_lines[0], (
+        "home Club World Cup must be eight groups of four with its own knockout"
+    )
+    assert len(re.findall(r"\d+:\d+", home_lines[0])) == 32, (
+        "home Club World Cup ccup line must name 32 places"
+    )
+    cycle_lines = [
+        l
+        for l in world_lines
+        if l.startswith("xline fl26_swiss_ccup_cycle %d " % home_ko)
+    ]
+    assert len(cycle_lines) == 1 and cycle_lines[0].split()[-1] == str(
+        plan.get("cwc_cycle")
+    ), "fl26world.txt has no four-year cycle for the home Club World Cup"
+    for key, value in (plan.get("cup_ids") or {}).items():
+        used = {v for f, v in value.items() if f != "cid" and isinstance(v, int)}
+        assert not used & home_regs, (
+            "%s took a home Club World Cup regulation id: %s"
+            % (
+                key,
+                sorted(used & home_regs),
+            )
+        )
+    print(
+        "Home Club World Cup: %d places, cycle %s, reg %d / ko %d"
+        % (len(cwc), plan.get("cwc_cycle"), home_reg, home_ko)
+    )
+
+    import mkleague as M
+
+    db = os.path.join(os.path.dirname(path), "common", "etc", "pesdb")
+    regs = M.load(db, "CompetitionRegulation.bin")
+    reg_ids = {
+        int.from_bytes(regs[i + M.R_ID : i + M.R_ID + 2], "little")
+        for i in range(0, len(regs), M.REG)
+    }
+    assert home_regs <= reg_ids, (
+        "home Club World Cup group replicas or knockout are missing from CompetitionRegulation.bin"
+    )
+    comp = M.load(db, "Competition.bin")
+    native = [i for i in range(0, len(comp), M.COMP) if M.comp_cid(comp, i) == 1]
+    assert len(native) == 1, (
+        "the native annual Intercontinental Cup competition is missing"
+    )
+    home = [i for i in range(0, len(comp), M.COMP) if M.comp_cid(comp, i) == home_cid]
+    assert len(home) == 1, "the home Club World Cup has no competition row"
+    native_code = comp[native[0] + M.CODE_OFF : native[0] + M.COMP].split(b"\0")[0]
+    home_code = comp[home[0] + M.CODE_OFF : home[0] + M.COMP].split(b"\0")[0]
+    assert native_code == b"FIFA_INTERCONTINENTAL_CUP", (
+        "the annual native competition must be called FIFA Intercontinental Cup, got %r"
+        % native_code
+    )
+    assert home_code == b"FIFA_CLUB_WORLD_CUP", (
+        "the 32-club competition must be called FIFA Club World Cup, got %r" % home_code
+    )
+    native_reg = [r for r in reg_ids if r & 0x3FF == 1 and r < 1024]
+    assert 1 in native_reg, (
+        "the native annual Intercontinental Cup regulation 1 is missing"
+    )
+    home_reg_rows = {
+        M.reg_cid(regs, i)
+        for i in range(0, len(regs), M.REG)
+        if int.from_bytes(regs[i + M.R_ID : i + M.R_ID + 2], "little") in home_regs
+    }
+    assert home_reg_rows == {home_cid}, (
+        "home Club World Cup regulations point at other competitions: %s"
+        % sorted(home_reg_rows)
+    )
+    print(
+        "Two Club World Cups: native competition 1 (reg 1, annual) + home competition %d "
+        "(8 replicas + ko %d, every 4 years)" % (home_cid, home_ko)
+    )
+
+    icc_lines = [l for l in world_lines if l.startswith("sline fl26_swiss_icc ")]
+    assert len(icc_lines) == 1, (
+        "fl26world.txt has no native Intercontinental Cup driver line"
+    )
+    icc = [int(x) for x in icc_lines[0].split()[2:]]
+    assert len(icc) == 13 and icc[0] == 1, (
+        "the Intercontinental driver wants reg, rotation, six sources and five days"
+    )
+    assert icc[8:13] == [238, 262, 343, 346, 350], (
+        "the Intercontinental Cup must be played on 26 Aug, 19 Sep, 9 Dec, 12 Dec, 16 Dec"
+    )
+    assert icc[1] == 2026 and icc[2] == 16 and icc[5] == 10 and icc[7] == 4, (
+        "the Intercontinental Cup sources or AFC/CAF rotation are wrong"
+    )
+    for name in ("fl26swiss.dll", "fl26swiss.wide.dll"):
+        dll = os.path.join(ROOT, "tools", "native", name)
+        assert b"fl26_swiss_icc" in open(dll, "rb").read(), (
+            "%s has no fl26_swiss_icc export" % name
+        )
+    print(
+        "Native Intercontinental Cup: 6 champions, 5 matches, AFC/CAF rotation from 2026"
+    )
+
+    for number, name, groups, places in (
+        (20, "CFU Club Shield", 0, 8),
+        (21, "Leagues Cup", 8, 32),
+        (22, "Caribbean Cup", 4, 16),
+        (23, "Central American Cup", 4, 16),
+    ):
+        c = ccup_by_number.get(number)
+        assert c is not None and name.lower() in str(c.get("name")).lower(), (
+            "%s is missing" % name
+        )
+        assert c.get("groups") == groups and len(c.get("entry") or []) >= places, (
+            "%s: expected %d groups and %d places, got %s and %d"
+            % (name, groups, places, c.get("groups"), len(c.get("entry") or []))
+        )
+    ofc = [L for L in plan.get("leagues") or [] if L.get("name") == "OFC League"]
+    assert len(ofc) == 1 and ofc[0].get("slot") != 123, (
+        "OFC League is missing from Master League / Select Team"
+    )
+    print(
+        "OFC League: %d clubs, Select Team slot %s" % (ofc[0]["clubs"], ofc[0]["slot"])
+    )
+    pro = [L for L in plan.get("leagues") or [] if L.get("name") == "OFC Pro League"]
+    assert len(pro) == 1 and pro[0].get("slot") != 123 and pro[0].get("clubs") == 12, (
+        "OFC Pro League (12 clubs) is missing from Master League / Select Team"
+    )
+    print(
+        "OFC Pro League: %d clubs, Select Team slot %s"
+        % (pro[0]["clubs"], pro[0]["slot"])
+    )
+
+    by_name = {L.get("name"): L for L in plan.get("leagues") or []}
+    national = by_name.get("New Zealand National League")
+    assert national is not None and national.get("slot") != 123, (
+        "New Zealand National League is missing from Master League / Select Team"
+    )
+    assert national.get("clubs") == 12 and national.get("relegate") == 9, (
+        "New Zealand National League must be 12 clubs with nine places for the regions"
+    )
+    for lower, places in (
+        ("NRFL Northern League", 4),
+        ("Central League", 3),
+        ("Southern League", 2),
+    ):
+        L = by_name.get(lower)
+        assert L is not None and L.get("slot") != 123, (
+            "%s is missing from Master League / Select Team" % lower
+        )
+        assert L.get("above") == national["rid"] and L.get("exchange") == places, (
+            "%s must send %d clubs to the National League (above=%s, exchange=%s)"
+            % (lower, places, L.get("above"), L.get("exchange"))
+        )
+    print(
+        "New Zealand pyramid: National %d (slot %s) <- Northern 4 + Central 3 + Southern 2"
+        % (national["clubs"], national["slot"])
+    )
+
+    def lower_division(name, clubs, above_name, exchange):
+        L = by_name.get(name)
+        assert L is not None and L.get("slot") != 123, (
+            "%s is missing from Master League / Select Team" % name
+        )
+        assert L.get("clubs") == clubs, "%s must have %d clubs, has %s" % (
+            name,
+            clubs,
+            L.get("clubs"),
+        )
+        if above_name:
+            assert L.get("above") == by_name[above_name]["rid"], "%s must feed %s" % (
+                name,
+                above_name,
+            )
+        assert L.get("exchange") == exchange, "%s must send %d clubs up" % (
+            name,
+            exchange,
+        )
+        return L
+
+    lower_division("Eerste Divisie", 20, None, 3)
+    lower_division("Tweede Divisie", 18, "Eerste Divisie", 2)
+    lower_division("TFF 1. Lig", 20, None, 3)
+    lower_division("TFF 2. Lig Beyaz Grup", 18, "TFF 1. Lig", 2)
+    lower_division("TFF 2. Lig K\u0131rm\u0131z\u0131 Grup", 17, "TFF 1. Lig", 2)
+    lower_division(
+        "TFF 3. Lig 1. Grup", 18, "TFF 2. Lig K\u0131rm\u0131z\u0131 Grup", 2
+    )
+    lower_division("TFF 3. Lig 2. Grup", 18, "TFF 2. Lig Beyaz Grup", 2)
+    lower_division("TFF 3. Lig 3. Grup", 18, "TFF 2. Lig Beyaz Grup", 2)
+    print(
+        "Netherlands pyramid: Eerste 20 -> Tweede 18; Turkey: 1. Lig 20 -> Beyaz 18 + "
+        "Kirmizi 17 -> three 3. Lig groups of 18 (all in Master League)"
+    )
+
+    nat, pids = nations_of(path)
+    assert pids == sorted(pids) and len(pids) == len(set(pids)), (
+        "Player.bin must be in id order with unique ids (the game's binary search by id)"
+    )
+    squads = national_squads_of(path)
+    bad = [s for s in squads if s[2] != 26 or s[3] != 3]
+    assert not bad, (
+        "every national team must have 26 players and 3 keepers: %s" % bad[:8]
+    )
+    print(
+        "national teams:",
+        len(nat),
+        "countries:",
+        len(set(f for _t, f in nat)),
+        "players:",
+        len(pids),
+        "unique:",
+        len(set(pids)),
+        "squads:",
+        "26 / 3 GK each",
+    )
+    assert len(set(f for _t, f in nat)) == 213, (
+        "not every Country.bin nation is playable"
+    )
+    assert len(set(t for t, _f in nat)) == len(nat), "duplicate national team ids"
+    assert len(set(pids)) == len(pids), "duplicate player ids"
+
+    cid_limit = cidwide.CID_LIMIT - 1
+    slot_limit = 949
+    reg_base = 2000
+    print(
+        "HEADROOM competition ids: %d free of 130..%d"
+        % (cid_limit - max(cids), cid_limit)
+    )
+    print(
+        "HEADROOM Select Team slots: %d free of 0..%d"
+        % (slot_limit - max(slots), slot_limit)
+    )
+    print(
+        "HEADROOM regulation ids: base %d free of max %d in 1..%d; wide band 1024..65535"
+        % (reg_base - max(rids) - 1, max(rids), reg_base - 1)
+    )
+    for key, limit in (
+        ("teams", 16000),
+        ("coaches", 18000),
+        ("players", 320017),
+        ("matches", 600000),
+        ("fixtures", 32000),
+    ):
+        if key in caps:
+            used = int(caps[key])
+            print(
+                "HEADROOM %-8s %d free of %d (used %d)"
+                % (key, limit - used, limit, used)
+            )
+
+    assert not dup_names, "duplicate league names"
+    assert not dup_cids, "duplicate competition ids"
+    assert not dup_slots, "duplicate Select Team slots"
+    assert not missing, "current-world leagues were lost: %s" % missing[:10]
+    assert len(regional) >= 70, "the author's 70 regional zones were lost"
+    assert len(europe) >= 120, "six European pyramids are incomplete"
+    assert len(rows) >= 600, "too few leagues for the combined world"
+    print("OK")
+
+
+if __name__ == "__main__":
+    main()

@@ -312,6 +312,8 @@ local function world_lpname(ctx)
 end
 
 -- lab (18/11/2026): `xline <export> <numbers>` -> the DLL's export int f(const uint32_t*, int)
+-- One line used by the combined world: `xline fl26_swiss_ccup_cycle <ko> <0..3>` makes that ccup
+-- a four-year event (the home Club World Cup), without changing the game's annual one.
 local function world_xline(ctx)
   local sep = string.char(92)
   local path = ctx.sider_dir:gsub("[/" .. sep .. "]+$", "") .. sep .. "modules" .. sep .. "fl26world.txt"
@@ -588,6 +590,28 @@ local function load_dll(path)
   return ffi.C.LoadLibraryA(path)
 end
 
+-- `cwcaccess <cycle offset 0..3> <reg>:<position>,...`: our own 32-place Club World Cup
+-- field and the season (of every four) that plays it. Both need matching DLL exports.
+local function world_cwc(ctx)
+  local sep = string.char(92)
+  local path = ctx.sider_dir:gsub("[/" .. sep .. "]+$", "") .. sep .. "modules" .. sep .. "fl26world.txt"
+  local f = io.open(path, "r")
+  if not f then return nil end
+  local out
+  for line in f:lines() do
+    local off, data = line:match("^%s*cwcaccess%s+(%d+)%s+(.-)%s*$")
+    if off then
+      out = { cycle = tonumber(off), pairs = {} }
+      for r, p in data:gmatch("(%d+):(%d+)") do
+        out.pairs[#out.pairs + 1] = tonumber(r)
+        out.pairs[#out.pairs + 1] = tonumber(p)
+      end
+    end
+  end
+  f:close()
+  return out and #out.pairs > 0 and out or nil
+end
+
 -- lab (17/11/2026): `lpname <reg> <name>` (fl26_swiss_lphase_name)
 local function world_lpname(ctx)
   local sep = string.char(92)
@@ -654,6 +678,7 @@ function m.init(ctx)
     typedef void (*fl26_swiss_uecl_t)(const uint32_t*, int);
     typedef void (*fl26_swiss_ko_tick_t)(void);
     typedef int  (*fl26_swiss_access_t)(const uint16_t*, int);
+    typedef int  (*fl26_swiss_cwc_cycle_t)(int);
     typedef int  (*fl26_swiss_first_t)(const uint32_t*, int);
     typedef void (*fl26_swiss_wm_report_t)(uint32_t*);
   ]])
@@ -688,6 +713,20 @@ function m.init(ctx)
     -- the leagues whose calendar follows their own size: the world file's, when there is one
     local world, splits, uefa, ccups, dlike, qrounds, lpres = read_world(ctx)
     if world then
+      local cwc = world_cwc(ctx)
+      if cwc then
+        local pcy = ffi.C.GetProcAddress(h, "fl26_swiss_cwc_cycle")
+        local pca = ffi.C.GetProcAddress(h, "fl26_swiss_cwc_access")
+        if pcy == nil or pca == nil then
+          log("fl26swiss: this fl26swiss.dll has no configurable Club World Cup; the built-in field stands")
+        else
+          ffi.cast("fl26_swiss_cwc_cycle_t", pcy)(cwc.cycle)
+          local abuf = ffi.new("uint16_t[?]", #cwc.pairs)
+          for i, v in ipairs(cwc.pairs) do abuf[i - 1] = v end
+          local n = tonumber(ffi.cast("fl26_swiss_access_t", pca)(abuf, #cwc.pairs))
+          log(string.format("fl26swiss: world file -- Club World Cup %d place(s), four-year cycle %d", n, cwc.cycle))
+        end
+      end
       if #qrounds > 0 then
         local pq = ffi.C.GetProcAddress(h, "fl26_swiss_qrounds")
         if pq == nil then

@@ -610,6 +610,16 @@ static void cont_swap(uint16_t id, u32vec* list, const char* where);
 static unsigned world_cup_clubs(uint32_t* out, unsigned cap);
 static int cont_comp(uint16_t id);
 static int today(void);
+static int cwc_rows(void);
+/* the native Intercontinental Cup on regulation 1: five single-match rounds, six champions */
+#define ICC_ROUNDS 5
+typedef struct {
+  uint16_t reg, rot;              /* reg (1) and the first year of the AFC/CAF rotation */
+  uint16_t src[6];                /* AFC, OFC, CAF, CONMEBOL, CONCACAF, UEFA competition regs */
+  uint16_t day[ICC_ROUNDS];       /* play-off, African-Asian-Pacific, Derby, Challenger, Final */
+  int made[ICC_ROUNDS], year, champ_year, on;
+} icc_t;
+static icc_t g_icc;
 void gdraw_handler(uint64_t id, u32vec* list, uint64_t flag)
 {
   uint16_t r = (uint16_t)id, row = phase_row(r);
@@ -979,7 +989,13 @@ char setcl_handler(uint64_t id, u32vec* list, uint64_t flag)
   /* Before F3 is real, native reg 9 can contain an Other-LATAM club that is
      reserved for our F1/F2 path. Keep that provisional filler out of groups. */
   if (r == 9 && list && list->b && list->e > list->b) lib9_clean(list);
-  if (r == 1 && cwc_world()) return cwc_setcl(id, list, flag);
+  if (r == 1 && g_icc.on && g_icc.reg == 1) {
+    logf("fl26swiss: Intercontinental Cup -- day %d: the game's %u entrant(s) set aside; the six continental champions are made by our 5-round driver",
+         today(), list && list->b && list->e >= list->b ? (unsigned)(list->e - list->b) : 0);
+    if (list) list->e = list->b;
+    return 1;
+  }
+  if (r == 1 && cwc_rows()) return cwc_setcl(id, list, flag);
   if (r == 1 && list && list->b && list->e > list->b) list = cwc_game_champions(list);
   if (is_playoff(r)) { char ok; if (q_setcl(r, id, flag, &ok)) return ok; }
   /* A group of one of our splits is handed the regular phase's table rows by 0x141343d70, which
@@ -4052,13 +4068,51 @@ static const cwcacc_t CWC_ACCESS[] = {
   /* pot 4, after the game's own entrants */ {R_USA,3},{R_USA,4},{R_KSA,2},{R_CHN,2},
   {R_FRA,2},{R_POR,2},{R_NED,2},{R_ENG,3},
 };
+#define CWC_ACCESS_MAX 64
+static cwcacc_t g_cwc_access[CWC_ACCESS_MAX];
+static int g_cwc_na = 0;
+static int g_cwc_cycle_off = -1;   /* -1: every season, as the game ships it */
+
+/* A world may name its own 32 places as (regulation, position) pairs, and the
+ * season offset of its four-year edition.  Worlds without either keep the old
+ * fixed list and the old annual cadence. */
+__declspec(dllexport) int fl26_swiss_cwc_access(const uint16_t* v, int n)
+{
+  if (!v || n < 0 || n > CWC_ACCESS_MAX || n & 1) return -1;
+  for (int i = 0; i < n / 2; i++) {
+    uint16_t reg = v[2 * i], rank = v[2 * i + 1];
+    if (!reg || !rank) return -1;
+    g_cwc_access[i].reg = reg;
+    g_cwc_access[i].rank = (uint8_t)rank;
+  }
+  g_cwc_na = n / 2;
+  logf("fl26swiss: Club World Cup -- %d place(s) named by the world", g_cwc_na);
+  return g_cwc_na;
+}
+
+__declspec(dllexport) int fl26_swiss_cwc_cycle(int off)
+{
+  if (off < 0 || off > 3) return -1;
+  g_cwc_cycle_off = off;
+  return 0;
+}
 static const int CWC_BRACKET[16][2] = {   /* {group, place}: A1-B2, C1-D2, E1-F2, G1-H2, B1-A2 ... */
   {0,0},{1,1},{2,0},{3,1},{4,0},{5,1},{6,0},{7,1},
   {1,0},{0,1},{3,0},{2,1},{5,0},{4,1},{7,0},{6,1} };
 #define REGALL_RVA 0x1343bf0   /* register_all(ctx, vec_u16* ids) */
 typedef void (*regall_fn)(void* ctx, void* ids);
 static uint16_t cwc_rep(int g) { return (uint16_t)(CWC_REG + 1024 * (g + 1)); }
-static int cwc_world(void) { return get_rec(CWC_KO) && get_rec(cwc_rep(0)) && get_rec(cwc_rep(CWC_GROUPS - 1)); }
+static int cwc_rows(void)
+{
+  return get_rec(CWC_KO) && get_rec(cwc_rep(0)) && get_rec(cwc_rep(CWC_GROUPS - 1));
+}
+static int cwc_due(void)
+{
+  if (g_cwc_cycle_off < 0) return 1;
+  int y = (abs_day() + 183) / 365;
+  return ((y - g_cwc_cycle_off) % 4 + 4) % 4 == 0;
+}
+static int cwc_world(void) { return cwc_rows() && cwc_due(); }
 static int cwc_id(uint16_t id) { return id == CWC_REG || (id > 1024 && (id & 0x3ff) == CWC_REG && id <= cwc_rep(CWC_GROUPS - 1)); }
 
 /* ---- a phase of our splits: its table from its played matches ----
@@ -4257,7 +4311,7 @@ static uint32_t cwc_club(uint16_t reg, int rank, const char** how)
 #define CWC_AFRICA 9030u
 /* the team lookup reads a handle's lower 14 bits as the club's row in the team array, so a bare id finds row 0: canon_club gives it Wydad's own row */
 #define CWC_GAME_N 4u      /* the game's own cup: four clubs, whatever reg 1 still holds from last time */
-#define MAX_CCUP_FWD 256  /* MAX_CCUP, defined with the continental cups below */
+#define MAX_CCUP_FWD 512  /* MAX_CCUP, defined with the continental cups below */
 static int ccup_champions(uint32_t* out, int max, uint16_t* cup);
 static int caf_country(int f) { return (f >= 44 && f <= 95) || f == 98 || f == 312; }
 static uint8_t g_confed[512];   /* flag id -> confederation (2..7), from the world file */
@@ -4381,6 +4435,12 @@ static char cwc_setcl(uint64_t id, u32vec* list, uint64_t flag)
   unsigned char* rec = get_rec(CWC_REG);
   unsigned char* g0 = get_rec(cwc_rep(0));
   size_t offered = list && list->b ? (size_t)(list->e - list->b) : 0;
+  if (!cwc_due()) {
+    logf("fl26swiss: Club World Cup -- not this season (four-year cycle %d); no draw on day %d",
+         g_cwc_cycle_off, today());
+    if (list) list->e = list->b;
+    return 1;
+  }
   if (rec && g0 && rec_count(rec) == CWC_N && rec_count(g0)) {
     logf("fl26swiss: Club World Cup -- the game offered %u club(s) on day %d, but the 32 are already drawn; ignored",
          (unsigned)offered, today());
@@ -4388,8 +4448,11 @@ static char cwc_setcl(uint64_t id, u32vec* list, uint64_t flag)
   }
   unsigned n = 0, gaps = 0, game = 0;
   const size_t POT3 = 24;
-  for (size_t i = 0; i < sizeof CWC_ACCESS / sizeof CWC_ACCESS[0]; i++) {
-    if (i == POT3) {                                 /* the game's own entrants open pot 4, */
+  const cwcacc_t* acc = g_cwc_na ? g_cwc_access : CWC_ACCESS;
+  size_t na = g_cwc_na ? (size_t)g_cwc_na : sizeof CWC_ACCESS / sizeof CWC_ACCESS[0];
+  if (!g_cwc_na && na > 32) na = 32;             /* the shipped table is exactly 32 */
+  for (size_t i = 0; i < na; i++) {
+    if (!g_cwc_na && i == POT3) {                 /* the game's own entrants open pot 4, */
       uint32_t cw[MAX_CCUP_FWD]; uint16_t cc[MAX_CCUP_FWD];   /* after the champions of our */
       int nw = ccup_champions(cw, MAX_CCUP_FWD, cc);           /* continental cups (#70)      */
       for (int k = 0; k < nw; k++)
@@ -4399,15 +4462,15 @@ static char cwc_setcl(uint64_t id, u32vec* list, uint64_t flag)
     }
     const char* how = "";
     uint32_t c = 0;
-    for (int rank = CWC_ACCESS[i].rank; rank <= FINAL_MAX; rank++) {
-      c = cwc_club(CWC_ACCESS[i].reg, rank, &how);
+    for (int rank = acc[i].rank; rank <= FINAL_MAX; rank++) {
+      c = cwc_club(acc[i].reg, rank, &how);
       if (!c) break;
       if ((c >> 14) && !has_club(g_cwc, n, c)) break;
       c = 0;
     }
     if (c && cwc_add(&n, c))
-      logf("fl26swiss:   Club World Cup %2u: reg %u position %u -> %08x (%s)", n, (unsigned)CWC_ACCESS[i].reg,
-           (unsigned)CWC_ACCESS[i].rank, c, how);
+      logf("fl26swiss:   Club World Cup %2u: reg %u position %u -> %08x (%s)", n, (unsigned)acc[i].reg,
+           (unsigned)acc[i].rank, c, how);
     else gaps++;
   }
   static const uint16_t RESERVE[5] = { R_ENG, R_ESP, R_ITA, R_GER, R_FRA };
@@ -4567,7 +4630,7 @@ static uint64_t cwc_dates(uint16_t id, uint64_t reg, void* vec)
  * live row is checked before any of it (ccup_like_ok): a career whose save still holds the old
  * two-legged copy of the Europa League knockout under the same id keeps the old way, with the
  * first entries that fit its bracket. */
-#define MAX_CCUP 256     /* 8 until 0.2.0, 16 until the limits branch: a league cup per country next to
+#define MAX_CCUP 512     /* 8 until 0.2.0, 16 until the limits branch: a league cup per country next to
                             the continental, playoff and pre-season cups (leaguebuilder MAX_CCUP) */
 _Static_assert(MAX_CCUP == MAX_CCUP_FWD, "the Club World Cup sizes its list of champions by MAX_CCUP_FWD");
 #define CCUP_MAX_GROUPS 8
@@ -4591,6 +4654,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t ereg[CCUP_MAX_ENTRY]; uin
                  uint8_t region;     /* 0.2.4 (B35): 1 + its CR_ day table, 0 = not worked out (ccup_region) */
                  unsigned rgen;      /* g_ccup_gen it was worked out under */
                  uint8_t cal;        /* South American February-December calendar (fl26_swiss_ccup_cal) */
+                 uint16_t cycle;     /* 0xffff: every season; 0..3: every fourth season from that offset */
                  uint16_t first[CCUP_MAX_ENTRY]; /* optional first-season winner fallbacks (Recopa) */
                } ccup_t;
 static ccup_t g_ccup[MAX_CCUP]; static int g_nccup = 0;
@@ -4706,8 +4770,17 @@ static uint32_t ccup_day(const ccup_t* c, int ko, int j)
   int cr = ccup_region((ccup_t*)c);
   return ko ? CCUP_KO_DAYS[cr][ccup_tier(c)][j] : CCUP_GROUP_DAYS[cr][ccup_tier(c)][j];
 }
+/* A cup may be a four-year event (our 32-club Club World Cup): its rows are kept, but it is
+   filled and dated only in the seasons of its cycle. 0xffff is the ordinary annual cadence. */
+static int ccup_due(const ccup_t* c)
+{
+  if (c->cycle == 0xffff) return 1;
+  int y = (abs_day() + 183) / 365;
+  return ((y - c->cycle) % 4 + 4) % 4 == 0;
+}
 static int ccup_world(const ccup_t* c)
 {
+  if (!ccup_due(c)) return 0;
   if (!c->groups) return get_rec(c->ko) != 0;
   return get_rec(c->reg) && get_rec(c->ko) && get_rec(ccup_rep(c, 0)) && get_rec(ccup_rep(c, c->groups - 1));
 }
@@ -4775,6 +4848,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     ccup_t* c = &g_ccup[g_nccup];
     c->reg = v[p]; c->ko = v[p + 1]; c->groups = v[p + 2]; unsigned ne = v[p + 3]; p += 4;
     c->n = 0; c->fill = c->national = c->nd = c->nc = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
+    c->cycle = 0xffff;
     memset(c->ealt, 0, sizeof c->ealt);
     memset(c->efrom, 0, sizeof c->efrom);
     memset(c->first, 0, sizeof c->first);
@@ -4814,6 +4888,25 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     g_nccup++;
   }
   return g_nccup;
+}
+
+/* The four-year cups, n pairs of u32: knockout id, season offset 0..3. Called after
+   fl26_swiss_ccup (a cup is named by its knockout id), before the first fill. */
+__declspec(dllexport) int fl26_swiss_ccup_cycle(const uint32_t* v, int n)
+{
+  int got = 0;
+  for (int i = 0; v && i + 1 < n; i += 2) {
+    uint32_t ko = v[i], off = v[i + 1];
+    if (off > 3) { logf("fl26swiss: cup %u -- cycle offset %u is not 0..3; left annual", (unsigned)ko, (unsigned)off); continue; }
+    for (int k = 0; k < g_nccup; k++)
+      if (g_ccup[k].ko == ko) {
+        g_ccup[k].cycle = (uint16_t)off;
+        logf("fl26swiss: cup %u -- played every fourth season, offset %u", (unsigned)ko, (unsigned)off);
+        got++;
+        break;
+      }
+  }
+  return got;
 }
 
 /* The options per cup, n records of u32: knockout id, fill day, national (0/1), the number of
@@ -6115,12 +6208,13 @@ static void poko_ko(int i, void* started)
 static void games_tick(void);   /* lab 20/11/2026: the per-day match log (below, with the real calendars) */
 static void rcup_tick(void);
 static void icup_tick(void);
+static void icc_tick(void);
 static void tcup_tick(void);
 static void mphase_tick(void);
 static void lpre_fill_days(void)
 {
   games_tick();
-  rcup_tick(); icup_tick(); tcup_tick();         /* lab 21/11/2026: the knockouts on one regulation (Argentina) */
+  rcup_tick(); icup_tick(); icc_tick(); tcup_tick();   /* knockouts on one regulation (Argentina, Intercontinental) */
   mphase_tick();                                  /* lab 21/11/2026: league phases from mid-season (the Federal A) */
   for (int i = 0; i < g_nlpre; i++) {
     lpre_fill(i);
@@ -6586,7 +6680,14 @@ static int ccup_fill_one(int k, void* started)
 {
   const ccup_t* c = &g_ccup[k];
   unsigned char* rec = get_rec(c->reg);
-  if (!ccup_world(c)) { logf("fl26swiss: cup %u -- its rows are not all in this world; left alone", (unsigned)c->reg); return 0; }
+  if (!ccup_world(c)) {
+    if (!ccup_due(c))
+      logf("fl26swiss: cup %u -- not this season (four-year cycle %u); no field drawn",
+           (unsigned)c->ko, (unsigned)c->cycle);
+    else
+      logf("fl26swiss: cup %u -- its rows are not all in this world; left alone", (unsigned)c->reg);
+    return 0;
+  }
   unsigned held = rec_count(rec);
   int anew = 0;
   if (c->groups && (held || rec_count(get_rec(ccup_rep(c, 0))))) {
@@ -7006,6 +7107,11 @@ static void ccup_fill_days(void)
          not played; say why, once a season */
       if (c->why_year != year) {
         c->why_year = year;
+        if (!ccup_due(c)) {
+          logf("fl26swiss: cup %u -- not this season (four-year cycle %u, day %d); no field drawn",
+               (unsigned)c->ko, (unsigned)c->cycle, d);
+          continue;
+        }
         logf("fl26swiss: cup %u -- its fill day %u (day %d), not filled now: season %d, filled for %d, ko %s, reg %s, groups %u",
              (unsigned)c->ko, (unsigned)c->fill, d, year, c->filled_year, get_rec(c->ko) ? "there" : "MISSING",
              c->reg ? (get_rec(c->reg) ? "there" : "MISSING") : "none", (unsigned)c->groups);
@@ -8214,13 +8320,20 @@ static int rc_dates(uint64_t reg, void* vec, uint64_t* rv)
 typedef struct {
   uint16_t reg, fill, nr, day[IC_MAXR]; int ne; uint8_t er[IC_MAXE]; uint16_t el[IC_MAXE];
   uint16_t sreg, sfill, sday, slg;
+  uint16_t rot, ra, rb;   /* optional annual rotation: rot = base year, ra/rb = the two cup regs to swap */
+  uint16_t like;          /* shipped cup whose bracket layout the game draws for us */
   int made[IC_MAXR], reg_year, champ_year, s_made, s_reg_year, s_cap_year, on;
 } icup_t;
 static icup_t g_ic;
 #define IC_KEY_CHAMP 0xE800u
 #define IC_KEY_RUNNER 0xE801u
+/* an entry's source (el): bit 15 = a cup's winner rather than a league's list; bit 14 selects one
+   of the rotating sources (0x7ffe = ra/rb, 0x7ffd = rb/ra) */
+#define IC_CUP      0x8000u
+#define IC_ROTATE_A 0x7ffeu
+#define IC_ROTATE_B 0x7ffdu
 
-/* v: reg fill nr days[nr] ne (round, league)[ne] sreg sfill sday slg */
+/* v: reg fill nr days[nr] ne (round, source)[ne] sreg sfill sday slg [rot ra rb] */
 __declspec(dllexport) int fl26_swiss_icup(const uint32_t* v, int n)
 {
   memset(&g_ic, 0, sizeof g_ic);
@@ -8230,9 +8343,18 @@ __declspec(dllexport) int fl26_swiss_icup(const uint32_t* v, int n)
   if (g_ic.nr < 2 || g_ic.nr > IC_MAXR || n < 3 + g_ic.nr + 1) { logf("fl26swiss: icup -- bad line (%d values)", n); return 0; }
   for (int r = 0; r < g_ic.nr; r++) g_ic.day[r] = (uint16_t)v[p++];
   g_ic.ne = (int)v[p++];
-  if (g_ic.ne < 1 || g_ic.ne > IC_MAXE || n != p + 2 * g_ic.ne + 4) { logf("fl26swiss: icup -- bad entry count (%d values)", n); return 0; }
+  if (g_ic.ne < 1 || g_ic.ne > IC_MAXE || (n != p + 2 * g_ic.ne + 4 && n != p + 2 * g_ic.ne + 7)) {
+    logf("fl26swiss: icup -- bad entry count (%d values)", n); return 0;
+  }
   for (int i = 0; i < g_ic.ne; i++) { g_ic.er[i] = (uint8_t)v[p++]; g_ic.el[i] = (uint16_t)v[p++]; }
   g_ic.sreg = (uint16_t)v[p++]; g_ic.sfill = (uint16_t)v[p++]; g_ic.sday = (uint16_t)v[p++]; g_ic.slg = (uint16_t)v[p++];
+  if (n == p + 3) {
+    g_ic.rot = (uint16_t)v[p++]; g_ic.ra = (uint16_t)v[p++]; g_ic.rb = (uint16_t)v[p++];
+    g_ic.like = clike_of(g_ic.reg);
+    logf("fl26swiss: icup -- annual rotation from year %u between cups %u and %u%s",
+         (unsigned)g_ic.rot, (unsigned)g_ic.ra, (unsigned)g_ic.rb,
+         g_ic.like ? " (drawing the shipped cup's bracket)" : "");
+  }
   for (int r = 0; r < IC_MAXR; r++) g_ic.made[r] = -1000;
   g_ic.reg_year = g_ic.champ_year = g_ic.s_made = g_ic.s_reg_year = g_ic.s_cap_year = -1000;
   g_ic.on = 1;
@@ -8257,12 +8379,36 @@ static int ic_fresh(uint16_t reg, unsigned char* rnd, int year)
   unsigned char* m = ko_match(*(uint16_t*)(ko_slot(rnd, 0) + 2), reg);
   return m && *(uint16_t*)(m + 4) == reg && *(uint16_t*)(m + 8) == year;
 }
-/* the clubs of the leagues entering at round r */
-static int ic_entrants(int r, uint32_t* out, int n, int cap)
+/* a cup's champion: kept at the July teardown, else its live final */
+static uint32_t ic_cup_champion(uint16_t reg)
+{
+  cupwin_t* w = cupwin_of(reg);
+  int ad = abs_day();
+  if (w && ad >= w->day && ad - w->day < 330) return w->club;
+  uint32_t c = ccup_ko_winner(reg);
+  if (c >> 14) return canon_club(c);
+  c = winner_now(reg);
+  return (c >> 14) ? canon_club(c) : 0;
+}
+/* the clubs entering at round r: a league's list, or a cup's winner (IC_CUP), the two rotating
+   continental sources (IC_ROTATE_A/B) swapping each year from rot */
+static int ic_entrants(int r, int year, uint32_t* out, int n, int cap)
 {
   for (int i = 0; i < g_ic.ne; i++) {
     if (g_ic.er[i] != r) continue;
-    unsigned char* rec = get_rec(g_ic.el[i]);
+    uint16_t src = g_ic.el[i];
+    if (src & IC_CUP) {
+      uint16_t low = src & 0x3fffu;
+      uint16_t reg = src & (uint16_t)~IC_CUP;
+      if (low == IC_ROTATE_A || low == IC_ROTATE_B) {
+        int even = ((year - (int)g_ic.rot) & 1) == 0;
+        reg = (even == (low == IC_ROTATE_A)) ? g_ic.ra : g_ic.rb;
+      }
+      uint32_t c = ic_cup_champion(reg);
+      if ((c >> 14) && n < cap && !has_club(out, (size_t)n, c)) out[n++] = c;
+      continue;
+    }
+    unsigned char* rec = get_rec(src);
     unsigned k = rec ? rec_count(rec) : 0;
     for (unsigned j = 0; j < k && n < cap; j++) {
       uint32_t c = canon_club(rec_clubs(rec)[j]);
@@ -8274,7 +8420,7 @@ static int ic_entrants(int r, uint32_t* out, int n, int cap)
 /* the field of round r this year, or -1 while a round before it is not made or not decided */
 static int ic_field(int r, int year, uint32_t* p)
 {
-  int n = ic_entrants(0, p, 0, IC_MAXP);
+  int n = ic_entrants(0, year, p, 0, IC_MAXP);
   for (int q = 0; q < r; q++) {
     uint32_t nxt[IC_MAXP], tied[IC_MAXP]; int nn = 0, nt = 0, any = 0;
     for (int c = 0; c < 2; c++) {
@@ -8293,7 +8439,7 @@ static int ic_field(int r, int year, uint32_t* p)
     }
     if (!any) return -1;
     for (int i = 0; i < n && nn < IC_MAXP; i++) if (!has_club(tied, (size_t)nt, p[i])) nxt[nn++] = p[i];   /* the bye */
-    nn = ic_entrants(q + 1, nxt, nn, IC_MAXP);
+    nn = ic_entrants(q + 1, year, nxt, nn, IC_MAXP);
     memcpy(p, nxt, sizeof(uint32_t) * (size_t)nn);
     n = nn;
   }
@@ -8579,6 +8725,126 @@ static int ic_dates(uint64_t reg, void* vec, uint64_t* rv)
   v->e = v->b + k * sizeof(date_t);
   static int said;
   if (said++ < 3) logf("fl26swiss: icup -- reg %u dated: %u record(s)", (unsigned)id, (unsigned)k);
+  return 1;
+}
+
+/* ---- the native Intercontinental Cup, as played since 2024: six champions, five single matches ----
+ *
+ * World file:  sline fl26_swiss_icc <reg> <rot> <afc> <ofc> <caf> <conmebol> <concacaf> <uefa>
+ *                                   <day0> <day1> <day2> <day3> <day4>
+ *
+ * reg is the game's own competition regulation (1). rot is the first year of the AFC/CAF rotation:
+ * in even years the AFC champion plays the OFC champion in the play-off and the CAF champion enters
+ * the African-Asian-Pacific Cup; in odd years the two are swapped. UEFA goes straight to the final.
+ * The five rounds are made on their own days by the same match builder the one-regulation cups use.
+ */
+__declspec(dllexport) int fl26_swiss_icc(const uint32_t* v, int n)
+{
+  memset(&g_icc, 0, sizeof g_icc);
+  if (!v || n != 2 + 6 + ICC_ROUNDS) {
+    logf("fl26swiss: icc -- bad line (%d values, want %d)", n, 2 + 6 + ICC_ROUNDS);
+    return 0;
+  }
+  int p = 0;
+  g_icc.reg = (uint16_t)v[p++]; g_icc.rot = (uint16_t)v[p++];
+  for (int i = 0; i < 6; i++) g_icc.src[i] = (uint16_t)v[p++];
+  for (int r = 0; r < ICC_ROUNDS; r++) g_icc.day[r] = (uint16_t)v[p++];
+  for (int r = 0; r < ICC_ROUNDS; r++) g_icc.made[r] = -1000;
+  g_icc.year = g_icc.champ_year = -1000;
+  g_icc.on = 1;
+  logf("fl26swiss: icc -- native Intercontinental Cup on reg %u; sources %u/%u/%u/%u/%u/%u; days %u,%u,%u,%u,%u",
+       (unsigned)g_icc.reg, (unsigned)g_icc.src[0], (unsigned)g_icc.src[1], (unsigned)g_icc.src[2],
+       (unsigned)g_icc.src[3], (unsigned)g_icc.src[4], (unsigned)g_icc.src[5], (unsigned)g_icc.day[0],
+       (unsigned)g_icc.day[1], (unsigned)g_icc.day[2], (unsigned)g_icc.day[3], (unsigned)g_icc.day[4]);
+  return 1;
+}
+static uint8_t icc_kind(int r)
+{
+  static const uint8_t K[ICC_ROUNDS] = { 0x2e, 0x30, 0x33, 0x34, 0x35 };
+  return K[r];
+}
+/* the winner of round r, once its match has been played */
+static uint32_t icc_winner(int r)
+{
+  unsigned char* rnd = ko_round(g_icc.reg, icc_kind(r));
+  if (!rnd) return 0;
+  int k = ko_slots(rnd);
+  for (int s = 0; s < k && s < 16; s++) {
+    uint32_t w = rc_tie_winner(ko_slot(rnd, s), g_icc.reg);
+    if (w >> 14) return canon_club(w);
+  }
+  return 0;
+}
+static int icc_field(int r, int year, uint32_t* out)
+{
+  int even = ((year - (int)g_icc.rot) & 1) == 0;
+  uint16_t first = even ? g_icc.src[0] : g_icc.src[2];   /* AFC or CAF in the play-off */
+  uint16_t second = even ? g_icc.src[2] : g_icc.src[0];  /* the other one joins the AAC */
+  uint32_t c[6];
+  switch (r) {
+    case 0: c[0] = ic_cup_champion(first); c[1] = ic_cup_champion(g_icc.src[1]); break;
+    case 1: c[0] = icc_winner(0); c[1] = ic_cup_champion(second); break;
+    case 2: c[0] = ic_cup_champion(g_icc.src[3]); c[1] = ic_cup_champion(g_icc.src[4]); break;
+    case 3: c[0] = icc_winner(1); c[1] = icc_winner(2); break;
+    default: c[0] = ic_cup_champion(g_icc.src[5]); c[1] = icc_winner(3); break;
+  }
+  if (!(c[0] >> 14) || !(c[1] >> 14)) {
+    logf("fl26swiss: icc -- day %d: round %d waits for its champions (%08x v %08x)", today(), r + 1, c[0], c[1]);
+    return 0;
+  }
+  out[0] = c[0]; out[1] = c[1];
+  return 1;
+}
+static void icc_tick(void)
+{
+  if (!g_icc.on || today() < 1) return;
+  int year = rc_cal_year();
+  if (year < 0) return;
+  if (g_icc.year != year) {
+    g_icc.year = year;
+    for (int r = 0; r < ICC_ROUNDS; r++) g_icc.made[r] = -1000;
+    ic_register_reg(g_icc.reg, year, "Intercontinental Cup");
+  }
+  for (int r = 0; r < ICC_ROUNDS; r++) {
+    if (g_icc.made[r] == year) continue;
+    if (today() < g_icc.day[r]) continue;
+    uint32_t cl[2];
+    if (!icc_field(r, year, cl)) continue;
+    g_icc.made[r] = year;
+    ic_new_edition(g_icc.reg, year, r == 0);
+    ic_make_kind(g_icc.reg, icc_kind(r), cl, 2, g_icc.day[r], r + 1);
+    ic_list(g_icc.reg, cl, 2);
+    logf("fl26swiss: icc -- day %d: round %d made: %08x v %08x on day %u", today(), r + 1,
+         cl[0], cl[1], (unsigned)g_icc.day[r]);
+    sched_rebuild("icc round made");
+  }
+  if (g_icc.champ_year != year && g_icc.made[ICC_ROUNDS - 1] == year) {
+    uint32_t w = icc_winner(ICC_ROUNDS - 1);
+    if (w) {
+      g_icc.champ_year = year;
+      cupwin_t* cw = cupwin_of(g_icc.reg);
+      if (!cw && g_ncupwin < CUPWIN_N) { cw = &g_cupwin[g_ncupwin++]; cw->reg = g_icc.reg; }
+      if (cw) { cw->day = abs_day(); cw->club = w; state_store(); }
+      logf("fl26swiss: icc -- day %d: the Intercontinental champion is %08x", today(), w);
+    }
+  }
+}
+/* date_handler: regulation 1 gets one date record per round, single match */
+static int icc_dates(uint64_t reg, void* vec, uint64_t* rv)
+{
+  uint16_t id = (uint16_t)reg;
+  if (!g_icc.on || id != g_icc.reg || !vec) return 0;
+  *rv = ((date_fn)(uintptr_t)g_tramp_date)((reg & ~(uint64_t)0xffff) | 17, vec);
+  vec_t* v = (vec_t*)vec;
+  size_t have = (v->b && v->e >= v->b) ? (size_t)(v->e - v->b) / sizeof(date_t) : 0;
+  date_t* dd = (date_t*)v->b;
+  size_t k = 0;
+  for (int r = 0; r < ICC_ROUNDS && k < have; r++) {
+    dd[k].day = g_icc.day[r]; dd[k].round = icc_kind(r); dd[k].kind = 2; k++;
+  }
+  v->e = v->b + k * sizeof(date_t);
+  static int said;
+  if (said++ < 3) logf("fl26swiss: icc -- reg %u dated: %u record(s)", (unsigned)id, (unsigned)k);
   return 1;
 }
 
@@ -15894,6 +16160,7 @@ uint64_t date_handler(uint64_t reg, void* vec)
     const split_t* s; int part;
     if (vec && (part = split_part(id, &s)) != 0) { uint64_t rv = split_dates(id, reg, vec, part, s); split_keys(); return rv; }
   }
+  if (vec) { uint64_t irv; if (icc_dates(reg, vec, &irv)) return irv; }
   if (vec && (cwc_id(id) || id == CWC_KO) && cwc_world()) return cwc_dates(id, reg, vec);
   if (vec) {
     int ko, k = ccup_of(id, &ko);

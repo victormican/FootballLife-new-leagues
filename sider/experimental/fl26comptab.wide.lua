@@ -314,7 +314,7 @@ local function row_set(row, off, bytes) return row:sub(1, off) .. bytes .. row:s
 local SLOT_FN = 0x140c950d0
 local SLOT_FN_PROLOGUE = "48895c240855488d6c24a94881ecd0000000"   -- 18 bytes
 local SLOT_FN_RESUME = 0x12
-local NSLOTS = 750   -- fl26slots250 makes 362 since B346 (07.11.), FL 2027's copy 465 (slots-wide: the top band 920..1022 too)
+local NSLOTS = 949   -- fl26slots250: 949 slots (wide band 465..948)
 
 -- FL27 (SmokePatch, 31.10.2026): the function starts with their jmp (5 bytes, the rest as
 -- shipped) to a stub of their own that answers from its own {slot, country} list and returns --

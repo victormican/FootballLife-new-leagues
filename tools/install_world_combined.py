@@ -1,0 +1,155 @@
+"""Install the GigaPack-combined world into the FL27 test copy.
+
+Only D:\\SP Football Life 2027 - pruebas is touched.  The old world and sider.ini are
+kept as restore points; the game's other roots (faces, etc.) are left alone.
+"""
+
+import os
+import re
+import shutil
+import sys
+import zipfile
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+if hasattr(sys.stderr, "reconfigure"):
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import leaguebuilder as B
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+GAME = os.environ.get("FL26_CAPS_GAME") or r"D:\SP Football Life 2027 - pruebas"
+WORLD = "_FL26SouthAmerica"
+STAGE = os.environ.get("FL26_WORLD_OUT") or os.path.join(ROOT, "out", "world-combined")
+SRC = os.path.join(STAGE, "SiderAddons", "livecpk", WORLD)
+MODULES = os.path.join(STAGE, "SiderAddons", "modules")
+PACK = os.path.join(ROOT, "out", "lbpack-south-america")
+GIGA_ZIP = (
+    os.environ.get("FL26_GIGA_ZIP") or r"C:\Users\viarm\Downloads\GigaPack-1.0.zip"
+)
+
+WIDE_LUA = {
+    "fl26comptab.wide.lua": "fl26comptab.lua",
+    "fl26editlist.wide.lua": "fl26editlist.lua",
+    "fl26catlist.wide.lua": "fl26catlist.lua",
+    "fl26slots250.wide.fl27.lua": "fl26slots250.lua",
+}
+WIDE_DLL = ("fl26join.wide.dll", "fl26swiss.wide.dll", "fl26match.wide.dll")
+SWISS_LUA = os.path.join(ROOT, "sider", "experimental", "fl26swiss.lua")
+
+
+def normalize_roots(ini):
+    """Keep exactly one league-builder world active in Sider's cpk.root list."""
+    with open(ini, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+    keep = 'cpk.root = ".\\livecpk\\%s"' % WORLD
+    kept = []
+    quoted = re.compile(r'"([^"]+)"')
+    for line in lines:
+        stripped = line.strip()
+        if stripped.lower().startswith("cpk.root"):
+            m = quoted.search(stripped)
+            target = os.path.basename(m.group(1).replace("/", "\\")) if m else ""
+            if target.lower() == WORLD.lower():
+                if keep not in kept:
+                    kept.append(keep)
+                continue
+            if target.lower().startswith(("_fl26", "_fl27")):
+                continue
+        kept.append(line)
+    with open(ini, "w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(kept) + "\n")
+    print("sider.ini: one active world:", WORLD)
+
+
+def copy_giga_assets(dst):
+    """Giga's trophies and menu files; never overwrite what our world already has."""
+    prefixes = (
+        "SiderAddons/livecpk/_FL26Megapack/trophies/",
+        "SiderAddons/livecpk/_FL26Megapack/common/menu/",
+    )
+    copied = skipped = 0
+    with zipfile.ZipFile(GIGA_ZIP) as z:
+        for info in z.infolist():
+            if not info.filename.startswith(prefixes) or info.is_dir():
+                continue
+            rel = info.filename.split("_FL26Megapack/", 1)[1]
+            target = os.path.join(dst, rel.replace("/", os.sep))
+            if os.path.exists(target):
+                skipped += 1
+                continue
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            with z.open(info) as src, open(target, "wb") as out:
+                shutil.copyfileobj(src, out, 1024 * 1024)
+            copied += 1
+    print("GigaPack assets: %d copied, %d kept from our world" % (copied, skipped))
+
+
+def main():
+    if not os.path.isdir(GAME):
+        raise SystemExit("missing test game: " + GAME)
+    if not GAME.rstrip("/\\").lower().endswith("football life 2027 - pruebas"):
+        raise SystemExit("refusing to touch any game but the - pruebas copy: " + GAME)
+    if not os.path.isfile(os.path.join(SRC, "fl26world.txt")):
+        raise SystemExit("build the combined world first")
+    sider = B.siderdir.find(GAME)
+    dst = os.path.join(sider, "livecpk", WORLD)
+    moddir = os.path.join(sider, "modules")
+    ini = os.path.join(sider, "sider.ini")
+
+    backup = dst + ".old"
+    if os.path.exists(backup):
+        shutil.rmtree(backup)
+    if os.path.exists(dst):
+        os.rename(dst, backup)
+        print("old world kept as", backup)
+    arg = os.path.join(sider, "livecpk", "_FL26ArgentinaPack")
+    if os.path.exists(arg):
+        argbak = arg + ".old"
+        if os.path.exists(argbak):
+            shutil.rmtree(argbak)
+        os.rename(arg, argbak)
+        print("Argentina world kept as", argbak)
+
+    shutil.copytree(SRC, dst)
+    print("combined world copied to", dst)
+
+    B.pack_dir = lambda: PACK
+    B.install_modules(GAME, log=print)
+    for name in ("fl26caps.lua", "fl26match.lua"):
+        path = os.path.join(MODULES, name)
+        if not os.path.isfile(path):
+            raise SystemExit("missing staged module: " + path)
+        shutil.copy2(path, os.path.join(moddir, name))
+        print("staged module installed:", name)
+    for src, name in WIDE_LUA.items():
+        path = os.path.join(ROOT, "sider", "experimental", src)
+        if not os.path.isfile(path):
+            raise SystemExit("missing wide module: " + path)
+        shutil.copy2(path, os.path.join(moddir, name))
+        print("wide module installed:", name)
+    for name in WIDE_DLL:
+        src = os.path.join(HERE, "native", name)
+        if not os.path.isfile(src):
+            raise SystemExit("missing wide DLL: " + src)
+        shutil.copy2(src, os.path.join(moddir, name[:-9] + ".dll"))
+        print("wide DLL installed:", name[:-9] + ".dll")
+    if not os.path.isfile(SWISS_LUA):
+        raise SystemExit("missing Club World Cup Lua: " + SWISS_LUA)
+    shutil.copy2(SWISS_LUA, os.path.join(moddir, "fl26swiss.lua"))
+    print("Club World Cup Lua installed: fl26swiss.lua")
+
+    copy_giga_assets(dst)
+    B.switch_on(WORLD, GAME, log=print)
+    normalize_roots(ini)
+    live = B.live_world(GAME)
+    print("live world:", live)
+    if live != WORLD:
+        raise SystemExit("switch_on did not activate " + WORLD)
+    print("INSTALLED", live)
+
+
+if __name__ == "__main__":
+    main()
