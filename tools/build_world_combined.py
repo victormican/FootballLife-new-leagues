@@ -32,9 +32,11 @@ os.environ.setdefault("FL26_LOW_CIDS", "1")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bigjson
+import add_national_groups as NG
 import conmebol_groups as CG
 import conmebol_world_lines as W
 import leaguebuilder as B
+import level_folders as LF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -1679,9 +1681,11 @@ def main():
     wire_home_cwc(world, pl)
     wire_icc(world, pl)
     W.wire(os.path.join(world, "fl26world.txt"))
+    LF.apply(pl, os.path.join(world, "fl26world.txt"), log=print)
     print("build done", len(log), "log lines", flush=True)
     add_missing_nations(staging, base)
     normalize_national_squads(staging, base)
+    NG.apply(staging, base, log=print)
 
     wide_lua = {
         "fl26comptab.wide.lua": "fl26comptab.lua",

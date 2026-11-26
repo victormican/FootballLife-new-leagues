@@ -217,7 +217,7 @@ static uint64_t B;                                    /* the exe's base */
 #define REG_CID      0x80                 /* live regulation record: the competition id, a dword (tools/cidwide.py) */
 #define CLUB_REGION  1                    /* the club competitions' category */
 
-#define NG        6
+#define NG        9
 #define NCTRY     1024                    /* Country.bin ids */
 #define HEAD_SLOT 123                     /* fl26world.NO_SLOT: no league, no emblem, no flag */
 #define PSEUDO    0x0C0F0000u             /* + group: a confederation in Competition Info */
@@ -225,21 +225,23 @@ static uint64_t B;                                    /* the exe's base */
 #define MAXC      512                     /* categories of Competition Info */
 #define ROW       0x70
 
-static const char* const GNAME[NG] = { "UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC" };
+static const char* const GNAME[NG] = { "UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC",
+                                       "Oceania", "No-FIFA", "CONIFA" };
 static int8_t g_slot[1024];               /* slot -> group, -1 none */
 static int16_t g_sctry[1024];             /* slot -> country, -1 none */
 static int8_t g_reg[256];                 /* region -> group, -1 none */
 static char g_cname[NCTRY][40];           /* country -> its name (the confnames line) */
-static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
+static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
+                          HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
 static int g_emb[NG];                     /* group -> the competition id of its row's emblem, 0 none */
 /* lab 23/11/2026 (Argentina, the user: "Regionais > each region > its zones"): folders inside a country's level of
    Select Team. `confsub slots=<slot>:<folder>,...` puts a league in a folder; `confsubnames <folder>:<parent>:<cid>:
    <name>|...` names a folder, its parent (0: the country's level) and its row's emblem (a competition id, 0: its first
    league's). A folder's row is "+ Name (n)" -- n its leagues, sub-folders' too -- and opens a level of its own under
    "- Name"; Back goes to the parent's level, the cursor on the folder's row. */
-#define NFOLD 256
-static uint8_t g_sfold[1024];             /* slot -> folder, 0 none */
-static uint8_t g_fpar[NFOLD];             /* folder -> its parent, 0 the country */
+#define NFOLD 512
+static uint16_t g_sfold[1024];            /* slot -> folder, 0 none */
+static uint16_t g_fpar[NFOLD];            /* folder -> its parent, 0 the country */
 static int g_femb[NFOLD];                 /* folder -> emblem competition id, 0 none */
 static char g_fname[NFOLD][48];
 static int g_tables;
@@ -428,6 +430,15 @@ static void ts_count(tstate* s)
   if (s->fold && (s->ctry < 0 || !s->fcnt[s->fold])) s->fold = 0;
   if (s->open >= 0 && !s->nmem[s->open]) s->open = -1;
   if (s->open < 0 || s->ctry < 0 || !s->ccnt[s->ctry]) s->ctry = -1;
+}
+
+static const char* nm_text(const int* nmem)
+{
+  static char buf[128];
+  int k = 0;
+  for (int g = 0; g < NG && k < (int)sizeof buf - 8; g++)
+    k += snprintf(buf + k, sizeof buf - (size_t)k, "%s%d", g ? " " : "", nmem[g]);
+  return buf;
 }
 
 /* the visible rows from the master rows, one level at a time:
@@ -684,9 +695,9 @@ static uint64_t ts_init(char* t, uint64_t a)
     if (focus != K_GAME) to = ts_kind_at(s, focus);
     if (to < 0) to = ts_first_ours(s);
     ts_cursor(t, (uint64_t)to, 0);
-    trace("select team %p: init, %llu rows -> %llu shown (%d %d %d %d %d %d), cursor %lld",
-          t, (unsigned long long)nrows(&s->master), (unsigned long long)s->vis_n, s->nmem[0], s->nmem[1],
-          s->nmem[2], s->nmem[3], s->nmem[4], s->nmem[5], (long long)to);
+    trace("select team %p: init, %llu rows -> %llu shown (%s), cursor %lld",
+          t, (unsigned long long)nrows(&s->master), (unsigned long long)s->vis_n, nm_text(s->nmem),
+          (long long)to);
     ts_trace(s, "init");
   }
   return ((fn2_t)VA(TSC_INIT))(t, a);
@@ -958,8 +969,8 @@ static uint64_t ci_init(char* t, uint64_t a)
   if (s->open >= 0) to = cs_index_of(s, g_ci_last);
   for (uint32_t i = 0; to < 0 && i < s->vis_n; i++) if (is_pseudo(s->vis_b[i])) to = i;
   cs_redraw(s, to);
-  trace("competition info %p: init, %u categories -> %u shown (%d %d %d %d %d %d), %s open, cursor %lld",
-        t, mn, s->vis_n, nmem[0], nmem[1], nmem[2], nmem[3], nmem[4], nmem[5],
+  trace("competition info %p: init, %u categories -> %u shown (%s), %s open, cursor %lld",
+        t, mn, s->vis_n, nm_text(nmem),
         s->open >= 0 ? GNAME[s->open] : "none", (long long)to);
   return ret;
 }
@@ -1507,12 +1518,12 @@ __declspec(dllexport) void fl26_confgroups_emblem(int g, int cid)
 /* lab 23/11/2026: a league's folder (confsub) and a folder's parent, emblem and name (confsubnames) */
 __declspec(dllexport) void fl26_confgroups_fold(int slot, int f)
 {
-  if (slot >= 0 && slot < 1024 && f >= 0 && f < NFOLD) g_sfold[slot] = (uint8_t)f;
+  if (slot >= 0 && slot < 1024 && f >= 0 && f < NFOLD) g_sfold[slot] = (uint16_t)f;
 }
 __declspec(dllexport) void fl26_confgroups_fname(int f, int parent, int cid, const char* name)
 {
   if (f <= 0 || f >= NFOLD || parent < 0 || parent >= NFOLD || parent == f || !name) return;
-  g_fpar[f] = (uint8_t)parent;
+  g_fpar[f] = (uint16_t)parent;
   g_femb[f] = cid > 0 && cid < 0x10000 ? cid : 0;
   snprintf(g_fname[f], sizeof g_fname[f], "%s", name);
 }

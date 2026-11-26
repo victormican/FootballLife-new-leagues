@@ -118,6 +118,27 @@ def national_squads_of(path):
     return result
 
 
+def conf_of(path):
+    """(confgroups fields, confsub slots, confsubnames rows) of the world file."""
+    fields, subs, folds = {}, {}, []
+    for line in open(path, encoding="utf-8-sig", errors="replace").read().splitlines():
+        if line.startswith("confgroups "):
+            fields = dict(FIELDS.findall(line))
+        elif line.startswith("confsub slots="):
+            for a, b in re.findall(r"(\d+):(\d+)", line):
+                subs[int(a)] = int(b)
+        elif line.startswith("confsubnames "):
+            for part in line.split(" ", 1)[1].split("|"):
+                bits = part.split(":", 3)
+                if len(bits) == 4:
+                    folds.append(tuple([int(x) for x in bits[:3]] + [bits[3]]))
+    return fields, subs, folds
+
+
+def pairs_of(fields, key):
+    return {int(a): int(b) for a, b in re.findall(r"(\d+):(\d+)", fields.get(key, ""))}
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
     if not os.path.exists(path):
@@ -449,11 +470,69 @@ def main():
         "squads:",
         "26 / 3 GK each",
     )
-    assert len(set(f for _t, f in nat)) == 213, (
-        "not every Country.bin nation is playable"
+    assert len(set(f for _t, f in nat)) == 255, (
+        "213 game nations plus Oceania, No-FIFA and CONIFA are required"
     )
     assert len(set(t for t, _f in nat)) == len(nat), "duplicate national team ids"
     assert len(set(pids)) == len(pids), "duplicate player ids"
+
+    import add_national_groups as NG
+    import pesdb
+
+    cty = pesdb.wesys_unpack(open(os.path.join(db, "Country.bin"), "rb").read())
+    assert len(cty) // 1420 == 255, (
+        "Country.bin must stay at 255 rows (256 crashes the game): %d"
+        % (len(cty) // 1420)
+    )
+    cids = [
+        (int.from_bytes(cty[o : o + 4], "little") >> 10) & 0x1FF
+        for o in range(0, len(cty), 1420)
+    ]
+    assert len(set(cids)) == 255, "duplicate country ids in Country.bin"
+    by_fid = {f: t for t, f in nat}
+    flags = os.path.join(os.path.dirname(path), "common", "render", "symbol", "flag")
+    for name, fid, _group in NG.NATIONS:
+        assert fid in by_fid, "%s has no national team" % name
+        for suffix in ("", "_l", "_ll"):
+            assert os.path.isfile(
+                os.path.join(flags, "flag_%03d%s.png" % (fid, suffix))
+            ), "%s has no flag texture for id %d" % (name, fid)
+        assert os.path.isfile(os.path.join(flags, "e_%06d_r.png" % by_fid[fid])), (
+            "%s has no national-team emblem" % name
+        )
+    print("country flags: 255 rows, 255 ids, 42/42 source flags and emblems present")
+
+    cg, confsub, confnames = conf_of(path)
+    cgslots, cgregions = pairs_of(cg, "slots"), pairs_of(cg, "regions")
+    cgctry = pairs_of(cg, "countries")
+    for slot, group in ((850, 6), (851, 7), (852, 8)):
+        assert cgslots.get(slot) == group, (
+            "Select Team group of slot %d is %s, expected %d"
+            % (slot, cgslots.get(slot), group)
+        )
+        assert slot not in cgctry, "national group slot %d has a country row" % slot
+    for region, group in ((250, 6), (251, 7), (252, 8)):
+        assert cgregions.get(region) == group, (
+            "Competition Info group of region %d is %s, expected %d"
+            % (region, cgregions.get(region), group)
+        )
+    groups = [
+        r for r in rows if r["name"].strip().lower() in ("oceania", "no-fifa", "conifa")
+    ]
+    assert len(groups) == 3, "the three national-team leagues were not built"
+    assert len(confnames) > 14, "Level folders were not generated for every country"
+    fids = {f[0] for f in confnames}
+    assert max(fids) < 512, "folder id past the DLL's NFOLD"
+    parents = {f[1] for f in confnames if f[1]}
+    assert parents <= fids, "a Level folder has a missing parent"
+    assert any(f in parents for f in confsub.values()), (
+        "no slot sits in a nested Level folder"
+    )
+    print(
+        "national groups: Oceania/No-FIFA/CONIFA on slots 850/851/852, regions 250/251/252; "
+        "Level folders: %d (%d nested slots)"
+        % (len(confnames), sum(f in parents for f in confsub.values()))
+    )
 
     cid_limit = cidwide.CID_LIMIT - 1
     slot_limit = 949
