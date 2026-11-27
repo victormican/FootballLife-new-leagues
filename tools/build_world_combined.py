@@ -459,6 +459,29 @@ def add_missing_nations(staging, base):
             and E.getf(player[o : o + E.P_REC], "Registered Position") == 0
         )
 
+    generic = re.compile(r" [0-9]{2}$")
+    real = {}
+    for o in range(0, len(player), E.P_REC):
+        nm = (
+            player[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN]
+            .split(b"\0")[0]
+            .decode("utf-8", "replace")
+            .strip()
+        )
+        if not nm or generic.search(nm):
+            continue
+        fid = E.getf(player[o : o + E.P_REC], "Nationality")
+        real.setdefault(fid, []).append(
+            int.from_bytes(player[o + E.P_ID : o + E.P_ID + 4], "little")
+        )
+
+    def real_squad(fid):
+        gks = [pid for pid in real.get(fid, []) if is_keeper(pid)]
+        outs = [pid for pid in real.get(fid, []) if not is_keeper(pid)]
+        if len(gks) >= KEEPERS and len(gks) + len(outs) >= NATION_SIZE:
+            return gks[:KEEPERS] + outs[: NATION_SIZE - KEEPERS]
+        return None
+
     def template_for(fid):
         same = []
         for c, offs in nat.items():
@@ -505,10 +528,25 @@ def add_missing_nations(staging, base):
 
         tpl_tid = int.from_bytes(team[tpl + t_id : tpl + t_id + 4], "little")
         tpl_rows = by_team[tpl_tid]
+        chosen = real_squad(fid)
+        if chosen:
+            # Reuse the game's own players of this nationality: real names, real faces,
+            # no duplicate players (the club keeps the same id as before).
+            base_assign = bytearray(assign[tpl_rows[0] : tpl_rows[0] + a_rec])
+            for pid in chosen:
+                a = bytearray(base_assign)
+                a[a_eid : a_eid + 4] = (top_eid + 1).to_bytes(4, "little")
+                a[a_pid : a_pid + 4] = pid.to_bytes(4, "little")
+                a[a_tid : a_tid + 4] = tid.to_bytes(4, "little")
+                assign += a
+                top_eid += 1
+            continue
+
         gks = [ai for ai in tpl_rows if is_keeper(assignment_pid(ai))][:KEEPERS]
         gk_set = set(gks)
         picks = gks + [ai for ai in tpl_rows if ai not in gk_set][: sizes[n] - len(gks)]
-        for ai in picks:
+        real_names = [pid for pid in real.get(fid, [])]
+        for ji, ai in enumerate(picks):
             a = bytearray(assign[ai : ai + a_rec])
             pid = free.pop(0)
             old_pid = int.from_bytes(a[a_pid : a_pid + 4], "little")
@@ -519,9 +557,17 @@ def add_missing_nations(staging, base):
             assign += a
             p = bytearray(player[src : src + E.P_REC])
             p[E.P_ID : E.P_ID + 4] = pid.to_bytes(4, "little")
-            p[E.P_NAME : E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = E.name_slots(
-                "%s %02d" % (name, squad_size % NATION_SIZE + 1)
-            )
+            pname = "%s %02d" % (name, ji + 1)
+            if ji < len(real_names):
+                rp = pids.get(real_names[ji])
+                if rp is not None:
+                    pname = (
+                        player[rp + E.P_NAME : rp + E.P_NAME + E.P_NAME_LEN]
+                        .split(b"\0")[0]
+                        .decode("utf-8", "replace")
+                        .strip()
+                    )
+            p[E.P_NAME : E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = E.name_slots(pname)
             E.setf(p, "Nationality", fid)
             player += p
             pids[pid] = len(player) - E.P_REC
@@ -1082,25 +1128,6 @@ def add_concacaf_cups(merged, base):
     print("OFC Champions League seeds", count, flush=True)
 
 
-def add_ofc_league(merged):
-    """A pan-Oceanian league of its own clubs, playable in ML and Select Team."""
-    if any(L.get("name") == "OFC League" for L in merged["leagues"]):
-        return
-    clubs = ["OFC Select XI %02d" % i for i in range(1, 13)]
-    merged["leagues"].append(
-        {
-            "name": "OFC League",
-            "country": "New Zealand",
-            "clubs": len(clubs),
-            "legs": 2,
-            "exchange": 3,
-            "season": "calendar",
-            "club_names": clubs,
-        }
-    )
-    print("OFC League clubs", len(clubs), flush=True)
-
-
 # New Zealand's real pyramid (2026): three regional leagues send 4 + 3 + 2 clubs up to the
 # twelve-club National League. The three regional winners are not promoted automatically in the
 # game's engine -- the group setter moves the set at the season's end -- but the places, the tier
@@ -1261,6 +1288,396 @@ def enforce_portugal_pyramid(merged):
         league["exchange"] = 1
     print(
         "Portugal pyramid: Liga 3 above the four Campeonato de Portugal series",
+        flush=True,
+    )
+
+
+BELGIAN_LOWER = (
+    (
+        "Belgian Division 2 VV A",
+        16,
+        "Nationale 1 VV",
+        1,
+        1,
+        (
+            "Racing Gent",
+            "Gullegem",
+            "Petegem",
+            "Oudenaarde",
+            "Oostkamp",
+            "Torhout",
+            "Jong Essevee",
+            "Lebbeke",
+            "Westhoek",
+            "Diksmuide-Oostende",
+            "Hamme",
+            "Kalken",
+            "Mandel United",
+            "Wetteren",
+            "Jong KV Mechelen",
+            "Sint-Eloois-Winkel",
+        ),
+    ),
+    (
+        "Belgian Division 2 VV B",
+        16,
+        "Nationale 1 VV",
+        1,
+        1,
+        (
+            "Bocholt",
+            "Hades",
+            "Berchem Sport",
+            "Tongeren",
+            "KRC Mechelen",
+            "Rupel Boom",
+            "Termien",
+            "Wellen",
+            "Berg en Dal",
+            "Jong STVV",
+            "Cappellen",
+            "Londerzeel",
+            "Nijlen",
+            "Young Reds Antwerp",
+            "Rotselaar",
+            "City Pirates",
+        ),
+    ),
+    (
+        "Belgian Division 2 ACFF",
+        16,
+        "Nationale 1 ACFF",
+        1,
+        2,
+        (
+            "Acren-Lessines",
+            "Ganshoren",
+            "Jette",
+            "La Calamine",
+            "CSE Manageoise",
+            "Ostiches-Ath",
+            "Verviers",
+            "Aywaille",
+            "Union Hutoise",
+            "Raeren-Eynatten",
+            "Binche",
+            "Braine",
+            "Richelle United",
+            "Sporting Bruxelles",
+            "Tilff",
+            "Tournai",
+        ),
+    ),
+    (
+        "Belgian Division 3 VV A",
+        16,
+        "Belgian Division 2 VV A",
+        1,
+        None,
+        (
+            "Berlare",
+            "Blankenberge",
+            "Olsa Brakel",
+            "Boezinge",
+            "Drongen",
+            "Elene-Grotenberge",
+            "Erpe-Mere",
+            "Fenixx BeigHum",
+            "Huldenberg",
+            "Lauwe",
+            "Lede",
+            "Tempo Overijse",
+            "Rumbeke",
+            "Sint-Denijs Sport",
+            "Voorde-Appelterre",
+            "Wambeek Ternat",
+        ),
+    ),
+    (
+        "Belgian Division 3 VV B",
+        16,
+        "Belgian Division 2 VV B",
+        1,
+        None,
+        (
+            "Achel",
+            "Betekom",
+            "Bevel",
+            "De Kempen",
+            "Geel",
+            "Lommel SK B",
+            "Sint-Lenaarts",
+            "Schoonbeek-Beverst",
+            "Turnhout",
+            "Zepperen-Brustem",
+            "Wezel",
+            "Wilrijk",
+            "Zwarte Leeuw",
+            "Lille United",
+            "Pelt",
+            "Elewijt",
+        ),
+    ),
+    (
+        "Belgian Division 3 ACFF A",
+        16,
+        "Belgian Division 2 ACFF",
+        1,
+        None,
+        (
+            "Aische",
+            "Arquet",
+            "Biesme",
+            "Buzet",
+            "Ciney",
+            "Condruzien",
+            "Evelette-Jallet",
+            "Evere",
+            "Kosova Schaerbeek",
+            "Jodoigne",
+            "La Louviere Centre",
+            "La Louviere U23",
+            "Loyers",
+            "Monceau",
+            "Stade Mouscronnois",
+            "Saint-Michel",
+        ),
+    ),
+    (
+        "Belgian Division 3 ACFF B",
+        16,
+        "Belgian Division 2 ACFF",
+        1,
+        None,
+        (
+            "Aubel",
+            "Du Geer",
+            "Elsautoise",
+            "Eupen 1963",
+            "Eupen U23",
+            "Gouvy",
+            "Hamoir",
+            "Harre-Manhay",
+            "Libramont",
+            "Marloie Sport",
+            "Messancy",
+            "Momalloise",
+            "Mormont",
+            "Oppagne-Weris",
+            "Sprimont",
+            "Waremmien",
+        ),
+    ),
+)
+
+DUTCH_LOWER = (
+    (
+        "Derde Divisie A",
+        18,
+        "Tweede Divisie",
+        1,
+        2,
+        (
+            "ADO '20",
+            "DOVO",
+            "DVS '33",
+            "VV Eemdijk",
+            "Excelsior '31",
+            "SC Genemuiden",
+            "Harkemase Boys",
+            "Hercules",
+            "VV Hoogeveen",
+            "HSC '21",
+            "SV Huizen",
+            "ROHDA Raalte",
+            "VV Scherpenzeel",
+            "Sparta Nijkerk",
+            "Sportlust '46",
+            "VV Staphorst",
+            "TEC",
+            "SV Urk",
+        ),
+    ),
+    (
+        "Derde Divisie B",
+        18,
+        "Tweede Divisie",
+        1,
+        2,
+        (
+            "ASWH",
+            "Blauw Geel '38",
+            "FC Lisse",
+            "VV Gemert",
+            "VV GOES",
+            "Groene Ster",
+            "VV Kloetinge",
+            "VV Noordwijk",
+            "RBC",
+            "Rijnvogels",
+            "SVV Scheveningen",
+            "SteDoCo",
+            "SV Meerssen",
+            "TOGB",
+            "UDI '19",
+            "UNA",
+            "VVSB",
+            "Zwaluwen",
+        ),
+    ),
+    (
+        "Vierde Divisie A",
+        16,
+        "Derde Divisie A",
+        1,
+        None,
+        (
+            "AFC '34",
+            "Ajax Amateurs",
+            "RKVV DEM",
+            "DVVA",
+            "FC Aalsmeer",
+            "HBC",
+            "HVV Hollandia",
+            "SV Hoofddorp",
+            "JOS Watergraafsmeer",
+            "SV Kampong",
+            "ODIN '59",
+            "VPV Purmersteijn",
+            "SJC",
+            "AVV Swift",
+            "Ter Leede",
+            "Victoria",
+        ),
+    ),
+    (
+        "Vierde Divisie B",
+        16,
+        "Derde Divisie A",
+        1,
+        None,
+        (
+            "VV Capelle",
+            "FC 's-Gravenzande",
+            "RKSV Halsteren",
+            "HBS",
+            "VV Heerjansdam",
+            "De Jodan Boys",
+            "Quick '20 Den Haag",
+            "RKAVV",
+            "SC Feyenoord",
+            "VV SHO",
+            "Smitshoek",
+            "SV Poortugaal",
+            "VOC",
+            "VUC",
+            "Westlandia",
+            "XerxesDZB",
+        ),
+    ),
+    (
+        "Vierde Divisie C",
+        16,
+        "Derde Divisie B",
+        1,
+        None,
+        (
+            "Achilles Veen",
+            "AWC",
+            "Baronie",
+            "VV Dongen",
+            "EVV",
+            "Juliana '31",
+            "SV Laar",
+            "LRC",
+            "MASV",
+            "Mierlo-Hout",
+            "OJC Rosmalen",
+            "SV Orion",
+            "Unitas '30",
+            "Valkenswaard",
+            "SV Venray",
+            "RKSV Wittenhorst",
+        ),
+    ),
+    (
+        "Vierde Divisie D",
+        16,
+        "Derde Divisie B",
+        1,
+        None,
+        (
+            "AZSV",
+            "DETO",
+            "DZC '68",
+            "Flevo Boys",
+            "VV Heino",
+            "VV Hoogland",
+            "HZVV",
+            "NEO",
+            "Olde Veste",
+            "ONS Sneek",
+            "PKC '83",
+            "Quick '20",
+            "SDV Barneveld",
+            "SVZW",
+            "TVC '28",
+            "WHC",
+        ),
+    ),
+)
+
+
+def build_five_level_pyramids(merged):
+    """Belgium and the Netherlands: five real levels, groups where the country has them.
+
+    GigaPack ships both second divisions and Belgium's two third-division groups. The
+    fourth and fifth levels are built here from the real 2025/26 club lists. Group
+    exchanges add up at every level and fl26chain.dll moves a whole set at once.
+    """
+    by_name = {L.get("name"): L for L in merged["leagues"]}
+    for name, down in (
+        ("Challenger Pro League", 2),
+        ("Nationale 1 VV", 2),
+        ("Nationale 1 ACFF", 1),
+        ("Belgian Division 2 VV A", 1),
+        ("Belgian Division 2 VV B", 1),
+        ("Belgian Division 2 ACFF", 2),
+        ("Tweede Divisie", 2),
+        ("Derde Divisie A", 2),
+        ("Derde Divisie B", 2),
+    ):
+        parent = by_name.get(name)
+        if parent is not None:
+            parent["relegate"] = down
+    made = 0
+    for country, rows in (
+        ("Belgium", BELGIAN_LOWER),
+        ("Netherlands", DUTCH_LOWER),
+    ):
+        for name, clubs, above, exchange, relegate, club_names in rows:
+            league = by_name.get(name)
+            if league is None:
+                league = {"name": name, "country": country}
+                merged["leagues"].append(league)
+                by_name[name] = league
+                made += 1
+            league.update(
+                {
+                    "clubs": clubs,
+                    "legs": 2,
+                    "above": above,
+                    "exchange": exchange,
+                    "group_label": name,
+                    "club_names": list(club_names),
+                    "europe": [],
+                }
+            )
+            if relegate is not None:
+                league["relegate"] = relegate
+    print(
+        "Five-level pyramids: Belgium 2 -> 2 groups -> 3 groups -> 4 groups; "
+        "Netherlands 2 -> 3 -> 2 groups -> 4 groups (%d new leagues)" % made,
         flush=True,
     )
 
@@ -1611,25 +2028,29 @@ def main():
             L["club_ids"] = cids
     print("game club ids handed back", converted, flush=True)
 
-    # Three Giga leagues cannot stand next to the installed world: two use a native
-    # competition/regulation slot, one points at a division we merged as a variant.
-    drop = {"Challenger Pro League", "Ligue 3"}
-    merged["leagues"] = [L for L in merged["leagues"] if L["name"] not in drop]
+    # Giga's ids for these two leagues collide with our Primera C groups; plan() gives
+    # them fresh ids from the free pool, so both pyramids can stand next to ours.
+    # Regulation 115 was Belgium's top flight in FL26; in FL27 it is the type-9 shell,
+    # and the league itself is 155 ("Regular season", Jupiler Pro League).
     for L in merged["leagues"]:
+        if L["name"] == "Challenger Pro League":
+            L["above"] = 155
+        elif L["name"] in ("Nationale 1 VV", "Nationale 1 ACFF"):
+            L["above"] = "Challenger Pro League"
+        elif L["name"] == "Ligue 3":
+            L["cup_join"] = None
         if (
             L["name"] == "Tercera División A"
             and L.get("above") == "Segunda División Profesional"
         ):
             L["above"] = "Segunda Division Chile"
-        if L.get("above") in ("Challenger Pro League", "Ligue 3"):
-            L["above"] = None
 
     add_world_coverage(merged, base)
     add_new_zealand_pyramid(merged)
     enforce_giga_real_pyramids(merged)
     enforce_portugal_pyramid(merged)
+    build_five_level_pyramids(merged)
     add_concacaf_cups(merged, base)
-    add_ofc_league(merged)
     add_ofc_pro_league(merged)
 
     trimmed = fit_player_changes(merged, 18)

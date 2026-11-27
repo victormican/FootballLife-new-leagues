@@ -431,11 +431,6 @@ merged = {
             "clubs": 10,
             "season": "calendar",
         },
-        {
-            "name": "OFC League",
-            "country": "New Zealand",
-            "clubs": 12,
-        },
     ]
 }
 CB.add_new_zealand_pyramid(merged)
@@ -458,11 +453,11 @@ ok(
 CB.add_ofc_pro_league(merged)
 pro = next(L for L in merged["leagues"] if L["name"] == "OFC Pro League")
 ok(
-    "the OFC Pro League has the real twelve clubs and keeps the OFC Select XI league",
+    "the OFC Pro League is the only pan-Oceanian club league, with twelve real clubs",
     pro["clubs"] == 12
     and "Bula FC" in pro["club_names"]
     and "South Island United" in pro["club_names"]
-    and any(L["name"] == "OFC League" for L in merged["leagues"]),
+    and not any(L["name"] == "OFC League" for L in merged["leagues"]),
 )
 pyramids = {
     "leagues": [
@@ -481,5 +476,87 @@ ok(
     and giga["TFF 1. Lig"]["above"] == 118
     and giga["TFF 3. Lig 1. Grup"]["above"] == "TFF 2. Lig K\u0131rm\u0131z\u0131 Grup"
     and all(L["country"] in ("Netherlands", "Turkey") for L in giga.values()),
+)
+five = {
+    "leagues": [
+        {
+            "name": name,
+            "country": country,
+            "clubs": clubs,
+            "above": above,
+            "exchange": exchange,
+        }
+        for name, country, clubs, above, exchange in (
+            ("Challenger Pro League", "Belgium", 15, 155, 2),
+            ("Nationale 1 VV", "Belgium", 14, "Challenger Pro League", 1),
+            ("Nationale 1 ACFF", "Belgium", 9, "Challenger Pro League", 1),
+            ("Eerste Divisie", "Netherlands", 20, 21, 3),
+            ("Tweede Divisie", "Netherlands", 18, "Eerste Divisie", 2),
+        )
+    ]
+}
+CB.build_five_level_pyramids(five)
+low = {L["name"]: L for L in five["leagues"]}
+rows = CB.BELGIAN_LOWER + CB.DUTCH_LOWER
+ok(
+    "Belgium and the Netherlands have five real levels, 13 new lower leagues",
+    len(five["leagues"]) == 18
+    and all(
+        low[name]["clubs"] == clubs
+        and low[name]["above"] == above
+        and low[name]["exchange"] == 1
+        and low[name]["club_names"] == list(club_names)
+        and len(low[name]["club_names"]) == clubs
+        for name, clubs, above, _exchange, _relegate, club_names in rows
+    ),
+)
+ok(
+    "each group's promotion places match the division above it",
+    low["Challenger Pro League"]["relegate"] == 2
+    and low["Nationale 1 VV"]["relegate"] == 2
+    and low["Nationale 1 ACFF"]["relegate"] == 1
+    and low["Belgian Division 2 VV A"]["relegate"] == 1
+    and low["Belgian Division 2 VV B"]["relegate"] == 1
+    and low["Belgian Division 2 ACFF"]["relegate"] == 2
+    and low["Tweede Divisie"]["relegate"] == 2
+    and low["Derde Divisie A"]["relegate"] == 2
+    and low["Derde Divisie B"]["relegate"] == 2
+    and not any(
+        "Select XI" in n
+        for _name, _clubs, _above, _exchange, _relegate, club_names in rows
+        for n in club_names
+    ),
+)
+import add_national_groups as NG
+
+ok(
+    "Oceania is the eleven OFC FIFA nations only; the two island non-FIFA teams stay out",
+    len(NG.OFC_FIDS) == 11
+    and len(set(NG.OFC_FIDS)) == 11
+    and all(161 <= f <= 172 for f in NG.OFC_FIDS)
+    and 162 not in NG.OFC_FIDS  # Australia is AFC in FL27
+    and sum(1 for _n, _f, g in NG.NATIONS if g == 6) == 0
+    and {name for name, fid, g in NG.NATIONS if fid in (248, 249)}
+    == {
+        "WALLIS AND FUTUNA",
+        "NIUE",
+    }
+    and all(g == 7 for _n, fid, g in NG.NATIONS if fid in (248, 249)),
+)
+ok(
+    "No-FIFA (11: the two islands and Monaco) and CONIFA (42) keep their own groups",
+    sum(1 for _n, _f, g in NG.NATIONS if g == 7) == 11
+    and sum(1 for _n, _f, g in NG.NATIONS if g == 8) == 42
+    and ("MONACO", 250) in {(n, f) for n, f, g in NG.NATIONS if g == 7}
+    and {g: (s, c, r) for g, (_n, s, c, _reg, r) in NG.GROUPS.items()}[6]
+    == (850, 1294, 250),
+)
+ok(
+    "the ten new CONIFA nations use the free ids and need no extra Country.bin row",
+    NG.ROWLESS_FIDS == {35, 252, 253, 254, 255, 256, 257, 258, 259, 260}
+    and {fid for _n, fid, g in NG.NATIONS if fid in NG.ROWLESS_FIDS} == NG.ROWLESS_FIDS
+    and all(g == 8 for _n, fid, g in NG.NATIONS if fid in NG.ROWLESS_FIDS)
+    and len(NG.NATIONS) == 53
+    and len({fid for _n, fid, _g in NG.NATIONS}) == 53,
 )
 print("test_ccup_pre: ok (%d)" % N)

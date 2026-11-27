@@ -1,8 +1,10 @@
 """Add the Oceania, No-FIFA and CONIFA national-team groups to the built world.
 
 The three groups are Select Team first-level rows served by fl26confgroups.dll
-(groups 6, 7 and 8).  Each is a real league (CompetitionRegulation type 4)
-whose entries are national teams, on a slot fl26clubs.lua serves.  The teams are
+(groups 6, 7 and 8).  They are NATIONAL TEAMS, not football leagues: the game
+needs a national-team competition container (CompetitionRegulation type 4) to
+give each squad a Select Team slot, but its entries are countries with 26/3
+squads and national flags, and the world line marks it `tier=0`.  The teams are
 cloned from an existing national squad of their confederation with an exclusive
 26-player roster (three keepers), as add_missing_nations() does for the 70
 Countries without a team.  Nothing here reuses an orphaned player id.
@@ -19,10 +21,10 @@ import playeredit as E
 
 # name, free Country.bin flag id, Select Team group (6 Oceania, 7 No-FIFA, 8 CONIFA)
 NATIONS = [
-    # Oceania (non-FIFA)
-    ("WALLIS AND FUTUNA", 248, 6),
-    ("NIUE", 249, 6),
-    # No-FIFA (Caribbean, Pacific and Africa)
+    # No-FIFA (Caribbean, Pacific, Africa and Monaco): Wallis and Futuna and Niue
+    # are Oceanian geographically but non-FIFA, so they stay here, not in Oceania.
+    ("WALLIS AND FUTUNA", 248, 7),
+    ("NIUE", 249, 7),
     ("MARTINIQUE", 96, 7),
     ("GUADELOUPE", 97, 7),
     ("FRENCH GUIANA", 99, 7),
@@ -31,6 +33,11 @@ NATIONS = [
     ("BONAIRE", 102, 7),
     ("HAWAII", 251, 7),
     ("MAYOTTE", 185, 7),
+    (
+        "MONACO",
+        250,
+        7,
+    ),  # not a FIFA member: its team already exists, only the group changes
     # CONIFA
     ("CATALONIA", 118, 8),
     ("PADANIA", 123, 8),
@@ -63,14 +70,32 @@ NATIONS = [
     ("TAMIL EELAM", 243, 8),
     ("TIBET", 244, 8),
     ("MAPUCHE", 246, 8),
-    ("AYMARA", 260, 8),  # reuses row 260 ("Otros", no team) to stay at 255 rows
+    ("AYMARA", 247, 8),  # its own row: reuse the unused "Otros" row 260
+    # Ten more CONIFA nations.  Country.bin is already at its 255-row hard limit, so
+    # these ten have no country row: their teams carry their own flag and emblem.
+    ("YORKSHIRE", 35, 8),
+    ("EAST TURKESTAN", 252, 8),
+    ("RYUKYU ISLANDS", 253, 8),
+    ("WEST PAPUA", 254, 8),
+    ("QUEBEC", 255, 8),
+    ("CASCADIA", 256, 8),
+    ("RAPA NUI", 257, 8),
+    ("MATABELELAND", 258, 8),
+    ("BARAWA", 259, 8),
+    ("CHAGOS ISLANDS", 260, 8),
 ]
+ROWLESS_FIDS = frozenset((35, 252, 253, 254, 255, 256, 257, 258, 259, 260))
 
 GROUPS = {
     6: ("Oceania", 850, 1294, 1900, 250),
     7: ("No-FIFA", 851, 1295, 1901, 251),
     8: ("CONIFA", 852, 1296, 1902, 252),
 }
+# The OFC's FIFA/affiliated nations already have a team of their own in the game;
+# they belong in the Oceania group too, beside the two non-FIFA teams above.
+# Australia, Guam and Palau are AFC in FL27, so they are not in this list.
+OFC_FIDS = (161, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172)
+GAME = os.environ.get("FL26_CAPS_GAME") or r"D:\SP Football Life 2027 - pruebas"
 NATION_SIZE, KEEPERS = 26, 3
 WORLD = "_FL26SouthAmerica"
 C_NAMES = list(range(148, 1420 - 69, 70)) + [288]
@@ -78,13 +103,18 @@ FLAG_SOURCE = {"AYMARA": 247}  # Wiphala was fetched under the old id
 
 
 def install_flags(world_dir, team, log=print):
-    """Write each country's flag and each new national team's emblem into the world."""
+    """Write every group's flag and emblem into the world, OFC's included."""
     src = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "sider", "flags"
     )
     if not os.path.isdir(src):
         log("national groups: no flag sources in %s" % src)
         return
+    import glob
+    import shutil
+    import tempfile
+
+    import cpkread
     import mkcountryflag as CF
 
     by_name = {
@@ -95,8 +125,37 @@ def install_flags(world_dir, team, log=print):
         path = os.path.join(src, "flag_%03d.png" % old)
         if os.path.isfile(path):
             CF.write_flag(path, world_dir, fid)
+
+    # The OFC nations' flags are not among our 52 pictures: the game ships them in
+    # dt15*.cpk.  Extract them once and write the three sizes plus each team's emblem
+    # so the eleven FIFA teams show with their own flag in the Oceania group.
+    ofc_src, tmp = {}, tempfile.mkdtemp(prefix="fl26ofcflag")
+    rels = ["%s/flag_%03d_l.png" % (CF.FLAGS, fid) for fid in sorted(OFC_FIDS)]
+    pending = list(rels)
+    cpks = sorted(glob.glob(os.path.join(GAME, "download", "dt15*.cpk")))
+    cpks += sorted(glob.glob(os.path.join(GAME, "Data", "dt15*.cpk")))
+    for cpk in cpks:
+        if not pending:
+            break
+        try:
+            cpkread.extract(cpk, tmp, pending)
+        except (OSError, ValueError, KeyError, IndexError):
+            continue
+        pending = [
+            r for r in pending if not os.path.exists(os.path.join(tmp, *r.split("/")))
+        ]
+    for fid in OFC_FIDS:
+        path = os.path.join(tmp, *("%s/flag_%03d_l.png" % (CF.FLAGS, fid)).split("/"))
+        if os.path.isfile(path):
+            ofc_src[fid] = path
+
     written = 0
+    ofc_tid = {}
     for o in range(0, len(team), E.T_REC):
+        fid = (int.from_bytes(team[o + 0x46 : o + 0x48], "little") >> 2) & 0x1FF
+        tid = int.from_bytes(team[o + E.T_ID : o + E.T_ID + 4], "little")
+        if fid in OFC_FIDS and team[o + 0x53] & 0x80:
+            ofc_tid[fid] = tid
         nm = (
             team[o + E.T_NAME : o + E.T_NAME + 70]
             .split(b"\0")[0]
@@ -111,10 +170,18 @@ def install_flags(world_dir, team, log=print):
         path = os.path.join(src, "flag_%03d.png" % old)
         if not os.path.isfile(path):
             continue
-        tid = int.from_bytes(team[o + E.T_ID : o + E.T_ID + 4], "little")
         CF.write_emblem(path, world_dir, tid)
         written += 1
+    for fid, tid in ofc_tid.items():
+        path = ofc_src.get(fid)
+        if not path:
+            log("national groups: no OFC flag source for fid %d" % fid)
+            continue
+        CF.write_pngs(CF.load_source(path, True), world_dir, "flag_%03d" % fid)
+        CF.write_emblem(path, world_dir, tid, framed=True)
+        written += 1
     log("national groups: flags and emblems written for %d teams" % written)
+    shutil.rmtree(tmp, ignore_errors=True)
 
 
 def _abbr(name):
@@ -147,30 +214,46 @@ def apply(staging, base, log=print):
     if not os.path.isfile(country_src):
         raise B.BuildError("national groups: no Country.bin in the world or base")
     cty = bytearray(pesdb.wesys_unpack(open(country_src, "rb").read()))
+    team = bytearray(pesdb.wesys_unpack(open(team_path, "rb").read()))
     have = {
         ((int.from_bytes(cty[o : o + 4], "little") >> 10) & 0x1FF)
         for o in range(0, len(cty), 1420)
     }
-    existing_names = {
-        cty[o + off : o + off + 70].split(b"\0")[0].decode("utf-8", "replace").upper()
-        for o in range(0, len(cty), 1420)
-        for off in C_NAMES
-        if o + off + 70 <= len(cty)
-    }
-    todo = [
-        n
-        for n in NATIONS
-        if n[0] not in existing_names and (n[1] not in have or n[1] == 260)
-    ]
-    if len(cty) // 1420 + len([n for n in todo if n[1] not in have]) > 255:
+    team_nations = set()
+    for o in range(0, len(team), E.T_REC):
+        if not team[o + 0x53] & 0x80:
+            continue
+        fid = (int.from_bytes(team[o + 0x46 : o + 0x48], "little") >> 2) & 0x1FF
+        nm = (
+            team[o + E.T_NAME : o + E.T_NAME + 70]
+            .split(b"\0")[0]
+            .decode("utf-8", "replace")
+            .strip()
+            .upper()
+        )
+        team_nations.add((nm, fid))
+    # AYMARA gets row 247 of its own; the unused "Otros" row 260 is recycled for it so
+    # the table stays at 255 records (the game's hard limit).
+    recycle = {247: 260}
+
+    def needs_row(name, fid):
+        # Match by flag id, not by name: an older build may have filed AYMARA under
+        # the recycled id 260 and it must be moved to its own id 247.
+        return fid not in have and fid not in ROWLESS_FIDS
+
+    if (
+        len(cty) // 1420
+        + sum(needs_row(n, f) for n, f, _g in NATIONS if f not in recycle)
+        > 255
+    ):
         raise B.BuildError(
             "national groups: the Country.bin table would exceed 255 rows"
         )
-    if not todo:
+    rows_to_fix = [n for n in NATIONS if needs_row(n[0], n[1])]
+    todo = [n for n in NATIONS if (n[0].upper(), n[1]) not in team_nations]
+    if not todo and not rows_to_fix:
         log("national groups: all %d teams already present" % len(NATIONS))
-        return 0
 
-    team = bytearray(pesdb.wesys_unpack(open(team_path, "rb").read()))
     player = bytearray(pesdb.wesys_unpack(open(player_path, "rb").read()))
     assign = bytearray(pesdb.wesys_unpack(open(assign_path, "rb").read()))
 
@@ -200,6 +283,21 @@ def apply(staging, base, log=print):
 
     def pid_of(ai):
         return int.from_bytes(assign[ai + a_pid : ai + a_pid + 4], "little")
+
+    conf = B.confederations(base)
+    generic = re.compile(r" [0-9]{2}$")
+    pool = {}
+    for o in range(0, len(player), E.P_REC):
+        nm = (
+            player[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN]
+            .split(b"\0")[0]
+            .decode("utf-8", "replace")
+            .strip()
+        )
+        if not nm or generic.search(nm):
+            continue
+        fid = E.getf(player[o : o + E.P_REC], "Nationality")
+        pool.setdefault(conf.get(fid, 0), []).append(nm)
 
     templates = []
     for o in range(0, len(team), E.T_REC):
@@ -239,27 +337,29 @@ def apply(staging, base, log=print):
 
     # Country.bin rows: copy an existing national country and overwrite its flag and names.
     c_tpl = cty[0:1420]
-    cty_by_group = {6: [], 7: [], 8: []}
-    for name, fid, group in todo:
+    for name, fid, _group in rows_to_fix:
         row = bytearray(c_tpl)
         blob = (int.from_bytes(row[0:4], "little") & ~(0x1FF << 10)) | (fid << 10)
         row[0:4] = blob.to_bytes(4, "little")
         for off in C_NAMES:
             b = name.upper().encode("utf-8")[:69]
             row[off : off + 70] = b + bytes(70 - len(b))
-        if fid in have:
+        row_id = fid if fid in have else recycle.get(fid)
+        if row_id is not None:
             for o in range(0, len(cty), 1420):
-                if ((int.from_bytes(cty[o : o + 4], "little") >> 10) & 0x1FF) == fid:
+                if ((int.from_bytes(cty[o : o + 4], "little") >> 10) & 0x1FF) == row_id:
                     cty[o : o + 1420] = row
                     break
             else:
-                raise B.BuildError("national groups: country row %d not found" % fid)
+                raise B.BuildError("national groups: country row %d not found" % row_id)
+            have.discard(row_id)
         else:
             cty += row
+        have.add(fid)
 
+    for name, fid, group in todo:
         tpl_o, tpl_rows = templates[(fid + group) % len(templates)]
         tid = next_id(tid_next, used_tids)
-        cty_by_group[group].append(tid)
         trow = bytearray(team[tpl_o : tpl_o + E.T_REC])
         trow[E.T_ID : E.T_ID + 4] = tid.to_bytes(4, "little")
         trow[0x0C:0x10] = next_id(alt_next, used_alts).to_bytes(4, "little")
@@ -280,7 +380,9 @@ def apply(staging, base, log=print):
         picks = (
             gks + [ai for ai in tpl_rows if ai not in gk_set][: NATION_SIZE - len(gks)]
         )
-        for ai in picks:
+        conf_id = conf.get(fid) or {6: 7, 7: 6, 8: 2}[group]
+        names = pool.get(conf_id) or pool.get(2) or []
+        for ji, ai in enumerate(picks):
             a = bytearray(assign[ai : ai + a_rec])
             pid = free_pids.pop(0)
             old_pid = pid_of(ai)
@@ -292,9 +394,8 @@ def apply(staging, base, log=print):
             assign += a
             p = bytearray(player[src : src + E.P_REC])
             p[E.P_ID : E.P_ID + 4] = pid.to_bytes(4, "little")
-            p[E.P_NAME : E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = E.name_slots(
-                "%s %02d" % (name, len(cty_by_group[group]) % NATION_SIZE + 1)
-            )
+            pname = names[ji % len(names)] if names else "%s %02d" % (name, ji + 1)
+            p[E.P_NAME : E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = E.name_slots(pname)
             E.setf(p, "Nationality", fid)
             player += p
             pids[pid] = len(player) - E.P_REC
@@ -305,16 +406,70 @@ def apply(staging, base, log=print):
     )
     player = bytearray(b"".join(bytes(player[o : o + E.P_REC]) for o in order))
 
+    # The group tables are rebuilt in full, not just extended with the new teams: a
+    # resumed build already has the earlier nations in Team.bin, and its competition
+    # rows still list them.  Match by both name and flag id so a club of the same
+    # name can never be pulled into a Select Team group.
+    wanted = {(name.upper(), fid): group for name, fid, group in NATIONS}
+    cty_by_group = {6: [], 7: [], 8: []}
+    for o in range(0, len(team), E.T_REC):
+        if not team[o + 0x53] & 0x80:
+            continue
+        fid = (int.from_bytes(team[o + 0x46 : o + 0x48], "little") >> 2) & 0x1FF
+        nm = (
+            team[o + E.T_NAME : o + E.T_NAME + 70]
+            .split(b"\0")[0]
+            .decode("utf-8", "replace")
+            .strip()
+            .upper()
+        )
+        group = wanted.get((nm, fid))
+        if group is None:
+            continue
+        tid = int.from_bytes(team[o + E.T_ID : o + E.T_ID + 4], "little")
+        if tid not in cty_by_group[group]:
+            cty_by_group[group].append(tid)
+
+    # The eleven OFC nations of the game are not cloned: they already have their own
+    # 26/3 squad, flag and emblem.  Oceania is their group alone; the two non-FIFA
+    # island teams stay in No-FIFA and are never moved back here.
+    ofc_teams = []
+    for o in range(0, len(team), E.T_REC):
+        fid = (int.from_bytes(team[o + 0x46 : o + 0x48], "little") >> 2) & 0x1FF
+        if fid not in OFC_FIDS or not team[o + 0x53] & 0x80:
+            continue
+        tid = int.from_bytes(team[o + E.T_ID : o + E.T_ID + 4], "little")
+        if tid not in cty_by_group[6] and tid not in ofc_teams:
+            ofc_teams.append(tid)
+    cty_by_group[6].extend(ofc_teams)
+    if len(ofc_teams) != len(OFC_FIDS):
+        log(
+            "national groups: %d of %d OFC teams found for Oceania"
+            % (len(ofc_teams), len(OFC_FIDS))
+        )
+
     comp = bytearray(M.load(db, "Competition.bin"))
     regs = bytearray(M.load(db, "CompetitionRegulation.bin"))
     ents = bytearray(M.load(db, "CompetitionEntry.bin"))
+
+    def drop_cid(rows, rec, reader, cid):
+        for o in range(len(rows) - rec, -1, -rec):
+            if reader(rows, o) == cid:
+                del rows[o : o + rec]
+
     added = []
     for group, (name, slot, cid, reg, region) in GROUPS.items():
         teams = cty_by_group[group]
         if not teams:
             continue
-        if cid in {M.comp_cid(comp, i) for i in range(0, len(comp), M.COMP)}:
-            raise B.BuildError("national groups: competition id %d taken" % cid)
+        # A resumed build already carries these three competitions; rebuild them
+        # from the current team lists instead of failing on the duplicate id.
+        for rows, rec, reader in (
+            (comp, M.COMP, M.comp_cid),
+            (regs, M.REG, M.reg_cid),
+            (ents, M.ENT, M.ent_cid),
+        ):
+            drop_cid(rows, rec, reader, cid)
         M.add_league(
             comp,
             regs,
@@ -348,7 +503,7 @@ def apply(staging, base, log=print):
     for reg, cid, slot, group, region, n, name in added:
         lines = [l for l in lines if not l.startswith("league %d " % reg)]
         lines.append(
-            "league %d cid=%d region=%d country=200 conf=0 slot=%d tier=1 promote=0 "
+            "league %d cid=%d region=%d country=200 conf=0 slot=%d tier=0 promote=0 "
             "demote=0 clubs=%d legs=1 kickoff=166 name=%s"
             % (reg, cid, region, slot, n, name)
         )

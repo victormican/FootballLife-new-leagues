@@ -371,12 +371,8 @@ def main():
             "%s: expected %d groups and %d places, got %s and %d"
             % (name, groups, places, c.get("groups"), len(c.get("entry") or []))
         )
-    ofc = [L for L in plan.get("leagues") or [] if L.get("name") == "OFC League"]
-    assert len(ofc) == 1 and ofc[0].get("slot") != 123, (
-        "OFC League is missing from Master League / Select Team"
-    )
-    print(
-        "OFC League: %d clubs, Select Team slot %s" % (ofc[0]["clubs"], ofc[0]["slot"])
+    assert not any(L.get("name") == "OFC League" for L in plan.get("leagues") or []), (
+        "OFC League duplicates the OFC Pro League and must not exist"
     )
     pro = [L for L in plan.get("leagues") or [] if L.get("name") == "OFC Pro League"]
     assert len(pro) == 1 and pro[0].get("slot") != 123 and pro[0].get("clubs") == 12, (
@@ -413,7 +409,7 @@ def main():
         % (national["clubs"], national["slot"])
     )
 
-    def lower_division(name, clubs, above_name, exchange):
+    def lower_division(name, clubs, above_name, exchange, relegate=None):
         L = by_name.get(name)
         assert L is not None and L.get("slot") != 123, (
             "%s is missing from Master League / Select Team" % name
@@ -423,8 +419,13 @@ def main():
             clubs,
             L.get("clubs"),
         )
-        if above_name:
-            assert L.get("above") == by_name[above_name]["rid"], "%s must feed %s" % (
+        if above_name is not None:
+            expected = (
+                above_name
+                if isinstance(above_name, int)
+                else by_name[above_name]["rid"]
+            )
+            assert L.get("above") == expected, "%s must feed %s" % (
                 name,
                 above_name,
             )
@@ -432,10 +433,59 @@ def main():
             name,
             exchange,
         )
+        if relegate is not None:
+            assert L.get("relegate") == relegate, (
+                "%s must send %d clubs down, has %s"
+                % (name, relegate, L.get("relegate"))
+            )
         return L
 
     lower_division("Eerste Divisie", 20, None, 3)
-    lower_division("Tweede Divisie", 18, "Eerste Divisie", 2)
+    lower_division("Tweede Divisie", 18, "Eerste Divisie", 2, 2)
+    lower_division("Derde Divisie A", 18, "Tweede Divisie", 1, 2)
+    lower_division("Derde Divisie B", 18, "Tweede Divisie", 1, 2)
+    for name in ("Vierde Divisie A", "Vierde Divisie B"):
+        lower_division(name, 16, "Derde Divisie A", 1)
+    for name in ("Vierde Divisie C", "Vierde Divisie D"):
+        lower_division(name, 16, "Derde Divisie B", 1)
+
+    lower_division("Challenger Pro League", 15, 155, 2, 2)
+    lower_division("Nationale 1 VV", 14, "Challenger Pro League", 1, 2)
+    lower_division("Nationale 1 ACFF", 9, "Challenger Pro League", 1, 1)
+    for name, down in (
+        ("Belgian Division 2 VV A", 1),
+        ("Belgian Division 2 VV B", 1),
+        ("Belgian Division 2 ACFF", 2),
+    ):
+        upper = "Nationale 1 VV" if "ACFF" not in name else "Nationale 1 ACFF"
+        lower_division(name, 16, upper, 1, down)
+    for name, upper in (
+        ("Belgian Division 3 VV A", "Belgian Division 2 VV A"),
+        ("Belgian Division 3 VV B", "Belgian Division 2 VV B"),
+        ("Belgian Division 3 ACFF A", "Belgian Division 2 ACFF"),
+        ("Belgian Division 3 ACFF B", "Belgian Division 2 ACFF"),
+    ):
+        lower_division(name, 16, upper, 1)
+
+    # The top division is a game-native league, so it is not a plan row: check its
+    # Select Team slot is filed as LEVEL 1 instead of asking the plan for tier 1.
+    text = open(path, encoding="utf-8-sig").read()
+    m = re.search(r"^confsub slots=(.*)$", text, re.M)
+    native_slots = (
+        {int(p.split(":")[0]) for p in m.group(1).split(",") if ":" in p}
+        if m
+        else set()
+    )
+    for fid, slot in ((197, 84), (224, 10)):
+        tiers = {
+            int(L["tier"])
+            for L in plan.get("leagues") or []
+            if L.get("country") == fid and str(L.get("tier", "")).isdigit()
+        }
+        assert {2, 3, 4, 5} <= tiers and slot in native_slots, (
+            "country %d needs LEVEL 1 (slot %d) plus plan tiers 2..5, has %s"
+            % (fid, slot, sorted(tiers))
+        )
     lower_division("TFF 1. Lig", 20, None, 3)
     lower_division("TFF 2. Lig Beyaz Grup", 18, "TFF 1. Lig", 2)
     lower_division("TFF 2. Lig K\u0131rm\u0131z\u0131 Grup", 17, "TFF 1. Lig", 2)
@@ -445,8 +495,10 @@ def main():
     lower_division("TFF 3. Lig 2. Grup", 18, "TFF 2. Lig Beyaz Grup", 2)
     lower_division("TFF 3. Lig 3. Grup", 18, "TFF 2. Lig Beyaz Grup", 2)
     print(
-        "Netherlands pyramid: Eerste 20 -> Tweede 18; Turkey: 1. Lig 20 -> Beyaz 18 + "
-        "Kirmizi 17 -> three 3. Lig groups of 18 (all in Master League)"
+        "Five-level pyramids: Belgium Challenger -> Nationale 1 (2 groups) -> "
+        "Division 2 (3) -> Division 3 (4); Netherlands Eerste -> Tweede -> "
+        "Derde (2) -> Vierde (4); Turkey: 1. Lig 20 -> Beyaz 18 + Kirmizi 17 -> "
+        "three 3. Lig groups of 18 (all in Master League)"
     )
 
     nat, pids = nations_of(path)
@@ -470,7 +522,7 @@ def main():
         "squads:",
         "26 / 3 GK each",
     )
-    assert len(set(f for _t, f in nat)) == 255, (
+    assert len(set(f for _t, f in nat)) == 265, (
         "213 game nations plus Oceania, No-FIFA and CONIFA are required"
     )
     assert len(set(t for t, _f in nat)) == len(nat), "duplicate national team ids"
@@ -493,6 +545,10 @@ def main():
     flags = os.path.join(os.path.dirname(path), "common", "render", "symbol", "flag")
     for name, fid, _group in NG.NATIONS:
         assert fid in by_fid, "%s has no national team" % name
+        if fid in NG.ROWLESS_FIDS:
+            assert fid not in cids, "%s must not add a Country.bin row" % name
+        else:
+            assert fid in cids, "%s has no Country.bin row" % name
         for suffix in ("", "_l", "_ll"):
             assert os.path.isfile(
                 os.path.join(flags, "flag_%03d%s.png" % (fid, suffix))
@@ -500,7 +556,47 @@ def main():
         assert os.path.isfile(os.path.join(flags, "e_%06d_r.png" % by_fid[fid])), (
             "%s has no national-team emblem" % name
         )
-    print("country flags: 255 rows, 255 ids, 42/42 source flags and emblems present")
+    print("country flags: 255 rows, 255 ids, 53/53 source flags and emblems present")
+
+    import mkleague as M
+
+    ents = M.load(db, "CompetitionEntry.bin")
+    entries = {}
+    for o in range(0, len(ents), M.ENT):
+        cid = M.ent_cid(ents, o)
+        if cid in (1294, 1295, 1296):
+            tid = int.from_bytes(ents[o + M.E_TEAM : o + M.E_TEAM + 4], "little")
+            entries.setdefault(cid, set()).add(tid)
+    assert len(entries.get(1294) or ()) == len(NG.OFC_FIDS), (
+        "Oceania must hold exactly the 11 OFC FIFA teams, has %d"
+        % len(entries.get(1294) or ())
+    )
+    for fid in NG.OFC_FIDS:
+        assert fid in by_fid, "OFC country %d has no national team" % fid
+        tid = by_fid[fid]
+        assert tid in entries[1294], "OFC country %d is missing from Oceania" % fid
+        for suffix in ("", "_l", "_ll"):
+            assert os.path.isfile(
+                os.path.join(flags, "flag_%03d%s.png" % (fid, suffix))
+            ), "OFC country %d has no flag texture for id %d" % (fid, fid)
+        assert os.path.isfile(os.path.join(flags, "e_%06d_r.png" % tid)), (
+            "OFC country %d has no national-team emblem" % fid
+        )
+    for group, cid in ((7, 1295), (8, 1296)):
+        want = {by_fid[fid] for _name, fid, g in NG.NATIONS if g == group}
+        assert entries.get(cid) == want, (
+            "national group %d does not hold exactly its %d teams" % (group, len(want))
+        )
+    assert len(entries.get(1295) or ()) == 11, (
+        "No-FIFA must hold all 11 entities, has %d" % len(entries.get(1295) or ())
+    )
+    assert len(entries.get(1296) or ()) == 42, (
+        "CONIFA must hold all 42 entities, has %d" % len(entries.get(1296) or ())
+    )
+    print(
+        "national groups: Oceania 11 (OFC FIFA only), No-FIFA 11, CONIFA 42; "
+        "flags and emblems present for all"
+    )
 
     cg, confsub, confnames = conf_of(path)
     cgslots, cgregions = pairs_of(cg, "slots"), pairs_of(cg, "regions")
@@ -520,7 +616,23 @@ def main():
         r for r in rows if r["name"].strip().lower() in ("oceania", "no-fifa", "conifa")
     ]
     assert len(groups) == 3, "the three national-team leagues were not built"
+    assert all(g.get("tier") == "0" for g in groups), (
+        "Oceania/No-FIFA/CONIFA are national-team groups, not football leagues"
+    )
+    assert dict((n, f) for n, f, _g in NG.NATIONS)["AYMARA"] == 247, (
+        "AYMARA must have its own Country.bin row, not the shared 'Otros' row 260"
+    )
     assert len(confnames) > 14, "Level folders were not generated for every country"
+    level_folders = {(p, c, n) for _f, p, c, n in confnames}
+    for fid in NG.ROWLESS_FIDS:
+        assert fid in {f for f, _p, _c, _n in confnames}, (
+            "new CONIFA country %d has no Select Team name" % fid
+        )
+    for fid in (197, 224):
+        for tier in range(1, 6):
+            assert (0, fid, "LEVEL %d" % tier) in level_folders, (
+                "country %d has no LEVEL %d folder in Select Team" % (fid, tier)
+            )
     fids = {f[0] for f in confnames}
     assert max(fids) < 512, "folder id past the DLL's NFOLD"
     parents = {f[1] for f in confnames if f[1]}

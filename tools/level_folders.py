@@ -42,7 +42,7 @@ NATIVE_SLOTS = {
     50: ("England", 2),
     11: ("Spain", 1),
     51: ("Spain", 2),
-    88: ("Belgium", 1),
+    84: ("Belgium", 1),
     10: ("Netherlands", 1),
     8: ("Portugal", 1),
 }

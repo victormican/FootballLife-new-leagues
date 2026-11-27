@@ -9646,6 +9646,10 @@ def build(pl, base, game, replace=False, log=print):
         for i in range(nteam)
     }
     top_id = max(have)
+    # FL26_CLUB_GAPS=1: newlife_tids() numbers clubs from the start of the free block; the
+    # Build must hand out the other new clubs from there too, or a world needing more ids
+    # than the tail above the last game club runs out while thousands of gaps are unused.
+    new_id_base = CLUB_ID_MIN - 1 if CLUB_ID_MIN else top_id
     clash = id_mask_clash(have)  # B63: ids the game would take for a game club's
     top_alt = max(
         int.from_bytes(raw[i * W.T_REC + W.T_ALT : i * W.T_REC + W.T_ALT + 4], "little")
@@ -9763,7 +9767,7 @@ def build(pl, base, game, replace=False, log=print):
                         and sid not in clash
                         and sid not in mine
                     ):
-                        sid = top_id + 1 + own
+                        sid = new_id_base + 1 + own
                         own += 1
                         while (
                             sid in have
@@ -9772,7 +9776,7 @@ def build(pl, base, game, replace=False, log=print):
                             or sid in pins_all
                             or sid in away_tids
                         ):
-                            sid = top_id + 1 + own
+                            sid = new_id_base + 1 + own
                             own += 1
                     if sid > CLUB_ID_MAX:
                         raise BuildError("no team ids left up to %d" % CLUB_ID_MAX)
@@ -9887,7 +9891,7 @@ def build(pl, base, game, replace=False, log=print):
         elif pinned_tid(p, k):
             tid = pinned_tid(p, k)
         else:
-            tid = top_id + 1 + own
+            tid = new_id_base + 1 + own
             own += 1
             while (
                 tid in have
@@ -9896,7 +9900,7 @@ def build(pl, base, game, replace=False, log=print):
                 or tid in clash
                 or tid in away_tids
             ):  # a NewLife club's pinned id may sit lower
-                tid = top_id + 1 + own
+                tid = new_id_base + 1 + own
                 own += 1
             if tid > CLUB_ID_MAX and away_tids:
                 # no id left past the away leagues' own: they are given out after all, from the start
@@ -9906,10 +9910,10 @@ def build(pl, base, game, replace=False, log=print):
                 )
                 away_tids.clear()
                 own = 0
-                tid = top_id + 1 + own
+                tid = new_id_base + 1 + own
                 own += 1
                 while tid in have or tid in nl_ids or tid in pins_all or tid in clash:
-                    tid = top_id + 1 + own
+                    tid = new_id_base + 1 + own
                     own += 1
             if tid > CLUB_ID_MAX:
                 raise BuildError("no team ids left up to %d" % CLUB_ID_MAX)
