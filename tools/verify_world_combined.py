@@ -157,6 +157,8 @@ def main():
         if target
     }
     aliases[BC.norm("Primera C")] = BC.norm("Primera C (Argentina)")
+    for _old, _new in BC.SPAIN_SHORT.items():
+        aliases[BC.norm(_old)] = BC.norm(_new)  # renamed, not lost
     names = [r["name"].strip().lower() for r in rows]
     cids = [int(r["cid"]) for r in rows]
     slots = [int(r["slot"]) for r in rows]
@@ -484,6 +486,18 @@ def main():
         assert any(needed in str(n).lower() for n in clubes_c), (
             "%s must be one of the 221 Primera C clubs" % needed
         )
+    import build_world_combined as CWC
+
+    spain_names = {
+        L["name"] for L in plan.get("leagues") or [] if L.get("country") == 236
+    }
+    for old, new in CWC.SPAIN_SHORT.items():
+        assert old not in spain_names, "old Spanish name still in the world: " + old
+        assert new in spain_names, "short Spanish name missing: " + new
+    print(
+        "Spanish groups: %d leagues, all %d short names present"
+        % (len(spain_names), len(set(CWC.SPAIN_SHORT.values())))
+    )
     national = by_name.get("New Zealand National League")
     assert national is not None and national.get("slot") != 123, (
         "New Zealand National League is missing from Master League / Select Team"
@@ -673,6 +687,17 @@ def main():
         want = canonical.get(fid)
         assert want and nm == want, (
             "national team %d is called %r, Country.bin calls it %r" % (tid, nm, want)
+        )
+        abbr = team_rows[o + FNT.T_ABBR : o + FNT.T_ABBR + FNT.T_ABBR_LEN].decode(
+            "ascii", "replace"
+        )
+        assert len(abbr) == 3 and abbr.isalpha() and abbr.isupper(), (
+            "national team %d (%s) has no three-letter code: %r" % (tid, nm, abbr)
+        )
+        giga_abbr = FNT.giga_teams().get(fid, ("", ""))[1]
+        assert not giga_abbr or abbr == giga_abbr, (
+            "national team %d (%s) code is %s, GigaPack says %s"
+            % (tid, nm, abbr, giga_abbr)
         )
         for suffix in ("", "_l", "_ll"):
             assert os.path.isfile(

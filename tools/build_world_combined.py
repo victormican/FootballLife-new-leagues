@@ -122,6 +122,47 @@ ARG_REPORT = os.path.join(ROOT, "out", "argentina_merge_analysis.txt")
 
 # Giga name -> name of the league already in our world.  A None value means the
 # same competition is already covered by several of our leagues (split groups).
+# Select Team truncates long Spanish names in game; keep the "Pref." marker and
+# the division but drop the duplicated words from the old recipe labels.
+SPAIN_SHORT = {
+    "Preferente 1ª Autonómica Pref. Castilla-La Mancha G1": "Pref. Castilla-La Mancha G1",
+    "Preferente 1ª Autonómica Pref. Castilla-La Mancha G2": "Pref. Castilla-La Mancha G2",
+    "Preferente División Honor Andalucía 1": "Pref. D. Honor Andalucía 1",
+    "Preferente División Honor Andalucía 2": "Pref. D. Honor Andalucía 2",
+    "Preferente División Honor Vizcaya": "Pref. D. Honor Vizcaya",
+    "Preferente Lliga Comunitat Valenciana 2": "Pref. Lliga Valenciana 2",
+    "Preferente Preferente Autonómica Galicia Norte": "Pref. Galicia Norte",
+    "Preferente Preferente Autonómica Galicia Sur": "Pref. Galicia Sur",
+    "Preferente Preferente Las Palmas": "Pref. Las Palmas",
+    "Preferente Preferente Madrid 1": "Pref. Madrid 1",
+    "Preferente Preferente Madrid 2": "Pref. Madrid 2",
+    "Preferente Preferente Tenerife": "Pref. Tenerife",
+    "Preferente Primera Autonómica Navarra": "Pref. Navarra",
+    "Preferente Primera Federación Asturiana": "Pref. Asturiana",
+    "Preferente Superlliga Catalana": "Pref. Superlliga Catalana",
+    "Preferente Territorial Preferente Murcia": "Pref. Murcia",
+}
+for _n in range(1, 6):
+    SPAIN_SHORT["Segunda Federacion %d" % _n] = "Segunda Federación %d" % _n
+for _n in range(1, 19):
+    SPAIN_SHORT["Tercera Federacion %d" % _n] = "Tercera Federación %d" % _n
+SPAIN_SHORT["Spanish Federation Third Group 1"] = "Tercera Federación 1"
+
+
+def shorten_spanish_names(plan, log=print):
+    """Apply SPAIN_SHORT to a plan or recipe before it is merged."""
+    changed = 0
+    for league in (plan or {}).get("leagues") or []:
+        old = league.get("name")
+        new = SPAIN_SHORT.get(old)
+        if new and new != old:
+            league["name"] = new
+            changed += 1
+    if changed:
+        log("Spanish league names shortened: %d" % changed)
+    return changed
+
+
 VARIANTS = {
     "Primera Nacional Zona A": "Primera Nacional",
     "Brasileirão Série D": None,
@@ -636,7 +677,12 @@ def merged_prev_plan(giga_plan, author_plan):
 
 
 def copy_argentina_assets(world_dir, log=print):
-    """The author's real crests, keyed by the NewLife team ids of its plan."""
+    """The author's real crests, keyed by the NewLife team ids of its plan.
+
+    Its character0/uniform files are left out: their team ids are leftovers from an
+    earlier pass of the author's build (none is in its final Team.bin), and in our
+    world they would land on unrelated national teams.
+    """
     src_world = os.path.dirname(AUTHOR_PLAN)
     src_dir = os.path.join(src_world, "common", "render", "symbol", "flag")
     dst_dir = os.path.join(world_dir, "common", "render", "symbol", "flag")
@@ -2314,6 +2360,7 @@ def main():
     giga_plan = bigjson.load_path(GIGA_PLAN)
     author_plan = bigjson.load_path(AUTHOR_PLAN)
     apply_colombia_cd(ours_plan, log=print)
+    shorten_spanish_names(ours_plan, log=print)
     base = B.base_dir(BASE)
     ours_recipe = B.recipe_from_plan(ours_plan, base)
     giga_recipe = B.recipe_from_plan(giga_plan, base)
@@ -2510,6 +2557,12 @@ def main():
     def build_log(*parts):
         log.append(" ".join(str(p) for p in parts))
 
+    # A finished build leaves modules/fl26world.txt in the staging tree. On the next build
+    # B.build() would read it, take the world for live there and call switch_on(staging),
+    # which has no sider.ini. It is written again at the end of this build.
+    stale_world = os.path.join(modules, "fl26world.txt")
+    if os.path.isfile(stale_world):
+        os.remove(stale_world)
     B.build(pl, base, staging, True, log=build_log)
     world = os.path.join(staging, "SiderAddons", "livecpk", WORLD)
     add_home_cwc(world)

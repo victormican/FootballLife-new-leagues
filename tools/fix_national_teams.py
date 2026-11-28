@@ -22,6 +22,113 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "sider", "flags")
 BASE = os.path.join(ROOT, "out", "conmebol-base")
 PLAN = os.path.join(ROOT, "out", "world-combined", "leaguebuilder-plan.json")
+GIGA = os.environ.get("FL26_GIGA_ZIP") or r"C:\Users\viarm\Downloads\GigaPack-1.0.zip"
+GAME = os.environ.get("FL26_CAPS_GAME") or r"D:\SP Football Life 2027 - pruebas"
+GIGA_TEAM = os.environ.get("FL26_GIGA_TEAM") or os.path.join(
+    GAME,
+    "ModStudio-staging",
+    "GigaPack-1.0",
+    "SiderAddons",
+    "livecpk",
+    "_FL26Megapack",
+    "common",
+    "etc",
+    "pesdb",
+    "Team.bin",
+)
+T_SHORT, T_SHORT_LEN = 0x35A, 0x18
+T_ABBR, T_ABBR_LEN = 0x372, 3
+
+# The base game spells a handful of countries the old way; GigaPack carries the
+# real names and the three-letter codes.  GigaPack is the authority for a name it
+# has, so a national team is created with the name the game already knows.
+NAME_FIX = {
+    43: "Timor-Leste",
+    52: "Central African Republic",
+    66: "Guinea-Bissau",
+    82: "São Tomé and Príncipe",
+    132: "Saint Vincent and the Grenadines",
+    134: "Turks and Caicos Islands",
+    137: "United States Virgin Islands",
+    177: "Sápmi",
+}
+# Two GigaPack names keep the real spelling: it missed the cedilla and capitalised
+# the French particle.  Its three-letter codes are kept.
+GIGA_NAME_FIX = {56: "Côte d'Ivoire", 140: "Curaçao"}
+SMALL = {
+    "de",
+    "del",
+    "la",
+    "las",
+    "los",
+    "el",
+    "y",
+    "e",
+    "da",
+    "do",
+    "dos",
+    "das",
+    "van",
+    "von",
+    "der",
+    "di",
+    "du",
+    "of",
+    "and",
+    "the",
+}
+
+
+def title_case(text):
+    words = text.lower().split()
+    out = []
+    for i, word in enumerate(words):
+        if i and word in SMALL:
+            out.append(word)
+        else:
+            out.append("-".join(p[:1].upper() + p[1:] for p in word.split("-")))
+    return " ".join(out)
+
+
+_giga_cache = None
+
+
+def giga_teams():
+    """{flag id: (name, three-letter code)} for every GigaPack national team."""
+    global _giga_cache
+    if _giga_cache is not None:
+        return _giga_cache
+    import pesdb
+
+    out = {}
+    raw = None
+    if os.path.isfile(GIGA_TEAM):
+        raw = pesdb.wesys_unpack(open(GIGA_TEAM, "rb").read())
+    elif os.path.isfile(GIGA):
+        import zipfile
+
+        rel = "SiderAddons/livecpk/_FL26Megapack/common/etc/pesdb/Team.bin"
+        with zipfile.ZipFile(GIGA) as z:
+            if rel in z.namelist():
+                raw = pesdb.wesys_unpack(z.read(rel))
+    if raw is not None:
+        import playeredit as E
+
+        for o in range(0, len(raw), E.T_REC):
+            if not raw[o + 0x53] & 0x80:
+                continue
+            fid = (int.from_bytes(raw[o + 0x46 : o + 0x48], "little") >> 2) & 0x1FF
+            name = (
+                raw[o + E.T_NAME : o + E.T_NAME + 70]
+                .split(b"\0")[0]
+                .decode("utf-8", "replace")
+                .strip()
+            )
+            abbr = raw[o + T_ABBR : o + T_ABBR + T_ABBR_LEN].decode("ascii", "replace")
+            if name:
+                out[fid] = (name, abbr if abbr.isalpha() and len(abbr) == 3 else "")
+    _giga_cache = out
+    return out
 
 
 def canonical_names(base=BASE):
@@ -31,10 +138,39 @@ def canonical_names(base=BASE):
 
     names = {fid: name for name, fid in B.country_ids(base)}
     for name, fid, _group in NG.NATIONS:
-        names[fid] = name.title()
+        names[fid] = title_case(name)
+    for fid, name in NAME_FIX.items():
+        names[fid] = name
+    for fid, (name, _abbr) in giga_teams().items():
+        names[fid] = name
+    for fid, name in GIGA_NAME_FIX.items():
+        names[fid] = name
     names[247] = "Aymara"
     names[260] = "Chagos Islands"
     return names
+
+
+def _fit(text, limit):
+    import pesdb
+
+    b = pesdb.game_text(text).encode("utf-8")[: limit - 1]
+    return b.decode("utf-8", "ignore").encode("utf-8").ljust(limit, b"\0")
+
+
+def _abbr(fid, name, current):
+    import unicodedata
+
+    giga = giga_teams().get(fid)
+    if giga and giga[1]:
+        return giga[1].upper()
+    if len(current) == 3 and current.isascii() and current.isalpha():
+        return current.upper()
+    plain = "".join(
+        c
+        for c in unicodedata.normalize("NFKD", name.upper())
+        if not unicodedata.combining(c) and c.isascii() and c.isalpha()
+    )
+    return (plain + "XXX")[:3]
 
 
 def _db(world):
@@ -130,14 +266,19 @@ def install_names(world, base=BASE, log=print):
     names = canonical_names(base)
     path, team, rows = national_rows(world)
     changed = 0
-    for o, fid, _tid in rows:
+    for o, fid, tid in rows:
         nm = names.get(fid)
         if not nm:
             continue
-        b = pesdb.game_text(nm).encode("utf-8")[:69]
+        current = team[o + T_ABBR : o + T_ABBR + T_ABBR_LEN].decode("ascii", "replace")
+        abbr = _abbr(fid, nm, current)
         for s in range((E.T_REC - E.T_NAME) // 70):
             off = o + E.T_NAME + s * 70
-            team[off : off + 70] = b + bytes(70 - len(b))
+            if off - o == T_SHORT:
+                team[off : off + T_SHORT_LEN] = _fit(nm, T_SHORT_LEN)
+            else:
+                team[off : off + 70] = _fit(nm, 70)
+        team[o + T_ABBR : o + T_ABBR + T_ABBR_LEN] = abbr.encode("ascii")
         changed += 1
     open(path, "wb").write(pesdb.wesys_pack(bytes(team)))
 
@@ -162,9 +303,9 @@ def install_names(world, base=BASE, log=print):
         nm = names.get(fid)
         if not nm:
             continue
-        b = pesdb.game_text(nm).encode("utf-8")[:69]
+        b = _fit(nm, 70)
         for off in NG.C_NAMES:
-            cty[o + off : o + off + 70] = b + bytes(70 - len(b))
+            cty[o + off : o + off + 70] = b
     open(cpath, "wb").write(pesdb.wesys_pack(bytes(cty)))
 
     world_file = os.path.join(world, "fl26world.txt")
