@@ -677,6 +677,7 @@ def main():
     canonical = FNT.canonical_names()
     world_dir = os.path.dirname(path)
     _team_path, team_rows, nrows = FNT.national_rows(world_dir)
+    seen_names = set()
     for o, fid, tid in nrows:
         nm = (
             team_rows[o + E.T_NAME : o + E.T_NAME + 70]
@@ -684,6 +685,7 @@ def main():
             .decode("utf-8", "replace")
             .strip()
         )
+        seen_names.add(nm)
         want = canonical.get(fid)
         assert want and nm == want, (
             "national team %d is called %r, Country.bin calls it %r" % (tid, nm, want)
@@ -706,8 +708,10 @@ def main():
         assert os.path.isfile(os.path.join(flags, "e_%06d_r.png" % tid)), (
             "national team %d has no emblem" % tid
         )
+    legacy = sorted(seen_names & FNT.LEGACY_NAMES)
+    assert not legacy, "national teams still use old names: %s" % ", ".join(legacy)
     print(
-        "country flags: 255 rows, 255 ids, %d/%d national flags, emblems and names aligned"
+        "country flags: 255 rows, 255 ids, %d/%d national flags, emblems and names aligned; no legacy names"
         % (len(nat), len(nat))
     )
 

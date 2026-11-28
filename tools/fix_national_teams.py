@@ -55,6 +55,32 @@ NAME_FIX = {
 # Two GigaPack names keep the real spelling: it missed the cedilla and capitalised
 # the French particle.  Its three-letter codes are kept.
 GIGA_NAME_FIX = {56: "Côte d'Ivoire", 140: "Curaçao"}
+# Names the game/GigaPack still spell the old way.  These are applied last, so a
+# national team is shown under its current name everywhere (Team.bin, Country.bin
+# and the Select Team country rows), while its three-letter code is untouched.
+MODERN_NAMES = {
+    7: "China PR",
+    11: "IR Iran",
+    15: "Korea DPR",
+    16: "Korea Republic",
+    55: "DR Congo",
+    98: "Congo",
+    135: "USA",
+    190: "Türkiye",
+    202: "Czechia",
+    214: "Republic of Ireland",
+}
+LEGACY_NAMES = {
+    "China",
+    "Congo DR",
+    "Czech Republic",
+    "Iran",
+    "Ireland",
+    "North Korea",
+    "South Korea",
+    "Turkey",
+    "United States",
+}
 SMALL = {
     "de",
     "del",
@@ -144,6 +170,8 @@ def canonical_names(base=BASE):
     for fid, (name, _abbr) in giga_teams().items():
         names[fid] = name
     for fid, name in GIGA_NAME_FIX.items():
+        names[fid] = name
+    for fid, name in MODERN_NAMES.items():
         names[fid] = name
     names[247] = "Aymara"
     names[260] = "Chagos Islands"
