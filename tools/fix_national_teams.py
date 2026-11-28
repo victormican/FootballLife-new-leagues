@@ -266,12 +266,14 @@ def install_names(world, base=BASE, log=print):
     names = canonical_names(base)
     path, team, rows = national_rows(world)
     changed = 0
+    abbr_by_fid = {}
     for o, fid, tid in rows:
         nm = names.get(fid)
         if not nm:
             continue
         current = team[o + T_ABBR : o + T_ABBR + T_ABBR_LEN].decode("ascii", "replace")
         abbr = _abbr(fid, nm, current)
+        abbr_by_fid[fid] = abbr
         for s in range((E.T_REC - E.T_NAME) // 70):
             off = o + E.T_NAME + s * 70
             if off - o == T_SHORT:
@@ -284,6 +286,10 @@ def install_names(world, base=BASE, log=print):
 
     cpath = os.path.join(_db(world), "Country.bin")
     cty = bytearray(pesdb.wesys_unpack(open(cpath, "rb").read()))
+    import mkflags
+
+    en_slot = mkflags.COUNTRY_EN
+    code_slot = list(mkflags.COUNTRY_NAMES)[8]  # the three-letter tag column
     for o in range(0, len(cty), 1420):
         fid = (int.from_bytes(cty[o : o + 4], "little") >> 10) & 0x1FF
         current = next(
@@ -303,9 +309,9 @@ def install_names(world, base=BASE, log=print):
         nm = names.get(fid)
         if not nm:
             continue
-        b = _fit(nm, 70)
-        for off in NG.C_NAMES:
-            cty[o + off : o + off + 70] = b
+        cty[o + en_slot : o + en_slot + 70] = _fit(nm, 70)
+        code = abbr_by_fid.get(fid) or _abbr(fid, nm, "")
+        cty[o + code_slot : o + code_slot + 70] = _fit(code, 70)
     open(cpath, "wb").write(pesdb.wesys_pack(bytes(cty)))
 
     world_file = os.path.join(world, "fl26world.txt")

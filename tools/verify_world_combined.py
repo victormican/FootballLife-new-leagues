@@ -711,6 +711,57 @@ def main():
         % (len(nat), len(nat))
     )
 
+    import mkflags
+    import pesdb
+
+    cpath = os.path.join(world_dir, "common", "etc", "pesdb", "Country.bin")
+    cty = pesdb.wesys_unpack(open(cpath, "rb").read())
+    base_cty = pesdb.wesys_unpack(
+        open(os.path.join(FNT.BASE, "Country.bin"), "rb").read()
+    )
+    en_slot = mkflags.COUNTRY_EN
+    code_slot = list(mkflags.COUNTRY_NAMES)[8]
+    team_abbr = {
+        fid: team_rows[o + FNT.T_ABBR : o + FNT.T_ABBR + 3].decode("ascii", "replace")
+        for o, fid, _tid in nrows
+    }
+    base_rows = {}
+    for o in range(0, len(base_cty), 1420):
+        fid = (int.from_bytes(base_cty[o : o + 4], "little") >> 10) & 0x1FF
+        base_rows[fid] = [
+            base_cty[o + off : o + off + 70] for off in mkflags.COUNTRY_NAMES
+        ]
+    checked = preserved = 0
+    for o in range(0, len(cty), 1420):
+        fid = (int.from_bytes(cty[o : o + 4], "little") >> 10) & 0x1FF
+        nm = canonical.get(fid)
+        if not nm:
+            continue
+        en = pesdb.cstr(cty[o + en_slot : o + en_slot + 70])
+        assert en == nm, "country %d's English name is %r, wanted %r" % (fid, en, nm)
+        code = pesdb.cstr(cty[o + code_slot : o + code_slot + 70])
+        assert (
+            len(code) == 3 and code.isascii() and code.isalpha() and code.isupper()
+        ), "country %d (%s) has no three-letter tag: %r" % (fid, nm, code)
+        assert code == team_abbr.get(fid), (
+            "country %d's tag is %s, but its national team uses %s"
+            % (fid, code, team_abbr.get(fid))
+        )
+        if fid in base_rows:
+            for i, old in enumerate(base_rows[fid]):
+                off = list(mkflags.COUNTRY_NAMES)[i]
+                if off in (en_slot, code_slot) or not old.strip(b"\0"):
+                    continue
+                assert cty[o + off : o + off + 70] == old, (
+                    "country %d lost its localized name %r" % (fid, pesdb.cstr(old))
+                )
+                preserved += 1
+        checked += 1
+    print(
+        "country names: %d English slots, three-letter tags, %d localized slots preserved"
+        % (checked, preserved)
+    )
+
     import mkleague as M
 
     ents = M.load(db, "CompetitionEntry.bin")
@@ -1037,6 +1088,26 @@ def main():
             "modules/fl26world.txt is stale; the DLLs would read the old world"
         )
         print("modules/fl26world.txt SHA matches the live world")
+
+    mods = os.path.dirname(modworld)
+    lua_path = os.path.join(mods, "fl26confgroups.lua")
+    dll_path = os.path.join(mods, "fl26confgroups.dll")
+    assert os.path.isfile(lua_path), "fl26confgroups.lua missing from modules"
+    assert (
+        "confsubnames" in open(lua_path, encoding="utf-8", errors="replace").read()
+    ), "fl26confgroups.lua is too old to draw the LEVEL folders"
+    assert (
+        os.path.isfile(dll_path)
+        and b"fl26_confgroups_fname" in open(dll_path, "rb").read()
+    ), "fl26confgroups.dll cannot name the LEVEL folders"
+    assert any(
+        l.startswith("confsubnames ")
+        for l in open(path, encoding="utf-8-sig", errors="replace")
+    ), "fl26world.txt has no confsubnames rows; the LEVEL folders were not generated"
+    print(
+        "LEVEL folders: %d confsubnames rows, visual-folder modules are current"
+        % len(confnames)
+    )
     print("OK")
 
 

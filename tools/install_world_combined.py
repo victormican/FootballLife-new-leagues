@@ -209,7 +209,12 @@ def main():
 
     B.pack_dir = lambda: PACK
     B.install_modules(GAME, log=print)
-    for name in ("fl26caps.lua", "fl26match.lua"):
+    for name in (
+        "fl26caps.lua",
+        "fl26match.lua",
+        "fl26confgroups.lua",
+        "fl26confgroups.dll",
+    ):
         path = os.path.join(MODULES, name)
         if not os.path.isfile(path):
             raise SystemExit("missing staged module: " + path)

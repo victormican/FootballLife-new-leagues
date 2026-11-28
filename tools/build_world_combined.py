@@ -2592,12 +2592,17 @@ def main():
         "fl26catlist.wide.lua": "fl26catlist.lua",
         "fl26slots250.wide.fl27.lua": "fl26slots250.lua",
         "fl26rank.lua": "fl26rank.lua",
+        "fl26confgroups.lua": "fl26confgroups.lua",
     }
     for src, dst in wide_lua.items():
         p = os.path.join(ROOT, "sider", "experimental", src)
         if os.path.isfile(p):
             shutil.copy2(p, os.path.join(modules, dst))
             print("wide module", dst, flush=True)
+    conf_dll = os.path.join(HERE, "native", "fl26confgroups.dll")
+    if os.path.isfile(conf_dll):
+        shutil.copy2(conf_dll, os.path.join(modules, "fl26confgroups.dll"))
+        print("wide module fl26confgroups.dll", flush=True)
     copy_giga_crests(
         os.path.join(staging, "SiderAddons", "livecpk", WORLD), crest_sources
     )
