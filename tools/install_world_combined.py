@@ -121,10 +121,13 @@ def normalize_roots(ini):
 
 
 def copy_giga_assets(dst):
-    """Giga's trophies and menu files; never overwrite what our world already has."""
+    """Giga's trophies, menus, crests, emblems and faces; never overwrite our own files."""
     prefixes = (
         "SiderAddons/livecpk/_FL26Megapack/trophies/",
         "SiderAddons/livecpk/_FL26Megapack/common/menu/",
+        "SiderAddons/livecpk/_FL26Megapack/common/render/symbol/flag/",
+        "SiderAddons/livecpk/_FL26Megapack/common/render/symbol/emblemLc/",
+        "SiderAddons/livecpk/_FL26Megapack/common/character0/model/character/",
     )
     copied = skipped = 0
     with zipfile.ZipFile(GIGA_ZIP) as z:
