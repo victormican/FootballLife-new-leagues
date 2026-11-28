@@ -47,7 +47,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
-PC_DATA = os.path.join(DATA, "primera_c_2026.json")
+PC_DATA = os.path.join(DATA, "colombia_cd_final.json")
 BR_STATES = os.path.join(DATA, "brazil_state_clubs.json")
 BR_D = os.path.join(DATA, "serie_d_2026.json")
 BR_C = os.path.join(DATA, "serie_c_2026.json")
@@ -401,7 +401,7 @@ def recipe():
             )
         )
 
-    # ---- Colombia (shipped Primera A, Primera B 16, Especial 30, Primera C 221 in 27 groups) -----
+    # ---- Colombia (shipped Primera A, Primera B, Especial 30, Primera C 219 in 27 groups) -----
     # GigaPack already ships Liga BetPlay DIMAYOR (cid 122, regulation 119) with its 20 clubs and
     # its own cup; creating a second top division is a duplicate, so Primera B hangs directly off
     # the shipped regulation. Primera B, Especial and the 27 Primera C groups are not shipped.
@@ -426,11 +426,11 @@ def recipe():
             club_names=numbered("Primera C Especial", 30),
         )
     )
-    # The 27 regional groups of the 2026 Primera C, exactly as published by Wikipedia:
-    # 16 Centro + 8 Caribe + 3 Santanderes, 5 to 11 clubs each (221 names in the tables; the
-    # infobox declares 219 participants after the early withdrawals). Sizes must not be rounded:
-    # the engine takes the top two of each group plus the ten best thirds = 64 into the knockout.
-    pc = load(PC_DATA)
+    # The 27 regional groups of the 2026 Primera C: the 219 clubs that actually play,
+    # after removing the withdrawn clubs and the ones GigaPack already puts in Especial.
+    # Sizes must not be rounded: the engine takes the top two of each group plus the
+    # ten best thirds = 64 into the knockout.  Primera D stays a documented draft.
+    pc = load(PC_DATA)["primera_c"]
     for g in pc["groups"]:
         i = g["group"]
         club_list = names(g["teams"])

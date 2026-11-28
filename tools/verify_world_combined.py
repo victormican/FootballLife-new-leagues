@@ -11,6 +11,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bigjson
 import cidwide
+import state_flags as SF
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT = os.path.join(
@@ -146,7 +147,16 @@ def main():
     rows = leagues_of(path)
     cur = leagues_of(CUR)
     caps = caps_of(path)
-    cur_names = {r["name"].strip().lower() for r in cur}
+    import build_world_combined as BC
+
+    cur_names = {BC.norm(r["name"]) for r in cur}
+    folded = {BC.norm(r["name"]) for r in rows}
+    aliases = {
+        BC.norm(target): BC.norm(giga_name)
+        for giga_name, target in BC.VARIANTS.items()
+        if target
+    }
+    aliases[BC.norm("Primera C")] = BC.norm("Primera C (Argentina)")
     names = [r["name"].strip().lower() for r in rows]
     cids = [int(r["cid"]) for r in rows]
     slots = [int(r["slot"]) for r in rows]
@@ -167,7 +177,9 @@ def main():
     dup_names = [n for n, k in collections.Counter(names).items() if k > 1]
     dup_cids = [c for c, k in collections.Counter(cids).items() if k > 1]
     dup_slots = [s for s, k in collections.Counter(slots).items() if k > 1]
-    missing = sorted(cur_names - set(names))
+    missing = sorted(
+        n for n in cur_names if n not in folded and aliases.get(n, n) not in folded
+    )
     print("world file:", path)
     print(
         "leagues:",
@@ -213,12 +225,12 @@ def main():
     for key in ("ccups", "home_cups", "game_supers"):
         have = names_of(plan.get(key))
         want = names_of(giga.get(key))
-        missing = sorted(want - have)
+        cup_missing = sorted(want - have)
         print(
             "cups in plan %-11s %3d, GigaPack missing: %d %s"
-            % (key, len(have), len(missing), missing[:5])
+            % (key, len(have), len(cup_missing), cup_missing[:5])
         )
-        assert not missing, "GigaPack cups were lost from " + key
+        assert not cup_missing, "GigaPack cups were lost from " + key
     print(
         "leagues with a national cup / league cup:",
         sum(
@@ -267,6 +279,19 @@ def main():
     assert len(re.findall(r"\d+:\d+", home_lines[0])) == 32, (
         "home Club World Cup ccup line must name 32 places"
     )
+    for name in (
+        "Concacaf Gold Cup",
+        "UEFA Nations League",
+        "Concacaf Nations League",
+        "ASEAN Cup",
+        "OFC Nations Cup",
+        "Finalissima",
+    ):
+        assert [
+            l
+            for l in world_lines
+            if l.startswith("ccup ") and l.endswith(" name=" + name)
+        ], "fl26world.txt has no %s" % name
     cycle_lines = [
         l
         for l in world_lines
@@ -384,6 +409,81 @@ def main():
     )
 
     by_name = {L.get("name"): L for L in plan.get("leagues") or []}
+    argentina = [L for L in plan.get("leagues") or [] if L.get("country") == 144]
+    assert len(argentina) == 89, (
+        "Argentina must be 89 leagues (3 kept from GigaPack + 86 from PR171), got %d"
+        % len(argentina)
+    )
+    for kept_name, kept_clubs in (
+        ("Primera Nacional Zona A", 18),
+        ("Primera Nacional Zona B", 18),
+        ("Primera B Metropolitana", 22),
+    ):
+        kept = by_name.get(kept_name) or {}
+        assert kept.get("country") == 144 and kept.get("clubs") == kept_clubs, (
+            "GigaPack's Argentine league %s must be kept with its %d clubs and ids"
+            % (kept_name, kept_clubs)
+        )
+    assert by_name.get("Primera C") is None, (
+        "GigaPack's Colombian 'Primera C' must be folded into the 27 groups"
+    )
+    assert (by_name.get("Primera C (Argentina)") or {}).get("country") == 144, (
+        "Argentina PR171's 'Primera C' must be renamed, not removed"
+    )
+    especial = by_name.get("Primera C Especial") or {}
+    assert especial.get("country") == 148 and especial.get("clubs") == 30, (
+        "GigaPack's 'Primera C Especial' must stay exactly as shipped"
+    )
+    grupos_c = [
+        L
+        for L in plan.get("leagues") or []
+        if L.get("country") == 148 and re.fullmatch(r"Primera C \d\d", L["name"])
+    ]
+    assert len(grupos_c) == 27, (
+        "Colombia must keep its 27 Primera C groups, got %d" % len(grupos_c)
+    )
+    clubes_c = [n for L in grupos_c for n in (L.get("club_names") or [])]
+    assert len(clubes_c) == 221, (
+        "The 27 Primera C groups must hold 219 clubs + GigaPack's 2 extra, got %d"
+        % len(clubes_c)
+    )
+    giga_ids = {
+        71924,
+        71925,
+        71926,
+        75059,
+        75062,
+        75063,
+        75064,
+        75065,
+        75066,
+        75069,
+        75070,
+        75071,
+        75073,
+        75074,
+        75076,
+        75077,
+        75078,
+        75079,
+        75080,
+    }
+    world_ids = set()
+    for L in grupos_c:
+        entries = L.get("game_clubs") or []
+        if isinstance(entries, dict):
+            entries = entries.values()
+        for e in entries:
+            if isinstance(e, dict) and e.get("id") is not None:
+                world_ids.add(int(e["id"]))
+    assert giga_ids <= world_ids, (
+        "GigaPack's 19 Primera C ids must stay in the groups, missing %s"
+        % sorted(giga_ids - world_ids)
+    )
+    for needed in ("uniaut", "universitario", "girardot"):
+        assert any(needed in str(n).lower() for n in clubes_c), (
+            "%s must be one of the 221 Primera C clubs" % needed
+        )
     national = by_name.get("New Zealand National League")
     assert national is not None and national.get("slot") != 123, (
         "New Zealand National League is missing from Master League / Select Team"
@@ -476,7 +576,7 @@ def main():
         if m
         else set()
     )
-    for fid, slot in ((197, 84), (224, 10)):
+    for fid, slot in ((197, 88), (224, 10)):
         tiers = {
             int(L["tier"])
             for L in plan.get("leagues") or []
@@ -556,7 +656,35 @@ def main():
         assert os.path.isfile(os.path.join(flags, "e_%06d_r.png" % by_fid[fid])), (
             "%s has no national-team emblem" % name
         )
-    print("country flags: 255 rows, 255 ids, 53/53 source flags and emblems present")
+    import fix_national_teams as FNT
+
+    import playeredit as E
+
+    canonical = FNT.canonical_names()
+    world_dir = os.path.dirname(path)
+    _team_path, team_rows, nrows = FNT.national_rows(world_dir)
+    for o, fid, tid in nrows:
+        nm = (
+            team_rows[o + E.T_NAME : o + E.T_NAME + 70]
+            .split(b"\0")[0]
+            .decode("utf-8", "replace")
+            .strip()
+        )
+        want = canonical.get(fid)
+        assert want and nm == want, (
+            "national team %d is called %r, Country.bin calls it %r" % (tid, nm, want)
+        )
+        for suffix in ("", "_l", "_ll"):
+            assert os.path.isfile(
+                os.path.join(flags, "flag_%03d%s.png" % (fid, suffix))
+            ), "country %d has no flag texture" % fid
+        assert os.path.isfile(os.path.join(flags, "e_%06d_r.png" % tid)), (
+            "national team %d has no emblem" % tid
+        )
+    print(
+        "country flags: 255 rows, 255 ids, %d/%d national flags, emblems and names aligned"
+        % (len(nat), len(nat))
+    )
 
     import mkleague as M
 
@@ -633,8 +761,196 @@ def main():
             assert (0, fid, "LEVEL %d" % tier) in level_folders, (
                 "country %d has no LEVEL %d folder in Select Team" % (fid, tier)
             )
+    import level_folders as LF0
+
+    for slot, (fid, tier) in LF0.NATIVE_SLOTS.items():
+        assert (0, fid, "LEVEL %d" % tier) in level_folders, (
+            "native slot %d: country %d has no LEVEL %d folder" % (slot, fid, tier)
+        )
+        name = next((n for f, _p, _c, n in confnames if f == confsub.get(slot)), "")
+        assert name == "LEVEL %d" % tier, (
+            "native slot %d (country %d) points to %r, not LEVEL %d"
+            % (slot, fid, name, tier)
+        )
+    import json
+
+    import level_folders as LF
+
+    plan = json.load(open(FNT.PLAN, encoding="utf-8"))
+    by_name = {n: f for f, n in canonical.items()}
+    for L in plan.get("leagues") or []:
+        try:
+            tier = int(L.get("tier"))
+        except (TypeError, ValueError):
+            continue
+        if not 1 <= tier <= LF.LEVEL_MAX:
+            continue
+        c = L.get("country")
+        fid = c if isinstance(c, int) else by_name.get(c)
+        if fid is None:
+            continue
+        assert (0, fid, "LEVEL %d" % tier) in level_folders, (
+            "country %d has no LEVEL %d folder in Select Team" % (fid, tier)
+        )
+    folder_by_name = {}
+    fold_parent = {}
+    for f, p, _c, n in confnames:
+        folder_by_name.setdefault(n, f)
+        fold_parent[f] = p
+    for name in ("Primera C Especial", "Brasileirao Serie C"):
+        assert name not in folder_by_name, (
+            "%s is a single league: it must not be wrapped in a folder" % name
+        )
+    for slot, f in confsub.items():
+        if f not in fold_parent:
+            continue
+        name = next((n for ff, _p, _c, n in confnames if ff == f), "")
+        if not name.startswith("LEVEL "):
+            assert fold_parent[f] != 0, (
+                "slot %d is still filed at the country root instead of a LEVEL folder"
+                % slot
+            )
+    colombia = by_name.get("Colombia")
+    c_level4 = next(
+        (f for f, p, c, n in confnames if (p, c, n) == (0, colombia, "LEVEL 4")), 0
+    )
+    c_hosts = [f for f, _p, _c, n in confnames if n == "Primera C"]
+    c_host = next(
+        (
+            f
+            for f in c_hosts
+            if fold_parent.get(f) == c_level4
+            and sum(p == f for _f, p, _c, _n in confnames if p) == 27
+        ),
+        0,
+    )
+    assert c_host, "Colombia's Primera C groups are not under LEVEL 4"
+    brazil = by_name.get("Brazil")
+    assert (0, brazil, "LEVEL 4") in level_folders, (
+        "Serie D has no LEVEL 4 folder in Select Team"
+    )
+    level5 = next(
+        (f for f, p, c, n in confnames if (p, c, n) == (0, brazil, "LEVEL 5")), 0
+    )
+    assert level5, "the state leagues have no LEVEL 5 folder in Select Team"
+    assert "Brasileirao Serie D" in folder_by_name, "Serie D folder is missing"
+    assert "Estatales" in folder_by_name, "the Estatales folder is missing"
+    assert "Campeonatos Estaduais" not in folder_by_name, (
+        "the old 'Campeonatos Estaduais' folder is still in Select Team"
+    )
+    estatales = folder_by_name["Estatales"]
+    root_of = {f: p for f, p, _c, _n in confnames}
+    cid_of_f = {f: c for f, _p, c, _n in confnames}
+    assert root_of[estatales] == level5, "Estatales is not under Brazil's LEVEL 5"
+    assert cid_of_f[estatales] == SF.BRAZIL_CID, (
+        "Estatales does not wear the Brazilian flag"
+    )
+    serie_d = [
+        L
+        for L in plan.get("leagues") or []
+        if str(L.get("name", "")).startswith("Brasileirao Serie D")
+    ]
+    states = [L for L in plan.get("leagues") or [] if L.get("state_level") == 1]
+    assert len(serie_d) == 16, "Serie D must keep its 16 real groups, got %d" % len(
+        serie_d
+    )
+    assert all(int(L.get("tier", 0)) == 4 for L in serie_d), (
+        "every Serie D group must be a fourth-division league"
+    )
+    assert len(states) == 27, "the 27 Brazilian state federations are not all present"
+    by_state = {}
+    for L in plan.get("leagues") or []:
+        if not L.get("state_level"):
+            continue
+        assert int(L.get("tier", 0)) >= 5, "%s is not below Serie D" % L.get("name")
+        assert 1 <= int(L["state_level"]) <= 4, (
+            "%s has no valid state division number" % L.get("name")
+        )
+        label = str(L.get("name") or "")
+        label = re.sub(r"\s+A[234]$", "", label)
+        if label.startswith("Campeonato "):
+            label = label[len("Campeonato ") :]
+        by_state.setdefault(label, []).append(L)
+    assert len(by_state) == 27, "the 27 state championships are not all present"
+    for label, state_rows in sorted(by_state.items()):
+        uf = SF.uf_of_label(label)
+        assert uf in SF.STATE_CID, "no state flag for %s" % label
+        cid = SF.STATE_CID[uf]
+        if len(state_rows) == 1:
+            for L in state_rows:
+                assert confsub.get(int(L["slot"])) == estatales, (
+                    "%s should be shown directly inside Estatales" % L.get("name")
+                )
+            continue
+        champ = folder_by_name.get("Campeonato %s" % label, 0)
+        assert champ and root_of[champ] == estatales and cid_of_f[champ] == cid, (
+            "%s championship folder is missing or wears the wrong flag" % label
+        )
+        wanted = set()
+        for L in state_rows:
+            name = "%s División %d" % (label, int(L["state_level"]))
+            folders = [
+                f for f, p, c, n in confnames if n == name and p == champ and c == cid
+            ]
+            assert folders, "%s has no %s folder with its state flag" % (
+                L.get("name"),
+                name,
+            )
+            wanted.add(folders[0])
+            assert confsub.get(int(L["slot"])) == folders[0], (
+                "%s is not filed under its state championship" % L.get("name")
+            )
+    emblem_dir = os.path.join(
+        os.path.dirname(path), "common", "render", "symbol", "emblemLc"
+    )
+    folder_emblem_cids = [SF.BRAZIL_CID] + [
+        SF.STATE_CID[uf] for uf in sorted(SF.STATE_CID)
+    ]
+    for cid in folder_emblem_cids:
+        for suffix in (
+            "_l.png",
+            "_ll.png",
+            "_b_l.png",
+            "_b_ll.png",
+            "_w_l.png",
+            "_w_ll.png",
+        ):
+            assert os.path.isfile(
+                os.path.join(emblem_dir, "emb_%04d%s" % (cid, suffix))
+            ), "folder emblem emb_%04d%s is missing" % (cid, suffix)
+    assert len(plan.get("folder_emblems") or []) == len(folder_emblem_cids), (
+        "the plan does not carry every folder emblem picture"
+    )
+    for _cid, _name, picture in plan["folder_emblems"]:
+        assert os.path.isfile(picture), "folder emblem picture %s is missing" % picture
+    serie_names = {
+        re.sub(r"[^a-z0-9]", "", n.lower())
+        for L in plan.get("leagues") or []
+        if L.get("country") in (146, "Brazil")
+        and re.match(r"Brasileir[aã]o Seri[eé] [A-D]", str(L.get("name") or ""))
+        for n in L.get("club_names") or []
+    }
+    state_names = {
+        re.sub(r"[^a-z0-9]", "", n.lower())
+        for L in plan.get("leagues") or []
+        if L.get("state_level")
+        for n in L.get("club_names") or []
+    }
+    assert not (serie_names & state_names), (
+        "a club is duplicated between Serie A-D and the state leagues: %s"
+        % sorted(serie_names & state_names)[:8]
+    )
+    print(
+        "Brazil: Serie D %d groups on level 4, %d federations and %d state divisions "
+        "on level 5, no club duplicated with Serie A-D"
+        % (
+            len(serie_d),
+            len(states),
+            len([L for L in plan.get("leagues") or [] if L.get("state_level")]),
+        )
+    )
     fids = {f[0] for f in confnames}
-    assert max(fids) < 512, "folder id past the DLL's NFOLD"
+    assert max(fids) < 1024, "folder id past the DLL's NFOLD"
     parents = {f[1] for f in confnames if f[1]}
     assert parents <= fids, "a Level folder has a missing parent"
     assert any(f in parents for f in confsub.values()), (
@@ -682,6 +998,20 @@ def main():
     assert len(regional) >= 70, "the author's 70 regional zones were lost"
     assert len(europe) >= 120, "six European pyramids are incomplete"
     assert len(rows) >= 600, "too few leagues for the combined world"
+    modworld = os.path.normpath(
+        os.path.join(os.path.dirname(path), "..", "..", "modules", "fl26world.txt")
+    )
+    if os.path.isfile(modworld):
+        import hashlib
+
+        def digest(p):
+            with open(p, "rb") as f:
+                return hashlib.sha256(f.read()).hexdigest()
+
+        assert digest(modworld) == digest(path), (
+            "modules/fl26world.txt is stale; the DLLs would read the old world"
+        )
+        print("modules/fl26world.txt SHA matches the live world")
     print("OK")
 
 

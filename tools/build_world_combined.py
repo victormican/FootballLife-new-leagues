@@ -1,10 +1,11 @@
-"""Merge GigaPack into the installed FL27 world without duplicating leagues.
+"""Build the final FL27 world with GigaPack as the base.
 
-Our world (the plan in out/world-south-america-arg) is the base: its league order,
-regulation/cid/slot ids and Select Team slots are kept.  GigaPack contributes the
-leagues we do not have, the real clubs of our placeholder rosters and the crest
-templates of clubs whose names match (accent/punctuation-insensitive, with common
-prefixes stripped).
+Order of precedence: GigaPack first (all of its leagues, clubs, ids, squads and
+crests stay), then our own investigations and additions move on top of it, then
+Argentina PR #171 completes the pyramid.  GigaPack and our world are complements:
+its three Argentine leagues are kept with their real squads and crests, and the
+author supplies the other 86; nothing of GigaPack is deleted or replaced.
+The author's new leagues and our added leagues get their own ids via the plan.
 
 Nothing is installed by this script: it builds an offline staging world under
 out/world-combined.  --plan-only stops after the combined plan is written.
@@ -12,6 +13,7 @@ out/world-combined.  --plan-only stops after the combined plan is written.
 
 import argparse
 import copy
+import glob
 import json
 import os
 import re
@@ -33,10 +35,13 @@ os.environ.setdefault("FL26_LOW_CIDS", "1")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bigjson
 import add_national_groups as NG
+import brazil_state_system as BZ
 import conmebol_groups as CG
 import conmebol_world_lines as W
+import extra_cups as XC
 import leaguebuilder as B
 import level_folders as LF
+import state_flags as SF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -59,6 +64,21 @@ GIGA_PLAN = os.environ.get("FL26_GIGA_PLAN") or os.path.join(
     "livecpk",
     "_FL26Megapack",
     "leaguebuilder-plan.json",
+)
+AUTHOR_PLAN = os.environ.get("FL26_AUTHOR_PLAN") or max(
+    glob.glob(
+        os.path.join(
+            ROOT,
+            "out",
+            "argentina-pr171-*",
+            "world",
+            "SiderAddons",
+            "livecpk",
+            "_FL26ArgentinaPack",
+            "leaguebuilder-plan.json",
+        )
+    ),
+    key=os.path.getmtime,
 )
 WORLD = "_FL26SouthAmerica"
 
@@ -86,6 +106,19 @@ FIRST_NAMES = {
     "Us Virgin Islands": "US Virgin Islands Premier League",
 }
 FIRST_CLUBS = 12
+ARG_PC_OLD = "Primera C"
+ARG_PC_NEW = "Primera C (Argentina)"
+
+# Argentine competitions GigaPack already ships.  PR #171 calls the first one
+# simply "Primera Nacional"; the clubs are the same 18, so Giga's real squads,
+# crests and ids are kept and the author's duplicate is not added.
+ARG_GIGA_KEEP = {
+    "Primera Nacional": "Primera Nacional Zona A",
+    "Primera Nacional Zona B": "Primera Nacional Zona B",
+    "Primera B Metropolitana": "Primera B Metropolitana",
+}
+COLOMBIA_CD = os.path.join(HERE, "data", "colombia_cd_final.json")
+ARG_REPORT = os.path.join(ROOT, "out", "argentina_merge_analysis.txt")
 
 # Giga name -> name of the league already in our world.  A None value means the
 # same competition is already covered by several of our leagues (split groups).
@@ -210,6 +243,418 @@ def merge_europe(C, G):
             have.add(key)
 
 
+def is_argentina(league):
+    """A recipe league of Argentina, whatever form its country field took."""
+    return str(league.get("country")) in ("Argentina", "144")
+
+
+def apply_colombia_cd(ours_plan, log=print):
+    """Put the final 219-club Primera C into our plan before the recipe is made."""
+    if not os.path.exists(COLOMBIA_CD):
+        log("Colombia Primera C: %s missing; keeping the previous plan" % COLOMBIA_CD)
+        return
+    data = json.load(open(COLOMBIA_CD, encoding="utf-8"))
+    prim_c = data.get("primera_c") or {}
+    groups = prim_c.get("groups") or []
+    if prim_c.get("total") != 219 or len(groups) != 27:
+        raise B.BuildError("Colombia Primera C must be 219 clubs in 27 groups")
+    by_name = {L["name"]: L for L in ours_plan.get("leagues") or []}
+    for group in groups:
+        name = "Primera C %02d" % int(group["group"])
+        league = by_name.get(name)
+        if league is None:
+            raise B.BuildError("%s is missing from our plan" % name)
+        league["club_names"] = list(group["teams"])
+        league["clubs"] = len(group["teams"])
+        league["game_clubs"] = {}
+        league.pop("newlife_tid", None)
+    log(
+        "Colombia Primera C: %d groups, %d clubs"
+        % (len(groups), sum(len(g["teams"]) for g in groups))
+    )
+
+
+def club_key(name):
+    """Match club names regardless of dots, spaces and accents (F. C. == FC)."""
+    plain = (
+        unicodedata.normalize("NFKD", str(name or ""))
+        .encode("ascii", "ignore")
+        .decode()
+        .lower()
+    )
+    return "".join(c for c in plain if c.isalnum())
+
+
+def merge_giga_primera_c(merged, log=print):
+    """GigaPack's 19-club Primera C goes into our 27 numbered groups: the 19 game
+    clubs keep their ids and names, and the extra regulation leaves the group set."""
+    by_name = {L["name"]: L for L in merged["leagues"]}
+    giga = by_name.get("Primera C")
+    groups = [
+        L for L in merged["leagues"] if re.fullmatch(r"Primera C \d\d", L["name"])
+    ]
+    if (
+        not giga
+        or len(groups) != 27
+        or str(giga.get("country")) not in ("Colombia", "148")
+    ):
+        raise B.BuildError("GigaPack's Colombian Primera C must sit beside 27 groups")
+    names = list(giga.get("club_names") or [])
+    nl = list((giga.get("newlife") or {}).get("clubs") or [])
+    pins = merged.get("newlife_ids") or {}
+    game = {}
+    for e in giga.get("game_clubs") or []:
+        game[int(e["at"])] = copy.deepcopy(e)
+        game[int(e["at"])].setdefault("keep", True)
+    for i, tid in enumerate(giga.get("club_ids") or []):
+        if str(tid or "").strip().isdigit() and i not in game:
+            game[i] = {"at": i, "id": int(tid), "keep": True}
+    entries = []
+    for i, name in enumerate(names):
+        nl_id = int(nl[i]) if i < len(nl) and str(nl[i]).isdigit() else None
+        if i in game:
+            tid = int(game[i]["id"])
+        elif nl_id is not None:
+            tid = int(pins[str(nl_id)])
+        else:
+            tid = None
+        entries.append(
+            {"name": name, "old": i, "nl": nl_id, "game": game.get(i), "tid": tid}
+        )
+    # Every Giga id is also a club of the FL27 base, under the very same name. Use the
+    # game's club for all 19 so their ids, names, badges and rosters stay exactly put.
+    for e in entries:
+        if e["tid"] is not None:
+            e["game"] = {"at": e["old"], "id": e["tid"], "keep": True}
+            e["nl"] = None
+    placements = {g["name"]: {} for g in groups}
+    used = set()
+    for g in groups:
+        for k, name in enumerate(g["club_names"]):
+            hit = next(
+                (
+                    j
+                    for j, e in enumerate(entries)
+                    if j not in used and club_key(e["name"]) == club_key(name)
+                ),
+                None,
+            )
+            if hit is not None:
+                placements[g["name"]][k] = entries[hit]
+                used.add(hit)
+    extras = [e for j, e in enumerate(entries) if j not in used]
+    for e in extras:
+        g = min(
+            groups,
+            key=lambda q: (len(q["club_names"]), int(q["name"].rsplit(" ", 1)[1])),
+        )
+        k = len(g["club_names"])
+        g["club_names"].append(e["name"])
+        placements[g["name"]][k] = e
+    for g in groups:
+        spots = placements[g["name"]]
+        g["clubs"] = len(g["club_names"])
+        g["club_ids"] = None
+        game_clubs = []
+        for k in sorted(spots):
+            entry = spots[k]["game"]
+            if entry:
+                moved = copy.deepcopy(entry)
+                moved["at"] = k
+                game_clubs.append(moved)
+        g["game_clubs"] = game_clubs or None
+        g.pop("newlife", None)
+    players = {
+        key: value
+        for key, value in (merged.get("players") or {}).items()
+        if not key.startswith("Primera C/")
+    }
+    merged["players"] = players
+    merged["leagues"] = [L for L in merged["leagues"] if L is not giga]
+    log(
+        "Colombia Primera C: %d Giga clubs kept (%d reused, %d added), %d clubs in 27 groups"
+        % (
+            len(entries),
+            len(entries) - len(extras),
+            len(extras),
+            sum(len(g["club_names"]) for g in groups),
+        )
+    )
+
+
+SERIE_D_ALIASES = {
+    club_key("ABC Futebol Clube"): club_key("ABC"),
+    club_key("ASA de Arapiraca"): club_key("ASA"),
+    club_key("CS Alagoano"): club_key("CSA"),
+    club_key("Nacional de Manaus"): club_key("Nacional-AM"),
+}
+
+
+def merge_giga_serie_d(merged, log=print):
+    """GigaPack's 20-club Série D goes into our 16 groups: its NewLife clubs keep
+    their ids, badges and squads; the groups' other clubs stay as they are."""
+    by_name = {L["name"]: L for L in merged["leagues"]}
+    giga = by_name.get("Brasileirão Série D")
+    groups = [
+        L
+        for L in merged["leagues"]
+        if re.fullmatch(r"Brasileirao Serie D \d\d", L["name"])
+    ]
+    if not giga or len(groups) != 16:
+        raise B.BuildError("GigaPack's Série D must sit beside our 16 groups")
+    names = list(giga.get("club_names") or [])
+    nl = list((giga.get("newlife") or {}).get("clubs") or [])
+    entries = [
+        {
+            "name": name,
+            "old": i,
+            "nl": int(nl[i]) if i < len(nl) and str(nl[i]).isdigit() else None,
+        }
+        for i, name in enumerate(names)
+    ]
+    placements = {g["name"]: {} for g in groups}
+    used = set()
+    for g in groups:
+        for k, name in enumerate(g["club_names"]):
+            want = club_key(name)
+            hit = next(
+                (
+                    j
+                    for j, e in enumerate(entries)
+                    if j not in used
+                    and want
+                    in (club_key(e["name"]), SERIE_D_ALIASES.get(club_key(e["name"])))
+                ),
+                None,
+            )
+            if hit is not None:
+                placements[g["name"]][k] = entries[hit]
+                used.add(hit)
+    extras = [e for j, e in enumerate(entries) if j not in used]
+    for e in extras:
+        g = min(
+            groups,
+            key=lambda q: (len(q["club_names"]), int(q["name"].rsplit(" ", 1)[1])),
+        )
+        k = len(g["club_names"])
+        g["club_names"].append(e["name"])
+        placements[g["name"]][k] = e
+    players = dict(merged.get("players") or {})
+    prefix = giga["name"] + "/"
+    giga_players = {k: v for k, v in players.items() if str(k).startswith(prefix)}
+    for key in giga_players:
+        del players[key]
+    for g in groups:
+        spots = placements[g["name"]]
+        g["clubs"] = len(g["club_names"])
+        g["club_ids"] = None
+        g["game_clubs"] = None
+        g["newlife"] = {
+            "clubs": [
+                spots[k]["nl"] if spots[k]["nl"] is not None else None
+                for k in sorted(spots)
+            ]
+        }
+        g.pop("newlife_tid", None)
+        for k in sorted(spots):
+            old = prefix + str(spots[k]["old"])
+            if old in giga_players:
+                players["%s/%d" % (g["name"], k)] = giga_players[old]
+    merged["players"] = players
+    merged["leagues"] = [L for L in merged["leagues"] if L is not giga]
+    log(
+        "Brazil Serie D: %d Giga clubs kept (%d reused, %d added), %d clubs in 16 groups"
+        % (
+            len(entries),
+            len(entries) - len(extras),
+            len(extras),
+            sum(len(g["club_names"]) for g in groups),
+        )
+    )
+
+
+def merge_author_argentina(merged, author_recipe, ours_plan, giga_plan, stats):
+    """GigaPack keeps its Argentine leagues; PR #171 completes the other 86."""
+    kept = {L["name"]: L for L in merged["leagues"] if is_argentina(L)}
+    giga_arg = {
+        L["name"]: L for L in giga_plan.get("leagues") or [] if L.get("country") == 144
+    }
+    author_leagues = copy.deepcopy(author_recipe.get("leagues") or [])
+    reused = [L for L in author_leagues if L["name"] in ARG_GIGA_KEEP]
+    author_leagues = [L for L in author_leagues if L["name"] not in ARG_GIGA_KEEP]
+    ours_by_name = {L["name"]: L for L in ours_plan.get("leagues") or []}
+    for league in author_leagues:
+        built = ours_by_name.get(league["name"])
+        if built and built.get("mover"):
+            league["mover"] = built["mover"]
+    for league in author_leagues:
+        if league["name"] == ARG_PC_OLD:
+            league["name"] = ARG_PC_NEW
+        for field in ("above", "group_of"):
+            value = league.get(field)
+            if value == ARG_PC_OLD:
+                league[field] = ARG_PC_NEW
+            elif value in ARG_GIGA_KEEP:
+                league[field] = ARG_GIGA_KEEP[value]
+    merged["leagues"].extend(author_leagues)
+
+    # Giga's squads, crests and pins for the three shared competitions stay;
+    # the author's duplicate rosters for those clubs are not imported again.
+    reused_tids = set()
+    for league in reused:
+        giga = giga_arg.get(ARG_GIGA_KEEP[league["name"]]) or {}
+        reused_tids.update(t for t in (giga.get("teams") or []) if isinstance(t, int))
+    players = merged.setdefault("players", {})
+    for key, value in (author_recipe.get("players") or {}).items():
+        if key.split("/", 1)[0] in ARG_GIGA_KEEP:
+            continue
+        if key.startswith(ARG_PC_OLD + "/"):
+            key = ARG_PC_NEW + key[len(ARG_PC_OLD) :]
+        players[key] = copy.deepcopy(value)
+    pins = merged.setdefault("newlife_ids", {})
+    dropped_pins = 0
+    for nid, tid in (author_recipe.get("newlife_ids") or {}).items():
+        if tid in reused_tids:
+            dropped_pins += 1
+            continue
+        pins[nid] = tid
+
+    rules = list(merged.get("country_rules") or [])
+    for rule in author_recipe.get("country_rules") or []:
+        if rule not in rules:
+            rules.append(rule)
+    if rules:
+        merged["country_rules"] = rules
+    stats["argentina"] = len(author_leagues)
+    stats["argentina_giga_kept"] = len(kept)
+    stats["argentina_reused"] = len(reused)
+    print(
+        "Argentina: %d GigaPack leagues kept + %d author leagues added"
+        % (len(kept), len(author_leagues)),
+        flush=True,
+    )
+    lines = [
+        "Orden: GigaPack (plantillas y escudos) -> nuestro mundo -> Argentina PR171",
+        "",
+        "GigaPack conservadas (%d):" % len(kept),
+    ]
+    for name in sorted(kept):
+        giga = giga_arg.get(name) or {}
+        lines.append(
+            "  %-30s rid=%-5s clubs=%-3s %s"
+            % (
+                name,
+                giga.get("rid"),
+                giga.get("clubs"),
+                ", ".join(giga.get("club_names") or []),
+            )
+        )
+    lines += ["", "Author omitidas por duplicar a GigaPack (%d):" % len(reused)]
+    for league in reused:
+        lines.append(
+            "  %-30s -> GigaPack: %-30s (%d clubes, los mismos equipos)"
+            % (
+                league["name"],
+                ARG_GIGA_KEEP[league["name"]],
+                len(league.get("club_names") or []),
+            )
+        )
+    lines += ["", "Author añadidas (%d):" % len(author_leagues)]
+    lines += ["  " + L["name"] for L in author_leagues]
+    lines += [
+        "",
+        "Pins del author descartados por reutilizar los de GigaPack: %d" % dropped_pins,
+        "Plantillas y escudos de esos equipos: los que ya trae GigaPack.",
+    ]
+    with open(ARG_REPORT, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+def add_our_leagues(merged, our_recipe, stats):
+    """Only our countries/leagues GigaPack and Argentina do not already provide."""
+    covered = {norm(L["name"]) for L in merged["leagues"]}
+    actual_name = {norm(L["name"]): L["name"] for L in merged["leagues"]}
+    split_prefixes = []
+    for giga_name, target in VARIANTS.items():
+        if norm(giga_name) not in covered:
+            continue
+        if target:
+            covered.add(norm(target))
+            actual_name.setdefault(norm(target), actual_name[norm(giga_name)])
+        elif norm(giga_name) not in ("primera c", "brasileirao serie d"):
+            split_prefixes.append(norm(giga_name))
+    # GigaPack ships a single 20-club Série D; merge_giga_serie_d folds its clubs into
+    # our 16 groups.  Group 01 inherits GigaPack's regulation and Select Team slot.
+    giga_serie_d = next(
+        (L for L in merged["leagues"] if norm(L["name"]) == "brasileirao serie d"),
+        None,
+    )
+    players = merged.setdefault("players", {})
+    added = []
+    for L in our_recipe.get("leagues") or []:
+        if is_argentina(L):
+            continue
+        name = norm(L["name"])
+        if name in covered or any(name.startswith(p + " ") for p in split_prefixes):
+            continue
+        add = copy.deepcopy(L)
+        if (
+            giga_serie_d is not None
+            and name.startswith("brasileirao serie d ")
+            and name.endswith(" 01")
+        ):
+            add.setdefault("built_as", []).append(giga_serie_d["name"])
+        for field in ("above", "group_of"):
+            value = add.get(field)
+            if isinstance(value, str) and norm(value) in actual_name:
+                add[field] = actual_name[norm(value)]
+        merged["leagues"].append(add)
+        added.append(L["name"])
+        for key, value in (our_recipe.get("players") or {}).items():
+            if key.split("/", 1)[0] == L["name"]:
+                players[key] = copy.deepcopy(value)
+    stats["new"] = len(added)
+    print("our additions: %d leagues" % len(added), flush=True)
+
+
+def merged_prev_plan(giga_plan, author_plan):
+    """Keep every GigaPack id; add only the author leagues Giga does not ship."""
+    prev = copy.deepcopy(giga_plan)
+    kept = [L for L in prev.get("leagues") or [] if L.get("country") == 144]
+    added = copy.deepcopy(
+        [
+            L
+            for L in author_plan.get("leagues") or []
+            if L.get("country") == 144 and L.get("name") not in ARG_GIGA_KEEP
+        ]
+    )
+    for league in added:
+        if league.get("name") == ARG_PC_OLD:
+            league["name"] = ARG_PC_NEW
+    prev["leagues"].extend(added)
+    return prev, len(kept)
+
+
+def copy_argentina_assets(world_dir, log=print):
+    """The author's real crests, keyed by the NewLife team ids of its plan."""
+    src_world = os.path.dirname(AUTHOR_PLAN)
+    src_dir = os.path.join(src_world, "common", "render", "symbol", "flag")
+    dst_dir = os.path.join(world_dir, "common", "render", "symbol", "flag")
+    if not os.path.isdir(src_dir):
+        log("Argentina crests: source missing " + src_dir)
+        return
+    os.makedirs(dst_dir, exist_ok=True)
+    copied = 0
+    for suffix in ("_r.png", "_r_l.png", "_r_ll.png"):
+        for name in os.listdir(src_dir):
+            if not name.endswith(suffix) or not name.startswith("e_"):
+                continue
+            src = os.path.join(src_dir, name)
+            shutil.copy2(src, os.path.join(dst_dir, name))
+            copied += 1
+    log("Argentina crests: %d copied" % copied)
+
+
 def restore_giga_home_cups(pl, giga_plan):
     """Plan-time promos/playoffs are not in RECIPE_SETTINGS, so carry them over by name."""
     giga_leagues = {L["rid"]: L for L in giga_plan.get("leagues") or []}
@@ -276,7 +721,11 @@ def merge_dict(a, b):
 
 
 def fit_player_changes(recipe, places):
-    """Keep only the changes a squad of `places` slots can hold (18 here)."""
+    """Keep only changes a squad of `places` slots can hold (18 here).
+
+    Removals are capped by the joins that survive: with an 18-place squad a new
+    club may not end up with fewer than 18 players.
+    """
     cut = 0
     for club, c in (recipe.get("players") or {}).items():
         if club.isdigit():
@@ -287,27 +736,29 @@ def fit_player_changes(recipe, places):
             for k in over:
                 del edits[k]
             cut += len(over)
-        remove = c.get("remove")
-        if isinstance(remove, list):
-            keep = [k for k in remove if not str(k).isdigit() or int(k) < places]
-            cut += len(remove) - len(keep)
-            if keep:
-                c["remove"] = keep
+        joins = []
+        for ref in c.get("join") or []:
+            _src, _sep, slot = str(ref).rpartition("/")
+            if _sep and slot.isdigit() and int(slot) >= places:
+                cut += 1
             else:
-                c.pop("remove", None)
-        joins = c.get("join")
-        if isinstance(joins, list):
-            keep = []
-            for ref in joins:
-                _src, _sep, slot = str(ref).rpartition("/")
-                if _sep and slot.isdigit() and int(slot) >= places:
-                    cut += 1
-                else:
-                    keep.append(ref)
-            if keep:
-                c["join"] = keep
-            else:
-                c.pop("join", None)
+                joins.append(ref)
+        if joins:
+            c["join"] = joins
+        else:
+            c.pop("join", None)
+        remove = [
+            k
+            for k in (c.get("remove") or [])
+            if not str(k).isdigit() or int(k) < places
+        ]
+        if len(remove) > len(joins):
+            cut += len(remove) - len(joins)
+            remove = remove[: len(joins)]
+        if remove:
+            c["remove"] = remove
+        else:
+            c.pop("remove", None)
     return cut
 
 
@@ -584,34 +1035,12 @@ def add_missing_nations(staging, base):
     open(player_path, "wb").write(pesdb.wesys_pack(bytes(player)))
     open(assign_path, "wb").write(pesdb.wesys_pack(bytes(assign)))
 
-    flag_dir = os.path.join(
-        staging,
-        "SiderAddons",
-        "livecpk",
-        WORLD,
-        "common",
-        "render",
-        "symbol",
-        "flag",
-    )
-    os.makedirs(flag_dir, exist_ok=True)
-    flags = 0
-    for root in (
-        r"D:\SP Football Life 2026 - copia\SiderAddons\livecpk\_FL26Sud\common\render\symbol\flag",
-        os.path.join(ROOT, "sider", "flags"),
-    ):
-        if not os.path.isdir(root):
-            continue
-        for f in os.listdir(root):
-            m = re.match(r"flag_(\d{3,6})(?:_(?:l|ll))?\.png$", f, re.I)
-            if not m or int(m.group(1)) not in missing:
-                continue
-            dst = os.path.join(flag_dir, f)
-            if not os.path.exists(dst):
-                shutil.copy2(os.path.join(root, f), dst)
-                flags += 1
+    import fix_national_teams as FNT
+
+    world_dir = os.path.dirname(os.path.dirname(os.path.dirname(db)))
+    flags = FNT.install_flags(world_dir, log=lambda s: None)
     print(
-        "nations: +%d teams (%d..%d), %d players, %d flags"
+        "nations: +%d teams (%d..%d), %d players, %d emblems from dt15*.cpk"
         % (len(missing), min(new_tids), max(new_tids), squad_size, flags),
         flush=True,
     )
@@ -1271,21 +1700,21 @@ def enforce_giga_real_pyramids(merged):
 
 
 def enforce_portugal_pyramid(merged):
-    """Put Liga 3 above the Campeonato de Portugal, as the real system has it."""
+    """Keep GigaPack's Portugal pyramid intact; only fix ours when Giga did not ship it."""
     by_name = {L.get("name"): L for L in merged["leagues"]}
+    needed = ["Liga 3 North", "Liga 3 South"] + [
+        "Campeonato de Portugal " + g for g in "ABCD"
+    ]
+    if any(name not in by_name for name in needed):
+        print("Portugal pyramid: kept GigaPack's Liga 3 groups", flush=True)
+        return
     for name in ("Liga 3 North", "Liga 3 South"):
-        league = by_name.get(name)
-        if league is None:
-            raise B.BuildError("%s: Portugal league is missing" % name)
-        league["above"] = "Liga Portugal 2"
+        by_name[name]["above"] = "Liga Portugal 2"
     by_name["Liga 3 North"]["exchange"] = 4
     for group in "ABCD":
         name = "Campeonato de Portugal " + group
-        league = by_name.get(name)
-        if league is None:
-            raise B.BuildError("%s: Portugal league is missing" % name)
-        league["above"] = "Liga 3 North"
-        league["exchange"] = 1
+        by_name[name]["above"] = "Liga 3 North"
+        by_name[name]["exchange"] = 1
     print(
         "Portugal pyramid: Liga 3 above the four Campeonato de Portugal series",
         flush=True,
@@ -1628,6 +2057,24 @@ DUTCH_LOWER = (
 )
 
 
+GERMAN_REGIONALLIGA_RELEGATE = {
+    "Regionalliga Nord": 3,
+    "Regionalliga Nordost": 2,
+    "Regionalliga West": 4,
+    "Regionalliga Südwest": 2,
+    "Regionalliga Bayern": 2,
+}
+
+
+def fix_german_regionalligas(merged):
+    """GigaPack's five Regionalligas take the 13 promoted Oberliga champions."""
+    for L in merged["leagues"]:
+        down = GERMAN_REGIONALLIGA_RELEGATE.get(L["name"])
+        if down is not None:
+            L["relegate"] = down
+    print("German Regionalligas: 13 Oberliga promotions shared 3/2/4/2/2", flush=True)
+
+
 def build_five_level_pyramids(merged):
     """Belgium and the Netherlands: five real levels, groups where the country has them.
 
@@ -1863,45 +2310,19 @@ def main():
         flush=True,
     )
 
-    cur_plan = bigjson.load_path(CUR_PLAN)
+    ours_plan = bigjson.load_path(CUR_PLAN)
     giga_plan = bigjson.load_path(GIGA_PLAN)
+    author_plan = bigjson.load_path(AUTHOR_PLAN)
+    apply_colombia_cd(ours_plan, log=print)
     base = B.base_dir(BASE)
-    cur_recipe = B.recipe_from_plan(cur_plan, base)
+    ours_recipe = B.recipe_from_plan(ours_plan, base)
     giga_recipe = B.recipe_from_plan(giga_plan, base)
+    author_recipe = B.recipe_from_plan(author_plan, base)
 
-    cur_leagues = cur_recipe.get("leagues") or []
-    giga_leagues = giga_recipe.get("leagues") or []
-    cur_by_key = {}
-    for L in cur_leagues:
-        cur_by_key[(L.get("country"), norm(L["name"]))] = L
-    giga_by_key = {}
-    for L in giga_leagues:
-        k = VARIANTS.get(L["name"], "keep")
-        giga_by_key[(L.get("country"), norm(L["name"]))] = (L, k)
-
-    plan_cur = {
-        str(L["name"]).strip().lower(): L for L in cur_plan.get("leagues") or []
-    }
-    plan_giga = {
-        str(L["name"]).strip().lower(): L for L in giga_plan.get("leagues") or []
-    }
-    giga_players = giga_recipe.get("players") or {}
-
-    merged = dict(cur_recipe)
+    # GigaPack is the winner: every league, club, cup and id it brings stays.
+    merged = copy.deepcopy(giga_recipe)
     merged["world"] = WORLD
     merged["squad"] = 18
-    merged["leagues"] = []
-    merged["players"] = dict(cur_recipe.get("players") or {})
-    # Giga's cups stay: only its cup settings, never its European seeds or name edits.
-    for key in CUP_SETTINGS:
-        if key in giga_recipe:
-            merged[key] = copy.deepcopy(giga_recipe[key])
-    ge = dict(cur_recipe.get("game_europe") or {})
-    for key, places in (giga_recipe.get("game_europe") or {}).items():
-        ge[key] = copy.deepcopy(places)
-    if ge:
-        merged["game_europe"] = ge
-    pins = dict(cur_recipe.get("newlife_ids") or {})
     crest_sources = {}
     stats = {
         "exact": 0,
@@ -1910,94 +2331,20 @@ def main():
         "new": 0,
         "crests": 0,
         "clubs": 0,
+        "argentina": 0,
     }
+    merge_author_argentina(merged, author_recipe, ours_plan, giga_plan, stats)
+    add_our_leagues(merged, ours_recipe, stats)
+    merge_giga_primera_c(merged, log=print)
+    merge_giga_serie_d(merged, log=print)
 
-    def absorb(C, G, giga_name, variant):
-        """Take a Giga league's clubs/crests into our league, keeping its own ids."""
-        name = C["name"]
-        merge_europe(C, G)
-        cn, gn = C.get("club_names") or [], G.get("club_names") or []
-        gplan = plan_giga.get(giga_name.strip().lower())
-        cplan = plan_cur.get(name.strip().lower())
-        if placeholder(cn) and gn and len(gn) == len(cn):
-            stats["placeholder"] += 1
-            for field in (
-                "club_names",
-                "club_crests",
-                "club_kits",
-                "club_abbrs",
-                "club_away_kits",
-                "club_third_kits",
-                "club_formations",
-                "club_coaches",
-                "club_coach_countries",
-                "kit_folders",
-                "game_clubs",
-                "newlife",
-            ):
-                if field in G:
-                    C[field] = G[field]
-            for i in range(len(cn)):
-                src = giga_players.get("%s/%d" % (giga_name, i))
-                if src is not None:
-                    merged["players"]["%s/%d" % (name, i)] = src
-                nid = ((G.get("newlife") or {}).get("clubs") or [None] * len(cn))[i]
-                tid = ((cplan or {}).get("teams") or [None] * len(cn))[i]
-                if nid and isinstance(tid, int):
-                    pins[str(nid)] = tid
-            if gplan and cplan:
-                crest_sources.update(
-                    club_crests(cplan, gplan, C, G, stats, replace_all=True)
-                )
-        else:
-            crest_sources.update(club_crests(cplan, gplan, C, G, stats))
-
-    variants_by_target = {}
-    for giga_name, target in VARIANTS.items():
-        if target is None:
-            continue
-        for L in giga_leagues:
-            if L["name"] == giga_name:
-                variants_by_target.setdefault(norm(target), []).append(L)
-
-    for C in cur_leagues:
-        cplan = plan_cur.get(C["name"].strip().lower())
-        if cplan and cplan.get("mover"):
-            C["mover"] = cplan["mover"]
-        name = C["name"]
-        key = (C.get("country"), norm(name))
-        hit = giga_by_key.get(key)
-        if hit:
-            G, target = hit
-            stats["variant" if target is None or target != "keep" else "exact"] += 1
-            absorb(C, G, G["name"], target)
-        for G in variants_by_target.get(norm(name), []):
-            stats["variant"] += 1
-            absorb(C, G, G["name"], VARIANTS[G["name"]])
-        merged["leagues"].append(C)
-
-    # Leagues only GigaPack has: their ordering goes after our own.
-    for L in giga_leagues:
-        key = (L.get("country"), norm(L["name"]))
-        if key in cur_by_key or VARIANTS.get(L["name"], "keep") != "keep":
-            continue
-        if L["name"] in cur_by_key.get(key, {}).get("name", ""):
-            continue
-        merged["leagues"].append(L)
-        stats["new"] += 1
-        gplan = plan_giga.get(L["name"].strip().lower())
-        cplan = None
-        # the merged plan has no entry yet; crest mapping is done after B.plan()
-        giga_only.setdefault(L["name"].lower(), gplan)
-
-    # Deliberately do NOT import GigaPack's team-id pins: its ids sit at the top of
-    # the new-club block and would exhaust the 81919 ceiling.  Giga-only clubs get
-    # fresh ids from the block, while our own pins keep the installed world intact.
-    merged["newlife_ids"] = pins
-
-    # No global settings are copied from GigaPack: its "conmebol": "modern", European
-    # seeds and competition name edits belong to its standalone world and would
-    # overwrite ours.  Only its leagues, clubs, squads and crest templates are used.
+    # The author's Argentina and our additions are new to GigaPack's ids.
+    prev_plan, giga_arg = merged_prev_plan(giga_plan, author_plan)
+    print(
+        "id precedence: GigaPack %d leagues (%d Argentine kept), PR171 adds %d"
+        % (len(giga_plan.get("leagues") or []), giga_arg, stats["argentina"]),
+        flush=True,
+    )
 
     # GigaPack was built against the FL26 base: ids it calls its own are game clubs in
     # our FL27 base.  Hand those places back to the game instead of claiming them.
@@ -2028,6 +2375,40 @@ def main():
             L["club_ids"] = cids
     print("game club ids handed back", converted, flush=True)
 
+    # Giga's three Argentine leagues keep their real clubs, but two of them still
+    # play in those competitions on FL27.  The game needs a free club to take each
+    # place so the original keeps its continental places, as GigaPack intended.
+    info = B.game_info(base)
+    busy = {
+        int(g["id"])
+        for L in merged["leagues"]
+        for g in (L.get("game_clubs") or [])
+        if isinstance(g.get("id"), int)
+    }
+    free = [
+        tid
+        for tid in sorted(info.get("clubs") or {})
+        if tid not in busy
+        and not (info.get("entries") or {}).get(tid)
+        and not B.game_club_problem(info, tid)
+    ]
+    swapped = 0
+    for L in merged["leagues"]:
+        if L.get("name") not in ARG_GIGA_KEEP.values():
+            continue
+        for g in L.get("game_clubs") or []:
+            tid = g.get("id")
+            if not isinstance(tid, int) or g.get("swap") is not None:
+                continue
+            if not B.game_club_where(info, tid, g.get("keep")):
+                continue
+            if not free:
+                raise B.BuildError("no free game club to take %s's place" % tid)
+            g["swap"] = free.pop(0)
+            busy.add(g["swap"])
+            swapped += 1
+    print("GigaPack Argentine places swapped", swapped, flush=True)
+
     # Giga's ids for these two leagues collide with our Primera C groups; plan() gives
     # them fresh ids from the free pool, so both pyramids can stand next to ours.
     # Regulation 115 was Belgium's top flight in FL26; in FL27 it is the type-9 shell,
@@ -2042,6 +2423,7 @@ def main():
         if (
             L["name"] == "Tercera División A"
             and L.get("above") == "Segunda División Profesional"
+            and any(x["name"] == "Segunda Division Chile" for x in merged["leagues"])
         ):
             L["above"] = "Segunda Division Chile"
 
@@ -2049,7 +2431,9 @@ def main():
     add_new_zealand_pyramid(merged)
     enforce_giga_real_pyramids(merged)
     enforce_portugal_pyramid(merged)
+    fix_german_regionalligas(merged)
     build_five_level_pyramids(merged)
+    BZ.apply(merged, ours_plan, base, log=print)
     add_concacaf_cups(merged, base)
     add_ofc_pro_league(merged)
 
@@ -2065,12 +2449,14 @@ def main():
         "leagues",
         len(merged["leagues"]),
         "pins",
-        len(pins),
+        len(merged.get("newlife_ids") or {}),
         flush=True,
     )
 
     CG.annotate(merged)
-    pl = B.plan(merged, base, prev=cur_plan)
+    pl = B.plan(merged, base, prev=prev_plan)
+    pl["folder_emblems"] = SF.jobs()
+    BZ.tiers(pl)
     restore_giga_home_cups(pl, giga_plan)
     set_cwc_access(pl, base)
     print(
@@ -2101,6 +2487,7 @@ def main():
         max(slots),
         flush=True,
     )
+    crest_sources.update(map_giga_crests(pl, giga_plan, stats, log=print))
     print(
         "crest sources",
         len(crest_sources),
@@ -2119,7 +2506,11 @@ def main():
         "the home Club World Cup's competition id is not reserved"
     )
     log = []
-    B.build(pl, base, staging, True, log=log.append)
+
+    def build_log(*parts):
+        log.append(" ".join(str(p) for p in parts))
+
+    B.build(pl, base, staging, True, log=build_log)
     world = os.path.join(staging, "SiderAddons", "livecpk", WORLD)
     add_home_cwc(world)
     wire_home_cwc(world, pl)
@@ -2130,12 +2521,24 @@ def main():
     add_missing_nations(staging, base)
     normalize_national_squads(staging, base)
     NG.apply(staging, base, log=print)
+    XC.apply(pl, world, base, log=print)
+    import fix_national_teams as FNT
+
+    FNT.install_flags(world, log=print)
+    FNT.install_names(world, base=base, log=print)
+
+    shutil.copy2(
+        os.path.join(world, "fl26world.txt"),
+        os.path.join(modules, "fl26world.txt"),
+    )
+    print("modules/fl26world.txt synced with the live world", flush=True)
 
     wide_lua = {
         "fl26comptab.wide.lua": "fl26comptab.lua",
         "fl26editlist.wide.lua": "fl26editlist.lua",
         "fl26catlist.wide.lua": "fl26catlist.lua",
         "fl26slots250.wide.fl27.lua": "fl26slots250.lua",
+        "fl26rank.lua": "fl26rank.lua",
     }
     for src, dst in wide_lua.items():
         p = os.path.join(ROOT, "sider", "experimental", src)
@@ -2145,10 +2548,39 @@ def main():
     copy_giga_crests(
         os.path.join(staging, "SiderAddons", "livecpk", WORLD), crest_sources
     )
+    copy_argentina_assets(world, log=print)
 
 
 giga_only = {}
 g_crest_sources = {}  # last plan's {our team id: Giga team id}, for a resumed build
+
+
+def map_giga_crests(pl, giga_plan, stats, log=print):
+    """Reuse GigaPack's crest templates: {our team id: Giga team id}."""
+    ours = {L["name"]: L for L in pl.get("leagues") or []}
+    gigas = {L["name"]: L for L in giga_plan.get("leagues") or []}
+    mapped = {}
+    for giga_name, our_name in VARIANTS.items():
+        giga = gigas.get(giga_name)
+        if giga is None:
+            continue
+        if our_name:
+            names = [our_name]
+        elif norm(giga_name) == "brasileirao serie d":
+            key = "brasileirao serie d"
+            names = [n for n in ours if norm(n).startswith(key + " ")]
+        else:
+            names = [n for n in ours if n == giga_name or n.startswith(giga_name + " ")]
+        for name in names:
+            club = ours.get(name)
+            if club is not None:
+                mapped.update(club_crests(club, giga, club, giga, stats))
+    for name in ARG_GIGA_KEEP.values():
+        giga = gigas.get(name)
+        if giga is not None:
+            mapped.update(club_crests(giga, giga, giga, giga, stats, replace_all=True))
+    log("GigaPack crest templates mapped: %d" % len(mapped))
+    return mapped
 
 
 def copy_giga_crests(world_dir, sources):

@@ -2423,6 +2423,8 @@ def recipe_from_plan(pl, base):
             r["group_of"] = L["group_of"]
         if L.get("group_label"):  # lab 17/11/2026: the group's own name (lpname)
             r["group_label"] = L["group_label"]
+        if L.get("state_level"):
+            r["state_level"] = L["state_level"]
         gc = []
         for at, e in sorted(
             (L.get("game_clubs") or {}).items(), key=lambda x: int(x[0])
@@ -5165,6 +5167,9 @@ def plan(recipe, base, prev=None):
                 "level": level_of(
                     L, name
                 ),  # 14/11/2026 (from fork-unificado): placeholder squads' level
+                "state_level": int(L["state_level"])
+                if str(L.get("state_level") or "").isdigit()
+                else None,
                 "club_kits": list(
                     L.get("club_kits") or []
                 ),  # shirt words (shieldcrest) for crests
@@ -10873,11 +10878,8 @@ def build(pl, base, game, replace=False, log=print):
                 "country_rules: %r -- the rules known are argentina" % (rules,)
             )
     pl.pop("prev_club_keys", None), pl.pop("id_spent", None)
-    json.dump(
-        pl,
-        open(os.path.join(tmp, "leaguebuilder-plan.json"), "w", encoding="utf-8"),
-        indent=1,
-    )
+    with open(os.path.join(tmp, "leaguebuilder-plan.json"), "w", encoding="utf-8") as f:
+        json.dump(pl, f, ensure_ascii=False)
 
     lap("cups and the world file")
     gone = set()  # pictures whose source is not on this PC (have_picture)
@@ -12180,7 +12182,7 @@ def safe_preround_regs(db, regs):
     tie of a helper competition one of those ids. A 1024+ band league already took r itself or
     one of its stages, so `free_comp_ids`' 10-bit mask alone is not enough here."""
     rows = M.load(db, "CompetitionRegulation.bin")
-    used = {u16(rows[i:], M.R_ID) for i in range(0, len(rows), M.REG)}
+    used = {u16(rows, i + M.R_ID) for i in range(0, len(rows), M.REG)}
     out = []
     for r in regs:
         chain = {r + 1024 * k for k in range(0, 65) if r + 1024 * k <= 0xFFFF}
@@ -12260,7 +12262,7 @@ def split_phase_ids(pl, db, splits):
     dates a phase by its id (split_dates), whatever the id."""
     need = sum(1 + len(p["split"]["groups"]) for p in splits)
     regs = M.load(db, "CompetitionRegulation.bin")
-    used = {u16(regs[i:], M.R_ID) & 0x3FF for i in range(0, len(regs), M.REG)}
+    used = {u16(regs, i + M.R_ID) & 0x3FF for i in range(0, len(regs), M.REG)}
     want = pl.get("prev_cup_ids") or {}
     held = cup_regs(want)
     # an id of the world's id ledger (SPENT) a league or cup of an earlier version had stays its own:
@@ -12304,7 +12306,7 @@ def free_comp_ids(db, reserved=(), low=False, keep=(), keep_c=()):
     world's id ledger no other cup may take; keep and keep_c (a cup's own ids) still come back"""
     comp, regs = M.load(db, "Competition.bin"), M.load(db, "CompetitionRegulation.bin")
     used_cid = {M.comp_cid(comp, i) for i in range(0, len(comp), M.COMP)}
-    raw_reg = {u16(regs[i:], M.R_ID) for i in range(0, len(regs), M.REG)}
+    raw_reg = {u16(regs, i + M.R_ID) for i in range(0, len(regs), M.REG)}
     # A stage row's id is its base + 1024*k. Masking alone would offer 1024 as
     # a new cup when a wide league already owns 1024 (or its replica), and
     # mkcup would then find the id taken.
@@ -13778,6 +13780,16 @@ def picture_jobs(pl, base, log=print, gone=None):
                 logo_files(cid),
             ),
         )
+    for cid, name, picture in pl.get("folder_emblems") or []:
+        job(
+            "league_logo",
+            logo_files(cid),
+            cid,
+            name,
+            have_picture(
+                picture, name, log, "logo", "drawn emblem", gone, logo_files(cid)
+            ),
+        )
     # Background-specific overlays run after default emblems, including generated helpers.
     import continental_emblems as E
 
@@ -15117,6 +15129,37 @@ def install_modules(game, log=print, settle=2.0):
     return changed
 
 
+def fast_copytree(src, dst):
+    """robocopy is an order of magnitude faster than shutil for the pack's small files."""
+    if os.name == "nt":
+        import subprocess
+
+        result = subprocess.run(
+            [
+                "robocopy",
+                src,
+                dst,
+                "/MIR",
+                "/MT:16",
+                "/NFL",
+                "/NDL",
+                "/NJH",
+                "/NJS",
+                "/NP",
+                "/R:1",
+                "/W:1",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if result.returncode < 8:
+            return
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+
+
 def install_root(game, src, log=print):
     """a livecpk root of the pack (the regen portraits): copied into the Sider folder's livecpk,
     replacing an older copy, and loaded by a cpk.root line of its own. The line goes above the
@@ -15125,7 +15168,7 @@ def install_root(game, src, log=print):
     dst = os.path.join(siderdir.find(game), "livecpk", name)
     if os.path.exists(dst):
         shutil.rmtree(dst)
-    shutil.copytree(src, dst)
+    fast_copytree(src, dst)
     n = sum(len(fs) for _, _, fs in os.walk(dst))
     ini, lines = ini_lines(game)
     want = r'cpk.root = ".\livecpk\%s"' % name

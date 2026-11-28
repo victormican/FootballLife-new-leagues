@@ -35,6 +35,15 @@ DAYS = [215, 220, 235, 240, 255, 260, 275, 280, 295, 300, 315, 320, 335, 340]
 
 
 def find_set(lines):
+    names = {}
+    for line in lines:
+        if not line.startswith("league "):
+            continue
+        m = re.match(r"league (\d+) ", line)
+        n = re.search(r"\bname=(.*)$", line)
+        if m and n:
+            names[int(m.group(1))] = n.group(1).strip()
+    numbered = re.compile(r"^Primera C (?:0[1-9]|1\d|2[0-7])$")
     for i, line in enumerate(lines):
         if not line.startswith("gset "):
             continue
@@ -43,12 +52,15 @@ def find_set(lines):
         if not (up and low):
             continue
         groups = [p.split(":") for p in low.group(1).split(",")]
-        if (
-            len(groups) == 27
-            and all(len(p) == 3 for p in groups)
-            and all(p[2] == up.group(1) for p in groups)
-        ):
-            return i, int(up.group(1)), [int(p[0]) for p in groups]
+        ours = [
+            int(p[0])
+            for p in groups
+            if len(p) == 3
+            and p[2] == up.group(1)
+            and numbered.match(names.get(int(p[0]), ""))
+        ]
+        if len(ours) == 27:
+            return i, int(up.group(1)), ours
     raise SystemExit("no 27-group Primera C gset in the world file")
 
 
@@ -60,11 +72,14 @@ def wire(path):
     i, upper, groups = find_set(lines)
     line = lines[i]
     low = re.search(r"\blow=(\S+)", line).group(1)
+    first = groups[0]
     parts = []
-    for n, reg in enumerate(groups):
-        entry = next(p for p in low.split(",") if p.startswith("%d:" % reg))
-        _reg, _n, pref = entry.split(":")
-        parts.append("%d:%d:%s" % (reg, 255 if n == 0 else 0, pref))
+    for entry in low.split(","):
+        reg, _n, pref = entry.split(":")
+        if int(reg) in groups:
+            parts.append("%s:%d:%s" % (reg, 255 if int(reg) == first else 0, pref))
+        else:
+            parts.append(entry)
     lines[i] = re.sub(r"\blow=\S+", "low=" + ",".join(parts), line)
 
     values = [KO_REG, len(groups)] + groups + FILL + DAYS

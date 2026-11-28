@@ -4,20 +4,27 @@ background (white or black, flooded from the corners) becomes transparent; the p
 square. A white-only emblem (the Supercopa Internacional's, the Recopa's) is drawn dark on the light lists (l, w_) and
 white on the dark ones (b_). The Recopa de Campeones has no emblem of its own yet: recopa_de_campeones.png is made on
 the Supercopa Internacional's trophy."""
+
 import os
 from collections import deque
 from PIL import Image
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "logos")
-LEAGUES = {"Primera Nacional": "primera_nacional.png", "Primera B Metropolitana": "primera_b.png",
-           "Primera C": "primera_c.png", "Torneo Federal A": "federal_a.jpg",
-           "Torneo Promocional Amateur": "promocional.png", "Torneo Argentino del Interior": "interior.jpg"}
+LEAGUES = {
+    "Primera Nacional Zona A": "primera_nacional.png",
+    "Primera B Metropolitana": "primera_b.png",
+    "Primera C (Argentina)": "primera_c.png",
+    "Torneo Federal A": "federal_a.jpg",
+    "Torneo Promocional Amateur": "promocional.png",
+    "Torneo Argentino del Interior": "interior.jpg",
+}
 REGIONAL = "torneo_regional_amateur.jpg"
 DARK = (28, 36, 64)
 
 
 def clear(im):
-    px = im.load(); w, h = im.size
+    px = im.load()
+    w, h = im.size
     c = px[2, 2]
     if c[3] < 128:
         return im
@@ -25,7 +32,8 @@ def clear(im):
     black = max(c[:3]) < 30
     if not (white or black):
         return im
-    seen = set(); q = deque([(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
+    seen = set()
+    q = deque([(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)])
     while q:
         x, y = q.popleft()
         if (x, y) in seen or not (0 <= x < w and 0 <= y < h):
@@ -33,7 +41,8 @@ def clear(im):
         r, g, b, a = px[x, y]
         if (white and min(r, g, b) < 225) or (black and max(r, g, b) > 40):
             continue
-        seen.add((x, y)); px[x, y] = (r, g, b, 0)
+        seen.add((x, y))
+        px[x, y] = (r, g, b, 0)
         q.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
     return im
 
@@ -41,7 +50,8 @@ def clear(im):
 def disc(im, cx, cy, r):
     """a black emblem in a circle open at the top (the Federal A's): the disc kept whole, outside it only the bright
     marks (the AFA crest)"""
-    px = im.load(); w, h = im.size
+    px = im.load()
+    w, h = im.size
     for y in range(h):
         for x in range(w):
             r_, g, b, a = px[x, y]
@@ -50,7 +60,9 @@ def disc(im, cx, cy, r):
     return im
 
 
-SHAPE = {"federal_a.jpg": (401, 426, 354)}   # centre and radius of its circle (measured on the picture)
+SHAPE = {
+    "federal_a.jpg": (401, 426, 354)
+}  # centre and radius of its circle (measured on the picture)
 
 
 def square(im):
@@ -63,7 +75,8 @@ def square(im):
 
 def tint(im, rgb):
     a = im.split()[3]
-    out = Image.new("RGBA", im.size, rgb + (255,)); out.putalpha(a)
+    out = Image.new("RGBA", im.size, rgb + (255,))
+    out.putalpha(a)
     return out
 
 
@@ -74,10 +87,16 @@ def write(root, emb, log=print):
     for cid, f in sorted(emb.items()):
         im = Image.open(os.path.join(HERE, f)).convert("RGBA")
         im = square(disc(im, *SHAPE[f]) if f in SHAPE else clear(im))
-        ext = [im.getpixel((x, y)) for x in range(0, im.size[0], 7) for y in range(0, im.size[1], 7)]
+        ext = [
+            im.getpixel((x, y))
+            for x in range(0, im.size[0], 7)
+            for y in range(0, im.size[1], 7)
+        ]
         white_only = all(p[3] < 40 or min(p[:3]) > 230 for p in ext)
         for pre in ("", "b_", "w_"):
             v = tint(im, DARK) if white_only and pre != "b_" else im
             for suf, n in (("l", 256), ("ll", 512)):
-                v.resize((n, n), Image.LANCZOS).save(os.path.join(out, "emb_%04d_%s%s.png" % (cid, pre, suf)))
+                v.resize((n, n), Image.LANCZOS).save(
+                    os.path.join(out, "emb_%04d_%s%s.png" % (cid, pre, suf))
+                )
     log("argentina: %d competition emblem(s)" % len(emb))

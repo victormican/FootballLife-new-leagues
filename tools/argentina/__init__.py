@@ -23,9 +23,9 @@ import mkeuropo as E
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
-PN, PNB = "Primera Nacional", "Primera Nacional Zona B"
+PN, PNB = "Primera Nacional Zona A", "Primera Nacional Zona B"
 BM = "Primera B Metropolitana"
-PC, PCB = "Primera C", "Primera C Zona B"
+PC, PCB = "Primera C (Argentina)", "Primera C Zona B"
 PR, PRB = "Torneo Promocional Amateur", "Torneo Promocional Amateur Zona B"
 FA = "Torneo Federal A"
 TI = "Torneo Argentino del Interior"
@@ -466,7 +466,16 @@ def apply(pl, root, base, log=print):
     # the clasicos' pairs may name clubs that are not part of the LPF league itself
     # (promoted clubs, or names that differ slightly from Team.bin's); resolve them
     # against the world's clubs, as the y1 cups already do, with a tolerant name match
+    alias = {
+        "Club Atlético Argentino de Mer": "Argentino de Merlo",
+        "Estudiantes (BA)": "Estudiantes de Caseros",
+        "Gimnasia y Esgrima (J)": "Gimnasia de Jujuy",
+        "San Martín (SJ)": "San Martín de San Juan",
+        "San Martín (T)": "San Martín de Tucumán",
+    }
+
     def _tid_for(name):
+        name = alias.get(name, name)
         if name in lpf_tid:
             return lpf_tid[name]
         for tid, nm in gnames.items():

@@ -4,9 +4,11 @@ Only D:\\SP Football Life 2027 - pruebas is touched.  The old world and sider.in
 kept as restore points; the game's other roots (faces, etc.) are left alone.
 """
 
+import glob
 import os
 import re
 import shutil
+import subprocess
 import sys
 import zipfile
 
@@ -35,9 +37,63 @@ WIDE_LUA = {
     "fl26editlist.wide.lua": "fl26editlist.lua",
     "fl26catlist.wide.lua": "fl26catlist.lua",
     "fl26slots250.wide.fl27.lua": "fl26slots250.lua",
+    "fl26rank.lua": "fl26rank.lua",
 }
 WIDE_DLL = ("fl26join.wide.dll", "fl26swiss.wide.dll", "fl26match.wide.dll")
 SWISS_LUA = os.path.join(ROOT, "sider", "experimental", "fl26swiss.lua")
+AUTHOR_MODULES = os.environ.get("FL26_AUTHOR_MODULES") or max(
+    glob.glob(
+        os.path.join(
+            ROOT,
+            "out",
+            "argentina-pr171-*",
+            "modules",
+            "SiderAddons",
+            "modules",
+        )
+    ),
+    key=os.path.getmtime,
+)
+AUTHOR_MODULE_FILES = {
+    "fl26chain.dll",
+    "fl26confgroups.dll",
+    "fl26confgroups.lua",
+    "fl26join.dll",
+    "fl26joindll.lua",
+    "fl26swiss.dll",
+    "fl26swiss.lua",
+}
+
+
+def fast_copytree(src, dst):
+    """Copy a whole tree with robocopy on Windows; it is far faster than shutil for the
+    tens of thousands of tiny files the combined world carries.  Robocopy's 0..7 are
+    success codes; anything else falls back to the portable implementation."""
+    if os.name == "nt":
+        result = subprocess.run(
+            [
+                "robocopy",
+                src,
+                dst,
+                "/MIR",
+                "/MT:16",
+                "/NFL",
+                "/NDL",
+                "/NJH",
+                "/NJS",
+                "/NP",
+                "/R:1",
+                "/W:1",
+            ],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+        )
+        if result.returncode < 8:
+            return
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
 
 
 def normalize_roots(ini):
@@ -87,6 +143,38 @@ def copy_giga_assets(dst):
     print("GigaPack assets: %d copied, %d kept from our world" % (copied, skipped))
 
 
+def merge_argentina_modules(moddir):
+    """Merge Argentina PR171's module inventory without losing our newer modules.
+
+    The author's seven files are verified and copied only when a module is absent.
+    Our installed versions are supersets that also carry the world-wide folders,
+    slots and Club World Cup changes of the final combined world.
+    """
+    if not os.path.isdir(AUTHOR_MODULES):
+        raise SystemExit("missing Argentina PR171 modules: " + AUTHOR_MODULES)
+    shipped = {
+        p
+        for p in os.listdir(AUTHOR_MODULES)
+        if os.path.isfile(os.path.join(AUTHOR_MODULES, p))
+    }
+    if shipped != AUTHOR_MODULE_FILES:
+        raise SystemExit(
+            "unexpected Argentina PR171 module inventory: %r" % sorted(shipped)
+        )
+    copied = 0
+    for name in sorted(shipped):
+        dst = os.path.join(moddir, name)
+        if os.path.exists(dst):
+            continue
+        shutil.copy2(os.path.join(AUTHOR_MODULES, name), dst)
+        copied += 1
+        print("Argentina PR171 module installed:", name)
+    print(
+        "Argentina PR171 modules: %d verified, %d copied (newer merged modules kept)"
+        % (len(shipped), copied)
+    )
+
+
 def main():
     if not os.path.isdir(GAME):
         raise SystemExit("missing test game: " + GAME)
@@ -113,7 +201,7 @@ def main():
         os.rename(arg, argbak)
         print("Argentina world kept as", argbak)
 
-    shutil.copytree(SRC, dst)
+    fast_copytree(SRC, dst)
     print("combined world copied to", dst)
 
     B.pack_dir = lambda: PACK
@@ -142,6 +230,7 @@ def main():
     print("Club World Cup Lua installed: fl26swiss.lua")
 
     copy_giga_assets(dst)
+    merge_argentina_modules(moddir)
     B.switch_on(WORLD, GAME, log=print)
     normalize_roots(ini)
     live = B.live_world(GAME)

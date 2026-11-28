@@ -116,7 +116,7 @@ def _new_folders(pl, first):
 
     brazil = [L["name"] for L in pl.get("leagues") or [] if L.get("country") == 146]
     add(
-        "Campeonatos Estaduais",
+        "Estatales",
         0,
         0,
         [n for n in brazil if n.startswith("Campeonato ")],
