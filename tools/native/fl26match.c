@@ -720,8 +720,8 @@ static uint64_t __attribute__((ms_abi)) m_has(uint8_t* blk, const uint8_t* p)
  *                first match day at 0x1415032f0.
  * What this does, the same bytes lift16f.py wrote into the running game:
  *   - 0x1414bca10 jumps to pl_key: the word, then the word + 0x10000, + 0x20000 ... below the
- *     cap; the word 0xffff goes by id through a map id -> index + 1 (0x40000 dwords, ids below
- *     0x40000, filled by a full scan the first time an id is asked for and checked by id every
+ *     cap; the word 0xffff goes by id through a map id -> index + 1 (0x50000 dwords, ids below
+ *     0x50000, filled by a full scan the first time an id is asked for and checked by id every
  *     time); anything else not found by its word goes by id as well, map first.  15.11.2026: a GigaPack
  *     career made 69228 such scans while it was created, one for each player past 65534 (12 s
  *     of the loading screen), because a scan kept the one id it was asked for.  The 1st, 2nd,
@@ -768,7 +768,7 @@ static uint64_t __attribute__((ms_abi)) m_has(uint8_t* blk, const uint8_t* p)
 #define PL_CAP_VA     0x1414bc0d5ull   /* mov r10d, cap (the search bound) */
 #define PL_GUARD_VA   0x141502e63ull   /* cmp edx, 0x28; jge 0x141502e8e (in 0x141502e60) */
 #define PL_GPAD_VA    0x141502eaaull   /* 6 int3 after 0x141502e60 */
-#define PL_MAP_N      0x40000u
+#define PL_MAP_N      0x50000u
 enum { PS_STEPS, PS_SCAN, PS_MISS, PS_LASTMISS, PS_SCANKEY, PS_SCANAT, PS_MAP, PS_GUARD };
 /* +0 hits past the first word step, +8 full-scan hits, +0x10 misses, +0x18 the last missed key
  * (word | id << 32), +0x20 the last scanned key, +0x28 the index the scan found it at, +0x30 map
@@ -1011,7 +1011,7 @@ __declspec(dllexport) int fl26_player_install(uint32_t cap)
   static const unsigned char walk[] = {
     0x44,0x8b,0x6c,0x24,0x4c,                   /* mov r13d, [rsp + 0x4c] (the instruction moved here) */
     0x45,0x85,0xed, 0x74,0x5f,                  /* test r13d, r13d; jz out */
-    0x41,0x81,0xfd,0x00,0x00,0x04,0x00, 0x73,0x56,   /* cmp r13d, PL_MAP_N; jae out */
+    0x41,0x81,0xfd,0x00,0x00,0x05,0x00, 0x73,0x56,   /* cmp r13d, PL_MAP_N; jae out */
     0x51,                                       /* push rcx */
     0x48,0xb8, 0,0,0,0,0,0,0,0,                 /* mov rax, g_pl_ix */
     0x42,0x8b,0x04,0xa8,                        /* mov eax, [rax + r13*4] */

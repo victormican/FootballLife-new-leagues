@@ -1,0 +1,290 @@
+{
+ "1": {
+  "codes": [
+   "MNA",
+   "NAM",
+   "SRR",
+   "MRR",
+   "MAN",
+   "GAS"
+  ],
+  "defs": {
+   "GAS": "{{Futebol GAS|estado=antes}}",
+   "MNA": "{{Futebol Manauara|estado=antes}}",
+   "MAN": "{{Futebol Manaus|estado=antes}}",
+   "MRR": "{{Futebol Monte Roraima|estado=antes}}",
+   "NAM": "{{Futebol Nacional-AM|estado=antes}}",
+   "SRR": "{{Futebol São Raimundo-RR|estado=antes}}"
+  }
+ },
+ "2": {
+  "codes": [
+   "GPR",
+   "GPV",
+   "ARA",
+   "IND",
+   "GAL",
+   "HUM"
+  ],
+  "defs": {
+   "ARA": "{{Futebol Araguaína|estado=antes}}",
+   "GAL": "{{Futebol Galvez|estado=antes}}",
+   "GPV": "{{Futebol Gazin Porto Velho|estado=antes}}",
+   "GPR": "{{Futebol Guaporé|estado=antes}}",
+   "HUM": "{{Futebol Humaitá|estado=antes}}",
+   "IND": "{{Futebol Independência|estado=antes}}"
+  }
+ },
+ "3": {
+  "codes": [
+   "GAM",
+   "LUV",
+   "BRS",
+   "APA",
+   "PRI",
+   "INH"
+  ],
+  "defs": {
+   "APA": "{{Futebol Aparecidense|estado=antes}}",
+   "BRS": "{{Futebol Brasiliense|estado=antes}}",
+   "GAM": "{{Futebol Gama|estado=antes}}",
+   "INH": "{{Futebol Inhumas|estado=antes}}",
+   "LUV": "{{Futebol Luverdense|estado=antes}}",
+   "PRI": "{{Futebol Primavera AC|estado=antes}}"
+  }
+ },
+ "4": {
+  "codes": [
+   "CAP",
+   "GTB",
+   "CEI",
+   "MIX",
+   "UNR",
+   "OVG"
+  ],
+  "defs": {
+   "CAP": "{{Futebol Capital|estado=antes}}",
+   "CEI": "{{Futebol Ceilândia|estado=antes}}",
+   "GTB": "{{Futebol Goiatuba|estado=antes}}",
+   "MIX": "{{Futebol Mixto|estado=antes}}",
+   "OVG": "{{Futebol Operário CEOV|estado=antes}}",
+   "UNR": "{{Futebol União Rondonópolis|estado=antes}}"
+  }
+ },
+ "5": {
+  "codes": [
+   "TRM",
+   "AGM",
+   "IMP",
+   "TUN",
+   "TCP",
+   "ORA"
+  ],
+  "defs": {
+   "AGM": "{{Futebol Águia de Marabá|estado=antes}}",
+   "IMP": "{{Futebol Imperatriz|estado=antes}}",
+   "ORA": "{{Futebol Oratório|estado=antes}}",
+   "TCP": "{{Futebol Tocantinópolis|estado=antes}}",
+   "TRM": "{{Futebol Trem|estado=antes}}",
+   "TUN": "{{Futebol Tuna Luso|estado=antes}}"
+  }
+ },
+ "6": {
+  "codes": [
+   "IGU",
+   "MRC",
+   "PNB",
+   "SAM",
+   "MOT",
+   "IAPE"
+  ],
+  "defs": {
+   "IAPE": "{{Futebol IAPE|estado=antes}}",
+   "IGU": "{{Futebol Iguatu|estado=antes}}",
+   "MRC": "{{Futebol Maracanã-CE|estado=antes}}",
+   "MOT": "{{Futebol Moto Club|estado=antes}}",
+   "PNB": "{{Futebol Parnahyba|estado=antes}}",
+   "SAM": "{{Futebol Sampaio Corrêa|estado=antes}}"
+  }
+ },
+ "7": {
+  "codes": [
+   "FAC",
+   "PIA",
+   "FEC",
+   "ALT",
+   "TRL",
+   "ATC"
+  ],
+  "defs": {
+   "ALT": "{{Futebol Altos|estado=antes}}",
+   "ATC": "{{Futebol Atlético Cearense|estado=antes}}",
+   "FAC": "{{Futebol Ferroviário-CE|estado=antes}}",
+   "FEC": "{{Futebol Fluminense-PI|estado=antes}}",
+   "PIA": "{{Futebol Piauí|estado=antes}}",
+   "TRL": "{{Futebol Tirol|estado=antes}}"
+  }
+ },
+ "8": {
+  "codes": [
+   "ABC",
+   "AMN",
+   "MAG",
+   "CEN",
+   "SOU",
+   "LGN"
+  ],
+  "defs": {
+   "ABC": "{{Futebol ABC|estado=antes}}",
+   "AMN": "{{Futebol América-RN|estado=antes}}",
+   "CEN": "{{Futebol Central|estado=antes}}",
+   "LGN": "{{Futebol Laguna SAF|estado=antes}}",
+   "MAG": "{{Futebol Maguary-PE|estado=antes}}",
+   "SOU": "{{Futebol Sousa-PB|estado=antes}}"
+  }
+ },
+ "9": {
+  "codes": [
+   "TRE",
+   "SER",
+   "SBR",
+   "LAG",
+   "RET",
+   "DEC"
+  ],
+  "defs": {
+   "DEC": "{{Futebol Decisão Goiana|estado=antes}}",
+   "LAG": "{{Futebol Lagarto|estado=antes}}",
+   "RET": "{{Futebol Retrô|estado=antes}}",
+   "SER": "{{Futebol Sergipe|estado=antes}}",
+   "SBR": "{{Futebol Serra Branca|estado=antes}}",
+   "TRE": "{{Futebol Treze|estado=antes}}"
+  }
+ },
+ "10": {
+  "codes": [
+   "CSA",
+   "JZE",
+   "ASA",
+   "JAC",
+   "CSE",
+   "AAL"
+  ],
+  "defs": {
+   "ASA": "{{Futebol ASA|estado=antes}}",
+   "AAL": "{{Futebol Atlético-BA|estado=antes}}",
+   "CSA": "{{Futebol CSA|estado=antes}}",
+   "CSE": "{{Futebol CSE|estado=antes}}",
+   "JAC": "{{Futebol Jacuipense|estado=antes}}",
+   "JZE": "{{Futebol Juazeirense|estado=antes}}"
+  }
+ },
+ "11": {
+  "codes": [
+   "UEC",
+   "BET",
+   "CRAC",
+   "IVI",
+   "ABE",
+   "OCG"
+  ],
+  "defs": {
+   "ABE": "{{Futebol ABECAT|estado=antes}}",
+   "BET": "{{Futebol Betim Futebol|estado=antes}}",
+   "CRAC": "{{Futebol CRAC|estado=antes}}",
+   "IVI": "{{Futebol Ivinhema|estado=antes}}",
+   "OCG": "{{Futebol Operário-MS|estado=antes}}",
+   "UEC": "{{Futebol Uberlândia|estado=antes}}"
+  }
+ },
+ "12": {
+  "codes": [
+   "DGV",
+   "TOM",
+   "VFC",
+   "RBC",
+   "PSC",
+   "RNO"
+  ],
+  "defs": {
+   "DGV": "{{Futebol Democrata-GV|estado=antes}}",
+   "PSC": "{{Futebol Porto-BA|estado=antes}}",
+   "RNO": "{{Futebol Real Noroeste|estado=antes}}",
+   "RBC": "{{Futebol Rio Branco|estado=antes}}",
+   "TOM": "{{Futebol Tombense|estado=antes}}",
+   "VFC": "{{Futebol Vitória-ES|estado=antes}}"
+  }
+ },
+ "13": {
+  "codes": [
+   "POR",
+   "AGS",
+   "AAP",
+   "AME",
+   "MAD",
+   "POU"
+  ],
+  "defs": {
+   "AGS": "{{Futebol Água Santa|estado=antes}}",
+   "AME": "{{Futebol America|estado=antes}}",
+   "MAD": "{{Futebol Madureira|estado=antes}}",
+   "POR": "{{Futebol Portuguesa-SP|estado=antes}}",
+   "AAP": "{{Futebol Portuguesa-RJ|estado=antes}}",
+   "POU": "{{Futebol Pouso Alegre|estado=antes}}"
+  }
+ },
+ "14": {
+  "codes": [
+   "XVP",
+   "NOR",
+   "VEL",
+   "SCO",
+   "NVG",
+   "MCA"
+  ],
+  "defs": {
+   "MCA": "{{Futebol Maricá|estado=antes}}",
+   "NOR": "{{Futebol Noroeste|estado=antes}}",
+   "NVG": "{{Futebol Nova Iguaçu|estado=antes}}",
+   "SCO": "{{Futebol Sampaio Corrêa-RJ|estado=antes}}",
+   "XVP": "{{Futebol XV de Piracicaba|estado=antes}}",
+   "VEL": "{{Futebol Velo Clube|estado=antes}}"
+  }
+ },
+ "15": {
+  "codes": [
+   "SCC",
+   "CIA",
+   "FCC",
+   "SLU",
+   "JOI",
+   "GBG"
+  ],
+  "defs": {
+   "CIA": "{{Futebol Cianorte|estado=antes}}",
+   "FCC": "{{Futebol FC Cascavel|estado=antes}}",
+   "GBG": "{{Futebol Guarany de Bagé|estado=antes}}",
+   "JOI": "{{Futebol Joinville|estado=antes}}",
+   "SCC": "{{Futebol Santa Catarina|estado=antes}}",
+   "SLU": "{{Futebol São Luiz-RS|estado=antes}}"
+  }
+ },
+ "16": {
+  "codes": [
+   "BEC",
+   "MDI",
+   "SJE",
+   "SJO",
+   "BPE",
+   "AZU"
+  ],
+  "defs": {
+   "AZU": "{{Futebol Azuriz|estado=antes}}",
+   "BEC": "{{Futebol Blumenau EC|estado=antes}}",
+   "BPE": "{{Futebol Brasil de Pelotas|estado=antes}}",
+   "MDI": "{{Futebol Marcílio Dias|estado=antes}}",
+   "SJE": "{{Futebol São Joseense|estado=antes}}",
+   "SJO": "{{Futebol São José-POA|estado=antes}}"
+  }
+ }
+}

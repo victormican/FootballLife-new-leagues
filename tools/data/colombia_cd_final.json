@@ -1,0 +1,897 @@
+{
+ "source": {
+  "primera_c": "https://es.wikipedia.org/wiki/Primera_C_2026_(Colombia)",
+  "excel": "C:\\Users\\viarm\\Downloads\\Ligas.xlsx"
+ },
+ "status": "primera_c_installed; primera_d_draft_not_installed",
+ "primera_c": {
+  "groups": [
+   {
+    "group": 1,
+    "zone": "Centro",
+    "target": 8,
+    "teams": [
+     "Futurama F. C.",
+     "Deportivo Rionegro",
+     "Barcelona Real Caribe",
+     "Envigado F. C. \"B\"",
+     "Alianza Platanera",
+     "Colo Colo",
+     "Segovia F. C.",
+     "Tiendas Margo"
+    ]
+   },
+   {
+    "group": 2,
+    "zone": "Centro",
+    "target": 8,
+    "teams": [
+     "Embajadores F. C.",
+     "Soccer Law",
+     "C. D. El Carmen de Viboral",
+     "Politécnico Jaime Isaza Cadavid",
+     "Praxis",
+     "C. D. Habilidosos",
+     "Santoto CD",
+     "Sueños Dorados"
+    ]
+   },
+   {
+    "group": 3,
+    "zone": "Centro",
+    "target": 8,
+    "teams": [
+     "Oro y Platino",
+     "Los Paye",
+     "Corporación Integral Paz Por Cértegui",
+     "Linaje",
+     "Atrato River",
+     "Unión Chocó",
+     "Atlético San Juan",
+     "Nueva Generación Tadó"
+    ]
+   },
+   {
+    "group": 4,
+    "zone": "Centro",
+    "target": 7,
+    "teams": [
+     "Soccer Quality",
+     "Casitas F. C.",
+     "Atlético Cafetero",
+     "Deportivo Pereira \"B\"",
+     "Academia Manizales",
+     "Girardot F. C.",
+     "Rojo F. C."
+    ]
+   },
+   {
+    "group": 5,
+    "zone": "Centro",
+    "target": 6,
+    "teams": [
+     "Academia Harlen Santiago",
+     "Fair Play Colombia",
+     "Acción Cívica",
+     "Club Deportivo Gama",
+     "Academia F. C. (Santa Rosa de Cabal)",
+     "Real Santuario"
+    ]
+   },
+   {
+    "group": 6,
+    "zone": "Centro",
+    "target": 8,
+    "teams": [
+     "Tigres Timbío",
+     "Atlético Cauca",
+     "Once Cauca",
+     "Independiente Popayán",
+     "Depor Cauca",
+     "Cauca F. C.",
+     "Escuela Rey Pelé",
+     "La Chalaca"
+    ]
+   },
+   {
+    "group": 7,
+    "zone": "Centro",
+    "target": 9,
+    "teams": [
+     "Aston Villa",
+     "Oros del Pacífico",
+     "Talentos GV",
+     "Norte del Valle",
+     "Semillas Tuluá",
+     "Allianz Palmira",
+     "Magia F. C.",
+     "Racing Guacarí",
+     "Deportivo Urabá Antioquia"
+    ]
+   },
+   {
+    "group": 8,
+    "zone": "Centro",
+    "target": 8,
+    "teams": [
+     "Inter de Palmira \"B\"",
+     "Sultana F. C.",
+     "Candelaria F. C.",
+     "Evolución Deportiva",
+     "Atlético Puerto Tejada",
+     "Estrellas Del Sur",
+     "Internacional F. C.",
+     "Deportivo Bello"
+    ]
+   },
+   {
+    "group": 9,
+    "zone": "Centro",
+    "target": 11,
+    "teams": [
+     "Boca Juniors Nariño",
+     "Leones de Nariño",
+     "Túquerres F. C.",
+     "Wil Nariño",
+     "Deportivo La Sabana",
+     "Estudiantes F. C.",
+     "Academia F. C. (Pasto)",
+     "Amenaza Verde",
+     "Guaitarilla Guaitarilla",
+     "Nariño FC"
+    ]
+   },
+   {
+    "group": 10,
+    "zone": "Centro",
+    "target": 10,
+    "teams": [
+     "Tigres F. C.",
+     "Asociación Cristiana",
+     "Federal F. C.",
+     "City Club United",
+     "Juventus Academy",
+     "Depor Distrito Capital",
+     "Professional F. C.",
+     "Cardenales Gold",
+     "La Masia",
+     "Barrio Brasilia"
+    ]
+   },
+   {
+    "group": 11,
+    "zone": "Centro",
+    "target": 10,
+    "teams": [
+     "Estrella Roja",
+     "Dilex",
+     "Comando Galáctico",
+     "Inter de Bogotá",
+     "Distrito Élite",
+     "Alianza F. C.",
+     "Real Cundinamarca \"B\"",
+     "Unión Magdalena Bogotá",
+     "B&O Los Embajadores",
+     "Itagüí Soccer"
+    ]
+   },
+   {
+    "group": 12,
+    "zone": "Centro",
+    "target": 10,
+    "teams": [
+     "Civil United",
+     "FL Clan F. C.",
+     "Bogotá City",
+     "Academia Francesa",
+     "Fair Play",
+     "Compartir Bogotá",
+     "Verona F. C.",
+     "Belhorizon F. C.",
+     "Atlético Salitre",
+     "El Retiro"
+    ]
+   },
+   {
+    "group": 13,
+    "zone": "Centro",
+    "target": 8,
+    "teams": [
+     "Goleiros Boyacá",
+     "Lanceros F. C.",
+     "Patriotas Boyacá \"B\"",
+     "C. D. Santoto",
+     "Alianza Nacional",
+     "Caciques Boyacá F. C.",
+     "La Once F. C.",
+     "Real Juventud"
+    ]
+   },
+   {
+    "group": 14,
+    "zone": "Centro",
+    "target": 10,
+    "teams": [
+     "Sabana Norte",
+     "Boca Juniors Tabio",
+     "Super Mundial F. C.",
+     "La Juventus NBA",
+     "Academia Dorada F. C.",
+     "Universidad de Cundinamarca",
+     "Flamengo (Cota)",
+     "Cantera Ilusión Soacha",
+     "Águilas F. C.",
+     "Academia Blanco y Negro"
+    ]
+   },
+   {
+    "group": 15,
+    "zone": "Centro",
+    "target": 7,
+    "teams": [
+     "Atletico Real Paz",
+     "Unitropico F. C.",
+     "Alzate’s Premier",
+     "Alianza Llanos",
+     "ACES Internacional",
+     "Candelaria Rush FC",
+     "Sellos Colombianos"
+    ]
+   },
+   {
+    "group": 16,
+    "zone": "Centro",
+    "target": 11,
+    "teams": [
+     "Talentos Neiva",
+     "Alianza Tolima",
+     "Club Garzagol",
+     "Real Honda",
+     "Deportivo Neiva",
+     "Pitalito F. C. - Ney Sport",
+     "Talento Real",
+     "Villa de las Palmas",
+     "Independiente Barranquilla",
+     "Politécnico Jaime Isaza"
+    ]
+   },
+   {
+    "group": 17,
+    "zone": "Caribe",
+    "target": 5,
+    "teams": [
+     "Caribe Sport",
+     "Vecinos F. C.",
+     "Risaralda",
+     "Real Sabanalarga",
+     "Uniautonóma F. C."
+    ]
+   },
+   {
+    "group": 18,
+    "zone": "Caribe",
+    "target": 6,
+    "teams": [
+     "Deportivo Suan",
+     "Santa Lucía F. C.",
+     "Central Campo de la Cruz",
+     "Alianza Caribe F. C.",
+     "Universitario de Popayán",
+     "Antioquia F. C."
+    ]
+   },
+   {
+    "group": 19,
+    "zone": "Caribe",
+    "target": 6,
+    "teams": [
+     "Juventud 2000",
+     "Academia Cartagenera",
+     "Fantasia Cartagena",
+     "Atletico Juan Martin",
+     "Guerrero M. V. F. C.",
+     "Independiente Sabaneta"
+    ]
+   },
+   {
+    "group": 20,
+    "zone": "Caribe",
+    "target": 9,
+    "teams": [
+     "Nápoles Becerril",
+     "Centella Vallenata",
+     "Atlético FM",
+     "Real Bosconia",
+     "Codazzi F. C.",
+     "Gremio Vallenato",
+     "Javier Araujo J10",
+     "Internacional de Bogotá B",
+     "Carlos Pipe Uribe"
+    ]
+   },
+   {
+    "group": 21,
+    "zone": "Caribe",
+    "target": 6,
+    "teams": [
+     "Deportivo JM",
+     "Oro Negro",
+     "Alianza Guajira",
+     "Maicao Wayaakui",
+     "Imagen Dental",
+     "Flamengo F. C. (Riohacha)"
+    ]
+   },
+   {
+    "group": 22,
+    "zone": "Caribe",
+    "target": 10,
+    "teams": [
+     "Unión Magdalena \"B\"",
+     "Healthy People Quilmes",
+     "Deportivo Manzanares",
+     "Deportivo Santa Marta",
+     "F. C. Bastidas",
+     "Juventus Santa Marta",
+     "Alianza Cataquera",
+     "Deportivo Quique",
+     "Manizales FC",
+     "Atlético Chocó"
+    ]
+   },
+   {
+    "group": 23,
+    "zone": "Caribe",
+    "target": 8,
+    "teams": [
+     "Once Sucre",
+     "Deportivo Buenavista",
+     "Ciudadela El Cortijo",
+     "Sabaneros F. C.",
+     "Flamengo F. C. (Galeras (Sucre))",
+     "C. D. Bahía Caribe",
+     "Rey Pelé",
+     "Nuevo Mocari"
+    ]
+   },
+   {
+    "group": 24,
+    "zone": "Caribe",
+    "target": 7,
+    "teams": [
+     "Amigos de Corozal",
+     "Sampués F. C.",
+     "San Pedro F. C.",
+     "Atlético Jireh",
+     "Athletic Club Bolívar",
+     "Juventud Magangué",
+     "Real Mompox"
+    ]
+   },
+   {
+    "group": 25,
+    "zone": "Santanderes",
+    "target": 10,
+    "teams": [
+     "Atlético Chapinero",
+     "C. D. F. Nacional",
+     "Flamengo (Cúcuta)",
+     "Internacional Patios",
+     "La Provincia F. C.",
+     "Olimpicas Fútbol",
+     "Pamplona F. C.",
+     "Santander del Norte",
+     "Ciamen",
+     "Sabaneta F. C."
+    ]
+   },
+   {
+    "group": 26,
+    "zone": "Santanderes",
+    "target": 8,
+    "teams": [
+     "Atlético Bucaramanga \"B\"",
+     "Atlético San Felipe",
+     "Florida F. C.",
+     "Atlético Santander",
+     "Deportivo Ferry",
+     "Training Fit Soccer",
+     "Real Aguachica",
+     "Panteras F. C."
+    ]
+   },
+   {
+    "group": 27,
+    "zone": "Santanderes",
+    "target": 7,
+    "teams": [
+     "Real Santander \"B\"",
+     "C. D. Olympic",
+     "Petrus F. C.",
+     "Los Delfines",
+     "C. D. 54:2",
+     "PSD Panteras",
+     "Academia Aguachica"
+    ]
+   }
+  ],
+  "total": 219
+ },
+ "added": {
+  "forced": [
+   [
+    18,
+    "Universitario de Popayán"
+   ],
+   [
+    4,
+    "Girardot F. C."
+   ]
+  ],
+  "giga": [
+   [
+    15,
+    "Candelaria Rush FC"
+   ],
+   [
+    16,
+    "Independiente Barranquilla"
+   ],
+   [
+    2,
+    "Santoto CD"
+   ],
+   [
+    6,
+    "Escuela Rey Pelé"
+   ],
+   [
+    20,
+    "Internacional de Bogotá B"
+   ],
+   [
+    22,
+    "Manizales FC"
+   ],
+   [
+    9,
+    "Nariño FC"
+   ]
+  ],
+  "excel": [
+   [
+    16,
+    "Politécnico Jaime Isaza"
+   ],
+   [
+    5,
+    "Real Santuario"
+   ],
+   [
+    18,
+    "Antioquia F. C."
+   ],
+   [
+    19,
+    "Independiente Sabaneta"
+   ],
+   [
+    4,
+    "Rojo F. C."
+   ],
+   [
+    15,
+    "Sellos Colombianos"
+   ],
+   [
+    1,
+    "Tiendas Margo"
+   ],
+   [
+    2,
+    "Sueños Dorados"
+   ],
+   [
+    6,
+    "La Chalaca"
+   ],
+   [
+    8,
+    "Deportivo Bello"
+   ],
+   [
+    26,
+    "Panteras F. C."
+   ],
+   [
+    7,
+    "Deportivo Urabá Antioquia"
+   ],
+   [
+    20,
+    "Carlos Pipe Uribe"
+   ],
+   [
+    10,
+    "Barrio Brasilia"
+   ],
+   [
+    11,
+    "Itagüí Soccer"
+   ],
+   [
+    12,
+    "El Retiro"
+   ],
+   [
+    22,
+    "Atlético Chocó"
+   ],
+   [
+    25,
+    "Sabaneta F. C."
+   ]
+  ]
+ },
+ "primera_d": {
+  "status": "draft_not_installed",
+  "candidates": [
+   "Cefuca",
+   "Estrellas 2000 Urabá",
+   "Estudiantes de Medellín",
+   "Torreón de la Montaña",
+   "Talento y Vida",
+   "Halcones de Sabaneta",
+   "Once Chinchiná",
+   "Atlético Risaralda",
+   "Once Centenario",
+   "MAG",
+   "Masiaz",
+   "Mango Biche Juventus",
+   "Semillero de Titanes",
+   "Fantasías Nueva York",
+   "Manases",
+   "Atlético Cartago",
+   "Cerritos Futcer",
+   "Mario Gimenez",
+   "Formadores",
+   "Atlético Arabia",
+   "Atlético Quindío",
+   "DeporCauca",
+   "Unión Yumbo",
+   "Guama F. C.",
+   "Talentos G. V.",
+   "Academia Christopher Moreno",
+   "Depor Valencia",
+   "Cardozo",
+   "Cañasgordas Latinos",
+   "Puerto PRO F. C.",
+   "Atlético Trujillo",
+   "Atlético Nariño",
+   "Alianza Sur",
+   "Gemelos",
+   "La Quinta Sport",
+   "C. D. Independiente",
+   "Torre Fuerte",
+   "First Level",
+   "Tequendama",
+   "Promesas del Llano",
+   "Cerro Pionono",
+   "Invictus Ubaté",
+   "Nueva Generación",
+   "Arsenal Bogotá",
+   "Unión Casanare",
+   "Nueva Generación GCC",
+   "Atlético del Oriente",
+   "Alset Bolton",
+   "Gedeones del Llano",
+   "Talentos Colombia",
+   "Academia Cajicá",
+   "Fuerzas Armadas",
+   "Academia Internacional",
+   "Dinhos",
+   "Banfield Taladro",
+   "Real Pasión",
+   "Unión Bogotá",
+   "C. D. Inter",
+   "Juventus B",
+   "Ota F. C.",
+   "Centenario",
+   "Independiente Distrital",
+   "Juventud Huila",
+   "ITFIP",
+   "Academia F. C.",
+   "DeporNeiva",
+   "Champions Huila",
+   "Atlético Zamba",
+   "Fundecai",
+   "ADN F. C.",
+   "Alianza Santa Rosa",
+   "Caimanes del Magdalena",
+   "Club Cachorros",
+   "Cosmos Santo Tomás",
+   "Estudiantes de la Provincia",
+   "Atlético Malambo",
+   "Boca Juniors Soledad",
+   "Academia Europea",
+   "Deportivo J. M.",
+   "Academia Italiana",
+   "Semillero Uribiero",
+   "Interbaq",
+   "Semillero Bolivarense",
+   "Boquilla F. C.",
+   "Happy Kids",
+   "Deportiva Cartagena",
+   "Zona Sur",
+   "School Bolívar International",
+   "Academia Jesús Arrieta",
+   "Boca Juniors Sincelejo",
+   "Juventud Real Magangué",
+   "Toluviejo",
+   "Flemming Three",
+   "Corsur Unión Urabá",
+   "Unión Jaguera",
+   "Club Formativo La Paz",
+   "Cóndor F. C.",
+   "Valleclub",
+   "Academia Nacional",
+   "Ilusión Vallenata",
+   "Efusa",
+   "Real San Jorge",
+   "Atlético Urabense",
+   "Tigres del Sinú",
+   "Geovanis Cassiani",
+   "Cordeajax",
+   "Filipenses",
+   "Manchester",
+   "Deportivo Sahagún",
+   "Independiente Santa Teresa",
+   "Estrellas de Tierralta",
+   "La Pantera",
+   "Rondón",
+   "Real Bucaramanga",
+   "Los Embajadores",
+   "Real Soto Norte",
+   "Estudiantes Football Cracks",
+   "Juan Carlos Quintero",
+   "Alianza Santander",
+   "Quinta Oriental",
+   "Unión Frontera",
+   "Real Estudiantes",
+   "Astros de Guaimaral",
+   "Alto Pamplonita",
+   "Academia de Urabá",
+   "Atlético Nacional \"B\"",
+   "Semillas de Vida y Paz",
+   "Mineritos Tadó",
+   "Club Andrés Escobar",
+   "Atlético Tebaida",
+   "Robinson Martinez",
+   "Cortuluá \"B\"",
+   "Atlético Municipal",
+   "El Cerrito",
+   "Ventura F. C.",
+   "Escape con el Deporte",
+   "Olimpia Pandiguando",
+   "Independiente Argelia",
+   "Independiente Argelia \"B\"",
+   "Locos por el Fútbol \"B\"",
+   "Deportivo Tumaco",
+   "Will Nariño",
+   "Real Falcón",
+   "Elite F. C.",
+   "Estudiantes de La Plata",
+   "Universidad Sergio Arboleda",
+   "Caterpillar Motor",
+   "Sparta F. C.",
+   "Corporación El Dorado",
+   "Banfield",
+   "Águilas Bacatá",
+   "Atlético Tigres",
+   "Llaneros \"B\"",
+   "Real Cumare",
+   "AS F. C.",
+   "Deportivo La Mesa",
+   "Catenaccio F. C.",
+   "Suramericano F. C.",
+   "Atlético Flamengo",
+   "Soccer Star",
+   "Deportivo EHC",
+   "Digar",
+   "La Despensa",
+   "Beraca APK",
+   "Paz y Futuro",
+   "Celeste F. C.",
+   "Unión San Jacinto",
+   "Academia Carmen",
+   "Baby Sports",
+   "Sultanes FG",
+   "Winner F. C.",
+   "San Diego",
+   "Guajira F. C.",
+   "Club Urimar",
+   "Turbo F. C.",
+   "Atlético Sinú",
+   "Soccer Sahagunense",
+   "Independiente San Marcos",
+   "Talento Corozalero",
+   "Fleming Three",
+   "Aniversario",
+   "Futuro Rosarense",
+   "Sporting H. M.",
+   "Talentos del Sur",
+   "River Plate Santander",
+   "Arsenal Bello",
+   "Cali Andrés Sanín",
+   "Pumas Fútbol Club",
+   "Eder Ruales Atlas",
+   "Andino Fútbol Club",
+   "San Andrés Fútbol Club",
+   "Atlético Chía",
+   "Atlético Real Boyacá",
+   "Lerma Talentos Colombia",
+   "Club Sampdoria",
+   "Sultanes Fútbol Club",
+   "Atletas del Mañana",
+   "Arsenal de Curumaní",
+   "Deportivo Manaure",
+   "Inter Junior",
+   "Real San Juan",
+   "Club Criollitos",
+   "Athletic Corozal",
+   "Alianza Corozal",
+   "Talento Palmitero",
+   "Titanes Fútbol Club",
+   "Real Tolima",
+   "Real Fundación",
+   "Soledad Fútbol Club",
+   "Club Santo Tomás",
+   "Athletic Club Bolívar Cicuco",
+   "Atlético Axon",
+   "Independiente San Jacinto",
+   "Academia Olímpicas",
+   "Real Barrancabermeja",
+   "Talentos Barrancabermeja",
+   "Deportivo Arauca",
+   "Real Paz de Ariporo",
+   "Cantera Papo Fútbol Club",
+   "Grupo 15 Fútbol Club",
+   "Patriotas \"B\"",
+   "Real Puerto Salgar",
+   "Linaje \"B\"",
+   "Atlético Fair Play",
+   "Villa Ángela",
+   "Atlético Timbío",
+   "Corinto City",
+   "Asociación Cristiana Deportiva",
+   "Kanteranos F. C.",
+   "Real Sociedad de Suán",
+   "Corporación Córdoba",
+   "Guerreros F. C.",
+   "Academia Azul",
+   "Deportivo Disa",
+   "Los Amigos",
+   "Atlético Jireh \"B\"",
+   "Guerreros Z. B.",
+   "Atlético Becerril",
+   "Plato F. C.",
+   "Deportivo Copey",
+   "Deportivo Riohacha",
+   "Grama Cesar F. C.",
+   "Ciudadela 29 de Julio",
+   "Real Sociedad Alianza Cataquera",
+   "Talentos Los Almendros",
+   "Amigos del Balón-Altamira F. C.",
+   "Club Cincuentenario",
+   "Linsoph P. W.",
+   "Sur de Bolívar",
+   "Estrellas del Futuro",
+   "Los Robles",
+   "Sporting Football",
+   "Talentos Cartageneros",
+   "Atlético Beceriil FM",
+   "Real Sociedad de Aracataca",
+   "Granada F. C.",
+   "Academia Flamengo",
+   "Talentos Flamengo",
+   "Altamira F. C. - Amigos del Balón",
+   "Nacional - El Zulia",
+   "Equipo Amarillo F. C.",
+   "Tiendas Margos",
+   "Deportivo Zarzalejo",
+   "Fundación Camilo Zúñiga",
+   "Talentos Envigado",
+   "Mafi Aguablanca",
+   "Dimelojara F. C.",
+   "Sol de Oriente",
+   "Socrates Valencia",
+   "Corporación Paz Integral",
+   "Real Sociedad de Popayán",
+   "Deportivo Ajax",
+   "Monarca F. C.",
+   "F. C. Cajicá",
+   "Lanceros F. C. - Deportivo Sanpas",
+   "Alzate´s Premier",
+   "Cuervos F. C.",
+   "Estudiantes de Pasto",
+   "Deportivo San Pablo",
+   "Elite Melgar",
+   "Real Campo de la Cruz",
+   "Talento Sport",
+   "Albeiro García",
+   "Academia Talento Real",
+   "Atlético Maicao",
+   "Real Benyamit Bogotá",
+   "Atlético Algarrobo",
+   "Flamenco F. C.",
+   "Bahía Caribe",
+   "C. D. Embajadores",
+   "Habilidosos F. C.",
+   "Puerto Tejada F. C.",
+   "Corporación Paz Integral Por Certegui",
+   "Guaitarilla",
+   "CDF Nacional",
+   "Barbosa Real Juventud",
+   "Deportivo 54:2"
+  ],
+  "total": 297
+ },
+ "especial": [
+  "Equipo Azul",
+  "Total Soccer",
+  "Cúcuta FC",
+  "Medellín City FC",
+  "Maracaneiros",
+  "Inter Patios",
+  "Fiorentina FC",
+  "Sporting Caquetá",
+  "Real Abogados",
+  "Zarzal FC",
+  "Locos por el Fútbol",
+  "Ilusión Naranja",
+  "Atlético Urabaense",
+  "Tigres B",
+  "Atlético Aracataca",
+  "Lyon FC",
+  "Aston Huila",
+  "Real Afro Sport",
+  "Baranoa FC",
+  "Yumbo FC",
+  "Atlético Tumaco",
+  "Bicentenario FC",
+  "Tigres del Quindío",
+  "Balón Pie Positivo",
+  "Real Sport",
+  "La Cantera",
+  "Unión Pacífico Sur",
+  "Fútbol Paz FC",
+  "Atlético Curumaní",
+  "Federico Valencia FC"
+ ],
+ "giga_primera_c": [
+  "Acción Cívica",
+  "Allianz Palmira FC",
+  "Atlético FM",
+  "Candelaria Rush FC",
+  "Caribe Sport",
+  "Ciudadela El Cortijo",
+  "Independiente Barranquilla",
+  "Leones de Nariño",
+  "Deportivo Rionegro",
+  "Deportivo Santa Marta",
+  "Santoto CD",
+  "Escuela Rey Pelé",
+  "FC Sabana Norte",
+  "Internacional de Bogotá B",
+  "Magia FC",
+  "Manizales FC",
+  "Nariño FC",
+  "Once Sucre",
+  "Vecinos FC"
+ ],
+ "forced": [
+  "Uniautonóma F. C.",
+  "Universitario de Popayán",
+  "Girardot F. C."
+ ]
+}

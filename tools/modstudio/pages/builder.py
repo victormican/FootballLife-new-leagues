@@ -1650,7 +1650,7 @@ class LeagueDialog(Dialog):
         self.country.completer().setFilterMode(Qt.MatchContains)
         general.addRow(_("Country"), self.country)
         self.clubs = QSpinBox()
-        self.clubs.setRange(1 if L.get("others") else B.CLUBS_MIN, B.OTHERS_MAX if L.get("others") else B.CLUBS_MAX)
+        self.clubs.setRange(1 if L.get("others") else B.clubs_min(L), B.OTHERS_MAX if L.get("others") else B.CLUBS_MAX)
         self.clubs.setValue(L.get("clubs", 12))
         general.addRow(_("Clubs"), self.clubs)
         self.heading(general, "How this league is used")

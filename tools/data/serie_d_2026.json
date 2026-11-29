@@ -1,0 +1,562 @@
+[
+ {
+  "group": 1,
+  "teams": [
+   {
+    "code": "MNA",
+    "name": "Manauara",
+    "state": "Amazonas"
+   },
+   {
+    "code": "NAM",
+    "name": "Nacional-AM",
+    "state": "Amazonas"
+   },
+   {
+    "code": "SRR",
+    "name": "São Raimundo-RR",
+    "state": "Roraima"
+   },
+   {
+    "code": "MRR",
+    "name": "Monte Roraima",
+    "state": "Roraima"
+   },
+   {
+    "code": "MAN",
+    "name": "Manaus",
+    "state": "Amazonas"
+   },
+   {
+    "code": "GAS",
+    "name": "GAS",
+    "state": "Roraima"
+   }
+  ]
+ },
+ {
+  "group": 2,
+  "teams": [
+   {
+    "code": "GPR",
+    "name": "Guaporé",
+    "state": "Rondônia"
+   },
+   {
+    "code": "GPV",
+    "name": "Gazin Porto Velho",
+    "state": "Rondônia"
+   },
+   {
+    "code": "ARA",
+    "name": "Araguaína",
+    "state": "Tocantins"
+   },
+   {
+    "code": "IND",
+    "name": "Independência",
+    "state": "Acre"
+   },
+   {
+    "code": "GAL",
+    "name": "Galvez",
+    "state": "Acre"
+   },
+   {
+    "code": "HUM",
+    "name": "Humaitá",
+    "state": "Acre"
+   }
+  ]
+ },
+ {
+  "group": 3,
+  "teams": [
+   {
+    "code": "GAM",
+    "name": "Gama",
+    "state": "Distrito Federal (Brasil)"
+   },
+   {
+    "code": "LUV",
+    "name": "Luverdense",
+    "state": "Mato Grosso"
+   },
+   {
+    "code": "BRS",
+    "name": "Brasiliense",
+    "state": "Distrito Federal (Brasil)"
+   },
+   {
+    "code": "APA",
+    "name": "Aparecidense",
+    "state": "Goiás"
+   },
+   {
+    "code": "PRI",
+    "name": "Primavera-MT",
+    "state": "Mato Grosso"
+   },
+   {
+    "code": "INH",
+    "name": "Inhumas",
+    "state": "Goiás"
+   }
+  ]
+ },
+ {
+  "group": 4,
+  "teams": [
+   {
+    "code": "CAP",
+    "name": "Capital-DF",
+    "state": "Distrito Federal (Brasil)"
+   },
+   {
+    "code": "GTB",
+    "name": "Goiatuba",
+    "state": "Goiás"
+   },
+   {
+    "code": "CEI",
+    "name": "Ceilândia",
+    "state": "Distrito Federal (Brasil)"
+   },
+   {
+    "code": "MIX",
+    "name": "Mixto",
+    "state": "Mato Grosso"
+   },
+   {
+    "code": "UNR",
+    "name": "União Rondonópolis",
+    "state": "Mato Grosso"
+   },
+   {
+    "code": "OVG",
+    "name": "Operário VG",
+    "state": "Mato Grosso"
+   }
+  ]
+ },
+ {
+  "group": 5,
+  "teams": [
+   {
+    "code": "TRM",
+    "name": "Trem",
+    "state": "Amapá"
+   },
+   {
+    "code": "AGM",
+    "name": "Águia de Marabá",
+    "state": "Pará"
+   },
+   {
+    "code": "IMP",
+    "name": "Imperatriz",
+    "state": "Maranhão"
+   },
+   {
+    "code": "TUN",
+    "name": "Tuna Luso",
+    "state": "Pará"
+   },
+   {
+    "code": "TCP",
+    "name": "Tocantinópolis",
+    "state": "Tocantins"
+   },
+   {
+    "code": "ORA",
+    "name": "Oratório",
+    "state": "Amapá"
+   }
+  ]
+ },
+ {
+  "group": 6,
+  "teams": [
+   {
+    "code": "IGU",
+    "name": "Iguatu",
+    "state": "Ceará"
+   },
+   {
+    "code": "MRC",
+    "name": "Maracanã-CE",
+    "state": "Ceará"
+   },
+   {
+    "code": "PNB",
+    "name": "Parnahyba",
+    "state": "Piauí"
+   },
+   {
+    "code": "SAM",
+    "name": "Sampaio Corrêa",
+    "state": "Maranhão"
+   },
+   {
+    "code": "MOT",
+    "name": "Moto Club",
+    "state": "Maranhão"
+   },
+   {
+    "code": "IAPE",
+    "name": "IAPE",
+    "state": "Maranhão"
+   }
+  ]
+ },
+ {
+  "group": 7,
+  "teams": [
+   {
+    "code": "FAC",
+    "name": "Ferroviário",
+    "state": "Ceará"
+   },
+   {
+    "code": "PIA",
+    "name": "Piauí",
+    "state": "Piauí"
+   },
+   {
+    "code": "FEC",
+    "name": "Fluminense-PI",
+    "state": "Piauí"
+   },
+   {
+    "code": "ALT",
+    "name": "Altos",
+    "state": "Piauí"
+   },
+   {
+    "code": "TRL",
+    "name": "Tirol",
+    "state": "Ceará"
+   },
+   {
+    "code": "ATC",
+    "name": "Atlético Cearense",
+    "state": "Ceará"
+   }
+  ]
+ },
+ {
+  "group": 8,
+  "teams": [
+   {
+    "code": "ABC",
+    "name": "ABC",
+    "state": "Rio Grande do Norte"
+   },
+   {
+    "code": "AMN",
+    "name": "América de Natal",
+    "state": "Rio Grande do Norte"
+   },
+   {
+    "code": "MAG",
+    "name": "Maguary",
+    "state": "Pernambuco"
+   },
+   {
+    "code": "CEN",
+    "name": "Central",
+    "state": "Pernambuco"
+   },
+   {
+    "code": "SOU",
+    "name": "Sousa",
+    "state": "Paraíba"
+   },
+   {
+    "code": "LGN",
+    "name": "Laguna",
+    "state": "Rio Grande do Norte"
+   }
+  ]
+ },
+ {
+  "group": 9,
+  "teams": [
+   {
+    "code": "TRE",
+    "name": "Treze",
+    "state": "Paraíba"
+   },
+   {
+    "code": "SER",
+    "name": "Sergipe",
+    "state": "Sergipe"
+   },
+   {
+    "code": "SBR",
+    "name": "Serra Branca",
+    "state": "Paraíba"
+   },
+   {
+    "code": "LAG",
+    "name": "Lagarto",
+    "state": "Sergipe"
+   },
+   {
+    "code": "RET",
+    "name": "Retrô",
+    "state": "Pernambuco"
+   },
+   {
+    "code": "DEC",
+    "name": "Decisão Goiana",
+    "state": "Pernambuco"
+   }
+  ]
+ },
+ {
+  "group": 10,
+  "teams": [
+   {
+    "code": "CSA",
+    "name": "CSA",
+    "state": "Alagoas"
+   },
+   {
+    "code": "JZE",
+    "name": "Juazeirense",
+    "state": "Bahia"
+   },
+   {
+    "code": "ASA",
+    "name": "ASA",
+    "state": "Alagoas"
+   },
+   {
+    "code": "JAC",
+    "name": "Jacuipense",
+    "state": "Bahia"
+   },
+   {
+    "code": "CSE",
+    "name": "CSE",
+    "state": "Alagoas"
+   },
+   {
+    "code": "AAL",
+    "name": "Atlético de Alagoinhas",
+    "state": "Bahia"
+   }
+  ]
+ },
+ {
+  "group": 11,
+  "teams": [
+   {
+    "code": "UEC",
+    "name": "Uberlândia",
+    "state": "Minas Gerais"
+   },
+   {
+    "code": "BET",
+    "name": "Betim Futebol",
+    "state": "Minas Gerais"
+   },
+   {
+    "code": "CRAC",
+    "name": "CRAC",
+    "state": "Goiás"
+   },
+   {
+    "code": "IVI",
+    "name": "Ivinhema",
+    "state": "Mato Grosso do Sul"
+   },
+   {
+    "code": "ABE",
+    "name": "ABECAT",
+    "state": "Goiás"
+   },
+   {
+    "code": "OCG",
+    "name": "Operário-MS",
+    "state": "Mato Grosso do Sul"
+   }
+  ]
+ },
+ {
+  "group": 12,
+  "teams": [
+   {
+    "code": "DGV",
+    "name": "Democrata GV",
+    "state": "Minas Gerais"
+   },
+   {
+    "code": "TOM",
+    "name": "Tombense",
+    "state": "Minas Gerais"
+   },
+   {
+    "code": "VFC",
+    "name": "Vitória-ES",
+    "state": "Espírito Santo (estado)"
+   },
+   {
+    "code": "RBC",
+    "name": "Rio Branco-ES",
+    "state": "Espírito Santo (estado)"
+   },
+   {
+    "code": "PSC",
+    "name": "Porto-BA",
+    "state": "Bahia"
+   },
+   {
+    "code": "RNO",
+    "name": "Real Noroeste",
+    "state": "Espírito Santo (estado)"
+   }
+  ]
+ },
+ {
+  "group": 13,
+  "teams": [
+   {
+    "code": "POR",
+    "name": "Portuguesa",
+    "state": "São Paulo"
+   },
+   {
+    "code": "AGS",
+    "name": "Água Santa",
+    "state": "São Paulo"
+   },
+   {
+    "code": "AAP",
+    "name": "Portuguesa-RJ",
+    "state": "Rio de Janeiro"
+   },
+   {
+    "code": "AME",
+    "name": "America",
+    "state": "Rio de Janeiro"
+   },
+   {
+    "code": "MAD",
+    "name": "Madureira",
+    "state": "Rio de Janeiro"
+   },
+   {
+    "code": "POU",
+    "name": "Pouso Alegre",
+    "state": "Minas Gerais"
+   }
+  ]
+ },
+ {
+  "group": 14,
+  "teams": [
+   {
+    "code": "XVP",
+    "name": "XV de Piracicaba",
+    "state": "São Paulo"
+   },
+   {
+    "code": "NOR",
+    "name": "Noroeste",
+    "state": "São Paulo"
+   },
+   {
+    "code": "VEL",
+    "name": "Velo Clube",
+    "state": "São Paulo"
+   },
+   {
+    "code": "SCO",
+    "name": "Sampaio Corrêa-RJ",
+    "state": "Rio de Janeiro"
+   },
+   {
+    "code": "NVG",
+    "name": "Nova Iguaçu",
+    "state": "Rio de Janeiro"
+   },
+   {
+    "code": "MCA",
+    "name": "Maricá",
+    "state": "Rio de Janeiro"
+   }
+  ]
+ },
+ {
+  "group": 15,
+  "teams": [
+   {
+    "code": "SCC",
+    "name": "Santa Catarina",
+    "state": "Santa Catarina"
+   },
+   {
+    "code": "CIA",
+    "name": "Cianorte",
+    "state": "Paraná"
+   },
+   {
+    "code": "FCC",
+    "name": "FC Cascavel",
+    "state": "Paraná"
+   },
+   {
+    "code": "SLU",
+    "name": "São Luiz",
+    "state": "Rio Grande do Sul"
+   },
+   {
+    "code": "JOI",
+    "name": "Joinville",
+    "state": "Santa Catarina"
+   },
+   {
+    "code": "GBG",
+    "name": "Guarany de Bagé",
+    "state": "Rio Grande do Sul"
+   }
+  ]
+ },
+ {
+  "group": 16,
+  "teams": [
+   {
+    "code": "BEC",
+    "name": "Blumenau",
+    "state": "Santa Catarina"
+   },
+   {
+    "code": "MDI",
+    "name": "Marcílio Dias",
+    "state": "Santa Catarina"
+   },
+   {
+    "code": "SJE",
+    "name": "São Joseense",
+    "state": "Paraná"
+   },
+   {
+    "code": "SJO",
+    "name": "São José-RS",
+    "state": "Rio Grande do Sul"
+   },
+   {
+    "code": "BPE",
+    "name": "Brasil de Pelotas",
+    "state": "Rio Grande do Sul"
+   },
+   {
+    "code": "AZU",
+    "name": "Azuriz",
+    "state": "Paraná"
+   }
+  ]
+ }
+]

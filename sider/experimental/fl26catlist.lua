@@ -532,8 +532,6 @@ local function install_links(world)
   for k, s in ipairs(LINKS) do
     memory.write(s[1], "\232" .. into[k] .. "\144\144\144")   -- call stub ; three nops
   end
-  local nd = 0
-  for _ in pairs(down) do nd = nd + 1 end
   log(string.format("fl26catlist: League Info promotion -- stubs at 0x%x, %d leagues with one above, %d with one below",
                     stub, n, nd))
   install_lower(stub + 0x2000, down)

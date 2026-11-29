@@ -44,13 +44,15 @@ leaguebuilder only puts a league there when the installed set's stub dates it). 
 (`dec r8d; cmp r8d, 0xae; ja` at JA_SITE, after the 0x402/0x403 checks), so only the table was
 in the way.  Only the `cmp eax, imm32` and the table length change: a set whose keys stay below
 256 gets exactly the bytes it always had, and a wide one gives ids 1..255 the same bytes too.
-0x64 + 0x400 still fits the page.
+0x64 + 0x400 still fits the page.  With FL26_WIDE_BAND the keys of the 1024+ band make the
+table 2048 bytes (0x64 + 0x800, still on the page); the switch already sends every id above
+175 to the stub, so the only change in the code is the imm32 of the same `cmp`.
 
     python datecave.py                 print the listing for id 11 -> league +2 and
                                        id 186 -> cup
     python datecave.py --wide          the same with id 499 -> league +3 (1024-byte table)
 """
-import struct, sys
+import os, struct, sys
 
 CAVE = 0x163000000                   # a page of our own, reserved by fl26caps.lua
 CAVE_END = CAVE + 0x1000
@@ -64,6 +66,7 @@ JA_SITE = 0x14157f84b                # 0f 87 rel32: ids above 175 -> the empty r
 EMPTY_RET = 0x14158013b
 CASE_BYTES = 0x1415802e8             # byte per regulation id 1..175: which case it takes
 TABLE_SIZE = 1024                    # ids 0..1023: every base id (id & 0x3ff)
+WIDE_TABLE_SIZE = 2048               # ids 0..2047: the optional 1024+ band (FL26_WIDE_BAND)
 SMALL_TABLE = 256                    # the table until the league band: kept while every key fits
 NO_CALENDAR = 0xff
 CUP_BIT = 0x10                       # set in a table byte: take the cup calendar
@@ -82,8 +85,17 @@ def rel32(target, next_ip):
 
 
 def table_size(offsets):
-    """the stub's table length for these keys: 256 while they all fit, else 1024"""
-    return SMALL_TABLE if all(k < SMALL_TABLE for k in offsets) else TABLE_SIZE
+    """256 while every key fits, else 1024, else 2048 for the optional 1024+ band"""
+    if all(k < SMALL_TABLE for k in offsets):
+        return SMALL_TABLE
+    if all(k < TABLE_SIZE for k in offsets):
+        return TABLE_SIZE
+    if os.environ.get("FL26_WIDE_BAND") == "1" and all(k < WIDE_TABLE_SIZE for k in offsets):
+        return WIDE_TABLE_SIZE
+    raise SystemExit(
+        "regulation id %d is outside the base ids 1..1023 (a stage, not a base id; "
+        "set FL26_WIDE_BAND=1 for the optional 1024+ band)" % max(offsets)
+    )
 
 
 def build(offsets):
@@ -144,7 +156,7 @@ def build(offsets):
     table = bytearray([NO_CALENDAR] * size)
     for k, v in offsets.items():
         if not 1 <= k < size:
-            raise SystemExit("regulation id %d is outside the stub's table (1..%d)" % (k, TABLE_SIZE - 1))
+            raise SystemExit("regulation id %d is outside the stub's table (1..%d)" % (k, size - 1))
         if v & ~(CUP_BIT | SHIFT_MASK) or (v & SHIFT_MASK) > 6:
             raise SystemExit("calendar byte 0x%02x for id %d is neither a day shift 0..6 "
                              "nor one with the cup bit 0x10 set" % (v, k))

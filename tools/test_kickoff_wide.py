@@ -11,6 +11,7 @@ way CommonLib does (one byte, its playable list, lists never cleared), in the or
 our livecpk_read, then CommonLib's, then the next event. With a world folder (livecpk\\<world>) the
 same on its CompetitionEntry.bin and fl26world.txt. What the game shows is the season test's and
 the feature table's row."""
+
 import os
 import re
 import struct
@@ -90,7 +91,7 @@ memory = { read = function(addr, len) return CHUNK[addr] or string.rep(string.ch
 def entry(team, cid):
     b = bytearray(12)
     struct.pack_into("<I", b, 0, team)
-    b[8] = cid & 0xff
+    b[8] = cid & 0xFF
     b[9] = 1
     b[11] = cid >> 8
     return bytes(b)
@@ -103,7 +104,9 @@ class Game:
         self.lua = runtime()
         d = tempfile.mkdtemp()
         os.makedirs(os.path.join(d, "modules"))
-        with open(os.path.join(d, "modules", "fl26world.txt"), "w", encoding="utf-8") as f:
+        with open(
+            os.path.join(d, "modules", "fl26world.txt"), "w", encoding="utf-8"
+        ) as f:
             f.write(world_text)
         L = self.lua
         L.execute(SETUP)
@@ -134,7 +137,7 @@ class Game:
         step = max(12, (len(data) // pieces) // 12 * 12)
         off = 0
         while off < len(data):
-            part = data[off:off + step] if off + 2 * step <= len(data) else data[off:]
+            part = data[off : off + step] if off + 2 * step <= len(data) else data[off:]
             self.lua.globals().CHUNK[1] = part
             h[b"livecpk_read"](self.ctx, name, 1, len(part), len(data), off)
             off += len(part)
@@ -153,6 +156,7 @@ class Game:
 def sandbox_calls():
     """every module we ship, its comments and strings left out: the calls sider's env does not have"""
     import glob
+
     bad = []
     # sider/ too (21.11.: only experimental/ was read), and next(), which the env lacks as well:
     # fl26catlist.lua's init stopped on it ("attempt to call global 'next'", ticket 1570443669616730192)
@@ -175,57 +179,119 @@ def main():
        % ("" if not bad else ": " + "; ".join(bad[:5])), not bad)
     if runtime() is None:
         src = open(MOD, encoding="utf-8").read()
-        ok("no lupa: the module's text holds the three events and the whole id",
-           all(w in src for w in ('ctx.register("livecpk_read", ko_read)', 'ctx.register("livecpk_make_key", ko_make_key)',
-                                  'ctx.register("set_teams", ko_set_teams)', "bytes:byte(o + 11)")))
+        ok(
+            "no lupa: the module's text holds the three events and the whole id",
+            all(
+                w in src
+                for w in (
+                    'ctx.register("livecpk_read", ko_read)',
+                    'ctx.register("livecpk_make_key", ko_make_key)',
+                    'ctx.register("set_teams", ko_set_teams)',
+                    "bytes:byte(o + 11)",
+                )
+            ),
+        )
         print("skip - no lupa: the module not run")
         print("all %d passed" % N)
         return
 
-    world = ("league 52 cid=41 slot=18 tier=1 clubs=3 name=J1 League\n"
-             "league 438 cid=553 slot=300 tier=3 clubs=3 name=Srpska liga Istok\n"
-             "league 394 cid=297 slot=255 tier=1 clubs=2 name=Virsliga\n"
-             "league 700 cid=600 slot=310 tier=1 clubs=2 name=A league on no game league's byte\n"
-             "league 245 cid=242 slot=133 tier=1 clubs=2 name=SuperLiga Srbije\n")
-    data = b"".join([entry(t, 41) for t in (101, 102, 103)] + [entry(t, 553) for t in (9001, 9002, 9003)]
-                    + [entry(t, 297) for t in (9101, 9102)] + [entry(t, 600) for t in (9201, 9202)]
-                    + [entry(t, 242) for t in (9301, 9302)]
-                    + [entry(t, 604) for t in (9001, 9301)]          # a cup of the world, 604 = 92 as a byte
-                    + [entry(9003, 41)])                              # a club really in 41 too stays there
+    world = (
+        "league 52 cid=41 slot=18 tier=1 clubs=3 name=J1 League\n"
+        "league 438 cid=553 slot=300 tier=3 clubs=3 name=Srpska liga Istok\n"
+        "league 394 cid=297 slot=255 tier=1 clubs=2 name=Virsliga\n"
+        "league 700 cid=600 slot=310 tier=1 clubs=2 name=A league on no game league's byte\n"
+        "league 245 cid=242 slot=133 tier=1 clubs=2 name=SuperLiga Srbije\n"
+    )
+    data = b"".join(
+        [entry(t, 41) for t in (101, 102, 103)]
+        + [entry(t, 553) for t in (9001, 9002, 9003)]
+        + [entry(t, 297) for t in (9101, 9102)]
+        + [entry(t, 600) for t in (9201, 9202)]
+        + [entry(t, 242) for t in (9301, 9302)]
+        + [
+            entry(t, 604) for t in (9001, 9301)
+        ]  # a cup of the world, 604 = 92 as a byte
+        + [entry(9003, 41)]
+    )  # a club really in 41 too stays there
     # Mod Studio's line in CommonLib's playable list names the world's ids: 553 is there, a byte never is
     g = Game(world, [41, 92, 242, 553, 297, 600], {41: 52, 242: 245, 92: 777})
-    ok("three events are taken: the file's read, the next file, the teams of a match",
-       g.handlers() == ["livecpk_make_key", "livecpk_read", "set_teams"])
-    ok("the log says how many leagues are past 255",
-       any("3 league(s) of the world have a competition id past 255" in s for s in g.log()))
+    ok(
+        "three events are taken: the file's read, the next file, the teams of a match",
+        g.handlers() == ["livecpk_make_key", "livecpk_read", "set_teams"],
+    )
+    ok(
+        "the log says how many leagues are past 255",
+        any(
+            "3 league(s) of the world have a competition id past 255" in s
+            for s in g.log()
+        ),
+    )
     g.read(data)
-    ok("before: CommonLib has the Serbian and the Latvian clubs in the J.League's list (the bug)",
-       g.teams(41) == [101, 102, 103, 9001, 9002, 9003, 9101, 9102] and g.teams(553) is None)
-    ok("... and a Kick Off between two of them is the J.League's", g.cl.tid_same_league(9001, 9002) == 52)
+    ok(
+        "before: CommonLib has the Serbian and the Latvian clubs in the J.League's list (the bug)",
+        g.teams(41) == [101, 102, 103, 9001, 9002, 9003, 9101, 9102]
+        and g.teams(553) is None,
+    )
+    ok(
+        "... and a Kick Off between two of them is the J.League's",
+        g.cl.tid_same_league(9001, 9002) == 52,
+    )
     g.event()
-    ok("after the next event: the J.League's list is its own clubs (and the one really in both)",
-       g.teams(41) == [101, 102, 103, 9003])
-    ok("each league past 255 has its list under its own id", g.teams(553) == [9001, 9002, 9003]
-       and g.teams(297) == [9101, 9102] and g.teams(600) == [9201, 9202])
-    ok("a Kick Off between two clubs of Srpska liga Istok is tournament 438, Virsliga's 394, the plain one's 700",
-       g.cl.tid_same_league(9001, 9002) == 438 and g.cl.tid_same_league(9101, 9102) == 394
-       and g.cl.tid_same_league(9201, 9202) == 700)
-    ok("the J.League's own Kick Off and a league of the world under 256 are as before",
-       g.cl.tid_same_league(101, 102) == 52 and g.cl.tid_same_league(9301, 9302) == 245 and g.teams(242) == [9301, 9302])
-    ok("a cup of the world past 255 (604, byte 92) no longer puts its clubs into league 92's list",
-       g.teams(92) == [] and g.cl.tid_same_league(9001, 9301) is None)
-    ok("clubs of two different leagues stay an exhibition",
-       g.cl.tid_same_league(9001, 9101) is None and g.cl.tid_same_league(101, 9001) is None)
-    ok("the tournament's competition id is the whole one", g.cl.tournamentID_to_compID_map[438] == 553)
-    ok("the log names the count and an example",
-       any("3 league(s) of the world past competition id 255 given to CommonLib" in s and "club(s) taken out" in s
-           and "had been read as" in s for s in g.log()))
+    ok(
+        "after the next event: the J.League's list is its own clubs (and the one really in both)",
+        g.teams(41) == [101, 102, 103, 9003],
+    )
+    ok(
+        "each league past 255 has its list under its own id",
+        g.teams(553) == [9001, 9002, 9003]
+        and g.teams(297) == [9101, 9102]
+        and g.teams(600) == [9201, 9202],
+    )
+    ok(
+        "a Kick Off between two clubs of Srpska liga Istok is tournament 438, Virsliga's 394, the plain one's 700",
+        g.cl.tid_same_league(9001, 9002) == 438
+        and g.cl.tid_same_league(9101, 9102) == 394
+        and g.cl.tid_same_league(9201, 9202) == 700,
+    )
+    ok(
+        "the J.League's own Kick Off and a league of the world under 256 are as before",
+        g.cl.tid_same_league(101, 102) == 52
+        and g.cl.tid_same_league(9301, 9302) == 245
+        and g.teams(242) == [9301, 9302],
+    )
+    ok(
+        "a cup of the world past 255 (604, byte 92) no longer puts its clubs into league 92's list",
+        g.teams(92) == [] and g.cl.tid_same_league(9001, 9301) is None,
+    )
+    ok(
+        "clubs of two different leagues stay an exhibition",
+        g.cl.tid_same_league(9001, 9101) is None
+        and g.cl.tid_same_league(101, 9001) is None,
+    )
+    ok(
+        "the tournament's competition id is the whole one",
+        g.cl.tournamentID_to_compID_map[438] == 553,
+    )
+    ok(
+        "the log names the count and an example",
+        any(
+            "3 league(s) of the world past competition id 255 given to CommonLib" in s
+            and "club(s) taken out" in s
+            and "had been read as" in s
+            for s in g.log()
+        ),
+    )
     # the game reads the file again (live update on / off): CommonLib puts the clubs back, we take them out again
     g.read(data, pieces=3)
-    ok("a second read: CommonLib has them in the J.League's list again", 9001 in g.teams(41))
+    ok(
+        "a second read: CommonLib has them in the J.League's list again",
+        9001 in g.teams(41),
+    )
     g.event("set_teams")
-    ok("... and the teams of the next match set it right again",
-       g.teams(41) == [101, 102, 103, 9003] and g.teams(553) == [9001, 9002, 9003])
+    ok(
+        "... and the teams of the next match set it right again",
+        g.teams(41) == [101, 102, 103, 9003] and g.teams(553) == [9001, 9002, 9003],
+    )
     n = len(g.log())
     g.event()
     g.event("set_teams")
@@ -237,39 +303,78 @@ def main():
     g.event()
     g.read(data, commonlib=False)
     g.event()
-    ok("no CommonLib: one line in the log, no error", sum("no CommonLib" in s for s in g.log()) == 1)
+    ok(
+        "no CommonLib: one line in the log, no error",
+        sum("no CommonLib" in s for s in g.log()) == 1,
+    )
 
     # a world with no id past 255 (FL 2026): nothing is registered
-    g = Game("league 245 cid=242 slot=133 tier=1 clubs=2 name=SuperLiga Srbije\n", [242], {242: 245})
+    g = Game(
+        "league 245 cid=242 slot=133 tier=1 clubs=2 name=SuperLiga Srbije\n",
+        [242],
+        {242: 245},
+    )
     ok("a world with no competition id past 255: no event taken", g.handlers() == [])
 
     if len(sys.argv) >= 2:
         w = sys.argv[1]
-        raw = open(os.path.join(w, "common", "etc", "pesdb", "CompetitionEntry.bin"), "rb").read()
+        raw = open(
+            os.path.join(w, "common", "etc", "pesdb", "CompetitionEntry.bin"), "rb"
+        ).read()
         if raw[3:8].lower() == b"wesys":
             raw = zlib.decompress(raw[16:])
-        text = open(os.path.join(w, "fl26world.txt"), encoding="utf-8", errors="replace").read()
-        leagues = [(int(a), int(b)) for a, b in re.findall(r"^league (\d+) cid=(\d+)", text, re.M)]
+        text = open(
+            os.path.join(w, "fl26world.txt"), encoding="utf-8", errors="replace"
+        ).read()
+        leagues = [
+            (int(a), int(b))
+            for a, b in re.findall(r"^league (\d+) cid=(\d+)", text, re.M)
+        ]
         wide = [(i, c) for i, c in leagues if c > 255]
         true = {}
         for o in range(0, len(raw), 12):
-            true.setdefault(raw[o + 8] | raw[o + 11] << 8, set()).add(struct.unpack_from("<I", raw, o)[0])
-        playable = sorted({c for _i, c in leagues if c <= 255}
-                          | {9, 10, 11, 12, 13, 14, 21, 22, 23, 39, 40, 41, 66, 67, 68, 69, 90, 111})
+            true.setdefault(raw[o + 8] | raw[o + 11] << 8, set()).add(
+                struct.unpack_from("<I", raw, o)[0]
+            )
+        playable = sorted(
+            {c for _i, c in leagues if c <= 255}
+            | {9, 10, 11, 12, 13, 14, 21, 22, 23, 39, 40, 41, 66, 67, 68, 69, 90, 111}
+        )
         g = Game(text, playable, {c: i for i, c in leagues if c <= 255})
         g.read(raw, pieces=4)
-        mixed = [c for c in playable if g.teams(c) is not None and set(g.teams(c)) - true.get(c, set())]
-        print("world: %d leagues, %d past 255; before, %d list(s) of CommonLib hold clubs of another competition"
-              % (len(leagues), len(wide), len(mixed)))
+        mixed = [
+            c
+            for c in playable
+            if g.teams(c) is not None and set(g.teams(c)) - true.get(c, set())
+        ]
+        print(
+            "world: %d leagues, %d past 255; before, %d list(s) of CommonLib hold clubs of another competition"
+            % (len(leagues), len(wide), len(mixed))
+        )
         g.event()
-        ok("world: no list of CommonLib holds a club that is not in that competition",
-           all(set(g.teams(c)) <= true.get(c, set()) for c in playable if g.teams(c) is not None))
-        ok("world: every league past 255 has its own clubs under its own id, and its tournament id",
-           all(set(g.teams(c) or []) == true.get(c, set()) and g.cl.compID_to_tournamentID_map[c] == i for i, c in wide))
+        ok(
+            "world: no list of CommonLib holds a club that is not in that competition",
+            all(
+                set(g.teams(c)) <= true.get(c, set())
+                for c in playable
+                if g.teams(c) is not None
+            ),
+        )
+        ok(
+            "world: every league past 255 has its own clubs under its own id, and its tournament id",
+            all(
+                set(g.teams(c) or []) == true.get(c, set())
+                and g.cl.compID_to_tournamentID_map[c] == i
+                for i, c in wide
+            ),
+        )
         for i, c in wide[:1] + wide[-1:]:
             t = sorted(true[c])
-            ok("world: a Kick Off between two clubs of league %d (competition %d) is tournament %d" % (i, c, i),
-               g.cl.tid_same_league(t[0], t[-1]) == i)
+            ok(
+                "world: a Kick Off between two clubs of league %d (competition %d) is tournament %d"
+                % (i, c, i),
+                g.cl.tid_same_league(t[0], t[-1]) == i,
+            )
         print([s for s in g.log() if "Kick Off" in s][-1])
     else:
         print("skip - no world folder: the built world's file not read")

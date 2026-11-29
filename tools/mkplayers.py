@@ -36,22 +36,25 @@ above it.  So the cap depends on the patch set that is installed, and `--cap` sa
 This fills clubs in order and stops when the budget runs out rather than writing a file the
 game will refuse.
 """
+
 import os, sys, collections
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pesdb
 
+import lbplayers as P
+
 P_REC = 312
 P_ID = 0x08
-P_NAME, P_NAME_LEN, P_NAME_SLOTS = 0x44, 0x3d, 4
+P_NAME, P_NAME_LEN, P_NAME_SLOTS = 0x44, 0x3D, 4
 
 A_REC = 16
-A_EID, A_PID, A_TID, A_PACK = 0x00, 0x04, 0x08, 0x0c
+A_EID, A_PID, A_TID, A_PACK = 0x00, 0x04, 0x08, 0x0C
 
 T_REC, T_ID = 1532, 0x08
 
-PLAYER_CAP = 30001      # the shipped cap; --cap raises it to match the patch set
+PLAYER_CAP = 30001  # the shipped cap; --cap raises it to match the patch set
 
 
 def load(d, n):
@@ -59,14 +62,16 @@ def load(d, n):
 
 
 def put(b, off, s, n):
-    v = pesdb.game_text(s).encode("utf-8")[:n - 1]
+    v = pesdb.game_text(s).encode("utf-8")[: n - 1]
     v = v.decode("utf-8", "ignore").encode("utf-8")
-    b[off:off + n] = v + b"\0" * (n - len(v))
+    b[off : off + n] = v + b"\0" * (n - len(v))
 
 
 def club_ids(raw):
-    return [int.from_bytes(raw[i * T_REC + T_ID:i * T_REC + T_ID + 4], "little")
-            for i in range(len(raw) // T_REC)]
+    return [
+        int.from_bytes(raw[i * T_REC + T_ID : i * T_REC + T_ID + 4], "little")
+        for i in range(len(raw) // T_REC)
+    ]
 
 
 def main():
@@ -88,77 +93,93 @@ def main():
     new = club_ids(load(outdb, "Team.bin"))
     fresh = [c for c in new if c not in set(old)]
     nplayer = len(players) // P_REC
-    print("base: %d players, %d assignments, %d clubs; %d new clubs in the root"
-          % (nplayer, len(assigns) // A_REC, len(old), len(fresh)))
+    print(
+        "base: %d players, %d assignments, %d clubs; %d new clubs in the root"
+        % (nplayer, len(assigns) // A_REC, len(old), len(fresh))
+    )
 
     # the prototype squad: a shipped club with at least `per` players, cloned whole so the
     # new squad keeps its positions, its goalkeeper and its shirt numbers
     by_club = collections.defaultdict(list)
     for i in range(len(assigns) // A_REC):
-        r = assigns[i * A_REC:(i + 1) * A_REC]
-        by_club[int.from_bytes(r[A_TID:A_TID + 4], "little")].append(
-            (int.from_bytes(r[A_PID:A_PID + 4], "little"),
-             int.from_bytes(r[A_PACK:A_PACK + 4], "little")))
+        r = assigns[i * A_REC : (i + 1) * A_REC]
+        by_club[int.from_bytes(r[A_TID : A_TID + 4], "little")].append(
+            (
+                int.from_bytes(r[A_PID : A_PID + 4], "little"),
+                int.from_bytes(r[A_PACK : A_PACK + 4], "little"),
+            )
+        )
     proto_club = next((c for c in sorted(by_club) if len(by_club[c]) >= per), None)
     if proto_club is None:
         raise SystemExit("no shipped club has %d players to copy" % per)
     proto = by_club[proto_club][:per]
-    index = {int.from_bytes(players[i * P_REC + P_ID:i * P_REC + P_ID + 4], "little"): i
-             for i in range(nplayer)}
-    print("prototype squad: club %d, %d of its %d players"
-          % (proto_club, per, len(by_club[proto_club])))
+    index = {
+        int.from_bytes(players[i * P_REC + P_ID : i * P_REC + P_ID + 4], "little"): i
+        for i in range(nplayer)
+    }
+    print(
+        "prototype squad: club %d, %d of its %d players"
+        % (proto_club, per, len(by_club[proto_club]))
+    )
 
     room = cap - nplayer
     fit = room // per
     if want:
         fit = min(fit, want)
     if fit < len(fresh):
-        print("player cap %d leaves room for %d more, so %d of the %d new clubs get squads"
-              % (cap, room, fit, len(fresh)))
+        print(
+            "player cap %d leaves room for %d more, so %d of the %d new clubs get squads"
+            % (cap, room, fit, len(fresh))
+        )
     fresh = fresh[:fit]
     if not fresh:
         raise SystemExit("no room for even one squad")
 
-    pid = max(index) + 1                          # the first id above the game's own, gaps filled
-                                                  # below: the engine packs a player id into 18 bits
-                                                  # (lbplayers.PID_MAX), so nothing may drift upwards.
-                                                  # --base is the game's tables (lbplayers' game_top
-                                                  # is the same max): 179673 in FL26, 186535 in FL27.
-                                                  # It was 179673 written out, and FL27's new clubs'
-                                                  # players took the holes under its top, which
-                                                  # lbplayers does not keep from Build to Build
-    # past 262143, the gaps between the game's own ids below its top, lowest first (the limits
-    # branch: FL27 has 75,609 ids above its top and 160,139 in the gaps; lbplayers.FreeIds hands
-    # them out in the same order). Player.bin is then put in id order by lbplayers.apply.
+    pid = (
+        max(index) + 1
+    )  # the first id above the game's own; then the gaps below its top,
+    # lowest first (lbplayers.FreeIds hands them out in the same order). --base is the game's
+    # tables, whose top is what lbplayers calls game_top; Player.bin is put in id order by
+    # lbplayers.apply. PID_MAX is the world cap enforced here, not an 18-bit engine bound:
+    # fl26match.lua finds ids past the old 262143 bound by their full 32-bit id.
     top, hole = max(index), 1
-    eid = max(int.from_bytes(assigns[i * A_REC + A_EID:i * A_REC + A_EID + 4], "little")
-              for i in range(len(assigns) // A_REC)) + 1
+    eid = (
+        max(
+            int.from_bytes(assigns[i * A_REC + A_EID : i * A_REC + A_EID + 4], "little")
+            for i in range(len(assigns) // A_REC)
+        )
+        + 1
+    )
     made = 0
     for club in fresh:
         for src_pid, pack in proto:
             while pid in index:
                 pid += 1
-            if pid > 262143:
+            if pid > P.PID_MAX:
                 while hole < top and hole in index:
                     hole += 1
                 if hole >= top:
-                    raise SystemExit("no free player id left below 262144 (the game packs a player id into 18 bits)")
+                    raise SystemExit(
+                        "no free player id left below %d" % (P.PID_MAX + 1)
+                    )
                 pid = hole
-            r = bytearray(players[index[src_pid] * P_REC:(index[src_pid] + 1) * P_REC])
-            r[P_ID:P_ID + 4] = pid.to_bytes(4, "little")
+            r = bytearray(
+                players[index[src_pid] * P_REC : (index[src_pid] + 1) * P_REC]
+            )
+            r[P_ID : P_ID + 4] = pid.to_bytes(4, "little")
             nm = pname % (made + 1)
             for k in range(P_NAME_SLOTS):
                 put(r, P_NAME + k * P_NAME_LEN, nm, P_NAME_LEN)
             players += r
             e = bytearray(A_REC)
-            e[A_EID:A_EID + 4] = eid.to_bytes(4, "little")
-            e[A_PID:A_PID + 4] = pid.to_bytes(4, "little")
-            e[A_TID:A_TID + 4] = club.to_bytes(4, "little")
-            e[A_PACK:A_PACK + 4] = pack.to_bytes(4, "little")
+            e[A_EID : A_EID + 4] = eid.to_bytes(4, "little")
+            e[A_PID : A_PID + 4] = pid.to_bytes(4, "little")
+            e[A_TID : A_TID + 4] = club.to_bytes(4, "little")
+            e[A_PACK : A_PACK + 4] = pack.to_bytes(4, "little")
             assigns += e
             if pid < top:
                 hole = pid + 1
-                pid = 262144                      # the next one from the gaps too
+                pid = P.PID_MAX + 1  # the next one from the gaps too
             else:
                 pid += 1
             eid += 1
@@ -168,8 +189,10 @@ def main():
         open(os.path.join(outdb, n), "wb").write(pesdb.wesys_pack(bytes(b)))
     print("  wrote Player.bin (%d records)" % (len(players) // P_REC))
     print("  wrote PlayerAssignment.bin (%d records)" % (len(assigns) // A_REC))
-    print("\n%d clubs given %d players each; %d players in all (cap %d)"
-          % (len(fresh), per, len(players) // P_REC, cap))
+    print(
+        "\n%d clubs given %d players each; %d players in all (cap %d)"
+        % (len(fresh), per, len(players) // P_REC, cap)
+    )
     return 0
 
 

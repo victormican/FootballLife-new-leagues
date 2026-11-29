@@ -217,22 +217,65 @@ static uint64_t B;                                    /* the exe's base */
 #define REG_CID      0x80                 /* live regulation record: the competition id, a dword (tools/cidwide.py) */
 #define CLUB_REGION  1                    /* the club competitions' category */
 
-#define NG        6
+#define NG        10
 #define NCTRY     1024                    /* Country.bin ids */
 #define HEAD_SLOT 123                     /* fl26world.NO_SLOT: no league, no emblem, no flag */
 #define PSEUDO    0x0C0F0000u             /* + group: a confederation in Competition Info */
-#define MAXR      1024                    /* rows of one Select Team list */
+#define MAXR      2048                    /* rows of one Select Team list */
 #define MAXC      512                     /* categories of Competition Info */
 #define ROW       0x70
 
-static const char* const GNAME[NG] = { "UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC" };
-static int8_t g_slot[1024];               /* slot -> group, -1 none */
-static int16_t g_sctry[1024];             /* slot -> country, -1 none */
+static const char* const GNAME[NG] = { "UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC",
+                                       "Oceania", "No-FIFA", "CONIFA", "Regionales" };
+static int8_t g_slot[2048];               /* slot -> group, -1 none */
+static int16_t g_sctry[2048];             /* slot -> country, -1 none */
 static int8_t g_reg[256];                 /* region -> group, -1 none */
-static char g_cname[NCTRY][40];           /* country -> its name (the confnames line) */
-static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
+static char g_cname[NCTRY][40];           /* country -> its Spanish name (the confnames line) */
+static char g_cname_en[NCTRY][40];        /* country -> its English name */
+static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
+                          HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
 static int g_emb[NG];                     /* group -> the competition id of its row's emblem, 0 none */
+/* lab 23/11/2026 (Argentina, the user: "Regionais > each region > its zones"): folders inside a country's level of
+   Select Team. `confsub slots=<slot>:<folder>,...` puts a league in a folder; `confsubnames <folder>:<parent>:<cid>:
+   <name>|...` names a folder, its parent (0: the country's level) and its row's emblem (a competition id, 0: its first
+   league's). A folder's row is "+ Name (n)" -- n its leagues, sub-folders' too -- and opens a level of its own under
+   "- Name"; Back goes to the parent's level, the cursor on the folder's row. */
+#define NFOLD 2048
+static uint16_t g_sfold[2048];            /* slot -> folder, 0 none */
+static uint16_t g_fpar[NFOLD];            /* folder -> its parent, 0 the country */
+static int g_femb[NFOLD];                 /* folder -> emblem competition id, 0 none */
+static char g_fname[NFOLD][48];
+static char g_fname_en[NFOLD][48];
+static int g_lang_es = -1;                 /* -1: not read yet, 1: Spanish, 0: English */
 static int g_tables;
+
+static int lang_es(void)
+{
+  if (g_lang_es >= 0) return g_lang_es;
+  g_lang_es = 0;
+  char p[MAX_PATH];
+  DWORD k = GetModuleFileNameA(NULL, p, MAX_PATH);
+  if (k && k < MAX_PATH) {
+    char* s = strrchr(p, '\\');
+    if (s) {
+      strcpy(s + 1, "SiderAddons\\modules\\fl26lang.txt");
+      FILE* f = fopen(p, "rb");
+      if (f) {
+        char b[64] = { 0 };
+        size_t n = fread(b, 1, sizeof b - 1, f);
+        fclose(f);
+        b[n] = 0;
+        char* q = b;
+        while (*q == ' ' || *q == '\r' || *q == '\n') q++;
+        if (!_strnicmp(q, "es", 2) || !_strnicmp(q, "spa", 3)) g_lang_es = 1;
+      }
+    }
+  }
+  return g_lang_es;
+}
+
+static const char* cname_of(int c) { return lang_es() ? g_cname[c] : (g_cname_en[c][0] ? g_cname_en[c] : g_cname[c]); }
+static const char* fname_of(int f) { return lang_es() ? g_fname[f] : (g_fname_en[f][0] ? g_fname_en[f] : g_fname[f]); }
 
 static void tables_init(void)
 {
@@ -275,6 +318,7 @@ typedef struct { char *b, *e, *c; } rvec;
 #define K_GAME  (-1)
 #define K_CTRY  100                        /* + country id */
 #define K_BACK  (-2)
+#define K_FOLD  4096                       /* + folder id */
 typedef struct {
   char* obj;
   rvec master;               /* every row the game built, in its order (owned, game memory) */
@@ -282,6 +326,9 @@ typedef struct {
   uint64_t vis_n;
   int open;                  /* the open group, -1 none (the confederations) */
   int ctry;                  /* the open country of the open group, -1 none (its countries) */
+  int fold;                  /* the open folder of the open country, 0 none (the country's own level) */
+  uint16_t fcnt[NFOLD];      /* leagues under each folder (its sub-folders' too) in the master rows */
+  uint16_t fslot[NFOLD];     /* its first league's slot: the folder row's flag, emblem and League Info */
   int nmem[NG];
   uint16_t ccnt[NCTRY];      /* leagues of each country in the master rows */
   uint16_t cslot[NCTRY];     /* its first league's slot: the country row's flag and League Info */
@@ -307,8 +354,17 @@ static char g_srow[ROW];
 static char g_sname[96];
 
 static uint64_t nrows(const rvec* v) { return v->b ? (uint64_t)(v->e - v->b) / ROW : 0; }
-static int grp_slot(uint32_t s) { return s < 1024 ? g_slot[s] : -1; }
-static int ctry_slot(uint32_t s) { return s < 1024 ? g_sctry[s] : -1; }
+static int grp_slot(uint32_t s) { return s < 2048 ? g_slot[s] : -1; }
+static int ctry_slot(uint32_t s) { return s < 2048 ? g_sctry[s] : -1; }
+static int fold_slot(uint32_t s) { return s < 2048 ? g_sfold[s] : 0; }
+/* the folder to show at level f for a league in folder x: x itself (0 when x == f: the league's own row), the child of
+   f on x's way up, -1 when x is not under f */
+static int fold_at(int x, int f)
+{
+  if (x == f) return 0;
+  for (int i = 0; i < 16 && x; i++) { if (g_fpar[x] == f) return x; x = g_fpar[x]; }
+  return -1;
+}
 static const char* str_of(const char* s) { return *(const uint64_t*)(s + 0x18) >= 16 ? *(char* const*)s : s; }
 
 static void set_str(char* s, const char* txt, int n)
@@ -396,8 +452,24 @@ static void ts_count(tstate* s)
     s->nmem[g]++;
     if (c >= 0 && !s->ccnt[c]++) s->cslot[c] = (uint16_t)slot;
   }
+  memset(s->fcnt, 0, sizeof s->fcnt);
+  for (uint64_t i = 0; i < nrows(&s->master); i++) {
+    uint32_t slot = *(uint32_t*)(s->master.b + i * ROW);
+    for (int x = fold_slot(slot), k = 0; x && k < 16; x = g_fpar[x], k++)
+      if (!s->fcnt[x]++) s->fslot[x] = (uint16_t)slot;
+  }
+  if (s->fold && (s->ctry < 0 || !s->fcnt[s->fold])) s->fold = 0;
   if (s->open >= 0 && !s->nmem[s->open]) s->open = -1;
   if (s->open < 0 || s->ctry < 0 || !s->ccnt[s->ctry]) s->ctry = -1;
+}
+
+static const char* nm_text(const int* nmem)
+{
+  static char buf[128];
+  int k = 0;
+  for (int g = 0; g < NG && k < (int)sizeof buf - 8; g++)
+    k += snprintf(buf + k, sizeof buf - (size_t)k, "%s%d", g ? " " : "", nmem[g]);
+  return buf;
 }
 
 /* the visible rows from the master rows, one level at a time:
@@ -436,16 +508,26 @@ static void ts_layout(tstate* s)
       if (c < 0) { push(vis, r); s->kind[k++] = K_GAME; continue; }
       if (done[c]) continue;
       done[c] = 1;
-      push(vis, our_row(s->cslot[c], "+ %s (%d)", g_cname[c], s->ccnt[c]));
+      push(vis, our_row(s->cslot[c], "+ %s (%d)", cname_of(c), s->ccnt[c]));
       s->kind[k++] = (int16_t)(K_CTRY + c);
     }
   } else {
-    push(vis, our_row(s->cslot[s->ctry], "- %s", g_cname[s->ctry]));
+    static uint8_t fdone[NFOLD];
+    memset(fdone, 0, sizeof fdone);
+    if (s->fold) push(vis, our_row(s->fslot[s->fold], "- %s", fname_of(s->fold)));
+    else push(vis, our_row(s->cslot[s->ctry], "- %s", cname_of(s->ctry)));
     s->kind[k++] = K_BACK;
     for (uint64_t i = first; i < n; i++) {
       char* r = s->master.b + i * ROW;
       uint32_t slot = *(uint32_t*)r;
-      if (grp_slot(slot) == s->open && ctry_slot(slot) == s->ctry) { push(vis, r); s->kind[k++] = K_GAME; }
+      if (grp_slot(slot) != s->open || ctry_slot(slot) != s->ctry) continue;
+      int f = fold_at(fold_slot(slot), s->fold);
+      if (f < 0) continue;
+      if (!f) { push(vis, r); s->kind[k++] = K_GAME; continue; }
+      if (fdone[f]) continue;
+      fdone[f] = 1;
+      push(vis, our_row(s->fslot[f], "+ %s (%d)", fname_of(f), s->fcnt[f]));
+      s->kind[k++] = (int16_t)(K_FOLD + f);
     }
   }
   s->vis_b = vis->b;
@@ -526,23 +608,40 @@ static tstate* ts_take(char* t)
 
 static void ts_trace(tstate* s, const char* what)
 {
-  trace("select team %p: %s -- %s%s%s, %llu rows shown, cursor %llu", s->obj, what,
+  trace("select team %p: %s -- %s%s%s%s%s, %llu rows shown, cursor %llu", s->obj, what,
         s->open >= 0 ? GNAME[s->open] : "the confederations", s->ctry >= 0 ? " / " : "",
-        s->ctry >= 0 ? g_cname[s->ctry] : "", (unsigned long long)s->vis_n, (unsigned long long)ts_cur(s->obj));
+        s->ctry >= 0 ? cname_of(s->ctry) : "", s->fold ? " / " : "", s->fold ? fname_of(s->fold) : "",
+        (unsigned long long)s->vis_n, (unsigned long long)ts_cur(s->obj));
 }
 
 /* Confirm on a row of ours: a confederation or a country in, the way back out */
 static void ts_enter(tstate* s, int kind)
 {
+  if (kind == K_BACK && s->ctry >= 0 && s->fold) {       /* a folder: up to its parent */
+    int f = s->fold;
+    s->fold = g_fpar[f];
+    ts_layout(s);
+    ts_cursor(s->obj, (uint64_t)ts_kind_at(s, K_FOLD + f), 1);
+    ts_trace(s, "back");
+    return;
+  }
+  if (kind >= K_FOLD) {
+    s->fold = kind - K_FOLD;
+    ts_layout(s);
+    ts_cursor(s->obj, s->vis_n > 1 ? 1 : 0, 1);
+    ts_trace(s, "in");
+    return;
+  }
   if (kind == K_BACK) {
     int g = s->open, c = s->ctry;
+    s->fold = 0;
     if (c >= 0) { s->ctry = -1; ts_layout(s); ts_cursor(s->obj, (uint64_t)ts_kind_at(s, K_CTRY + c), 1); }
     else { s->open = -1; ts_layout(s); ts_cursor(s->obj, (uint64_t)ts_kind_at(s, g), 1); }
     ts_trace(s, "back");
     return;
   }
-  if (kind >= K_CTRY) s->ctry = kind - K_CTRY;
-  else { s->open = kind; s->ctry = -1; }
+  if (kind >= K_CTRY) { s->ctry = kind - K_CTRY; s->fold = 0; }
+  else { s->open = kind; s->ctry = -1; s->fold = 0; }
   ts_layout(s);
   ts_cursor(s->obj, s->vis_n > 1 ? 1 : 0, 1);
   ts_trace(s, "in");
@@ -553,8 +652,10 @@ static void ts_level_of(tstate* s, uint32_t slot)
 {
   s->open = grp_slot(slot);
   s->ctry = -1;
+  s->fold = 0;
   if (s->open >= 0 && !s->nmem[s->open]) s->open = -1;
   if (s->open >= 0) s->ctry = ctry_slot(slot);
+  if (s->ctry >= 0) s->fold = fold_slot(slot);
 }
 
 /* the level a row of ours stood for, by its text (a list built anew keeps the copies) */
@@ -573,12 +674,25 @@ static int ts_level_of_text(tstate* s, const char* nm, int* focus)
     uint32_t slot = *(uint32_t*)(s->master.b + i * ROW);
     int c = ctry_slot(slot);
     if (c < 0) continue;
-    size_t l = strlen(g_cname[c]);
-    if (strncmp(x, g_cname[c], l) || (x[l] != 0 && x[l] != ' ')) continue;
+    size_t l = strlen(cname_of(c));
+    if (strncmp(x, cname_of(c), l) || (x[l] != 0 && x[l] != ' ')) continue;
     s->open = grp_slot(slot);
+    s->fold = 0;
     if (nm[0] == '+') { s->ctry = -1; *focus = K_CTRY + c; }
     else { s->ctry = c; *focus = K_BACK; }
     return 1;
+  }
+  for (int f = 1; f < NFOLD; f++) {        /* a folder's row */
+    size_t l = strlen(fname_of(f));
+    if (!l || strncmp(x, fname_of(f), l) || (x[l] != 0 && x[l] != ' ')) continue;
+    for (uint64_t i = 0; i < nrows(&s->master); i++) {
+      uint32_t slot = *(uint32_t*)(s->master.b + i * ROW);
+      if (fold_at(fold_slot(slot), g_fpar[f]) != f) continue;
+      s->open = grp_slot(slot); s->ctry = ctry_slot(slot);
+      if (nm[0] == '+') { s->fold = g_fpar[f]; *focus = K_FOLD + f; }
+      else { s->fold = f; *focus = K_BACK; }
+      return 1;
+    }
   }
   return 0;
 }
@@ -612,9 +726,9 @@ static uint64_t ts_init(char* t, uint64_t a)
     if (focus != K_GAME) to = ts_kind_at(s, focus);
     if (to < 0) to = ts_first_ours(s);
     ts_cursor(t, (uint64_t)to, 0);
-    trace("select team %p: init, %llu rows -> %llu shown (%d %d %d %d %d %d), cursor %lld",
-          t, (unsigned long long)nrows(&s->master), (unsigned long long)s->vis_n, s->nmem[0], s->nmem[1],
-          s->nmem[2], s->nmem[3], s->nmem[4], s->nmem[5], (long long)to);
+    trace("select team %p: init, %llu rows -> %llu shown (%s), cursor %lld",
+          t, (unsigned long long)nrows(&s->master), (unsigned long long)s->vis_n, nm_text(s->nmem),
+          (long long)to);
     ts_trace(s, "init");
   }
   return ((fn2_t)VA(TSC_INIT))(t, a);
@@ -721,12 +835,13 @@ static void ts_open_for(tstate* s, uint32_t slot)
   int g = grp_slot(slot);
   if (g < 0 || !s->nmem[g]) {
     if (s->open < 0) return;
-    s->open = s->ctry = -1;                /* a row of no group: on the confederations' level */
+    s->open = s->ctry = -1; s->fold = 0;   /* a row of no group: on the confederations' level */
   } else {
-    int c = ctry_slot(slot);
-    if (s->open == g && s->ctry == c) return;
+    int c = ctry_slot(slot), f = c >= 0 ? fold_slot(slot) : 0;
+    if (s->open == g && s->ctry == c && s->fold == f) return;
     s->open = g;
     s->ctry = c;
+    s->fold = f;
   }
   ts_layout(s);
   ts_trace(s, "for the game's own cursor");
@@ -885,8 +1000,8 @@ static uint64_t ci_init(char* t, uint64_t a)
   if (s->open >= 0) to = cs_index_of(s, g_ci_last);
   for (uint32_t i = 0; to < 0 && i < s->vis_n; i++) if (is_pseudo(s->vis_b[i])) to = i;
   cs_redraw(s, to);
-  trace("competition info %p: init, %u categories -> %u shown (%d %d %d %d %d %d), %s open, cursor %lld",
-        t, mn, s->vis_n, nmem[0], nmem[1], nmem[2], nmem[3], nmem[4], nmem[5],
+  trace("competition info %p: init, %u categories -> %u shown (%s), %s open, cursor %lld",
+        t, mn, s->vis_n, nm_text(nmem),
         s->open >= 0 ? GNAME[s->open] : "none", (long long)to);
   return ret;
 }
@@ -992,6 +1107,17 @@ static void cg_emblem(void* img, void* frame, uint32_t slot, void* path)
   const char* row = (const char*)path - 0x40;
   if (img && frame && is_header(row)) {
     const char* nm = str_of(row + 0x20) + 2;
+    for (int f = 1; f < NFOLD; f++) {      /* lab 23/11/2026: a folder with an emblem of its own */
+      size_t k = strlen(fname_of(f));
+      if (!g_femb[f] || !k || strncmp(nm, fname_of(f), k) || (nm[k] && nm[k] != ' ')) continue;
+      ((img_show_t)VA(IMG_SHOW))(img, 1, 2);
+      ((img_show_t)VA(IMG_SHOW))(frame, 0, 2);
+      *((unsigned char*)img + 0x1c4) = 1;
+      uint32_t cid = (uint32_t)g_femb[f];
+      uint32_t size = ((img_size_t)VA(IMG_SIZE))(img, &cid);
+      ((img_comp_t)VA(IMG_COMP))(img, cid, size, 0);
+      return;
+    }
     for (int g = 0; g < NG; g++) {
       size_t k = strlen(GNAME[g]);
       if (!g_emb[g] || (uint32_t)g_head[g] != slot || strncmp(nm, GNAME[g], k) || (nm[k] && nm[k] != ' ')) continue;
@@ -1261,7 +1387,7 @@ __declspec(dllexport) int fl26_confgroups_install(uint64_t exe_base)
   if (g_installed) { logf("confgroups: ok (already installed)"); return 0; }
   if (!exe_is_fl27()) { logf("confgroups: off not FL 2027"); return 1; }
   int ns = 0, nr = 0, gs = 0, gr = 0;
-  for (int i = 0; i < 1024; i++) if (g_slot[i] >= 0) { ns++; gs |= 1 << g_slot[i]; }
+  for (int i = 0; i < 2048; i++) if (g_slot[i] >= 0) { ns++; gs |= 1 << g_slot[i]; }
   for (int i = 0; i < 256; i++) if (g_reg[i] >= 0) { nr++; gr |= 1 << g_reg[i]; }
   if (!ns && !nr) { logf("confgroups: off no slot or region in the confgroups line"); return 1; }
 
@@ -1371,7 +1497,7 @@ __declspec(dllexport) int fl26_confgroups_install(uint64_t exe_base)
     for (int g = 0; g < NG; g++)
       if ((gs | gr) & (1 << g)) { strcat(gl, gl[0] ? " " : ""); strcat(gl, GNAME[g]); }
     int nc = 0;
-    for (int i = 0; i < 1024; i++) if (g_sctry[i] >= 0) nc++;
+    for (int i = 0; i < 2048; i++) if (g_sctry[i] >= 0) nc++;
     logf("confgroups: ok -- Select Team and Competition Info by confederation, then country (%d slots, %d of them "
          "by country, %d regions: %s)", ns, nc, nr, gl);
   }
@@ -1383,7 +1509,7 @@ __declspec(dllexport) int fl26_confgroups_install(uint64_t exe_base)
 __declspec(dllexport) void fl26_confgroups_slot(int slot, int g)
 {
   tables_init();
-  if (slot >= 0 && slot < 1024 && g >= -1 && g < NG) g_slot[slot] = (int8_t)g;
+  if (slot >= 0 && slot < 2048 && g >= -1 && g < NG) g_slot[slot] = (int8_t)g;
 }
 __declspec(dllexport) void fl26_confgroups_region(int region, int g)
 {
@@ -1394,13 +1520,16 @@ __declspec(dllexport) void fl26_confgroups_region(int region, int g)
 __declspec(dllexport) void fl26_confgroups_country(int slot, int c)
 {
   tables_init();
-  if (slot >= 0 && slot < 1024 && c >= -1 && c < NCTRY) g_sctry[slot] = (int16_t)c;
+  if (slot >= 0 && slot < 2048 && c >= -1 && c < NCTRY) g_sctry[slot] = (int16_t)c;
 }
 /* a country's name (UTF-8, as the game prints it) */
 __declspec(dllexport) void fl26_confgroups_cname(int c, const char* name)
 {
   if (c < 0 || c >= NCTRY || !name) return;
-  snprintf(g_cname[c], sizeof g_cname[c], "%s", name);
+  const char* slash = strchr(name, '/');
+  snprintf(g_cname[c], sizeof g_cname[c], "%s", slash ? slash + 1 : name);
+  snprintf(g_cname_en[c], sizeof g_cname_en[c], "%s", slash ? name : "");
+  if (!slash) snprintf(g_cname_en[c], sizeof g_cname_en[c], "%s", name);
 }
 /* a club competition on a group's right side in Competition Info (its continental cups, the Club
  * World Cup); none: nothing there */
@@ -1412,13 +1541,28 @@ __declspec(dllexport) void fl26_confgroups_cup(int g, int cid)
  * row is the group's continental cups whatever the slot (cg_info) */
 __declspec(dllexport) void fl26_confgroups_head(int g, int slot)
 {
-  if (g >= 0 && g < NG && slot >= 0 && slot < 1024) g_head[g] = slot;
+  if (g >= 0 && g < NG && slot >= 0 && slot < 2048) g_head[g] = slot;
 }
 /* the emblem of a group's row: competition `cid`'s (emb_<cid>*.png in the world); default none, the
  * emblem of its `heads` slot */
 __declspec(dllexport) void fl26_confgroups_emblem(int g, int cid)
 {
   if (g >= 0 && g < NG && cid > 0 && cid < 0x10000) g_emb[g] = cid;
+}
+/* lab 23/11/2026: a league's folder (confsub) and a folder's parent, emblem and name (confsubnames) */
+__declspec(dllexport) void fl26_confgroups_fold(int slot, int f)
+{
+  if (slot >= 0 && slot < 2048 && f >= 0 && f < NFOLD) g_sfold[slot] = (uint16_t)f;
+}
+__declspec(dllexport) void fl26_confgroups_fname(int f, int parent, int cid, const char* name)
+{
+  if (f <= 0 || f >= NFOLD || parent < 0 || parent >= NFOLD || parent == f || !name) return;
+  g_fpar[f] = (uint16_t)parent;
+  g_femb[f] = cid > 0 && cid < 0x10000 ? cid : 0;
+  const char* slash = strchr(name, '/');
+  snprintf(g_fname[f], sizeof g_fname[f], "%s", slash ? slash + 1 : name);
+  snprintf(g_fname_en[f], sizeof g_fname_en[f], "%s", slash ? name : "");
+  if (!slash) snprintf(g_fname_en[f], sizeof g_fname_en[f], "%s", name);
 }
 /* trace=1: modules\fl26confgroups-trace.txt (path: the DLL's folder, UTF-16) */
 __declspec(dllexport) void fl26_confgroups_trace(int on)

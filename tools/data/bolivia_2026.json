@@ -1,0 +1,232 @@
+{
+  "sources": {
+    "pyramid": "https://en.wikipedia.org/wiki/Bolivian_football_league_system",
+    "pyramid_es": "https://es.wikipedia.org/wiki/Sistema_de_ligas_de_f%C3%BAtbol_de_Bolivia",
+    "profesional": "https://es.wikipedia.org/wiki/Primera_Divisi%C3%B3n_de_Bolivia_2026",
+    "simon_bolivar": "https://es.wikipedia.org/wiki/Copa_Sim%C3%B3n_Bol%C3%ADvar_2026_(Bolivia)",
+    "regional": "https://en.wikipedia.org/wiki/Bolivian_Football_Regional_Leagues"
+  },
+  "pyramid": {
+    "1": "Division Profesional: 16 clubs",
+    "2": "Copa Simon Bolivar: 37-38 clubs (3 best-placed of each of the 9 Primera A leagues + 9 Torneo Interprovincial winners + 1-2 relegated from Primera). The 2026 edition narrowed that to a 24-club national phase in 6 groups of 4.",
+    "3": "Nine departmental Primera A leagues (Beni 16, Chuquisaca 15, Cochabamba 9, La Paz 10, Oruro 12, Santa Cruz 13, Potosi 12, Tarija 15, Pando 10) plus the Torneo Nacional Interprovincial (9 clubs, now the Copa's first phase)",
+    "4": "Primera B of each departmental association"
+  },
+  "note": "The 2026 Copa had 72 declared entrants (6 Primera A + 2 Provincial per association), 69 effective after three withdrawals, and 24 reached the national phase in six groups of four. The engine caps a league at 32 clubs, so the 38-club second tier is split into two 19-club groups and the 24-club phase is kept here as the documented 2026 format. Only club names verified in the sources are real; padding to the published Primera A sizes uses numbered placeholders.",
+  "profesional": {
+    "title": "Primera Division de Bolivia 2026",
+    "teams": [
+      "ABB",
+      "Always Ready",
+      "Aurora",
+      "Blooming",
+      "Bolívar",
+      "Guabirá",
+      "G.  V. San José",
+      "Independiente Petrolero",
+      "Nacional Potosí",
+      "Oriente Petrolero",
+      "Real Potosí",
+      "Real Tomayapo",
+      "San Antonio",
+      "The Strongest",
+      "Totora Real Oruro",
+      "Universitario de Vinto"
+    ]
+  },
+  "copa_nacional": {
+    "declared_2026": 72,
+    "effective_2026": 69,
+    "clubs": 38,
+    "groups": 2,
+    "per_group": 19,
+    "national_phase_2026": {
+      "teams": 24,
+      "groups": 6,
+      "per_group": 4
+    }
+  },
+  "interprovincial": {
+    "teams": [
+      "Deportivo A y B",
+      "Atlético Juniors",
+      "Deportivo Libertad F. C.",
+      "26 de Febrero",
+      "C. D. Guadalajara",
+      "C. D. El Sena",
+      "Río San Juan Humi",
+      "I. N. San Juan F. C.",
+      "Deportivo San Martín"
+    ]
+  },
+  "associations": [
+    {
+      "name": "Beni",
+      "code": "ABF",
+      "primera_a_size": 16,
+      "primera_b_size": 4,
+      "primera_a": [
+        "Universitario del Beni",
+        "Primero de Mayo F. C.",
+        "C. D. Kivón",
+        "C. D. Germán Busch",
+        "Atlético del Beni"
+      ],
+      "provincial": [
+        "Deportivo A y B",
+        "The Strongest Guayaramerín"
+      ],
+      "withdrawn": ["C. D. Nueva Trinidad"]
+    },
+    {
+      "name": "Chuquisaca",
+      "code": "ACHF",
+      "primera_a_size": 15,
+      "primera_b_size": 4,
+      "primera_a": [
+        "Universitario de Sucre",
+        "Atlético Sucre",
+        "Fancesa",
+        "C. A. Nacional Sucre",
+        "F. C. Flamengo",
+        "F. C. Tomina Lions"
+      ],
+      "provincial": [
+        "Atlético Juniors",
+        "Impacto Deportivo (CID)"
+      ],
+      "withdrawn": []
+    },
+    {
+      "name": "Cochabamba",
+      "code": "AFC",
+      "primera_a_size": 9,
+      "primera_b_size": 4,
+      "primera_a": [
+        "Tiquipaya F. C.",
+        "Atlético Independiente",
+        "Olympic",
+        "Deportivo Tigres F. C.",
+        "Israel University",
+        "Mi Llajta F. C."
+      ],
+      "provincial": [
+        "Deportivo Libertad F. C.",
+        "C. D. Amanecer"
+      ],
+      "withdrawn": []
+    },
+    {
+      "name": "La Paz",
+      "code": "AFLP",
+      "primera_a_size": 10,
+      "primera_b_size": 4,
+      "primera_a": [
+        "Hiska Nacional",
+        "Torrez El Alto",
+        "Ingenio Fútbol",
+        "Virgen de Chijipata",
+        "Deportivo Fatic",
+        "Chaco Petrolero"
+      ],
+      "provincial": [
+        "26 de Febrero",
+        "C. D. Pucarani"
+      ],
+      "withdrawn": []
+    },
+    {
+      "name": "Oruro",
+      "code": "AFO",
+      "primera_a_size": 12,
+      "primera_b_size": 4,
+      "primera_a": [
+        "Empresa Minera Huanuni",
+        "Ingenieros",
+        "Deportivo Shalon",
+        "AFIZ",
+        "Oruro Royal",
+        "Deportivo Escara"
+      ],
+      "provincial": [
+        "C. D. Guadalajara",
+        "F. C. 22 de Octubre Caracollo"
+      ],
+      "withdrawn": []
+    },
+    {
+      "name": "Pando",
+      "code": "AFP",
+      "primera_a_size": 10,
+      "primera_b_size": 4,
+      "primera_a": [
+        "Chaco F. C. Pando",
+        "Asociación Libertad F. C.",
+        "Universitario de Pando",
+        "Astros de Pando F. C.",
+        "Noroeste Santa Nelly"
+      ],
+      "provincial": [
+        "C. D. El Sena",
+        "C. D. Filadelfia"
+      ],
+      "withdrawn": ["Real Mapajo"]
+    },
+    {
+      "name": "Potosí",
+      "code": "AFP",
+      "primera_a_size": 12,
+      "primera_b_size": 4,
+      "primera_a": [
+        "10 de Noviembre Wilstermann Cooperativas",
+        "C. A. Independiente Unificada",
+        "C. D. Mineros Potosí",
+        "Highland Players",
+        "F. C. Juan Aurich"
+      ],
+      "provincial": [
+        "Río San Juan Humi",
+        "Atlético Minero Amayapampa"
+      ],
+      "withdrawn": ["Deportivo JU. VA."]
+    },
+    {
+      "name": "Santa Cruz",
+      "code": "ACF",
+      "primera_a_size": 13,
+      "primera_b_size": 4,
+      "primera_a": [
+        "Royal Pari",
+        "Ciudad Nueva Santa Cruz Academia F. C.",
+        "Esperanza",
+        "C. D. Nueva Santa Cruz",
+        "Real Santa Cruz",
+        "Virginia U. S. C."
+      ],
+      "provincial": [
+        "I. N. San Juan F. C.",
+        "Los Ángeles F. C."
+      ],
+      "withdrawn": []
+    },
+    {
+      "name": "Tarija",
+      "code": "ATF",
+      "primera_a_size": 15,
+      "primera_b_size": 4,
+      "primera_a": [
+        "Municipal",
+        "García Agreda",
+        "Nacional La Pampa San Cayetano",
+        "Universitario de Tarija",
+        "Unión Tarija",
+        "Chapaquito Nacional Senac"
+      ],
+      "provincial": [
+        "Deportivo San Martín",
+        "Bilbao Rioja"
+      ],
+      "withdrawn": []
+    }
+  ]
+}

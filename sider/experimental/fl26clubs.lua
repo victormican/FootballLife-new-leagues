@@ -131,7 +131,8 @@ end
 -- league there (LigaPro Serie A on 76, SuperSport HNL on 80, Guatemala on 77) was missing
 -- from the career's Team Info and transfer lists while Edit and Competition Info had it.
 local SERVED = { [0] = true, [1] = true, [2] = true, [3] = true,
-                 [69] = true, [72] = true, [73] = true, [75] = true, [76] = true, [77] = true, [80] = true }
+                 [69] = true, [72] = true, [73] = true, [75] = true, [76] = true, [77] = true, [80] = true,
+                 [850] = true, [851] = true, [852] = true }  -- Oceania, No-FIFA, CONIFA
 local POOL_CASE = { [26] = 3, [27] = 3, [28] = 3, [67] = 3, [74] = 3, [71] = 5,
                     [76] = 6, [77] = 6, [80] = 6 }
 local function from_world(world)

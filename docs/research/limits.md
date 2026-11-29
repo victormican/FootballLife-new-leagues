@@ -4,21 +4,57 @@ What the shipped game holds, what `fl26caps.lua` raises it to, and which walls r
 
 | what | shipped | with fl26caps | notes |
 |---|---|---|---|
-| clubs (team table) | 750 (743 used) | 2,400 | 0.2.2; up to 0.2.1 the table held 1,600 and **1,536 clubs in total was a hard wall** in the season generator. New clubs get 22-man squads (30 up to 0.2.1). Our test world plays 86 new leagues with 1,294 new clubs |
+| clubs (team table) | 750 (743 used) | 2,400 | 0.2.2; up to 0.2.1 the table held 1,600 and **1,536 clubs in total was a hard wall** in the season generator. The FL27 combined world gives every new club a 30-man squad (older builds gave 22). Our test world plays 86 new leagues with 1,294 new clubs |
 | coaches | 1,300 (961 used) | 3,400 | 2,600 up to 0.2.1; one per club is invented by the game for new clubs |
 | competition rulebooks (regulations) | 300 (214 used) | 600 | ids are 16-bit; the date table covers ids 1–255 |
 | competitions | 256 ids (91 used, max id 141) | unchanged | ids are one byte in every table |
-| players | 30,001 (27,927 used) | 61,905 | 51,729 up to 0.2.1; the cap must be ≡ 17 mod 32 |
+| players | 30,001 (27,927 used) | 61,905 in FL26 / **3,598,865 in the FL27 combined set** | 51,729 up to 0.2.1; the cap must be ≡ 17 mod 32. FL27's `pk32` steps and `fl26match.lua` find ids past the `u16` key wall by their full 32-bit id. A strict ×10 cap of 6,400,177 cannot be encoded: two `disp32` operands would need an unsigned value (`1414b6f72`, `140b07859`). |
 | match records per season | 13,000 | **65,000** (46,000 in 0.2.0/0.2.1) | our 39-league season of 20-club leagues used 21,010; raised on 2026-09-24 so that an old season still being freed and the new one being built both fit at the rollover |
 | fixtures list | 2,000 | **8,000** | one record is one round of one competition, stride 0x208. Records are handed back as rounds finish, so a four-season world peaks under 2,700 |
-| calendar | 365 days, 280 match ids per day | **792 per day** (0.2.0) | overflow is dropped silently. The wider day moves the whole calendar unit to the top of the edit block, so a career saved before 0.2.0 does not load. Beware the obvious measurement: walking the calendar counts what the scheduler *accepted*, so a full day reads as exactly its cap and hides the matches it turned away. The match records carry their own dates and show the real demand — measured once at 280 on the calendar and 351 in the records for the same day |
+| calendar | 365 days, 280 match ids per day | **792 per day** (0.2.0), **4,140 per day** in the FL27 combined caps set | overflow is dropped silently. The wider day moves the whole calendar unit to the top of the edit block, so a career saved before 0.2.0 does not load. Beware the obvious measurement: walking the calendar counts what the scheduler *accepted*, so a full day reads as exactly its cap and hides the matches it turned away. The match records carry their own dates and show the real demand — measured once at 280 on the calendar and 351 in the records for the same day |
 | menu regions | 24 in use of 29 slots | **128** with `fl26reg128.lua`; **256** in FL 2027 with the caps step `regions` | 0.2.2; replaces `fl26reg64.lua` (64). Without either module new leagues go into an existing slot. The `regions` step (`tools/regions.py`, FL 2027 only) reads the Competition.bin +3 byte as `ror8(b, 3)`, so bit 2 becomes the region's bit 7: regions 0..127 keep their bytes, 128..255 become reachable (227 new countries, 29..255). The league builder hands them out only when the pack's `fl26caps.fl27.lua` carries the step; competition ids (130..255, 126) bind first |
 | Select Team slots | 124 | **250** with `fl26slots250.lua` | 0.2.2, with `fl26slot7.lua` making a club's league slot a whole byte. Leagues past the game's free regulation ids take ids 255 downward with a slot of their own (124 …), so they are selectable. **362** since B346 (the band 320..499 on 182..361); FL 2027 **465** (`mkslots.py 465`, the top band 920..1022 on 362..464, every league of a 380-league world selectable but 183..185). The real ceiling is the fixed club-list region, not the engine: each slot added takes room from the others, 143 clubs per ordinary slot at 465, 64 at 1000 (`MIN_PER`) |
+| Classic Teams | 11 shipped clubs | **750 ids in Select Team slot 5** | The boot builder files every club with nibble 1 at `Team.bin +0x4f` into slot 5; the slot keeps its 750 dwords even in the 949-slot FL27 module. So a world can add **739 fictional classic clubs** (750 − 11). `leaguebuilder.OTHERS_MAX` limits one recipe group to 24, i.e. 31 groups (30×24 + 19). The caps set binds later: with 273,492 players used of 320,017 and 18 per new club, only 2,584 new clubs fit overall, so the slot is the binding wall. Adding them was deferred on 2026-11-28; no classic club was added to the installed world. |
 | league size | 10–28 clubs meeting up to 4 times (54 rounds), 29–32 meeting once | — | 10 is the shipped game's own smallest league, not a floor of ours. The round list holds 58 entries (addRoundIndex `0x1414c9db0`, `cmp 0x3a`; the club list follows at regulation `+0x170`), a double round robin of 30 on paper, but 30 clubs lost their 55th round (25.10.), so the builder stops at 54 rounds, the most a played league had. 32 is a second wall: one round of a fixture record holds 16 matches (stride `0x208`, count at `+0x204`; the scheduler at `0x1413509d0` clamps to `0x10`, the emitter at `0x1413f4430` drops the 17th silently), the reason the Swiss league phase splits each round of 36 clubs into two matchdays. 40 clubs need both walls moved in the exe: a bigger fixture record (every function that indexes it, and the save) and a round list moved out of the regulation record. Ratings stay 40 and up: a player stores each ability as value − 40 in 6 bits ([player-record.md](player-record.md)) |
 | edit block (all tables together) | 0x1877068 bytes | 0x4a2b568 bytes | 0.2.2 (3,504 patches); 0x3d9cbe8 in 0.2.0 and 0.2.1 (3,519 patches), 0x3cd4ae8 before 0.2.0, when the wider calendar added 0xc8100 |
 | second copy of the tables (used for save/load) | 0x15b6d94 bytes | 0x3f71da4 bytes | grown by the `mlcopy` part of the set |
 | competitions a season can hold at once | 100 | **255** with `fl26hdr255.lua` | 0.2.2; replaces `fl26hdr127.lua` (127) and `fl26hdr192.lua` (192). Entries are never released, so the count only rises — see known-issues.md |
 | per-phase standings tables | 600 | 595 with `fl26hdr255.lua` (599 at 127, 597 at 192) | they pay for the wider header; a running season uses about 375 |
+
+## 40 clubs per league and 64-team knockout phases (documented, not applied)
+
+These two limits need engine changes, not a recipe flag. They were audited on 2026-11-25 and
+deliberately left out of the built world so the installed season stays byte-stable.
+
+**40 clubs, one round (39 matchdays).** `tools/leaguebuilder.py:351` still has
+`CLUBS_MAX = 32`; `ROUNDS_MAX = 54` at `:359` already fits 39 days, and the six-bit team
+count in `tools/mkleague.py:371` holds 40. Change `CLUBS_MAX` to 40 and the texts at
+`tools/leaguebuilder.py:27-28,5105-5127`, `tools/modstudio/pages/builder.py:928-931` and
+`guides/es/mod-studio-guide.md:442,860`. The real wall is the fixture record: one round
+holds 16 matches (stride `0x208`, count at `+0x204`; scheduler `cmp 0x10` at
+`0x1413509d0`, emitter drops the 17th at `0x1413f4430`; measurements in
+`docs/research/league-phase-swiss-decode.md:105-106` and
+`research-findings.md:5311-5329`). Generate and install a caps set with
+`python tools/patchset.py <set> --slots32 --fixture-cap <N> -o patches/`, which applies
+`patches/layout.json:376-383` (stride `0x208`→`0x408`, count `+0x204`→`+0x404`, clamp
+`0x10`→`0x20`). A 40-club double round robin (78 days) additionally needs the 58-slot
+round list moved out of the regulation record (`addRoundIndex 0x1414c9db0`, `cmp 0x3a`);
+see `docs/research/limits.md:17`. Check with `python tools/test_league_size.py <game tables>`.
+
+**64-team knockout.** FL27 already dates fields of 9–64 and plays 36/40/44 with byes
+(`tools/leaguebuilder.py:705-735,7827-7886`; `tools/native/fl26chain.c:227-302`), but
+`R_TEAMS` is a six-bit field (max 63, `tools/mkccup.py:213`, `tools/mkleague.py:371`),
+`BRACKET_SIZES`/`NATIONAL_CUP_MAX`/`CUP_JOIN_SIZES` stop at 32/44/44
+(`tools/leaguebuilder.py:723-735,1212`) and `tools/native/fl26chain.c:54` has
+`MAX_CLUBS 48`. For 64 *slots with byes*, raise those lists and remove the trimming at
+`:7874-7886`, then update `tools/test_cup_field_3640.py:29-37`, `tools/test_cup_join.py:72-79`
+and `tools/test_cups_more.py:97-106` — B334 (`0x140b33340`) only draws layouts up to 32,
+so test the bracket on screen (48 is known broken). For 64 *real entrants* also widen the
+31 readers of `R_TEAMS` documented in `docs/research/research-findings.md:4250-4275`,
+raise `MAX_CLUBS` in `fl26chain.c` and the writers in `mkccup.py:213`/`mkleague.py:371`.
+The lower-risk alternative is a competition-owned engine reusing the proven 64-bracket
+model in `tools/native/colombia_primera_c_engine.h:183-185,319-410` and
+`tools/test_col_bracket_model.py:34,39`.
 
 ## Divisions: three values, but a pyramid can be deeper than three
 
@@ -208,6 +244,15 @@ more, so 235,748 in all), and Player.bin is then written in id order as a whole 
 player up by a binary search by id, 0x1414b80f0). A world that fits above the top gets exactly
 the ids it got before, and a rebuild keeps every id the last Build gave, in a gap or above
 (tools/test_player_id_gaps.py). The team id has the same 18-bit handle; our clubs stay far below it.
+
+**Superseded (2026-11-25):** disassembly shows `0x1414b80f0` comparing the *full* 32-bit player
+id (`shr 0x20` on both operands), not an 18-bit handle; the `and 0x3fff` packing at
+`0x140f32470` is for team handles. The real break was the `u16` index of the player key at
+`0x1414bc9a0`: a builder cuts indices >= 65535 to `0xffff`. `fl26match.lua` (lift16f) already
+patches that path with word steps, an id -> index map and a full scan, so an id above 262143 is
+found by its 32-bit value. `PID_MAX` is now the world cap (3598848, the FL27 caps set holds
+3598865 records); `mkplayers.py`'s hard-coded 262144 centinels were replaced by it. The 2632
+player records left orphaned by `PlayerAssignment.bin` are not reused.
 
 ## Rulebook ids above 175
 

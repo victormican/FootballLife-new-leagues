@@ -61,11 +61,12 @@ def field_offset(ins, value):
     return hits[0]
 
 
-def patch_dword(va, old_value, new_value, why):
+def patch_dword(va, old_value, new_value, why, unsigned=False):
     """rewrite one 32-bit field of the instruction at va, keeping every other byte"""
     ins = insn_at(va)
     k = field_offset(ins, old_value)
-    if not (-0x80000000 <= new_value < 0x80000000):
+    fits = (-0x80000000 <= new_value < 0x80000000) or (unsigned and 0 <= new_value < 0x100000000)
+    if not fits:
         raise SystemExit("%x: %x does not fit in the 32-bit field" % (va, new_value))
     old = bytes(ins.bytes)
     new = old[:k] + (new_value & 0xFFFFFFFF).to_bytes(4, "little") + old[k + 4 :]
@@ -281,7 +282,7 @@ def block_patches(new_size):
     for s in LAYOUT["block"]["size_sites"]:
         out.append(
             patch_dword(
-                H(s["va"]), SIZE_OLD, new_size, "edit block size: %s" % s["role"]
+                H(s["va"]), SIZE_OLD, new_size, "edit block size: %s" % s["role"], unsigned=True
             )
         )
     for s in LAYOUT["block"]["memcpy_chunk_sites"]:

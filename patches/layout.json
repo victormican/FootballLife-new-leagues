@@ -1898,12 +1898,12 @@
   }
  },
  "fl27": {
-  "_comment": "patchset.py --fl27: the caps of the FL 2027 limits set (Mod Studio installs it only into an FL_2027.exe folder; FL26 keeps the 0.3.0 set). Each replaces arrays.<name>.cap_new for that run; players is the default --player-cap. 123825 puts the lower tail inside the grown player array, so the set moves it (block.lower_tail). The output goes to patches/<set>.fl27.json and sider/fl26caps.fl27.lua and leaves the FL26 install copy alone.",
+  "_comment": "patchset.py --fl27: the caps of the FL 2027 limits set (Mod Studio installs it only into an FL_2027.exe folder; FL26 keeps the 0.3.0 set). Each replaces arrays.<name>.cap_new for that run; players is the default --player-cap. 3598865 puts the lower tail inside the grown player array, so the set moves it (block.lower_tail). The output goes to patches/<set>.fl27.json and sider/fl26caps.fl27.lua and leaves the FL26 install copy alone.",
   "caps": {
    "teams": 4800,
    "coaches": 6800,
    "regulations": 1200,
-   "players": 123825
+   "players": 3598865
   }
  },
  "getters": {

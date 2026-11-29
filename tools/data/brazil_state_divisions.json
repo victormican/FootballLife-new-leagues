@@ -1,0 +1,772 @@
+{
+  "AM": {
+    "A1": [
+      "Amazonas",
+      "Manaus",
+      "Manauara",
+      "Nacional Futebol Clube",
+      "São Raimundo Esporte Clube",
+      "Princesa do Solimões Esporte C",
+      "Parintins"
+    ],
+    "A2": [
+      "CDC Manicoré Esporte Clube",
+      "Atlético Clipper Clube",
+      "Nacional Fast Clube",
+      "Operário Esporte Clube",
+      "Penarol Atlético Clube",
+      "RB do Norte Clube",
+      "Unidos do Alvorada Esporte Clu"
+    ],
+    "_meta": {
+      "A1": "Campeonato Amazonense de Futebol de 2026",
+      "A2": "Campeonato Amazonense de Futebol de 2026 - Série B"
+    }
+  },
+  "BA": {
+    "A1": [
+      "Alagoinhas Atlético Clube",
+      "Bahia",
+      "Bahia de Feira",
+      "Barcelona Futebol Clube",
+      "Galícia Esporte Clube",
+      "Jacuipense",
+      "Jequié",
+      "Sociedade Desportiva Juazeiren",
+      "Porto Sport Club",
+      "Vitória"
+    ],
+    "A2": [
+      "Barreiras Futebol Clube",
+      "Camaçari Futebol Clube",
+      "Feira Futebol Clube",
+      "Fluminense de Feira Futebol Cl",
+      "Grapiúna Atlético Clube",
+      "Jacobina Esporte Clube",
+      "Leônico",
+      "Redenção Futebol Clube",
+      "SSA Futebol Clube",
+      "Primeiro Passo Vitória da Conq"
+    ],
+    "_meta": {
+      "A1": "Campeonato Baiano de Futebol de 2026",
+      "A2": "Campeonato Baiano de Futebol de 2026 - Segunda Divisão"
+    }
+  },
+  "CE": {
+    "A1": [
+      "Ceará Sporting Club",
+      "Ferroviário Atlético Clube",
+      "Floresta Esporte Clube",
+      "Fortaleza Esporte Clube",
+      "Horizonte Futebol Clube",
+      "Iguatu",
+      "Maracanã Esporte Clube",
+      "Maranguape Futebol Clube",
+      "Quixadá Futebol Clube",
+      "Centro de Formação de Atletas "
+    ],
+    "A2": [
+      "Atlético Cearense",
+      "Barbalha Futebol Clube",
+      "Cariri Football Club",
+      "Caucaia Esporte Clube",
+      "Crateús Futebol Clube",
+      "Crato Esporte Clube",
+      "Guarani Esporte Clube",
+      "Guarany Sporting Club",
+      "Icasa",
+      "Itapipoca Esporte Clube"
+    ],
+    "A3": [
+      "Futebol Clube Acopiara Academy",
+      "Calouros do Ar Futebol Clube",
+      "Esporte Clube Limoeiro",
+      "Pacatuba",
+      "Palmácia Esporte Clube",
+      "Tianguá Esporte Clube",
+      "Vila Real Futebol Clube"
+    ],
+    "_meta": {
+      "A1": "Campeonato Cearense de Futebol de 2026",
+      "A2": "Campeonato Cearense de Futebol de 2026 - Série B",
+      "A3": "Campeonato Cearense de Futebol de 2026 - Série C"
+    }
+  },
+  "GO": {
+    "A2": [
+      "Bom Jesus Esporte Clube",
+      "Crixás Esporte Clube",
+      "Goiânia Esporte Clube SAF",
+      "Goianésia Esporte Clube",
+      "Grêmio Esportivo Anápolis",
+      "Mineiros Esporte Clube",
+      "Morrinhos Futebol Clube",
+      "Rio Verde Esporte Clube",
+      "Tupy de Jussara",
+      "Trindade Atlético Clube"
+    ],
+    "A3": [
+      "América Futebol Clube",
+      "Associação Atlética Rioverdense",
+      "Clube Atlético Itumbiara",
+      "Itumbiara Esporte Clube",
+      "Novo Horizonte Futebol Clube",
+      "Real Clube de Itumbiara",
+      "Royal Futebol Clube"
+    ],
+    "_meta": {
+      "A2": "Campeonato Goiano de Futebol de 2026 - Divisão de Acesso",
+      "A3": "Campeonato Goiano de Futebol de 2026 - Terceira Divisão"
+    }
+  },
+  "MT": {
+    "A2": [
+      "Atlético MT",
+      "Ação",
+      "Campo Novo",
+      "Cacerense",
+      "Paulistano",
+      "Santa Cruz",
+      "Sinop",
+      "Sorriso F.C",
+      "Sorriso E.C",
+      "Uirapuru"
+    ],
+    "_meta": {
+      "A2": "Campeonato Mato-Grossense de Futebol de 2026 - Segunda Divisão (FMF)"
+    }
+  },
+  "MS": {
+    "A2": [
+      "Misto",
+      "Aquidauanense",
+      "Sete de Dourados",
+      "São Gabriel",
+      "União ABC",
+      "Campo Grande",
+      "Comercial-MS",
+      "Taveirópolis"
+    ],
+    "_meta": {
+      "A2": "Campeonato Sul-Mato-Grossense de Futebol de 2026 - Série B (FFMS)"
+    }
+  },
+  "MG": {
+    "A1": [
+      "América Futebol Clube",
+      "Athletic Club",
+      "Mineiro",
+      "Betim Futebol",
+      "Cruzeiro Esporte Clube",
+      "Democrata",
+      "Itabirito Futebol Clube",
+      "North Esporte Clube",
+      "Pouso Alegre Futebol Clube",
+      "Tombense Futebol Clube",
+      "Uberlândia Esporte Clube",
+      "União Recreativa dos Trabalhad"
+    ],
+    "A2": [
+      "AE Paracatu",
+      "Araxá",
+      "Betim Futebol",
+      "Funorte Esporte Clube",
+      "Inter de Minas",
+      "Nacional de Muriaé",
+      "Nova Lavras",
+      "Novo Esporte",
+      "Santarritense",
+      "Siderúrgica",
+      "São João del Rei Esporte Clube",
+      "Venda Nova Futebol Clube"
+    ],
+    "_meta": {
+      "A1": "Campeonato Mineiro de Futebol de 2026 - Módulo I",
+      "A2": "Campeonato Mineiro de Futebol de 2026 - Segunda Divisão"
+    }
+  },
+  "PA": {
+    "A1": [
+      "Amazônia Independente Futebol ",
+      "Bragantino Clube do Pará",
+      "Cametá Sport Club",
+      "Capitão Poço Esporte Clube",
+      "Castanhal Esporte Clube",
+      "Mangueirão",
+      "Baenão",
+      "Santa Rosa Esporte Clube",
+      "São Francisco Futebol Clube",
+      "São Raimundo Esporte Clube",
+      "Tuna Luso Brasileira",
+      "Águia de Marabá Futebol Clube"
+    ],
+    "A2": [
+      "Amazônia Independente Futebol ",
+      "Sport Real Futebol Clube",
+      "Carajás Esporte Clube",
+      "Escola Superior Madre Celeste",
+      "Sport Clube Itupiranga",
+      "Atlético Clube Izabelense",
+      "Paragominas Futebol Clube",
+      "Pinheirense Esporte Clube",
+      "São Raimundo Esporte Clube",
+      "Tapajós Futebol Clube",
+      "União Paraense Futebol Clube",
+      "Urumajó Futebol Clube"
+    ],
+    "_meta": {
+      "A1": "Campeonato Paraense de Futebol de 2026 - Série A",
+      "A2": "Campeonato Paraense de Futebol de 2025 - Série A2"
+    }
+  },
+  "PB": {
+    "A1": [
+      "Atlético Cajazeirense de Despo",
+      "Cajazeiras",
+      "Botafogo Futebol Clube",
+      "João Pessoa",
+      "Campinense Clube",
+      "Campina Grande",
+      "Confiança Esporte Clube",
+      "Sapé",
+      "de Patos",
+      "Patos",
+      "Nacional Atlético Clube",
+      "Pombal Esporte Clube",
+      "Pombal",
+      "Serra Branca Esporte Clube",
+      "Sousa Esporte Clube",
+      "Sousa",
+      "Treze Futebol Clube"
+    ],
+    "A2": [
+      "Atlético Cajazeirense de Despo",
+      "Cajazeiras",
+      "Confiança Esporte Clube",
+      "Sapé",
+      "Cruzeiro Esporte Clube",
+      "Itaporanga",
+      "Guarabira",
+      "Miramar Esporte Clube",
+      "Cabedelo",
+      "Queimadense",
+      "Queimadas",
+      "Sabugy Futebol Clube",
+      "Santa Luzia",
+      "São Paulo Crystal Futebol Club",
+      "Alagoa Nova",
+      "Grêmio Recreativo Serrano",
+      "Monteiro",
+      "Spartax João Pessoa Futebol Cl",
+      "João Pessoa"
+    ],
+    "_meta": {
+      "A1": "Campeonato Paraibano de Futebol de 2026",
+      "A2": "Campeonato Paraibano de Futebol de 2025 - Segunda Divisão"
+    }
+  },
+  "PR": {
+    "A1": [
+      "Andraus",
+      "Athletico-PR",
+      "Azuriz",
+      "FC Cascavel",
+      "Cianorte",
+      "Coritiba",
+      "Foz do Iguaçu",
+      "Galo Maringá",
+      "Londrina",
+      "Maringá",
+      "Operário-PR",
+      "São Joseense"
+    ],
+    "A2": [
+      "Araucária Esporte Clube",
+      "Batel Guarapuava",
+      "Laranja Mecânica",
+      "Nacional Atlético Clube",
+      "Paraná Clube",
+      "Atlético Clube Paranavaí",
+      "Patriotas Futebol Clube",
+      "Prudentópolis Futebol Clube",
+      "Rio Branco Sport Club",
+      "Toledo Esporte Clube"
+    ],
+    "A3": [
+      "Cambé Futebol Clube",
+      "City London",
+      "Hope Esporte Clube",
+      "Iguaçu Atlético Clube",
+      "Iraty Sport Club",
+      "Oeste Brasil Futebol Clube",
+      "Portuguesa Londrinense",
+      "PSTC",
+      "Samas Futebol Clube",
+      "Sport Club PR",
+      "União-PR"
+    ],
+    "_meta": {
+      "A1": "Campeonato Paranaense de Futebol de 2026",
+      "A2": "Campeonato Paranaense de Futebol de 2026 - Segunda Divisão",
+      "A3": "Campeonato Paranaense de Futebol de 2026 - Terceira Divisão"
+    }
+  },
+  "PE": {
+    "A1": [
+      "1.º de Maio Esporte Clube",
+      "Petrolina",
+      "Afogados da Ingazeira Futebol ",
+      "Afogados da Ingazeira",
+      "Águia Futebol Clube de Cumaru",
+      "Cumaru",
+      "América Futebol Clube",
+      "Recife",
+      "Pernambucano",
+      "Vicência",
+      "Belo Jardim Futebol Clube",
+      "Belo Jardim",
+      "Central Sport Club",
+      "Caruaru",
+      "Centro Limoeirense de Futebol",
+      "Limoeiro",
+      "Chã Grande Futebol Clube",
+      "Chã Grande",
+      "Facilnet Futebol Clube",
+      "Garanhuns",
+      "Ferroviário Esporte Clube do C",
+      "Cabo de Santo Agostinho",
+      "Guarany Esporte Clube",
+      "Camaragibe",
+      "Íbis Sport Club",
+      "Paulista",
+      "Ipojuca Atlético Clube",
+      "Ipojuca",
+      "Jaboatão dos Guararapes",
+      "Pesqueira Futebol Clube"
+    ],
+    "_meta": {
+      "A1": "Campeonato Pernambucano de Futebol de 2026–27",
+      "A2": "Campeonato Pernambucano Série A2 2025 (última edição; 2026/27 unificó A1 e A2)"
+    },
+    "A2": [
+      "Vitória das Tabocas",
+      "América-PE",
+      "Centro Limoeirense",
+      "Caruaru City",
+      "Belo Jardim",
+      "Porto-PE",
+      "Águia de Cumaru",
+      "Ypiranga-PE",
+      "Ipojuca AC",
+      "Vera Cruz"
+    ]
+  },
+  "RJ": {
+    "A1": [
+      "Bangu Atlético Clube",
+      "Boavista-RJ",
+      "Botafogo",
+      "Flamengo",
+      "Fluminense",
+      "Madureira",
+      "Maricá",
+      "Nova Iguaçu",
+      "Portuguesa-RJ",
+      "Sampaio Corrêa-RJ",
+      "Vasco",
+      "Volta Redonda"
+    ],
+    "A2": [
+      "America",
+      "Americano Futebol Clube",
+      "Araruama",
+      "Audax Rio de Janeiro Esporte C",
+      "Bonsucesso",
+      "Cabofriense",
+      "Maricá",
+      "Olaria",
+      "Pérolas Negras",
+      "Resende",
+      "São Gonçalo",
+      "Serrano-RJ"
+    ],
+    "A3": [
+      "Audax Rio de Janeiro Esporte C",
+      "Campo Grande Atlético Clube",
+      "Carapebus",
+      "Duque de Caxias Futebol Clube",
+      "Goytacaz Futebol Clube",
+      "Macaé Esporte Futebol Clube",
+      "Niteroiense Futebol Clube",
+      "Nova Cidade",
+      "Petrópolis Futebol Clube",
+      "São Cristóvão de Futebol e Reg",
+      "Serrano-RJ",
+      "Univassouras Artsul Futebol Cl"
+    ],
+    "_meta": {
+      "A1": "Campeonato Carioca de Futebol de 2026",
+      "A2": "Campeonato Carioca de Futebol de 2026 - Série A2",
+      "A3": "Campeonato Carioca de Futebol de 2026 - Série B1"
+    }
+  },
+  "RR": {
+    "A1": [
+      "Atlético Roraima Clube",
+      "Baré Esporte Clube",
+      "Sampaio",
+      "Monte Roraima Futebol Clube",
+      "Náutico Futebol Clube",
+      "Atlético Progresso Clube",
+      "Atlético Rio Negro Clube",
+      "River Esporte Clube",
+      "São Raimundo Esporte Clube"
+    ],
+    "_meta": {
+      "A1": "Campeonato Roraimense de Futebol de 2026"
+    }
+  },
+  "RS": {
+    "A2": [
+      "Aimoré",
+      "Apafut",
+      "Bagé",
+      "Brasil de Farroupilha",
+      "Brasil de Pelotas",
+      "Esportivo",
+      "Gaúcho",
+      "Glória",
+      "Gramadense",
+      "Guarani-VA",
+      "Lajeadense",
+      "Passo Fundo",
+      "Pelotas",
+      "Santa Cruz",
+      "União Frederiquense",
+      "Veranópolis"
+    ],
+    "A3": [
+      "Clube 1992",
+      "Cruz Alta",
+      "Farroupilha",
+      "Futebol Com Vida",
+      "Novo Horizonte",
+      "Panambi",
+      "Real Sport",
+      "Rio Grande",
+      "Riograndense-RG",
+      "São Paulo-RG"
+    ],
+    "_meta": {
+      "A2": "Campeonato Gaúcho de Futebol de 2026 - Série A2",
+      "A3": "Campeonato Gaúcho de Futebol de 2026 - Série B"
+    }
+  },
+  "SC": {
+    "A1": [
+      "Avaí Futebol Clube",
+      "Barra Futebol Clube",
+      "Brusque Futebol Clube",
+      "Camboriú Futebol Clube",
+      "Carlos Renaux",
+      "Associação Chapecoense de Futebol",
+      "Concórdia Atlético Clube",
+      "Criciúma Esporte Clube",
+      "Figueirense Futebol Clube",
+      "Joinville Esporte Clube",
+      "Clube Náutico Marcílio Dias",
+      "Santa Catarina Clube"
+    ],
+    "A2": [
+      "Tubarão",
+      "Blumenau",
+      "Caravaggio",
+      "Fluminense Futebol Clube",
+      "Guarani de Palhoça Futebol Ltd",
+      "Hercílio Luz",
+      "Jaraguá",
+      "Juventus",
+      "Metropolitano",
+      "Nação Esportes"
+    ],
+    "A3": [
+      "Guarani-SC",
+      "Imbituba",
+      "Jaraguá",
+      "Pedra Branca",
+      "Fluminense-SC",
+      "Porto-SC"
+    ],
+    "_meta": {
+      "A1": "Campeonato Catarinense de Futebol de 2026 - Série A",
+      "A2": "Campeonato Catarinense de Futebol de 2026 - Série B",
+      "A3": "Campeonato Catarinense 2025 Série C (3 clubs) + 2024 Série C regulation (Pedra Branca, Fluminense-SC, Porto-SC) to reach the game minimum of 4"
+    }
+  },
+  "SP": {
+    "A1": [
+      "Botafogo-SP",
+      "Capivariano",
+      "Corinthians",
+      "Guarani",
+      "Mirassol",
+      "Noroeste",
+      "Novorizontino",
+      "Palmeiras",
+      "Ponte Preta",
+      "Portuguesa",
+      "Primavera",
+      "Red Bull Bragantino",
+      "Santos",
+      "São Bernardo",
+      "São Paulo",
+      "Velo Clube"
+    ],
+    "A2": [
+      "Água Santa",
+      "Ferroviária-SP",
+      "Grêmio Prudente",
+      "Inter de Limeira",
+      "Ituano",
+      "Juventus-SP",
+      "Linense",
+      "Monte Azul",
+      "Osasco Sporting",
+      "Santo André",
+      "São Bento",
+      "Centro de Integração Comunitár",
+      "São José-SP",
+      "Sertãozinho",
+      "Taubaté",
+      "Votuporanguense",
+      "XV de Piracicaba"
+    ],
+    "A3": [
+      "Bandeirante",
+      "Catanduva",
+      "Comercial-SP",
+      "Desportivo Brasil",
+      "EC São Bernardo",
+      "Francana",
+      "Itapirense",
+      "Lemense FC",
+      "Marília",
+      "Monte Azul",
+      "Rio Branco-SP",
+      "Rio Preto",
+      "Sertãozinho",
+      "USAC Suzano",
+      "União São João",
+      "XV de Jaú"
+    ],
+    "A4": [
+      "Araçatuba",
+      "Audax",
+      "Barretos",
+      "Colorado Caieiras",
+      "Inter de Bebedouro",
+      "Jabaquara",
+      "Joseense",
+      "Matonense",
+      "Nacional-SP",
+      "Paulista",
+      "Penapolense",
+      "São Caetano",
+      "São-Carlense",
+      "Taquaritinga",
+      "União Barbarense",
+      "VOCEM"
+    ],
+    "_meta": {
+      "A1": "Campeonato Paulista de Futebol de 2026",
+      "A2": "Campeonato Paulista de Futebol de 2026 - Série A2",
+      "A3": "Campeonato Paulista de Futebol de 2025 - Série A3",
+      "A4": "Campeonato Paulista de Futebol de 2025 - Série A4"
+    }
+  },
+  "SE": {
+    "A1": [
+      "América Futebol Clube",
+      "Propriá",
+      "Atlético Gloriense",
+      "Nossa Senhora da Glória",
+      "Confiança",
+      "Aracaju",
+      "Dorense Futebol Clube",
+      "Nossa Senhora das Dores",
+      "Falcon Futebol Clube",
+      "Guarany",
+      "Porto da Folha",
+      "Associação Olímpica de Itabaia",
+      "Itabaiana",
+      "Lagarto Futebol Clube",
+      "Lagarto",
+      "Sergipe"
+    ],
+    "_meta": {
+      "A1": "Campeonato Sergipano de Futebol de 2026",
+      "A2": "Campeonato Sergipano A2 2026 (FSF Anexo I: 12 clubes)"
+    },
+    "A2": [
+      "Carmópolis",
+      "Independente-SE",
+      "Olímpico-SE",
+      "Frei Paulistano",
+      "Canindé",
+      "Barra-SE",
+      "América de Pedrinhas",
+      "Maruinense",
+      "Socorrense",
+      "Estanciano",
+      "Flamengo-SE",
+      "Sport Socorro"
+    ]
+  },
+  "AC": {
+    "A2": [
+      "Andirá",
+      "Atlético-AC",
+      "Náuas",
+      "Plácido de Castro"
+    ],
+    "_meta": {
+      "A2": "Campeonato Acreano Série B 2026 (FFAC/ge: 4 clubes)"
+    }
+  },
+  "AL": {
+    "A2": [
+      "Sporting Teotônio",
+      "Zumbi",
+      "Miguelense",
+      "Desportivo Aliança",
+      "Jacyobá",
+      "São Domingos"
+    ],
+    "_meta": {
+      "A2": "Campeonato Alagoano Série B 2026 (classificação final: 6 clubes)"
+    }
+  },
+  "DF": {
+    "A2": [
+      "Canaã",
+      "Candango",
+      "GREVAL",
+      "Legião",
+      "Luziânia",
+      "Planaltina EC",
+      "Taguatinga"
+    ],
+    "_meta": {
+      "A2": "Campeonato Candango Série B 2026 (FFDF: 7 clubes)"
+    }
+  },
+  "ES": {
+    "A2": [
+      "Linhares FC",
+      "Audax São Mateus",
+      "GEL",
+      "Doze FC",
+      "CTE Colatina",
+      "Estrela do Norte",
+      "Rive AC",
+      "Brasil Capixaba",
+      "Tupy-ES",
+      "Pinheiros-ES"
+    ],
+    "_meta": {
+      "A2": "Campeonato Capixaba Série B 2026 (FES/ge: 10 clubes)"
+    }
+  },
+  "MA": {
+    "A2": [
+      "Araioses",
+      "São Luís-MA",
+      "Expressinho",
+      "Tupan",
+      "Lago Verde",
+      "Pinheiro-MA",
+      "Viana-MA",
+      "Cordino",
+      "Balsas-MA",
+      "Timon-MA",
+      "Americano-MA",
+      "São José de Ribamar"
+    ],
+    "_meta": {
+      "A2": "Campeonato Maranhense Série B 2026 (FMF: 12 clubes)"
+    }
+  },
+  "PI": {
+    "A2": [
+      "4 de Julho",
+      "Caiçara",
+      "Comercial-PI",
+      "Flamengo-PI",
+      "Picos",
+      "River-PI"
+    ],
+    "_meta": {
+      "A2": "Campeonato Piauiense Série B 2026 (FFP/ge: 6 clubes)"
+    }
+  },
+  "RN": {
+    "A2": [
+      "Alecrim",
+      "Baraúnas",
+      "Mossoró EC",
+      "Palmeira-RN",
+      "Visão Celeste"
+    ],
+    "_meta": {
+      "A2": "Campeonato Potiguar Segunda Divisão 2026 (FNF: 5 clubes; Parnamirim desistiu)"
+    }
+  },
+  "RO": {
+    "A2": [
+      "Rolim de Moura",
+      "Vilhena EC",
+      "Pimentense",
+      "Guaporé-RO",
+      "Vilhenense",
+      "União Cacoalense"
+    ],
+    "_meta": {
+      "A2": "Campeonato Rondoniense Série B 2026 (FFER: 2 clubes) + clubes reais históricos da Série B (Wikipedia/FFER)"
+    }
+  },
+  "TO": {
+    "A2": [
+      "Paraíso",
+      "Taquarussú",
+      "Araguaia-TO",
+      "União de Palmas",
+      "Interporto",
+      "Guaraí",
+      "Batalhão",
+      "São José-TO"
+    ],
+    "_meta": {
+      "A2": "Campeonato Tocantinense Segunda Divisão 2026 (FTF/ge: 8 clubes)"
+    }
+  },
+  "AP": {
+    "A2": [
+      "Santana-AP",
+      "Portuguesa-AP",
+      "Rio Norte",
+      "Mazagão",
+      "São Paulo-AP",
+      "ADEC",
+      "Baré-AP",
+      "Lagoa-AP",
+      "Canário-AP",
+      "Renovação-AP",
+      "Cruzeiro-AP",
+      "Latitude Zero"
+    ],
+    "_meta": {
+      "A2": "Campeonato Amapaense Série B 2026 (FAF/ge: 12 clubes)"
+    }
+  }
+}
