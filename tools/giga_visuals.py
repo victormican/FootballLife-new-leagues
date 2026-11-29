@@ -113,6 +113,61 @@ def make_map(final_plan, out_path, giga_plan=GIGA_PLAN, log=print):
     return teams, leagues
 
 
+def _copy_pictures(items, world, teams, leagues):
+    """items: [(group, file name, png bytes)] -> pictures written under final ids."""
+    copied = 0
+    for group, base, data in items:
+        crest = group.startswith(GROUPS[0])
+        m = CREST.match(base) if crest else EMBLEM.match(base)
+        if not m:
+            continue
+        target_id = (teams if crest else leagues).get(int(m.group(1)))
+        if target_id is None:
+            continue
+        fmt = "e_%06d%s" if crest else "emb_%04d%s"
+        rel = group[: group.rindex("/") + 1] + fmt % (target_id, m.group(2))
+        out = os.path.join(world, rel.replace("/", os.sep))
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "wb") as dst:
+            dst.write(data)
+        copied += 1
+        # FL27 reads _r_w / _r_b for ids below 71578; the packs ship only
+        # _w_l / _b_l there, so the drawn placeholders left by Build still win.
+        if crest and m.group(2) == "_r.png":
+            folder = os.path.dirname(out)
+            for extra in ("_r_w", "_r_b"):
+                alt = os.path.join(folder, "e_%06d%s.png" % (target_id, extra))
+                if os.path.isfile(alt):
+                    with open(alt, "wb") as dst:
+                        dst.write(data)
+                    copied += 1
+    return copied
+
+
+def carry_from_world(src, dst, log=print):
+    """Carry the crests and emblems of a shipped world (Argentina) into `dst`."""
+    a, b = (
+        os.path.join(src, "leaguebuilder-plan.json"),
+        os.path.join(dst, "leaguebuilder-plan.json"),
+    )
+    if not os.path.isfile(a) or not os.path.isfile(b):
+        log("pack visuals: plan not found in " + src)
+        return 0
+    teams, leagues = _map_ids(bigjson.load_path(a), bigjson.load_path(b), log)
+    items = []
+    for group in GROUPS:
+        folder = os.path.join(src, group.replace("/", os.sep))
+        if not os.path.isdir(folder):
+            continue
+        for name in os.listdir(folder):
+            path = os.path.join(folder, name)
+            if os.path.isfile(path):
+                items.append((group, name, open(path, "rb").read()))
+    copied = _copy_pictures(items, dst, teams, leagues)
+    log("pack visuals: %d pictures carried from %s" % (copied, os.path.basename(src)))
+    return copied
+
+
 def carry(world, log=print, giga_zip=GIGA_ZIP, giga_plan=GIGA_PLAN, visual_map=None):
     """Overwrite the placeholders in `world` with GigaPack's real pictures."""
     visual_map = visual_map or os.path.join(world, MAP_FILE)
@@ -135,32 +190,74 @@ def carry(world, log=print, giga_zip=GIGA_ZIP, giga_plan=GIGA_PLAN, visual_map=N
         teams, leagues = _map_ids(giga, final, log)
         del giga, final
 
-    copied = 0
     with zipfile.ZipFile(giga_zip) as z:
+        items = []
         for info in z.infolist():
             name = info.filename
             if info.is_dir() or not name.startswith(PREFIX + "common/render/symbol/"):
                 continue
             group = name[len(PREFIX) :]
-            if not group.startswith(GROUPS):
-                continue
-            base = group.rsplit("/", 1)[-1]
-            m = CREST.match(base) if group.startswith(GROUPS[0]) else EMBLEM.match(base)
-            if not m:
-                continue
-            ids = teams if m is not None and group.startswith(GROUPS[0]) else leagues
-            target_id = ids.get(int(m.group(1)))
-            if target_id is None:
-                continue
-            fmt = "e_%06d%s" if group.startswith(GROUPS[0]) else "emb_%04d%s"
-            rel = group[: group.rindex("/") + 1] + fmt % (target_id, m.group(2))
-            out = os.path.join(world, rel.replace("/", os.sep))
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            with z.open(info) as src, open(out, "wb") as dst:
-                dst.write(src.read())
-            copied += 1
+            if group.startswith(GROUPS):
+                items.append((group, group.rsplit("/", 1)[-1], z.read(info)))
+    copied = _copy_pictures(items, world, teams, leagues)
     log("GigaPack visuals: %d pictures carried to the combined world's ids" % copied)
     return copied
+
+
+CONF_NAMES = ("UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC")
+
+
+def prepare_confederation_logos(out_dir, giga_zip=GIGA_ZIP, log=print):
+    """Real pictures for the plan's confederation_logos, so Build writes emblems=."""
+    folder = os.path.join(out_dir, "conf-emblems")
+    os.makedirs(folder, exist_ok=True)
+    found = {}
+    with zipfile.ZipFile(giga_zip) as z:
+        names = z.namelist()
+        for i, nm in enumerate(CONF_NAMES):
+            for name in names:
+                if name.endswith("/emb_%04d_l.png" % (9900 + i)):
+                    path = os.path.join(folder, "emb_%04d_l.png" % (9900 + i))
+                    with open(path, "wb") as f:
+                        f.write(z.read(name))
+                    found[nm] = path
+                    break
+    log("GigaPack confederation logos: %d/6 ready" % len(found))
+    return found
+
+
+def install_confederation_emblems(world, extra=None, giga_zip=GIGA_ZIP, log=print):
+    """GigaPack's confederation logos need `emblems=` in fl26world.txt to show.
+
+    Its emb_9900..9905 files are already served from the livecpk root; Build drops
+    the line because the recipe's source/ paths are not on this PC (B447).
+    """
+    folder = os.path.join(world, "common/render/symbol/emblemLc")
+    os.makedirs(folder, exist_ok=True)
+    with zipfile.ZipFile(giga_zip) as z:
+        names = z.namelist()
+        for i in range(6):
+            for name in names:
+                if name.endswith("/emb_%04d_l.png" % (9900 + i)):
+                    with open(os.path.join(folder, os.path.basename(name)), "wb") as f:
+                        f.write(z.read(name))
+                    break
+    tag = " emblems=" + ",".join("%d:%d" % (g, 9900 + g) for g in range(6))
+    for path in [os.path.join(world, "fl26world.txt")] + ([extra] if extra else []):
+        if not path or not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8-sig") as f:
+            lines = f.read().splitlines()
+        changed = False
+        for i, line in enumerate(lines):
+            if line.startswith("confgroups ") and " emblems=" not in line:
+                lines[i] = line + tag
+                changed = True
+        if changed:
+            with open(path, "w", encoding="utf-8-sig", newline="") as f:
+                f.write("\n".join(lines) + "\n")
+            log("confederation emblems enabled in", path)
+    return 0
 
 
 def main(argv=None):
@@ -172,6 +269,15 @@ def main(argv=None):
         else os.path.join(game, "SiderAddons", "livecpk", "_FL26SouthAmerica")
     )
     carry(world)
+    live = os.path.join(game, "SiderAddons", "livecpk")
+    for name in ("_FL26ArgentinaPack", "_FL26ArgentinaPack.old"):
+        pack = os.path.join(live, name)
+        if os.path.isdir(pack):
+            carry_from_world(pack, world)
+            break
+    install_confederation_emblems(
+        world, os.path.join(game, "SiderAddons", "modules", "fl26world.txt")
+    )
     return 0
 
 

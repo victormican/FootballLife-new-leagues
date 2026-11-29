@@ -2502,6 +2502,11 @@ def main():
 
     CG.annotate(merged)
     pl = B.plan(merged, base, prev=prev_plan)
+    import giga_visuals
+
+    logos = pl.get("confederation_logos") or {}
+    logos.update(giga_visuals.prepare_confederation_logos(OUT, log=print))
+    pl["confederation_logos"] = logos
     pl["folder_emblems"] = SF.jobs()
     BZ.tiers(pl)
     restore_giga_home_cups(pl, giga_plan)

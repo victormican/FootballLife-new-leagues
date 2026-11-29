@@ -248,6 +248,15 @@ def main():
     import giga_visuals
 
     giga_visuals.carry(dst, log=print)
+    lroot = os.path.join(GAME, "SiderAddons", "livecpk")
+    for name in ("_FL26ArgentinaPack", "_FL26ArgentinaPack.old"):
+        pack = os.path.join(lroot, name)
+        if os.path.isdir(pack):
+            giga_visuals.carry_from_world(pack, dst, log=print)
+            break
+    giga_visuals.install_confederation_emblems(
+        dst, os.path.join(moddir, "fl26world.txt"), log=print
+    )
     merge_argentina_modules(moddir)
     B.switch_on(WORLD, GAME, log=print)
     normalize_roots(ini)
