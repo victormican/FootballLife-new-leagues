@@ -677,6 +677,8 @@ def main():
     canonical = FNT.canonical_names()
     world_dir = os.path.dirname(path)
     _team_path, team_rows, nrows = FNT.national_rows(world_dir)
+    localized_teams, localized_countries = FNT.localized_team_sources()
+    localized_checked = 0
     seen_names = set()
     for o, fid, tid in nrows:
         nm = (
@@ -686,6 +688,35 @@ def main():
             .strip()
         )
         seen_names.add(nm)
+        original = localized_teams.get(fid)
+        if original is not None:
+            for start, end in ((0x9E, 0x170), (0x1B6, 0x372), (0x375, 0x5B6)):
+                assert team_rows[o + start : o + end] == original[start:end], (
+                    "national team %d has damaged localized names at %#x" % (tid, start)
+                )
+            localized_checked += 1
+        elif fid in localized_countries:
+            country = localized_countries[fid]
+            for off, country_off in (
+                (0x9E, 148),
+                (0x1B6, 358),
+                (0x1FC, 428),
+                (0x242, 498),
+                (0x32C, 638),
+                (0x44E, 218),
+            ):
+                expected = country[country_off : country_off + 70].split(b"\0")[0]
+                actual = team_rows[o + off : o + off + 70].split(b"\0")[0]
+                assert not expected or actual == expected, (
+                    "national team %d has wrong localized name at %#x" % (tid, off)
+                )
+            localized_checked += 1
+        else:
+            for off in (0x9E, 0x1B6, 0x1FC, 0x242, 0x32C, 0x44E):
+                actual = team_rows[o + off : o + off + 70].split(b"\0")[0]
+                assert actual == nm.encode("utf-8"), (
+                    "national team %d retains a cloned name at %#x" % (tid, off)
+                )
         want = canonical.get(fid)
         assert want and nm == want, (
             "national team %d is called %r, Country.bin calls it %r" % (tid, nm, want)
@@ -709,6 +740,9 @@ def main():
             "national team %d has no emblem" % tid
         )
     legacy = sorted(seen_names & FNT.LEGACY_NAMES)
+    print(
+        "national team localized records checked against base: %d" % localized_checked
+    )
     assert not legacy, "national teams still use old names: %s" % ", ".join(legacy)
     print(
         "country flags: 255 rows, 255 ids, %d/%d national flags, emblems and names aligned; no legacy names"

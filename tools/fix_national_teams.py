@@ -36,8 +36,19 @@ GIGA_TEAM = os.environ.get("FL26_GIGA_TEAM") or os.path.join(
     "pesdb",
     "Team.bin",
 )
-T_SHORT, T_SHORT_LEN = 0x35A, 0x18
 T_ABBR, T_ABBR_LEN = 0x372, 3
+TEAM_LANGUAGE_COUNTRY = {
+    0x09E: 148,
+    0x170: 288,
+    0x1B6: 358,
+    0x1FC: 428,
+    0x242: 498,
+    0x2CE: 568,
+    0x32C: 638,
+    0x37C: 568,
+    0x44E: 218,
+    0x5B6: 288,
+}
 
 # The base game spells a handful of countries the old way; GigaPack carries the
 # real names and the three-letter codes.  GigaPack is the authority for a name it
@@ -285,6 +296,27 @@ def install_flags(world, log=print):
     return written
 
 
+def localized_team_sources(base=BASE):
+    import pesdb
+    import playeredit as E
+
+    with open(os.path.join(base, "Team.bin"), "rb") as f:
+        raw = pesdb.wesys_unpack(f.read())
+    teams = {}
+    for o in range(0, len(raw), E.T_REC):
+        if raw[o + 0x53] & 0x80:
+            fid = (int.from_bytes(raw[o + 0x46 : o + 0x48], "little") >> 2) & 0x1FF
+            teams.setdefault(fid, raw[o : o + E.T_REC])
+    with open(os.path.join(base, "Country.bin"), "rb") as f:
+        raw = pesdb.wesys_unpack(f.read())
+    countries = {}
+    for o in range(0, len(raw), 1420):
+        fid = (int.from_bytes(raw[o : o + 4], "little") >> 10) & 0x1FF
+        if pesdb.cstr(raw[o + 288 : o + 358]).strip().lower() != "others":
+            countries[fid] = raw[o : o + 1420]
+    return teams, countries
+
+
 def install_names(world, base=BASE, log=print):
     """Make Team.bin, Country.bin and confnames spell every nation the same way."""
     import add_national_groups as NG
@@ -292,6 +324,7 @@ def install_names(world, base=BASE, log=print):
     import playeredit as E
 
     names = canonical_names(base)
+    source_teams, source_countries = localized_team_sources(base)
     path, team, rows = national_rows(world)
     changed = 0
     abbr_by_fid = {}
@@ -302,18 +335,29 @@ def install_names(world, base=BASE, log=print):
         current = team[o + T_ABBR : o + T_ABBR + T_ABBR_LEN].decode("ascii", "replace")
         abbr = _abbr(fid, nm, current)
         abbr_by_fid[fid] = abbr
-        for s in range((E.T_REC - E.T_NAME) // 70):
-            off = o + E.T_NAME + s * 70
-            if off - o == T_SHORT:
-                team[off : off + T_SHORT_LEN] = _fit(nm, T_SHORT_LEN)
-            else:
-                team[off : off + 70] = _fit(nm, 70)
+        original = source_teams.get(fid)
+        if original is not None:
+            team[o + 0x9E : o + E.T_REC] = original[0x9E:]
+        else:
+            team[o + 0x9E : o + E.T_REC] = bytes(E.T_REC - 0x9E)
+            country = source_countries.get(fid)
+            for off, country_off in TEAM_LANGUAGE_COUNTRY.items():
+                translated = (
+                    pesdb.cstr(country[country_off : country_off + 70])
+                    if country is not None
+                    else ""
+                )
+                team[o + off : o + off + 70] = _fit(translated or nm, 70)
+        team[o + E.T_NAME : o + E.T_NAME + 70] = _fit(nm, 70)
+        team[o + 0x5B6 : o + 0x5FC] = _fit(nm, 70)
         team[o + T_ABBR : o + T_ABBR + T_ABBR_LEN] = abbr.encode("ascii")
         changed += 1
-    open(path, "wb").write(pesdb.wesys_pack(bytes(team)))
+    with open(path, "wb") as f:
+        f.write(pesdb.wesys_pack(bytes(team)))
 
     cpath = os.path.join(_db(world), "Country.bin")
-    cty = bytearray(pesdb.wesys_unpack(open(cpath, "rb").read()))
+    with open(cpath, "rb") as f:
+        cty = bytearray(pesdb.wesys_unpack(f.read()))
     import mkflags
 
     en_slot = mkflags.COUNTRY_EN
@@ -340,11 +384,14 @@ def install_names(world, base=BASE, log=print):
         cty[o + en_slot : o + en_slot + 70] = _fit(nm, 70)
         code = abbr_by_fid.get(fid) or _abbr(fid, nm, "")
         cty[o + code_slot : o + code_slot + 70] = _fit(code, 70)
-    open(cpath, "wb").write(pesdb.wesys_pack(bytes(cty)))
+    with open(cpath, "wb") as f:
+        f.write(pesdb.wesys_pack(bytes(cty)))
 
     world_file = os.path.join(world, "fl26world.txt")
-    ending = "\r\n" if b"\r\n" in open(world_file, "rb").read(4096) else "\n"
-    lines = open(world_file, "r", encoding="utf-8-sig", newline="").read().splitlines()
+    with open(world_file, "rb") as f:
+        ending = "\r\n" if b"\r\n" in f.read(4096) else "\n"
+    with open(world_file, "r", encoding="utf-8-sig", newline="") as f:
+        lines = f.read().splitlines()
     for i, line in enumerate(lines):
         if not line.startswith("confnames "):
             continue
@@ -356,9 +403,8 @@ def install_names(world, base=BASE, log=print):
             parts.append("%s:%s" % (sid, names.get(int(sid), old).replace("|", "/")))
         lines[i] = "confnames " + "|".join(parts)
         break
-    open(world_file, "w", encoding="utf-8", newline="").write(
-        ending.join(lines) + ending
-    )
+    with open(world_file, "w", encoding="utf-8", newline="") as f:
+        f.write(ending.join(lines) + ending)
     log(
         "national names: %d teams, %d country rows aligned"
         % (changed, len(cty) // 1420)
