@@ -394,7 +394,7 @@ TEAM_CAP = 2400  # clubs in all, shipped ones included (1536 up to 0.2.1)
 # crash: the crashes of 2026-11-05 at 0x141333485 (87143 players at a new ML, 64873 in the first
 # season) were lower-tail operands tailscan.py dropped, see its reject()
 PLAYER_KEY_MAX = 65533
-GAME_CAPS = {"fl26": (2400, 61905), "fl27": (4800, min(123825, PLAYER_KEY_MAX))}
+GAME_CAPS = {"fl26": (2400, 61905), "fl27": (4800, min(3598865, PLAYER_KEY_MAX))}
 
 
 def installed_caps(game):

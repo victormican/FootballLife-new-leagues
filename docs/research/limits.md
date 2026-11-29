@@ -8,7 +8,7 @@ What the shipped game holds, what `fl26caps.lua` raises it to, and which walls r
 | coaches | 1,300 (961 used) | 3,400 | 2,600 up to 0.2.1; one per club is invented by the game for new clubs |
 | competition rulebooks (regulations) | 300 (214 used) | 600 | ids are 16-bit; the date table covers ids 1–255 |
 | competitions | 256 ids (91 used, max id 141) | unchanged | ids are one byte in every table |
-| players | 30,001 (27,927 used) | 61,905 in FL26 / **640,017 in the FL27 combined set** | 51,729 up to 0.2.1; the cap must be ≡ 17 mod 32. FL27's `pk32` steps and `fl26match.lua` find ids past the `u16` key wall by their full 32-bit id |
+| players | 30,001 (27,927 used) | 61,905 in FL26 / **3,598,865 in the FL27 combined set** | 51,729 up to 0.2.1; the cap must be ≡ 17 mod 32. FL27's `pk32` steps and `fl26match.lua` find ids past the `u16` key wall by their full 32-bit id. A strict ×10 cap of 6,400,177 cannot be encoded: two `disp32` operands would need an unsigned value (`1414b6f72`, `140b07859`). |
 | match records per season | 13,000 | **65,000** (46,000 in 0.2.0/0.2.1) | our 39-league season of 20-club leagues used 21,010; raised on 2026-09-24 so that an old season still being freed and the new one being built both fit at the rollover |
 | fixtures list | 2,000 | **8,000** | one record is one round of one competition, stride 0x208. Records are handed back as rounds finish, so a four-season world peaks under 2,700 |
 | calendar | 365 days, 280 match ids per day | **792 per day** (0.2.0), **4,140 per day** in the FL27 combined caps set | overflow is dropped silently. The wider day moves the whole calendar unit to the top of the edit block, so a career saved before 0.2.0 does not load. Beware the obvious measurement: walking the calendar counts what the scheduler *accepted*, so a full day reads as exactly its cap and hides the matches it turned away. The match records carry their own dates and show the real demand — measured once at 280 on the calendar and 351 in the records for the same day |
@@ -250,8 +250,8 @@ id (`shr 0x20` on both operands), not an 18-bit handle; the `and 0x3fff` packing
 `0x140f32470` is for team handles. The real break was the `u16` index of the player key at
 `0x1414bc9a0`: a builder cuts indices >= 65535 to `0xffff`. `fl26match.lua` (lift16f) already
 patches that path with word steps, an id -> index map and a full scan, so an id above 262143 is
-found by its 32-bit value. `PID_MAX` is now the world cap (640000, the FL27 caps set holds
-640017 records); `mkplayers.py`'s hard-coded 262144 centinels were replaced by it. The 2632
+found by its 32-bit value. `PID_MAX` is now the world cap (3598848, the FL27 caps set holds
+3598865 records); `mkplayers.py`'s hard-coded 262144 centinels were replaced by it. The 2632
 player records left orphaned by `PlayerAssignment.bin` are not reused.
 
 ## Rulebook ids above 175

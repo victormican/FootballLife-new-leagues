@@ -868,7 +868,7 @@ def add_missing_nations(staging, base):
     of a national team of its confederation: a Team.bin row with name slots and an
     abbreviation, a 26-player squad with three keepers, fresh assignments and
     players, and the extracted flag when one exists. Player ids come from free
-    slots up to lbplayers.PID_MAX (640000); fl26match.lua finds ids past the old
+    slots up to lbplayers.PID_MAX (3598848); fl26match.lua finds ids past the old
     18-bit bound by their full 32-bit value, and the 2632 ids left orphaned by
     assignment rows are never reused. National teams already in the game keep
     their shared club players; a short one is topped up with exclusive clones.

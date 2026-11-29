@@ -1065,7 +1065,7 @@ def main():
     for key, limit in (
         ("teams", 16000),
         ("coaches", 18000),
-        ("players", 640017),
+        ("players", 3598865),
         ("matches", 600000),
         ("fixtures", 32000),
     ):

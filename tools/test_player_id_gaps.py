@@ -2,7 +2,7 @@ r"""python tools/test_player_id_gaps.py
 
 The limits branch (a ~150-country FL27 world, ~120,000 new players): Mod Studio handed out
 player ids only above the game's highest one, 186534 in FL27. Once those are gone, mkplayers and
-lbplayers.FreeIds go on with the gaps below it, lowest first, up to PID_MAX (640000, the world
+lbplayers.FreeIds go on with the gaps below it, lowest first, up to PID_MAX (3598848, the world
 cap -- fl26match.lua finds ids past the old 262143 bound by their full 32-bit id). A world that
 fits above the top gets the ids it got before.
 
