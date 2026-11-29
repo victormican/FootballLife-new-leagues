@@ -207,6 +207,13 @@ def main():
     fast_copytree(SRC, dst)
     print("combined world copied to", dst)
 
+    import giga_visuals
+
+    staged_map = os.path.join(STAGE, giga_visuals.MAP_FILE)
+    if os.path.isfile(staged_map):
+        shutil.copy2(staged_map, os.path.join(dst, giga_visuals.MAP_FILE))
+        print("GigaPack visual map installed")
+
     B.pack_dir = lambda: PACK
     B.install_modules(GAME, log=print)
     for name in (
@@ -238,6 +245,9 @@ def main():
     print("Club World Cup Lua installed: fl26swiss.lua")
 
     copy_giga_assets(dst)
+    import giga_visuals
+
+    giga_visuals.carry(dst, log=print)
     merge_argentina_modules(moddir)
     B.switch_on(WORLD, GAME, log=print)
     normalize_roots(ini)

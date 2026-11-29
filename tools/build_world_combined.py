@@ -2517,6 +2517,11 @@ def main():
     plan_path = os.path.join(OUT, "leaguebuilder-plan.json")
     with open(plan_path, "w", encoding="utf-8") as f:
         json.dump(pl, f, ensure_ascii=False)
+    import giga_visuals
+
+    giga_visuals.make_map(
+        plan_path, os.path.join(OUT, giga_visuals.MAP_FILE), log=print
+    )
     rids = [L["rid"] for L in pl["leagues"]]
     cids = [L["cid"] for L in pl["leagues"]]
     slots = [L["slot"] for L in pl["leagues"]]
