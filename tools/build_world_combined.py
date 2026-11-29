@@ -861,6 +861,28 @@ def nation_abbr(name):
     return ("".join(c for c in name.upper() if c.isalpha()) + "XXX")[:3]
 
 
+def restamp_player_count(world_dir):
+    """The stamp was written before the national squads and the reserve records were added."""
+    import worldgame as WG
+
+    db = os.path.join(world_dir, "common", "etc", "pesdb")
+    stamp = WG.stamp_line(
+        "fl27",
+        WG.records(os.path.join(db, "Team.bin"), 1532),
+        WG.records(os.path.join(db, "Player.bin"), 312),
+    )
+    path = os.path.join(world_dir, "fl26world.txt")
+    with open(path, encoding="utf-8") as f:
+        lines = f.readlines()
+    for i, line in enumerate(lines):
+        if line.startswith("game "):
+            lines[i] = stamp + "\n"
+            break
+    with open(path, "w", encoding="utf-8") as f:
+        f.writelines(lines)
+    print("world stamp:", stamp, flush=True)
+
+
 def add_missing_nations(staging, base):
     """Give every country of Country.bin a playable national team.
 
@@ -2589,6 +2611,10 @@ def main():
 
     FNT.install_flags(world, log=print)
     FNT.install_names(world, base=base, log=print)
+    import pad_players as PP
+
+    PP.apply(os.path.join(world, "common", "etc", "pesdb"), log=print)
+    restamp_player_count(world)
 
     shutil.copy2(
         os.path.join(world, "fl26world.txt"),
