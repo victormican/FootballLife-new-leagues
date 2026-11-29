@@ -22,7 +22,8 @@ The world file's lines, written by FL Mod Studio's League Builder for FL 2027 on
              [emblems=<group>:<competition id>,...] [trace=1]
   confnames <country>:<name>|<country>:<name>|...
 
-groups 0 UEFA, 1 CONMEBOL, 2 CONCACAF, 3 AFC, 4 CAF, 5 OFC, 6 Oceania, 7 No-FIFA, 8 CONIFA.
+groups 0 UEFA, 1 CONMEBOL, 2 CONCACAF, 3 AFC, 4 CAF, 5 OFC, 6 Oceania, 7 No-FIFA, 8 CONIFA,
+9 Regionales e históricas, 10 Selecciones Sub.
 `slots` are Select Team's league slots, `regions` Competition Info's categories, `countries` a
 slot's country (Country.bin id; a grouped slot of none is a row of its own in its confederation),
 `cups` the club competitions on a

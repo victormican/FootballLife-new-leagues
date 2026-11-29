@@ -986,7 +986,10 @@ int door_pre(uint64_t id, uint64_t ret)
      (06.11.2026: Suomen Cup 569, twelve clubs on 20 April and rounds 65 and 107 gone by) */
   for (int i = 0; i < g_nbuilder_extra; i++)
     if (g_builder_extra[i] == cid) cal_cup_give(i);
-  if (ours(cid)) { timeline_check("door", 0); canon_listed(cid); count_listed(cid); }
+  if (ours(cid)) { timeline_check("door", 0); rg_reapply(cid); canon_listed(cid); count_listed(cid); }
+  if (ours(cid) && rlate_door(cid)) return 1;
+  if (ours(cid) && rsleep_is(cid)) { logf("door(%u) refused by us: asleep (its placeholder clubs only)", cid); return 1; }
+  if (ours(cid) && rg_all_pool(cid)) { logf("door(%u) refused by us: it holds only reserve-list clubs", cid); return 1; }
   int at_builder = ret == g_base + BLD_RET_RVA;
   /* A calendar-year league of ours never enters with the July builder: its rounds start in
    * February, and New Year would close it before the first one. It joins on day 41.
