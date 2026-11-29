@@ -68,9 +68,9 @@ NATIONS = [
 ]
 
 GROUPS = {
-    6: ("Oceania", "Oceania", 853, 226),
-    7: ("No-FIFA", "No-FIFA", 854, 227),
-    8: ("CONIFA", "CONIFA", 855, 228),
+    6: ("Oceania", "Oceania", 850, 226),
+    7: ("No-FIFA", "No-FIFA", 851, 227),
+    8: ("CONIFA", "CONIFA", 852, 228),
     9: ("Regionales e históricas", "Regional and historic", 856, 229),
     10: ("Selecciones Sub", "Youth teams", 857, 230),
 }
@@ -460,7 +460,7 @@ def apply(staging, base, log=print):
             ents.extend(e)
         return cid, rid
 
-    slots = iter(_free_slots(lines, len(created) + 1))
+    slots = iter(_free_slots(lines, len(created) + 2))
     slot_of_tid = {}
     for i, (tid, es, en, fid, group, parent) in enumerate(created):
         s = next(slots)
@@ -475,14 +475,14 @@ def apply(staging, base, log=print):
     for g in (9, 10):
         es, en, _old_head, reg = GROUPS[g]
         head_slot = next(slots)
-        head_reg = next(regs_free)
-        GROUPS[g] = (es, en, head_slot, head_reg)
+        # `reg` is the group's region id (229/230), not a regulation id.
+        GROUPS[g] = (es, en, head_slot, reg)
         heads[g] = head_slot
-        cid, rid = make_league(en, "FL_NXG%d" % g, [], head_reg, head_slot)
+        cid, rid = make_league(en, "FL_NXG%d" % g, [], reg, head_slot)
         lines.append(
             "league %d cid=%d region=%d country=%d conf=0 slot=%d tier=0 promote=0 "
             "demote=0 clubs=0 legs=1 kickoff=166 name=%s"
-            % (rid, cid, head_reg, GROUP_FID[g], head_slot, en)
+            % (rid, cid, reg, GROUP_FID[g], head_slot, en)
         )
     for i, line in enumerate(lines):
         if line.startswith("confgroups ") and " heads=" in line:
@@ -535,7 +535,8 @@ def _rewrite_lines(lines, created, slot_of_tid, fifa):
         if s is not None:
             group_of_slot[s] = group
             country_of_slot[s] = fid
-    for g, (_es, _en, slot, _reg) in GROUPS.items():
+    for g in (9, 10):
+        _es, _en, slot, _reg = GROUPS[g]
         group_of_slot[slot] = g
         country_of_slot[slot] = GROUP_FID[g]
     region_of_group = {
