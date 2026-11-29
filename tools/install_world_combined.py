@@ -257,6 +257,9 @@ def main():
     giga_visuals.install_confederation_emblems(
         dst, os.path.join(moddir, "fl26world.txt"), log=print
     )
+    import new_tournament_emblems
+
+    new_tournament_emblems.write(dst, log=print)
     merge_argentina_modules(moddir)
     B.switch_on(WORLD, GAME, log=print)
     normalize_roots(ini)
