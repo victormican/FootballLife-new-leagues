@@ -581,8 +581,6 @@ def main():
     ):
         lower_division(name, 16, upper, 1)
 
-    # The top division is a game-native league, so it is not a plan row: check its
-    # Select Team slot is filed as LEVEL 1 instead of asking the plan for tier 1.
     text = open(path, encoding="utf-8-sig").read()
     m = re.search(r"^confsub slots=(.*)$", text, re.M)
     native_slots = (
@@ -596,8 +594,8 @@ def main():
             for L in plan.get("leagues") or []
             if L.get("country") == fid and str(L.get("tier", "")).isdigit()
         }
-        assert {2, 3, 4, 5} <= tiers and slot in native_slots, (
-            "country %d needs LEVEL 1 (slot %d) plus plan tiers 2..5, has %s"
+        assert {2, 3, 4, 5} <= tiers and slot not in native_slots, (
+            "country %d needs a direct native league (slot %d) plus tiers 2..5, has %s"
             % (fid, slot, sorted(tiers))
         )
     lower_division("TFF 1. Lig", 20, None, 3)
@@ -871,48 +869,20 @@ def main():
     assert dict((n, f) for n, f, _g in NG.NATIONS)["AYMARA"] == 247, (
         "AYMARA must have its own Country.bin row, not the shared 'Otros' row 260"
     )
-    assert len(confnames) > 14, "Level folders were not generated for every country"
-    level_folders = {(p, c, n) for _f, p, c, n in confnames}
-    for fid in NG.ROWLESS_FIDS:
-        assert fid in {f for f, _p, _c, _n in confnames}, (
-            "new CONIFA country %d has no Select Team name" % fid
-        )
-    for fid in (197, 224):
-        for tier in range(1, 6):
-            assert (0, fid, "LEVEL %d" % tier) in level_folders, (
-                "country %d has no LEVEL %d folder in Select Team" % (fid, tier)
-            )
+    assert confnames, "Competition folders were not generated"
+    assert not any(n.startswith("LEVEL ") for _f, _p, _c, n in confnames), (
+        "Numeric LEVEL wrappers must not hide single leagues"
+    )
     import level_folders as LF0
 
-    for slot, (fid, tier) in LF0.NATIVE_SLOTS.items():
-        assert (0, fid, "LEVEL %d" % tier) in level_folders, (
-            "native slot %d: country %d has no LEVEL %d folder" % (slot, fid, tier)
-        )
-        name = next((n for f, _p, _c, n in confnames if f == confsub.get(slot)), "")
-        assert name == "LEVEL %d" % tier, (
-            "native slot %d (country %d) points to %r, not LEVEL %d"
-            % (slot, fid, name, tier)
+    for slot in LF0.NATIVE_SLOTS:
+        assert slot not in confsub, (
+            "native single league %d must be directly under its country" % slot
         )
     import json
 
-    import level_folders as LF
-
     plan = json.load(open(FNT.PLAN, encoding="utf-8"))
     by_name = {n: f for f, n in canonical.items()}
-    for L in plan.get("leagues") or []:
-        try:
-            tier = int(L.get("tier"))
-        except (TypeError, ValueError):
-            continue
-        if not 1 <= tier <= LF.LEVEL_MAX:
-            continue
-        c = L.get("country")
-        fid = c if isinstance(c, int) else by_name.get(c)
-        if fid is None:
-            continue
-        assert (0, fid, "LEVEL %d" % tier) in level_folders, (
-            "country %d has no LEVEL %d folder in Select Team" % (fid, tier)
-        )
     folder_by_name = {}
     fold_parent = {}
     for f, p, _c, n in confnames:
@@ -923,38 +893,42 @@ def main():
             "%s is a single league: it must not be wrapped in a folder" % name
         )
     for slot, f in confsub.items():
-        if f not in fold_parent:
-            continue
-        name = next((n for ff, _p, _c, n in confnames if ff == f), "")
-        if not name.startswith("LEVEL "):
-            assert fold_parent[f] != 0, (
-                "slot %d is still filed at the country root instead of a LEVEL folder"
-                % slot
+        assert f in fold_parent, "slot %d references a missing folder" % slot
+    for f in fold_parent:
+        seen = {f}
+        parent = fold_parent[f]
+        while parent:
+            assert parent in fold_parent and parent not in seen, (
+                "folder cycle or missing parent"
             )
+            seen.add(parent)
+            parent = fold_parent[parent]
+        members = [slot for slot, folder in confsub.items() if folder == f]
+        children = [child for child, parent in fold_parent.items() if parent == f]
+        assert len(members) + len(children) > 1, "redundant single-league folder %d" % f
     colombia = by_name.get("Colombia")
-    c_level4 = next(
-        (f for f, p, c, n in confnames if (p, c, n) == (0, colombia, "LEVEL 4")), 0
-    )
     c_hosts = [f for f, _p, _c, n in confnames if n == "Primera C"]
     c_host = next(
         (
             f
             for f in c_hosts
-            if fold_parent.get(f) == c_level4
-            and sum(p == f for _f, p, _c, _n in confnames if p) == 27
+            if fold_parent.get(f) == 0
+            and sum(
+                folder == f and cgctry.get(slot) == colombia
+                for slot, folder in confsub.items()
+            )
+            == 27
         ),
         0,
     )
-    assert c_host, "Colombia's Primera C groups are not under LEVEL 4"
+    assert c_host, "Colombia's 27 Primera C groups need one competition folder"
     brazil = by_name.get("Brazil")
-    assert (0, brazil, "LEVEL 4") in level_folders, (
-        "Serie D has no LEVEL 4 folder in Select Team"
-    )
-    level5 = next(
-        (f for f, p, c, n in confnames if (p, c, n) == (0, brazil, "LEVEL 5")), 0
-    )
-    assert level5, "the state leagues have no LEVEL 5 folder in Select Team"
     assert "Brasileirao Serie D" in folder_by_name, "Serie D folder is missing"
+    d_folder = folder_by_name["Brasileirao Serie D"]
+    assert fold_parent[d_folder] == 0
+    assert sum(f == d_folder for f in confsub.values()) == 16, (
+        "Serie D needs its 16 groups directly inside one competition folder"
+    )
     assert "Estatales" in folder_by_name, "the Estatales folder is missing"
     assert "Campeonatos Estaduais" not in folder_by_name, (
         "the old 'Campeonatos Estaduais' folder is still in Select Team"
@@ -962,7 +936,7 @@ def main():
     estatales = folder_by_name["Estatales"]
     root_of = {f: p for f, p, _c, _n in confnames}
     cid_of_f = {f: c for f, _p, c, _n in confnames}
-    assert root_of[estatales] == level5, "Estatales is not under Brazil's LEVEL 5"
+    assert root_of[estatales] == 0, "Estatales must be directly under Brazil"
     assert cid_of_f[estatales] == SF.BRAZIL_CID, (
         "Estatales does not wear the Brazilian flag"
     )
@@ -1007,18 +981,8 @@ def main():
         assert champ and root_of[champ] == estatales and cid_of_f[champ] == cid, (
             "%s championship folder is missing or wears the wrong flag" % label
         )
-        wanted = set()
         for L in state_rows:
-            name = "%s División %d" % (label, int(L["state_level"]))
-            folders = [
-                f for f, p, c, n in confnames if n == name and p == champ and c == cid
-            ]
-            assert folders, "%s has no %s folder with its state flag" % (
-                L.get("name"),
-                name,
-            )
-            wanted.add(folders[0])
-            assert confsub.get(int(L["slot"])) == folders[0], (
+            assert confsub.get(int(L["slot"])) == champ, (
                 "%s is not filed under its state championship" % L.get("name")
             )
     emblem_dir = os.path.join(
@@ -1079,7 +1043,7 @@ def main():
     )
     print(
         "national groups: Oceania/No-FIFA/CONIFA on slots 850/851/852, regions 250/251/252; "
-        "Level folders: %d (%d nested slots)"
+        "Competition folders: %d (%d nested slots)"
         % (len(confnames), sum(f in parents for f in confsub.values()))
     )
 
@@ -1140,17 +1104,17 @@ def main():
     assert os.path.isfile(lua_path), "fl26confgroups.lua missing from modules"
     assert (
         "confsubnames" in open(lua_path, encoding="utf-8", errors="replace").read()
-    ), "fl26confgroups.lua is too old to draw the LEVEL folders"
+    ), "fl26confgroups.lua is too old to draw competition folders"
     assert (
         os.path.isfile(dll_path)
         and b"fl26_confgroups_fname" in open(dll_path, "rb").read()
-    ), "fl26confgroups.dll cannot name the LEVEL folders"
+    ), "fl26confgroups.dll cannot name competition folders"
     assert any(
         l.startswith("confsubnames ")
         for l in open(path, encoding="utf-8-sig", errors="replace")
-    ), "fl26world.txt has no confsubnames rows; the LEVEL folders were not generated"
+    ), "fl26world.txt has no confsubnames rows; competition folders were not generated"
     print(
-        "LEVEL folders: %d confsubnames rows, visual-folder modules are current"
+        "Competition folders: %d confsubnames rows, visual-folder modules are current"
         % len(confnames)
     )
     print("OK")

@@ -414,13 +414,13 @@ def install_names(world, base=BASE, log=print):
 
 
 def install_levels(world, plan_path=PLAN, base=BASE, log=print):
-    """File every divided league of the plan under its country's `LEVEL n` folder."""
+    """Group divided competitions while keeping single leagues at the country root."""
     import json
 
-    import level_folders
+    import competition_folders
 
     plan = json.load(open(plan_path, encoding="utf-8"))
-    added, reused = level_folders.apply(
+    added, reused = competition_folders.apply(
         plan, os.path.join(world, "fl26world.txt"), log=log, base=base
     )
     return added, reused

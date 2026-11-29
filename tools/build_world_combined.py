@@ -40,7 +40,7 @@ import conmebol_groups as CG
 import conmebol_world_lines as W
 import extra_cups as XC
 import leaguebuilder as B
-import level_folders as LF
+import competition_folders as LF
 import state_flags as SF
 
 HERE = os.path.dirname(os.path.abspath(__file__))
