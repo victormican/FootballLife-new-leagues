@@ -2,11 +2,11 @@ r"""Add regional/historical, CONIFA, No-FIFA and youth Select Team nations.
 
 Run by build_world_combined.py after add_national_groups.apply().  Every team is a
 national-team container with its own 26/3 roster, Select Team slot and flag.  The
-world file's confgroups line puts each slot in a group, confnames carries both
-names ("Spanish/English") and confsub/confsubnames give every FIFA country a
-"Selecciones Sub" folder holding its Sub-15/17/20/23 teams.  The widened
-fl26confgroups.dll reads both names; the language comes from
-SiderAddons\modules\fl26lang.txt ("es" or "en").
+world file's confgroups line puts each slot in a group: 9 "Regionales e
+históricas", 10 "Selecciones Sub".  confnames carries both names
+("Spanish/English"); inside group 10 every FIFA country is a row of its own
+holding its Sub-15/17/20/23 teams.  The widened fl26confgroups.dll reads both
+names; the language comes from SiderAddons\modules\fl26lang.txt ("es" or "en").
 """
 
 import os
@@ -20,8 +20,9 @@ import playeredit as E
 
 WORLD = "_FL26SouthAmerica"
 
-# (Spanish, English, flag id, group).  Group 9 is our "Regionales e históricas".
-# Country.bin is at its 255-row hard limit: every id here is rowless.
+# (Spanish, English, flag id, group).  Group 9 is "Regionales e históricas";
+# group 10 holds the four youth sides of every FIFA country.  Country.bin is
+# at its 255-row hard limit: every id here is rowless.
 NATIONS = [
     ("Andalucía", "Andalusia", 261, 9),
     ("Asturias", "Asturias", 262, 9),
@@ -71,8 +72,9 @@ GROUPS = {
     7: ("No-FIFA", "No-FIFA", 854, 227),
     8: ("CONIFA", "CONIFA", 855, 228),
     9: ("Regionales e históricas", "Regional and historic", 856, 229),
+    10: ("Selecciones Sub", "Youth teams", 857, 230),
 }
-GROUP_FID = {6: 401, 7: 402, 8: 403, 9: 404}
+GROUP_FID = {6: 401, 7: 402, 8: 403, 9: 404, 10: 405}
 
 SPANISH_COLORS = {
     261: ("#AA151B", "#F1BF00", "#AA151B"),
@@ -294,7 +296,9 @@ def apply(staging, base, log=print):
     counter_alt = [max(used_alts) + 1]
     counter_eid = [eid_next]
 
-    def clone(es, en, fid, group, parent_fid, tpl_o):
+    created_ages = {}
+
+    def clone(es, en, fid, group, parent_fid, tpl_o, age=None):
         tid = next_id(counter_tid, used_tids)
         row = bytearray(team[tpl_o : tpl_o + E.T_REC])
         row[E.T_ID : E.T_ID + 4] = tid.to_bytes(4, "little")
@@ -335,9 +339,13 @@ def apply(staging, base, log=print):
                 "%s %02d" % (en, ji + 1)
             )
             E.setf(p, "Nationality", fid)
+            if age is not None:
+                E.setf(p, "Age", age)
             player.extend(p)
             pids[pid] = len(player) - E.P_REC
         created.append((tid, es, en, fid, group, parent_fid))
+        if age is not None:
+            created_ages[tid] = age
         return tid
 
     template_o = {}
@@ -353,9 +361,10 @@ def apply(staging, base, log=print):
                 "%s %s" % (es, es_y),
                 "%s %s" % (en, en_y),
                 yfid,
-                0,
+                10,
                 fid,
                 template_o.get(tid, fallback_o),
+                age,
             )
 
     order = sorted(
@@ -367,7 +376,6 @@ def apply(staging, base, log=print):
     comp = bytearray(M.load(db, "Competition.bin"))
     regs = bytearray(M.load(db, "CompetitionRegulation.bin"))
     ents = bytearray(M.load(db, "CompetitionEntry.bin"))
-    slots = iter(_free_slots(lines, len(created) + len(GROUPS)))
     taken_cids = {M.comp_cid(comp, o) for o in range(0, len(comp), M.COMP)}
     taken_regs = {
         int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little")
@@ -375,51 +383,116 @@ def apply(staging, base, log=print):
     }
     cids = (c for c in range(CID_BASE, 2048) if c not in taken_cids)
     regs_free = (r for r in range(REG_BASE, 60000) if r not in taken_regs)
+
+    # Every selection needs its own Select Team slot, so every selection needs a
+    # league of its own. The game only has competition ids 0..2047: before adding
+    # rows, take over the vanilla competitions this world no longer uses at all.
+    used_cids = {int(m.group(1)) for l in lines if (m := re.search(r"\bcid=(\d+)", l))}
+    recycle = [
+        o for o in range(0, len(comp), M.COMP) if M.comp_cid(comp, o) not in used_cids
+    ]
+    proto_o = M.find_code(comp, "ENGLAND_D1_LEAGUE")
+    proto_cid = M.comp_cid(comp, proto_o * M.COMP)
+    proto_c = bytes(comp[proto_o * M.COMP : (proto_o + 1) * M.COMP])
+    proto_r = next(
+        bytes(regs[o : o + M.REG])
+        for o in range(0, len(regs), M.REG)
+        if M.reg_cid(regs, o) == proto_cid
+    )
+    eid_next = max(
+        int.from_bytes(ents[o + M.E_EID : o + M.E_EID + 4], "little")
+        for o in range(0, len(ents), M.ENT)
+    )
+
+    def make_league(name, code, teams, reg, slot):
+        nonlocal eid_next
+        teams = list(teams)
+        if recycle:
+            co = recycle.pop(0)
+            cid = M.comp_cid(comp, co)
+            ro = next(
+                o for o in range(0, len(regs), M.REG) if M.reg_cid(regs, o) == cid
+            )
+            rid = int.from_bytes(regs[ro + M.R_ID : ro + M.R_ID + 2], "little")
+            c = bytearray(proto_c)
+            M.set_comp_cid(c, cid)
+            c[M.REGION_OFF] = M.enc_region(reg)
+            M.put(c, M.CODE_OFF, code, M.COMP - M.CODE_OFF)
+            comp[co : co + M.COMP] = c
+            g = bytearray(proto_r)
+            g[M.R_NAMEID : M.R_NAMEID + 2] = bytes(2)
+            g[M.R_ID : M.R_ID + 2] = rid.to_bytes(2, "little")
+            M.set_reg_cid(g, cid)
+            g[M.R_TEAMS] = (g[M.R_TEAMS] & 0xC0) | (len(teams) & 0x3F)
+            M.set_tier(g, 1)
+            M.put_names(g, 0, name)
+            regs[ro : ro + M.REG] = g
+            ents[:] = bytearray(
+                b"".join(
+                    bytes(ents[o : o + M.ENT])
+                    for o in range(0, len(ents), M.ENT)
+                    if M.ent_cid(ents, o) != cid
+                )
+            )
+        else:
+            cid, rid = next(cids), next(regs_free)
+            M.add_league(
+                comp,
+                regs,
+                ents,
+                cid,
+                rid,
+                M.enc_region(reg),
+                name,
+                code,
+                teams,
+                tier=1,
+                quiet=True,
+            )
+            return cid, rid
+        for k, tid in enumerate(teams):
+            eid_next += 1
+            e = bytearray(M.ENT)
+            e[M.E_TEAM : M.E_TEAM + 4] = tid.to_bytes(4, "little")
+            e[M.E_EID : M.E_EID + 4] = eid_next.to_bytes(4, "little")
+            M.set_ent_cid(e, cid)
+            e[M.E_ORDER] = k + 1
+            ents.extend(e)
+        return cid, rid
+
+    slots = iter(_free_slots(lines, len(created) + 1))
     slot_of_tid = {}
-    for i, (tid, _es, en, fid, group, parent) in enumerate(created):
-        cid, rid = next(cids), next(regs_free)
-        M.add_league(
-            comp,
-            regs,
-            ents,
-            cid,
-            rid,
-            M.enc_region(REGION),
-            en,
-            "FL_NX%d" % i,
-            [tid],
-            tier=1,
-            quiet=True,
-        )
+    for i, (tid, es, en, fid, group, parent) in enumerate(created):
         s = next(slots)
         slot_of_tid[tid] = s
+        cid, rid = make_league(en, "FL_NX%d" % i, [tid], REGION, s)
         lines.append(
             "league %d cid=%d region=%d country=%d conf=0 slot=%d tier=0 promote=0 "
             "demote=0 clubs=1 legs=1 kickoff=166 name=%s"
             % (rid, cid, REGION, fid, s, en)
         )
-    for i, (g, (es, en, head_slot, reg)) in enumerate(GROUPS.items()):
-        if g != 9:
-            continue
-        cid, rid = next(cids), next(regs_free)
-        M.add_league(
-            comp,
-            regs,
-            ents,
-            cid,
-            rid,
-            M.enc_region(reg),
-            en,
-            "FL_NXG%d" % g,
-            [],
-            tier=1,
-            quiet=True,
-        )
+    heads = {}
+    for g in (9, 10):
+        es, en, _old_head, reg = GROUPS[g]
+        head_slot = next(slots)
+        head_reg = next(regs_free)
+        GROUPS[g] = (es, en, head_slot, head_reg)
+        heads[g] = head_slot
+        cid, rid = make_league(en, "FL_NXG%d" % g, [], head_reg, head_slot)
         lines.append(
             "league %d cid=%d region=%d country=%d conf=0 slot=%d tier=0 promote=0 "
             "demote=0 clubs=0 legs=1 kickoff=166 name=%s"
-            % (rid, cid, reg, GROUP_FID[g], head_slot, en)
+            % (rid, cid, head_reg, GROUP_FID[g], head_slot, en)
         )
+    for i, line in enumerate(lines):
+        if line.startswith("confgroups ") and " heads=" in line:
+            m = re.search(r"\bheads=([^ ]*)", line)
+            pairs = [p for p in m.group(1).split(",") if p]
+            for g, s in heads.items():
+                pairs = [p for p in pairs if not p.startswith("%d:" % g)]
+                pairs.append("%d:%d" % (g, s))
+            lines[i] = line[: m.start(1)] + ",".join(pairs) + line[m.end(1) :]
+    log("national extra: %d separate selection slots" % (len(slot_of_tid) + 2))
 
     open(team_path, "wb").write(pesdb.wesys_pack(bytes(team)))
     open(player_path, "wb").write(pesdb.wesys_pack(bytes(player)))
@@ -465,7 +538,9 @@ def _rewrite_lines(lines, created, slot_of_tid, fifa):
     for g, (_es, _en, slot, _reg) in GROUPS.items():
         group_of_slot[slot] = g
         country_of_slot[slot] = GROUP_FID[g]
-    region_of_group = {reg: g for g, (_es, _en, _slot, reg) in GROUPS.items() if g == 9}
+    region_of_group = {
+        reg: g for g, (_es, _en, _slot, reg) in GROUPS.items() if g in (9, 10)
+    }
     for key, mapping in (
         ("slots", group_of_slot),
         ("regions", region_of_group),
@@ -503,29 +578,3 @@ def _rewrite_lines(lines, created, slot_of_tid, fifa):
         lines.append("confnames " + "|".join(names))
     elif names:
         lines[names_i] += "|" + "|".join(names)
-
-    # Selecciones Sub: one folder per FIFA country, holding its four youth leagues.
-    subs, subnames = [], []
-    used_folders = set()
-    for line in lines:
-        if line.startswith("confsubnames "):
-            for part in line[len("confsubnames ") :].split("|"):
-                if ":" in part:
-                    used_folders.add(int(part.split(":", 1)[0]))
-    folder = max(used_folders, default=0) + 1
-    for fid, (en, es, tid, _o) in sorted(fifa.items()):
-        slots = [
-            s
-            for t, _es, _en, f, _g, parent in created
-            if parent == fid and (s := slot_of_tid.get(t)) is not None
-        ]
-        if not slots:
-            continue
-        for s in slots:
-            subs.append("%d:%d" % (s, folder))
-        subnames.append("%d:0:0:Selecciones Sub/Youth teams" % folder)
-        folder += 1
-    if subs:
-        lines.append("confsub slots=" + ",".join(subs))
-    if subnames:
-        lines.append("confsubnames " + "|".join(subnames))
