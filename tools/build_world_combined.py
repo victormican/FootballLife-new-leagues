@@ -2618,6 +2618,9 @@ def main():
 
     PP.apply(os.path.join(world, "common", "etc", "pesdb"), log=print)
     restamp_player_count(world)
+    import carabao_world_lines as CW
+
+    CW.wire(os.path.join(world, "fl26world.txt"))
 
     shutil.copy2(
         os.path.join(world, "fl26world.txt"),
