@@ -325,7 +325,7 @@ TOP_SLOT = {}
 WIDE_BASES = tuple(range(256, 320)) + tuple(range(500, 920))
 WIDE_IDS = tuple(1024 + b for b in WIDE_BASES)
 WIDE_SLOT_FROM = 465
-WIDE_SLOT_MAX = 949  # mkslots.py 949 --big 8000
+WIDE_SLOT_MAX = 1898  # mkslots.py 949 --big 8000
 WIDE = os.environ.get("FL26_WIDE_BAND") == "1"
 WIDE_SLOT = {}
 

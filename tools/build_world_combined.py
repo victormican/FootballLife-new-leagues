@@ -28,7 +28,7 @@ os.environ.setdefault("FL26_EXE", os.path.join(GAME, "FL_2027.exe"))
 os.environ.setdefault("FL26_CIDWIDE", "1")
 os.environ.setdefault("FL26_TOPBAND", "1")
 os.environ.setdefault("FL26_WIDE_BAND", "1")
-os.environ.setdefault("FL26_SLOTS", "949")
+os.environ.setdefault("FL26_SLOTS", "1898")
 os.environ.setdefault("FL26_CLUB_GAPS", "1")
 os.environ.setdefault("FL26_LOW_CIDS", "1")
 

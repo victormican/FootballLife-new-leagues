@@ -1048,7 +1048,7 @@ def main():
     )
 
     cid_limit = cidwide.CID_LIMIT - 1
-    slot_limit = 949
+    slot_limit = 1898
     reg_base = 2000
     print(
         "HEADROOM competition ids: %d free of 130..%d"

@@ -70,11 +70,11 @@ CODE = PAGE                   # stubs
 OFF_TAB = PAGE + 0x800        # N dwords: first dword of each slot's list
 CAP_TAB = PAGE + 0xc00        # N dwords: capacity of each slot (both lower past 256 slots, main())
 PAGE_SIZE = 0x1000            # what the module allocates at PAGE: more past 416 slots (tables_at)
-NMAX = 1024                   # B346 (07.11.): 362 = a slot of its own for every regulation id of the band;
+NMAX = 2048                   # B346 (07.11.): 362 = a slot of its own for every regulation id of the band;
                               # slots-wide (07.11.): 465 = the top band 920..1022 too. 1024 is what
                               # fl26clubs.dll takes (slots_layout: n > 1024 refused), and MIN_PER below
                               # stops the region well before that
-MIN_PER = 64                  # an ordinary slot holds one competition's clubs: a regulation lists at
+MIN_PER = 32                  # an ordinary slot holds one competition's clubs: a regulation lists at
                               # most 48 (fl26clubs.c MAX_CLUBS, the game's own cap), so 64 is room to spare
 
 OLD_N = 123
