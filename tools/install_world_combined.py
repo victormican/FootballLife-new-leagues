@@ -178,7 +178,21 @@ def merge_argentina_modules(moddir):
     )
 
 
+def require_game_closed():
+    for name in ("FL_2027.exe", "sider.exe"):
+        out = subprocess.run(
+            ["tasklist", "/FI", "IMAGENAME eq " + name],
+            capture_output=True,
+            text=True,
+            encoding="cp850",
+            errors="replace",
+        ).stdout
+        if name.lower() in out.lower():
+            raise SystemExit("close %s before installing" % name)
+
+
 def main():
+    require_game_closed()
     if not os.path.isdir(GAME):
         raise SystemExit("missing test game: " + GAME)
     if not GAME.rstrip("/\\").lower().endswith("football life 2027 - pruebas"):
@@ -221,6 +235,7 @@ def main():
         "fl26match.lua",
         "fl26confgroups.lua",
         "fl26confgroups.dll",
+        "fl26lang.txt",
     ):
         path = os.path.join(MODULES, name)
         if not os.path.isfile(path):
@@ -239,6 +254,10 @@ def main():
             raise SystemExit("missing wide DLL: " + src)
         shutil.copy2(src, os.path.join(moddir, name[:-9] + ".dll"))
         print("wide DLL installed:", name[:-9] + ".dll")
+    clubs = os.path.join(ROOT, "sider", "experimental", "fl26clubs.dll")
+    if os.path.isfile(clubs):
+        shutil.copy2(clubs, os.path.join(moddir, "fl26clubs.dll"))
+        print("wide module installed: fl26clubs.dll")
     if not os.path.isfile(SWISS_LUA):
         raise SystemExit("missing Club World Cup Lua: " + SWISS_LUA)
     shutil.copy2(SWISS_LUA, os.path.join(moddir, "fl26swiss.lua"))
