@@ -217,34 +217,65 @@ static uint64_t B;                                    /* the exe's base */
 #define REG_CID      0x80                 /* live regulation record: the competition id, a dword (tools/cidwide.py) */
 #define CLUB_REGION  1                    /* the club competitions' category */
 
-#define NG        9
+#define NG        10
 #define NCTRY     1024                    /* Country.bin ids */
 #define HEAD_SLOT 123                     /* fl26world.NO_SLOT: no league, no emblem, no flag */
 #define PSEUDO    0x0C0F0000u             /* + group: a confederation in Competition Info */
-#define MAXR      1024                    /* rows of one Select Team list */
+#define MAXR      2048                    /* rows of one Select Team list */
 #define MAXC      512                     /* categories of Competition Info */
 #define ROW       0x70
 
 static const char* const GNAME[NG] = { "UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC",
-                                       "Oceania", "No-FIFA", "CONIFA" };
+                                       "Oceania", "No-FIFA", "CONIFA", "Regionales" };
 static int8_t g_slot[2048];               /* slot -> group, -1 none */
 static int16_t g_sctry[2048];             /* slot -> country, -1 none */
 static int8_t g_reg[256];                 /* region -> group, -1 none */
-static char g_cname[NCTRY][40];           /* country -> its name (the confnames line) */
+static char g_cname[NCTRY][40];           /* country -> its Spanish name (the confnames line) */
+static char g_cname_en[NCTRY][40];        /* country -> its English name */
 static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
-                          HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
+                          HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
 static int g_emb[NG];                     /* group -> the competition id of its row's emblem, 0 none */
 /* lab 23/11/2026 (Argentina, the user: "Regionais > each region > its zones"): folders inside a country's level of
    Select Team. `confsub slots=<slot>:<folder>,...` puts a league in a folder; `confsubnames <folder>:<parent>:<cid>:
    <name>|...` names a folder, its parent (0: the country's level) and its row's emblem (a competition id, 0: its first
    league's). A folder's row is "+ Name (n)" -- n its leagues, sub-folders' too -- and opens a level of its own under
    "- Name"; Back goes to the parent's level, the cursor on the folder's row. */
-#define NFOLD 1024
+#define NFOLD 2048
 static uint16_t g_sfold[2048];            /* slot -> folder, 0 none */
 static uint16_t g_fpar[NFOLD];            /* folder -> its parent, 0 the country */
 static int g_femb[NFOLD];                 /* folder -> emblem competition id, 0 none */
 static char g_fname[NFOLD][48];
+static char g_fname_en[NFOLD][48];
+static int g_lang_es = -1;                 /* -1: not read yet, 1: Spanish, 0: English */
 static int g_tables;
+
+static int lang_es(void)
+{
+  if (g_lang_es >= 0) return g_lang_es;
+  g_lang_es = 0;
+  char p[MAX_PATH];
+  DWORD k = GetModuleFileNameA(NULL, p, MAX_PATH);
+  if (k && k < MAX_PATH) {
+    char* s = strrchr(p, '\\');
+    if (s) {
+      strcpy(s + 1, "SiderAddons\\modules\\fl26lang.txt");
+      FILE* f = fopen(p, "rb");
+      if (f) {
+        char b[64] = { 0 };
+        size_t n = fread(b, 1, sizeof b - 1, f);
+        fclose(f);
+        b[n] = 0;
+        char* q = b;
+        while (*q == ' ' || *q == '\r' || *q == '\n') q++;
+        if (!_strnicmp(q, "es", 2) || !_strnicmp(q, "spa", 3)) g_lang_es = 1;
+      }
+    }
+  }
+  return g_lang_es;
+}
+
+static const char* cname_of(int c) { return lang_es() ? g_cname[c] : (g_cname_en[c][0] ? g_cname_en[c] : g_cname[c]); }
+static const char* fname_of(int f) { return lang_es() ? g_fname[f] : (g_fname_en[f][0] ? g_fname_en[f] : g_fname[f]); }
 
 static void tables_init(void)
 {
@@ -477,14 +508,14 @@ static void ts_layout(tstate* s)
       if (c < 0) { push(vis, r); s->kind[k++] = K_GAME; continue; }
       if (done[c]) continue;
       done[c] = 1;
-      push(vis, our_row(s->cslot[c], "+ %s (%d)", g_cname[c], s->ccnt[c]));
+      push(vis, our_row(s->cslot[c], "+ %s (%d)", cname_of(c), s->ccnt[c]));
       s->kind[k++] = (int16_t)(K_CTRY + c);
     }
   } else {
     static uint8_t fdone[NFOLD];
     memset(fdone, 0, sizeof fdone);
-    if (s->fold) push(vis, our_row(s->fslot[s->fold], "- %s", g_fname[s->fold]));
-    else push(vis, our_row(s->cslot[s->ctry], "- %s", g_cname[s->ctry]));
+    if (s->fold) push(vis, our_row(s->fslot[s->fold], "- %s", fname_of(s->fold)));
+    else push(vis, our_row(s->cslot[s->ctry], "- %s", cname_of(s->ctry)));
     s->kind[k++] = K_BACK;
     for (uint64_t i = first; i < n; i++) {
       char* r = s->master.b + i * ROW;
@@ -495,7 +526,7 @@ static void ts_layout(tstate* s)
       if (!f) { push(vis, r); s->kind[k++] = K_GAME; continue; }
       if (fdone[f]) continue;
       fdone[f] = 1;
-      push(vis, our_row(s->fslot[f], "+ %s (%d)", g_fname[f], s->fcnt[f]));
+      push(vis, our_row(s->fslot[f], "+ %s (%d)", fname_of(f), s->fcnt[f]));
       s->kind[k++] = (int16_t)(K_FOLD + f);
     }
   }
@@ -579,7 +610,7 @@ static void ts_trace(tstate* s, const char* what)
 {
   trace("select team %p: %s -- %s%s%s%s%s, %llu rows shown, cursor %llu", s->obj, what,
         s->open >= 0 ? GNAME[s->open] : "the confederations", s->ctry >= 0 ? " / " : "",
-        s->ctry >= 0 ? g_cname[s->ctry] : "", s->fold ? " / " : "", s->fold ? g_fname[s->fold] : "",
+        s->ctry >= 0 ? cname_of(s->ctry) : "", s->fold ? " / " : "", s->fold ? fname_of(s->fold) : "",
         (unsigned long long)s->vis_n, (unsigned long long)ts_cur(s->obj));
 }
 
@@ -643,8 +674,8 @@ static int ts_level_of_text(tstate* s, const char* nm, int* focus)
     uint32_t slot = *(uint32_t*)(s->master.b + i * ROW);
     int c = ctry_slot(slot);
     if (c < 0) continue;
-    size_t l = strlen(g_cname[c]);
-    if (strncmp(x, g_cname[c], l) || (x[l] != 0 && x[l] != ' ')) continue;
+    size_t l = strlen(cname_of(c));
+    if (strncmp(x, cname_of(c), l) || (x[l] != 0 && x[l] != ' ')) continue;
     s->open = grp_slot(slot);
     s->fold = 0;
     if (nm[0] == '+') { s->ctry = -1; *focus = K_CTRY + c; }
@@ -652,8 +683,8 @@ static int ts_level_of_text(tstate* s, const char* nm, int* focus)
     return 1;
   }
   for (int f = 1; f < NFOLD; f++) {        /* a folder's row */
-    size_t l = strlen(g_fname[f]);
-    if (!l || strncmp(x, g_fname[f], l) || (x[l] != 0 && x[l] != ' ')) continue;
+    size_t l = strlen(fname_of(f));
+    if (!l || strncmp(x, fname_of(f), l) || (x[l] != 0 && x[l] != ' ')) continue;
     for (uint64_t i = 0; i < nrows(&s->master); i++) {
       uint32_t slot = *(uint32_t*)(s->master.b + i * ROW);
       if (fold_at(fold_slot(slot), g_fpar[f]) != f) continue;
@@ -1077,8 +1108,8 @@ static void cg_emblem(void* img, void* frame, uint32_t slot, void* path)
   if (img && frame && is_header(row)) {
     const char* nm = str_of(row + 0x20) + 2;
     for (int f = 1; f < NFOLD; f++) {      /* lab 23/11/2026: a folder with an emblem of its own */
-      size_t k = strlen(g_fname[f]);
-      if (!g_femb[f] || !k || strncmp(nm, g_fname[f], k) || (nm[k] && nm[k] != ' ')) continue;
+      size_t k = strlen(fname_of(f));
+      if (!g_femb[f] || !k || strncmp(nm, fname_of(f), k) || (nm[k] && nm[k] != ' ')) continue;
       ((img_show_t)VA(IMG_SHOW))(img, 1, 2);
       ((img_show_t)VA(IMG_SHOW))(frame, 0, 2);
       *((unsigned char*)img + 0x1c4) = 1;
@@ -1495,7 +1526,10 @@ __declspec(dllexport) void fl26_confgroups_country(int slot, int c)
 __declspec(dllexport) void fl26_confgroups_cname(int c, const char* name)
 {
   if (c < 0 || c >= NCTRY || !name) return;
-  snprintf(g_cname[c], sizeof g_cname[c], "%s", name);
+  const char* slash = strchr(name, '/');
+  snprintf(g_cname[c], sizeof g_cname[c], "%s", slash ? slash + 1 : name);
+  snprintf(g_cname_en[c], sizeof g_cname_en[c], "%s", slash ? name : "");
+  if (!slash) snprintf(g_cname_en[c], sizeof g_cname_en[c], "%s", name);
 }
 /* a club competition on a group's right side in Competition Info (its continental cups, the Club
  * World Cup); none: nothing there */
@@ -1525,7 +1559,10 @@ __declspec(dllexport) void fl26_confgroups_fname(int f, int parent, int cid, con
   if (f <= 0 || f >= NFOLD || parent < 0 || parent >= NFOLD || parent == f || !name) return;
   g_fpar[f] = (uint16_t)parent;
   g_femb[f] = cid > 0 && cid < 0x10000 ? cid : 0;
-  snprintf(g_fname[f], sizeof g_fname[f], "%s", name);
+  const char* slash = strchr(name, '/');
+  snprintf(g_fname[f], sizeof g_fname[f], "%s", slash ? slash + 1 : name);
+  snprintf(g_fname_en[f], sizeof g_fname_en[f], "%s", slash ? name : "");
+  if (!slash) snprintf(g_fname_en[f], sizeof g_fname_en[f], "%s", name);
 }
 /* trace=1: modules\fl26confgroups-trace.txt (path: the DLL's folder, UTF-16) */
 __declspec(dllexport) void fl26_confgroups_trace(int on)
