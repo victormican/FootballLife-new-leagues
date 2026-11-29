@@ -129,13 +129,16 @@ def main() -> None:
 
     by_level = {"Classic Clubs": [], "Classic Nations": [], "Brands": []}
     for c in clubs:
+        c = dict(c)
         league = c.get("league", "")
         if league == "Classic Selections":
-            by_level["Classic Nations"].append(c)
+            level = "Classic Nations"
         elif league in ("Classic Legends", "Brand Stars", "Master League"):
-            by_level["Brands"].append(c)
+            level = "Brands"
         else:
-            by_level["Classic Clubs"].append(c)
+            level = "Classic Clubs"
+        c["league"] = level
+        by_level[level].append(c)
 
     # Fill the clubs with real classic clubs from the seven parts.
     if len(by_level["Classic Clubs"]) < N_TEAMS:
@@ -213,9 +216,8 @@ def main() -> None:
                 p["club_id"] = c["newlife_id"]
                 p["club_name"] = c["name"]
                 p["league"] = level
-                if not p.get("newlife_id"):
-                    p["newlife_id"] = str(next_pid)
-                    next_pid += 1
+                p["newlife_id"] = str(next_pid)
+                next_pid += 1
                 out_players.append(p)
 
     # Banderas doradas: the 30 real flags in the source plus the two historic ones.
