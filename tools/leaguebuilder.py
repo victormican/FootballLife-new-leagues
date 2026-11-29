@@ -397,6 +397,26 @@ PLAYER_KEY_MAX = 65533
 GAME_CAPS = {"fl26": (2400, 61905), "fl27": (4800, min(3598865, PLAYER_KEY_MAX))}
 
 
+
+# The Carabao Cup runs on one competition / one regulation. The world line is
+# kcup reg=<R> top=<reg> low=<reg>,... size=<n> sf2=<day> fill=<8 days> days=<8 days>.
+# `make_kcup_world_line` turns a plan's cup entry into that line; the Lua loader
+# forwards it to fl26_swiss_kcup.
+def make_kcup_world_line(cup):
+    """Return the `kcup` line for a one-regulation league cup, or ''."""
+    reg = int(cup.get("reg") or cup.get("id") or 0)
+    top = int(cup.get("top") or cup.get("league") or 0)
+    size = int(cup.get("size") or 32)
+    sf2 = int(cup.get("sf2") or cup.get("semi2") or 0)
+    lows = [int(x) for x in (cup.get("low") or cup.get("lower") or [])]
+    fill = [int(x) for x in (cup.get("fill") or [])]
+    days = [int(x) for x in (cup.get("days") or [])]
+    if len(fill) != 8 or len(days) != 8 or not lows or len(lows) > 6:
+        return ""
+    return ("kcup reg=%d top=%d low=%s size=%d sf2=%d fill=%s days=%s"
+            % (reg, top, ",".join(map(str, lows)), size, sf2,
+               ",".join(map(str, fill)), ",".join(map(str, days))))
+
 def installed_caps(game):
     """(teams, players) of the caps set installed in this game folder, read off the `Caps:` line
     of its modules/fl26caps.lua (patchset.py writes it, from the limits sets of 06.11.2026 on), or
