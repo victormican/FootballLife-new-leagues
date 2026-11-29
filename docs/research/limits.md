@@ -4,14 +4,14 @@ What the shipped game holds, what `fl26caps.lua` raises it to, and which walls r
 
 | what | shipped | with fl26caps | notes |
 |---|---|---|---|
-| clubs (team table) | 750 (743 used) | 2,400 | 0.2.2; up to 0.2.1 the table held 1,600 and **1,536 clubs in total was a hard wall** in the season generator. New clubs get 22-man squads (30 up to 0.2.1). Our test world plays 86 new leagues with 1,294 new clubs |
+| clubs (team table) | 750 (743 used) | 2,400 | 0.2.2; up to 0.2.1 the table held 1,600 and **1,536 clubs in total was a hard wall** in the season generator. The FL27 combined world gives every new club a 30-man squad (older builds gave 22). Our test world plays 86 new leagues with 1,294 new clubs |
 | coaches | 1,300 (961 used) | 3,400 | 2,600 up to 0.2.1; one per club is invented by the game for new clubs |
 | competition rulebooks (regulations) | 300 (214 used) | 600 | ids are 16-bit; the date table covers ids 1–255 |
 | competitions | 256 ids (91 used, max id 141) | unchanged | ids are one byte in every table |
-| players | 30,001 (27,927 used) | 61,905 | 51,729 up to 0.2.1; the cap must be ≡ 17 mod 32 |
+| players | 30,001 (27,927 used) | 61,905 in FL26 / **640,017 in the FL27 combined set** | 51,729 up to 0.2.1; the cap must be ≡ 17 mod 32. FL27's `pk32` steps and `fl26match.lua` find ids past the `u16` key wall by their full 32-bit id |
 | match records per season | 13,000 | **65,000** (46,000 in 0.2.0/0.2.1) | our 39-league season of 20-club leagues used 21,010; raised on 2026-09-24 so that an old season still being freed and the new one being built both fit at the rollover |
 | fixtures list | 2,000 | **8,000** | one record is one round of one competition, stride 0x208. Records are handed back as rounds finish, so a four-season world peaks under 2,700 |
-| calendar | 365 days, 280 match ids per day | **792 per day** (0.2.0) | overflow is dropped silently. The wider day moves the whole calendar unit to the top of the edit block, so a career saved before 0.2.0 does not load. Beware the obvious measurement: walking the calendar counts what the scheduler *accepted*, so a full day reads as exactly its cap and hides the matches it turned away. The match records carry their own dates and show the real demand — measured once at 280 on the calendar and 351 in the records for the same day |
+| calendar | 365 days, 280 match ids per day | **792 per day** (0.2.0), **4,140 per day** in the FL27 combined caps set | overflow is dropped silently. The wider day moves the whole calendar unit to the top of the edit block, so a career saved before 0.2.0 does not load. Beware the obvious measurement: walking the calendar counts what the scheduler *accepted*, so a full day reads as exactly its cap and hides the matches it turned away. The match records carry their own dates and show the real demand — measured once at 280 on the calendar and 351 in the records for the same day |
 | menu regions | 24 in use of 29 slots | **128** with `fl26reg128.lua`; **256** in FL 2027 with the caps step `regions` | 0.2.2; replaces `fl26reg64.lua` (64). Without either module new leagues go into an existing slot. The `regions` step (`tools/regions.py`, FL 2027 only) reads the Competition.bin +3 byte as `ror8(b, 3)`, so bit 2 becomes the region's bit 7: regions 0..127 keep their bytes, 128..255 become reachable (227 new countries, 29..255). The league builder hands them out only when the pack's `fl26caps.fl27.lua` carries the step; competition ids (130..255, 126) bind first |
 | Select Team slots | 124 | **250** with `fl26slots250.lua` | 0.2.2, with `fl26slot7.lua` making a club's league slot a whole byte. Leagues past the game's free regulation ids take ids 255 downward with a slot of their own (124 …), so they are selectable. **362** since B346 (the band 320..499 on 182..361); FL 2027 **465** (`mkslots.py 465`, the top band 920..1022 on 362..464, every league of a 380-league world selectable but 183..185). The real ceiling is the fixed club-list region, not the engine: each slot added takes room from the others, 143 clubs per ordinary slot at 465, 64 at 1000 (`MIN_PER`) |
 | Classic Teams | 11 shipped clubs | **750 ids in Select Team slot 5** | The boot builder files every club with nibble 1 at `Team.bin +0x4f` into slot 5; the slot keeps its 750 dwords even in the 949-slot FL27 module. So a world can add **739 fictional classic clubs** (750 − 11). `leaguebuilder.OTHERS_MAX` limits one recipe group to 24, i.e. 31 groups (30×24 + 19). The caps set binds later: with 273,492 players used of 320,017 and 18 per new club, only 2,584 new clubs fit overall, so the slot is the binding wall. Adding them was deferred on 2026-11-28; no classic club was added to the installed world. |
@@ -250,8 +250,8 @@ id (`shr 0x20` on both operands), not an 18-bit handle; the `and 0x3fff` packing
 `0x140f32470` is for team handles. The real break was the `u16` index of the player key at
 `0x1414bc9a0`: a builder cuts indices >= 65535 to `0xffff`. `fl26match.lua` (lift16f) already
 patches that path with word steps, an id -> index map and a full scan, so an id above 262143 is
-found by its 32-bit value. `PID_MAX` is now the world cap (320000, the FL27 caps set holds
-320017 records); `mkplayers.py`'s hard-coded 262144 centinels were replaced by it. The 2632
+found by its 32-bit value. `PID_MAX` is now the world cap (640000, the FL27 caps set holds
+640017 records); `mkplayers.py`'s hard-coded 262144 centinels were replaced by it. The 2632
 player records left orphaned by `PlayerAssignment.bin` are not reused.
 
 ## Rulebook ids above 175

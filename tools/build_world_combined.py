@@ -767,10 +767,10 @@ def merge_dict(a, b):
 
 
 def fit_player_changes(recipe, places):
-    """Keep only changes a squad of `places` slots can hold (18 here).
+    """Keep only changes a squad of `places` slots can hold (30 here).
 
-    Removals are capped by the joins that survive: with an 18-place squad a new
-    club may not end up with fewer than 18 players.
+    Removals are capped by the joins that survive: with a 30-place squad a new
+    club may not end up with fewer than 30 players.
     """
     cut = 0
     for club, c in (recipe.get("players") or {}).items():
@@ -868,7 +868,7 @@ def add_missing_nations(staging, base):
     of a national team of its confederation: a Team.bin row with name slots and an
     abbreviation, a 26-player squad with three keepers, fresh assignments and
     players, and the extracted flag when one exists. Player ids come from free
-    slots up to lbplayers.PID_MAX (320000); fl26match.lua finds ids past the old
+    slots up to lbplayers.PID_MAX (640000); fl26match.lua finds ids past the old
     18-bit bound by their full 32-bit value, and the 2632 ids left orphaned by
     assignment rows are never reused. National teams already in the game keep
     their shared club players; a short one is topped up with exclusive clones.
@@ -2344,7 +2344,7 @@ def main():
     B.use_game(staging)
     B.EXTRA_RESERVED.update(HOME_CWC_REG_IDS)
     B.AVOID_CIDS.add(HOME_CWC_CID)
-    B.SQUAD_BASE = B.SQUAD = B.SQUAD_FIT = 18
+    B.SQUAD_BASE = B.SQUAD = B.SQUAD_FIT = 30
     print(
         "MODE cid=%d top=%s wide=%s slots=%d"
         % (
@@ -2369,7 +2369,7 @@ def main():
     # GigaPack is the winner: every league, club, cup and id it brings stays.
     merged = copy.deepcopy(giga_recipe)
     merged["world"] = WORLD
-    merged["squad"] = 18
+    merged["squad"] = 30
     crest_sources = {}
     stats = {
         "exact": 0,
@@ -2484,8 +2484,8 @@ def main():
     add_concacaf_cups(merged, base)
     add_ofc_pro_league(merged)
 
-    trimmed = fit_player_changes(merged, 18)
-    print("player changes trimmed to 18 places", trimmed, flush=True)
+    trimmed = fit_player_changes(merged, 30)
+    print("player changes trimmed to 30 places", trimmed, flush=True)
 
     recipe_path = os.path.join(OUT, "combined-recipe.json")
     with open(recipe_path, "w", encoding="utf-8") as f:

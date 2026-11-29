@@ -85,7 +85,7 @@ FULL = (
     "again"
 )
 PID_MAX = (
-    320000  # the FL27 caps set holds 320017 player records; fl26match.lua (lift16f)
+    640000  # the FL27 caps set holds 640017 player records; fl26match.lua (lift16f)
 )
 # finds a player past 16-bit indices by his full 32-bit id, so ids above
 # the old 262143 bound are reachable in a career (pl_key's id fallback)
