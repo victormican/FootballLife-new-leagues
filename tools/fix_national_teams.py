@@ -347,7 +347,8 @@ def install_names(world, base=BASE, log=print):
                     if country is not None
                     else ""
                 )
-                team[o + off : o + off + 70] = _fit(translated or nm, 70)
+                label = title_case(translated) if translated.isupper() else translated
+                team[o + off : o + off + 70] = _fit(label or nm, 70)
         team[o + E.T_NAME : o + E.T_NAME + 70] = _fit(nm, 70)
         team[o + 0x5B6 : o + 0x5FC] = _fit(nm, 70)
         team[o + T_ABBR : o + T_ABBR + T_ABBR_LEN] = abbr.encode("ascii")

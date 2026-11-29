@@ -705,7 +705,14 @@ def main():
                 (0x32C, 638),
                 (0x44E, 218),
             ):
-                expected = country[country_off : country_off + 70].split(b"\0")[0]
+                expected_text = (
+                    country[country_off : country_off + 70]
+                    .split(b"\0")[0]
+                    .decode("utf-8")
+                )
+                if expected_text.isupper():
+                    expected_text = FNT.title_case(expected_text)
+                expected = pesdb.game_text(expected_text).encode("utf-8")
                 actual = team_rows[o + off : o + off + 70].split(b"\0")[0]
                 assert not expected or actual == expected, (
                     "national team %d has wrong localized name at %#x" % (tid, off)
