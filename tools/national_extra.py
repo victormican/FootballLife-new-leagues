@@ -72,6 +72,7 @@ GROUPS = {
     8: ("CONIFA", "CONIFA", 855, 228),
     9: ("Regionales e históricas", "Regional and historic", 856, 229),
 }
+GROUP_FID = {6: 401, 7: 402, 8: 403, 9: 404}
 
 SPANISH_COLORS = {
     261: ("#AA151B", "#F1BF00", "#AA151B"),
@@ -401,6 +402,8 @@ def apply(staging, base, log=print):
             % (rid, cid, REGION, fid, s, en)
         )
     for i, (g, (es, en, head_slot, reg)) in enumerate(GROUPS.items()):
+        if g != 9:
+            continue
         cid, rid = next(cids), next(regs_free)
         M.add_league(
             comp,
@@ -418,7 +421,7 @@ def apply(staging, base, log=print):
         lines.append(
             "league %d cid=%d region=%d country=%d conf=0 slot=%d tier=0 promote=0 "
             "demote=0 clubs=0 legs=1 kickoff=166 name=%s"
-            % (rid, cid, reg, 400 + g, head_slot, en)
+            % (rid, cid, reg, GROUP_FID[g], head_slot, en)
         )
 
     open(team_path, "wb").write(pesdb.wesys_pack(bytes(team)))
@@ -464,8 +467,13 @@ def _rewrite_lines(lines, created, slot_of_tid, fifa):
             country_of_slot[s] = fid
     for g, (_es, _en, slot, _reg) in GROUPS.items():
         group_of_slot[slot] = g
-        country_of_slot[slot] = 400 + g
-    for key, mapping in (("slots", group_of_slot), ("countries", country_of_slot)):
+        country_of_slot[slot] = GROUP_FID[g]
+    region_of_group = {reg: g for g, (_es, _en, _slot, reg) in GROUPS.items() if g == 9}
+    for key, mapping in (
+        ("slots", group_of_slot),
+        ("regions", region_of_group),
+        ("countries", country_of_slot),
+    ):
         mm = re.search(r"\b%s=([^ ]*)" % key, line)
         if mm:
             pairs = [(s, g) for s, g in _pairs(mm.group(1)) if s not in mapping]
@@ -478,13 +486,25 @@ def _rewrite_lines(lines, created, slot_of_tid, fifa):
     lines[conf_i] = line
 
     names = []
-    for _tid, es, en, fid, _g, _p in created:
+    present = set()
+    if names_i is not None:
+        for part in lines[names_i][len("confnames ") :].split("|"):
+            if ":" in part:
+                present.add(int(part.split(":", 1)[0]))
+
+    def add_name(fid, es, en):
+        if fid in present:
+            return
+        present.add(fid)
         names.append("%d:%s/%s" % (fid, es, en))
+
+    for _tid, es, en, fid, _g, _p in created:
+        add_name(fid, es, en)
     for g, (es, en, _s, _r) in GROUPS.items():
-        names.append("%d:%s/%s" % (400 + g, es, en))
+        add_name(GROUP_FID[g], es, en)
     if names_i is None:
         lines.append("confnames " + "|".join(names))
-    else:
+    elif names:
         lines[names_i] += "|" + "|".join(names)
 
     # Selecciones Sub: one folder per FIFA country, holding its four youth leagues.
