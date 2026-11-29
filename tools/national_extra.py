@@ -136,7 +136,6 @@ def _fifa(world_lines, team, confnames):
     """{fid: (English name, Spanish name, tid, template rows)} for FIFA nations."""
     conf = next((l for l in world_lines if l.startswith("confgroups ")), "")
     ctry_slots = dict(_pairs(_line_value(conf, "countries")))
-    grouped = {s for s, _ in _pairs(_line_value(conf, "slots"))}
     names = {}
     for p in confnames.split("|"):
         if ":" in p:
@@ -150,10 +149,10 @@ def _fifa(world_lines, team, confnames):
             by_team[fid] = (o, tid)
     out = {}
     for fid, (o, tid) in sorted(by_team.items()):
-        if fid in (200, 236, 165) or fid not in ctry_slots.values():
+        if fid not in ctry_slots.values():
             continue
         slot = next((s for s, c in ctry_slots.items() if c == fid), None)
-        if slot is None or slot not in grouped:
+        if slot is None:
             continue
         en = names.get(fid, "Team %d" % fid)
         es = (
@@ -349,9 +348,7 @@ def apply(staging, base, log=print):
         clone(es, en, fid, group, None, fallback_o)
     for fid, (en, es, tid, _o) in sorted(fifa.items()):
         for es_y, en_y, age in YOUTH:
-            yfid = 400 + fid * 4 + age // 10 - 1
-            if yfid > 1023:
-                continue
+            yfid = fid
             clone(
                 "%s %s" % (es, es_y),
                 "%s %s" % (en, en_y),
