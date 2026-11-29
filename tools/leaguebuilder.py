@@ -12553,7 +12553,8 @@ def kickorder_lines(pl, base, confed):
 # Classic Teams (25), the national teams (slots 0..6), "Other" (257) and no slot (123); the
 # game's "Other" group on slot 71 and its slot-256 row only when a league of ours sits there.
 CONF_GROUP = {2: 0, 4: 1, 6: 2, 3: 3, 5: 4, 7: 5}  # confederation code -> group
-CONF_GROUP_NAMES = ("UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC")
+CONF_GROUP_NAMES = ("UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC",
+                    "Oceania", "No-FIFA", "CONIFA", "Regional and historic")
 GROUP_REGION_CONF = {
     22: 2,
     23: 6,

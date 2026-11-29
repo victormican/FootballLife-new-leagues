@@ -2611,6 +2611,9 @@ def main():
 
     FNT.install_flags(world, log=print)
     FNT.install_names(world, base=base, log=print)
+    import national_extra as NE
+
+    NE.apply(staging, base, log=print)
     import pad_players as PP
 
     PP.apply(os.path.join(world, "common", "etc", "pesdb"), log=print)
@@ -2639,6 +2642,11 @@ def main():
     if os.path.isfile(conf_dll):
         shutil.copy2(conf_dll, os.path.join(modules, "fl26confgroups.dll"))
         print("wide module fl26confgroups.dll", flush=True)
+    lang_src = os.environ.get("FL26_LANG_FILE") or os.path.join(
+        ROOT, "sider", "fl26lang.txt"
+    )
+    if os.path.isfile(lang_src):
+        shutil.copy2(lang_src, os.path.join(modules, "fl26lang.txt"))
     copy_giga_crests(
         os.path.join(staging, "SiderAddons", "livecpk", WORLD), crest_sources
     )

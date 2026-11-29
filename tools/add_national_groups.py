@@ -87,9 +87,9 @@ NATIONS = [
 ROWLESS_FIDS = frozenset((35, 252, 253, 254, 255, 256, 257, 258, 259, 260))
 
 GROUPS = {
-    6: ("Oceania", 850, 1294, 1900, 250),
-    7: ("No-FIFA", 851, 1295, 1901, 251),
-    8: ("CONIFA", 852, 1296, 1902, 252),
+    6: ("Oceania", 850, 1294, 1900, 250, 401),
+    7: ("No-FIFA", 851, 1295, 1901, 251, 402),
+    8: ("CONIFA", 852, 1296, 1902, 252, 403),
 }
 # The OFC's FIFA/affiliated nations already have a team of their own in the game;
 # they belong in the Oceania group too, beside the two non-FIFA teams above.
@@ -380,7 +380,7 @@ def apply(staging, base, log=print):
         picks = (
             gks + [ai for ai in tpl_rows if ai not in gk_set][: NATION_SIZE - len(gks)]
         )
-        conf_id = conf.get(fid) or {6: 7, 7: 6, 8: 2}[group]
+        conf_id = conf.get(fid) or {6: 7, 7: 6, 8: 2, 9: 2}[group]
         names = pool.get(conf_id) or pool.get(2) or []
         for ji, ai in enumerate(picks):
             a = bytearray(assign[ai : ai + a_rec])
@@ -411,7 +411,7 @@ def apply(staging, base, log=print):
     # rows still list them.  Match by both name and flag id so a club of the same
     # name can never be pulled into a Select Team group.
     wanted = {(name.upper(), fid): group for name, fid, group in NATIONS}
-    cty_by_group = {6: [], 7: [], 8: []}
+    cty_by_group = {6: [], 7: [], 8: [], 9: []}
     for o in range(0, len(team), E.T_REC):
         if not team[o + 0x53] & 0x80:
             continue
@@ -458,7 +458,7 @@ def apply(staging, base, log=print):
                 del rows[o : o + rec]
 
     added = []
-    for group, (name, slot, cid, reg, region) in GROUPS.items():
+    for group, (name, slot, cid, reg, region, _gid) in GROUPS.items():
         teams = cty_by_group[group]
         if not teams:
             continue
@@ -503,9 +503,9 @@ def apply(staging, base, log=print):
     for reg, cid, slot, group, region, n, name in added:
         lines = [l for l in lines if not l.startswith("league %d " % reg)]
         lines.append(
-            "league %d cid=%d region=%d country=200 conf=0 slot=%d tier=0 promote=0 "
+            "league %d cid=%d region=%d country=%d conf=0 slot=%d tier=0 promote=0 "
             "demote=0 clubs=%d legs=1 kickoff=166 name=%s"
-            % (reg, cid, region, slot, n, name)
+            % (reg, cid, region, GROUPS[group][5], slot, n, name)
         )
     # The game line carries the table sizes used by the caps report.
     for i, line in enumerate(lines):
@@ -562,6 +562,11 @@ def apply(staging, base, log=print):
             for name, fid, _group in todo
             if fid not in present
         ]
+        extra.extend(
+            "%d:%s" % (gid, GROUPS[g][0])
+            for g, gid in ((6, 401), (7, 402), (8, 403))
+            if gid not in present
+        )
         if extra:
             lines[i] = line + "|" + "|".join(extra)
         break
