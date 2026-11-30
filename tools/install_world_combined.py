@@ -279,6 +279,10 @@ def main():
     import new_tournament_emblems
 
     new_tournament_emblems.write(dst, log=print)
+    # The helpers above work off the world's own plan; keep the staged map (which
+    # carries the OFC/GigaPack name mappings) as the one that ships.
+    if os.path.isfile(staged_map):
+        shutil.copy2(staged_map, os.path.join(dst, giga_visuals.MAP_FILE))
     merge_argentina_modules(moddir)
     B.switch_on(WORLD, GAME, log=print)
     normalize_roots(ini)
