@@ -4881,6 +4881,10 @@ def plan(recipe, base, prev=None):
         rest.remove(new_c)
         rest.append(cid_of[j])
         cid_of[j] = new_c
+    avoid = set(AVOID_CIDS)
+    avoid.update(
+        c & 0xFF for i, c in cid_of.items() if split_league(leagues[i]) and c > 0xFF
+    )
     AVOID_CIDS.clear()
     AVOID_CIDS.update(avoid)
     room = clubs_room(base)
