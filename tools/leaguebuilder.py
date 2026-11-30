@@ -12523,7 +12523,10 @@ def free_comp_ids(db, reserved=(), low=False, keep=(), keep_c=()):
     comp, regs = M.load(db, "Competition.bin"), M.load(db, "CompetitionRegulation.bin")
     used_cid = {M.comp_cid(comp, i) for i in range(0, len(comp), M.COMP)}
     used_reg = {u16(regs, i + M.R_ID) & 0x3ff for i in range(0, len(regs), M.REG)}
-    taken = (used_reg | CCUP_KEEP | W.BAD_REG | set(W.MOVED_REG.values())
+    # The mask collapses reg and reg+1024, but mkcup checks the full id: once 1024 itself is
+    # taken, the mask alone still offers it to the next cup. Keep those ids out as well.
+    used_reg_full = {u16(regs, i + M.R_ID) for i in range(0, len(regs), M.REG)}
+    taken = (used_reg | (used_reg_full - set(keep)) | CCUP_KEEP | W.BAD_REG | set(W.MOVED_REG.values())
              | (set(fl26world.DEFAULT_SLOT) - set(fl26world.TOP_BAND))    # the top band: below, with keep
              | set(fl26world.NO_SLOT_IDS) | set(fl26world.SHARED_IDS) | set(fl26world.SKIP_IDS)
              | (set(fl26world.TOP_BAND) - set(keep)) | set(reserved) | (SPENT["rids"] - set(keep)))
