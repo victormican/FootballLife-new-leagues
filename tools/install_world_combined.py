@@ -267,6 +267,12 @@ def main():
     import giga_visuals
 
     giga_visuals.carry(dst, log=print)
+    import requested_expansion as RE
+
+    RE.carry_visuals(dst, log=print)
+    import author_assets
+
+    author_assets.carry(dst, log=print)
     lroot = os.path.join(GAME, "SiderAddons", "livecpk")
     for name in ("_FL26ArgentinaPack", "_FL26ArgentinaPack.old"):
         pack = os.path.join(lroot, name)

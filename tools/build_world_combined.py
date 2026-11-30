@@ -41,6 +41,7 @@ import conmebol_groups as CG
 import conmebol_world_lines as W
 import extra_cups as XC
 import leaguebuilder as B
+import requested_expansion as RE
 import competition_folders as LF
 import state_flags as SF
 
@@ -1685,10 +1686,8 @@ def add_new_zealand_pyramid(merged):
     by_name = {L.get("name"): L for L in merged["leagues"]}
     if NZ_NATIONAL_NAME in by_name:
         return
-    northern, central = (
-        by_name.get("NRFL Northern League"),
-        by_name.get("Central League"),
-    )
+    northern = by_name.get("NRFL Northern League") or by_name.get("Northern League")
+    central = by_name.get("Central League")
     if not northern or not central:
         raise B.BuildError("New Zealand pyramid: Northern or Central League is missing")
     for league, places in ((northern, 4), (central, 3)):
@@ -2511,6 +2510,7 @@ def main():
     # in after the coverage pass so its youth leagues do not ask for senior
     # national cups, and before plan()/fit() so it gets ids and 30-place squads.
     AP.apply(merged, base, log=print)
+    RE.inject(merged, base, log=print)
 
     trimmed = fit_player_changes(merged, 30)
     print("player changes trimmed to 30 places", trimmed, flush=True)
@@ -2620,6 +2620,7 @@ def main():
     import national_extra as NE
 
     NE.apply(staging, base, log=print)
+    RE.finish(staging, log=print)
     import pad_players as PP
 
     PP.apply(os.path.join(world, "common", "etc", "pesdb"), log=print)
@@ -2660,6 +2661,9 @@ def main():
         os.path.join(staging, "SiderAddons", "livecpk", WORLD), crest_sources
     )
     copy_argentina_assets(world, log=print)
+    import author_assets
+
+    author_assets.carry(world, log=print)
 
 
 giga_only = {}
