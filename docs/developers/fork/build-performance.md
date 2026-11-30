@@ -127,3 +127,36 @@ Actions:
 - Install < 10 min.
 - Every run prints the phase split.
 - Same plan -> same ids and assets.
+
+
+## Measured phases and hotfixes (30.11.2026, run 3)
+
+Phase 0 revealed the plan phase is not the problem:
+
+| Mark | Time |
+|---|---|
+| coverage/pyramids/cups | 0.3 s |
+| academy pack | 1.2 s |
+| OFC expansion | 6.3 s |
+| fit player changes | 0.1 s |
+| write combined recipe | 33.6 s |
+| plan | 14.3 s |
+| tiers/cups | 3.0 s |
+| write plan | 43.2 s |
+| visual map + crests | 17.8 s |
+| **plan phase total** | **151.1 s** |
+
+Inside `B.build`: `clubs and tables` 85 s, `squads` 305 s. The
+`players` phase then exposed two quadratic loops (py-spy stacks):
+
+1. `lbplayers.name_fillers` walked the whole candidate list for every filler
+   (hundreds of thousands). Fixed with the deterministic first candidate plus a
+   per-region sequential cursor. Benchmark: 5,000 fillers in 1.4 s, 0 duplicates.
+2. `lbplayers.squad_of` rebuilt and compared the whole club column
+   (`PlayerAssignment.bin`, 160k records) on every call, once per new club.
+   Fixed by keeping the column index built by `placed` and rebuilding only when
+   the table length changes; the drop compaction invalidates it explicitly.
+
+These two fixes are the first real answer to "do not rebuild the whole world":
+without them a full Build never left `players`. The next step is the
+per-club delta Build described in Phase 5.

@@ -396,7 +396,9 @@ class Squads:
         }
         if shirt is not None:
             r["shirt"], r["order"] = str(shirt), str(order)
-        v = int.from_bytes(rec, "little")     # once a row, not once a field (27.11.2026: 62 million reads)
+        v = int.from_bytes(
+            rec, "little"
+        )  # once a row, not once a field (27.11.2026: 62 million reads)
         for n in FIELDS:
             b, w, add = E.FIELDS[n]
             r[n] = E.show(n, (v >> b & ((1 << w) - 1)) + add)
@@ -860,19 +862,21 @@ def best_eleven(rows, lineup=None):
     left = list(rows)
     pick = []
     places = list(lineup or LINEUP)
-    seen, ints = {}, {}                  # (row, place): its level there -- a formation has places twice
+    seen, ints = {}, {}  # (row, place): its level there -- a formation has places twice
 
     def level_at(r, pos):
         k = (id(r), pos)
         if k not in seen:
-            if EXACT:                    # the abilities read once a player, not once a place (27.11.2026)
+            if EXACT:  # the abilities read once a player, not once a place (27.11.2026)
                 import lbrating
+
                 if id(r) not in ints:
                     ints[id(r)] = lbrating._ints(r)
                 seen[k] = lbrating.rating_of(ints[id(r)], pos)
             else:
                 seen[k] = level(dict(r, **{"Registered Position": pos}))
         return seen[k]
+
     for i, pos in enumerate(places):
         later = places[i + 1 :]
 
@@ -890,7 +894,15 @@ def best_eleven(rows, lineup=None):
             # while an outfield player is left (Dinamo Zagreb's third keeper at centre back)
             keeper = (r.get("Registered Position") == "GK") == (pos == "GK")
             o = level_at(r, pos)
-            return (keeper, own or not needed(r), own or rating == 1, o - (0 if own else SECOND_POS), own, o)
+            return (
+                keeper,
+                own or not needed(r),
+                own or rating == 1,
+                o - (0 if own else SECOND_POS),
+                own,
+                o,
+            )
+
         if not left:
             break
         best = max(left, key=score)
@@ -916,7 +928,10 @@ def bench_order(rows):
         return LINE_OF.get(r.get("Registered Position"), "MID")
 
     def best(of):
-        return max(of, key=lambda r: lev[id(r)]) if of else None   # max keeps the first of equals
+        return (
+            max(of, key=lambda r: lev[id(r)]) if of else None
+        )  # max keeps the first of equals
+
     out, left = [], list(rows)
     for want in ("GK",) + BENCH_LINES:
         r = best([x for x in left if line(x) == want])
@@ -1743,40 +1758,72 @@ def name_fillers(players, ids, nation_region=None, log=print):
     table (a bytearray) and, for the log, how many names were given and moved.
     """
     import fillernames
+
     if not isinstance(players, bytearray):
         players = bytearray(players)
     nation_region = nation_region or {}
-    index = {u32(players, o + P_ID): o for o in range(0, len(players) - P_REC + 1, P_REC)}
+    index = {
+        u32(players, o + P_ID): o for o in range(0, len(players) - P_REC + 1, P_REC)
+    }
     want = [pid for pid in sorted({int(i) for i in ids}) if pid in index]
     filler = set(want)
-    used = set()                                       # folded names of every real player
+    used = set()  # folded names of every real player
     for pid, o in index.items():
         if pid in filler:
             continue
-        k = fillernames.key(E.cstr(players[o + E.P_NAME:o + E.P_NAME + E.P_NAME_LEN]))
+        k = fillernames.key(E.cstr(players[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN]))
         if k:
             used.add(k)
+    # 30.11.2026: the combined world has hundreds of thousands of fillers.
+    # Walking the whole candidate list for every one of them is quadratic and
+    # left a Build three hours in this loop (py-spy: name_fillers line 1772).
+    # Keep the deterministic first candidate, then fall back to a per-region
+    # sequential cursor: each name is visited once, so the pass is linear.
+    core = fillernames.POOLS
+    core_keys = {r: [fillernames.key(n) for n in pool] for r, pool in core.items()}
+    ext_total = {r: fillernames._ext_count(r) for r in core}
+    cursor = {}
+
+    def sequential(region):
+        pos = cursor.setdefault(region, [0, 0])
+        pool, keys = core.get(region) or (), core_keys.get(region) or []
+        while pos[0] < len(pool):
+            k = keys[pos[0]]
+            pos[0] += 1
+            if k and k not in used:
+                return pool[pos[0] - 1]
+        total = ext_total.get(region, 0)
+        while pos[1] < total:
+            cand = fillernames._extended(region, pos[1])
+            pos[1] += 1
+            if cand is not None:
+                k = fillernames.key(cand)
+                if k and k not in used:
+                    return cand
+        return sequential("world") if region != "world" else None
+
     given = moved = 0
     for pid in want:
         o = index[pid]
-        old = E.cstr(players[o + E.P_NAME:o + E.P_NAME + E.P_NAME_LEN])
+        old = E.cstr(players[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN])
         if not fillernames.is_placeholder(old):
             k = fillernames.key(old)
             if k and k not in used:
-                used.add(k)                            # already fine: leave it alone
+                used.add(k)  # already fine: leave it alone
                 continue
             if k:
-                moved += 1                             # it collides: move the filler
-        region = nation_region.get(E.getf(players[o:o + P_REC], "Nationality"), "world")
-        name, first = None, True
-        for cand in fillernames.candidates(pid, region):
+                moved += 1  # it collides: move the filler
+        region = nation_region.get(
+            E.getf(players[o : o + P_REC], "Nationality"), "world"
+        )
+        cand = next(fillernames.candidates(pid, region), None)
+        name = None
+        if cand is not None:
             k = fillernames.key(cand)
             if k and k not in used:
                 name = cand
-                break
-            if first and fillernames.is_placeholder(old):
-                moved += 1                             # its own first choice is somebody else's
-            first = False
+        if name is None:
+            name = sequential(region)
         if name is None:
             # the pools are millions, so this cannot happen; a Build never stops over a name
             tag = int(pid)
@@ -1784,15 +1831,21 @@ def name_fillers(players, ids, nation_region=None, log=print):
             while fillernames.key(name) in used:
                 tag += 1
                 name = "Player %d" % tag
+            moved += 1
         used.add(fillernames.key(name))
-        players[o + E.P_NAME:o + E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = E.name_slots(name)
+        players[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = (
+            E.name_slots(name)
+        )
         given += 1
     log("filler names: %d given, %d moved on a clash, 0 duplicates" % (given, moved))
     return players
 
 
-IDENT = ("newlife_id", "birth_date")    # who a player of a NewLife squad is (players.csv of the
-                                        # release): Build keeps his id by them, not by his place
+IDENT = (
+    "newlife_id",
+    "birth_date",
+)  # who a player of a NewLife squad is (players.csv of the
+# release): Build keeps his id by them, not by his place
 
 
 def fields_set(ch):
@@ -2192,8 +2245,11 @@ class FreeIds:
         self.hole = 1
         self.log = log or (lambda *_a: None)
         self.reused = []
-        self._left, self._size = None, -1  # the retired ids, sorted once (take: a sort per id was
-                                          # seconds for every thousand ids with a GigaPack's retired)
+        self._left, self._size = (
+            None,
+            -1,
+        )  # the retired ids, sorted once (take: a sort per id was
+        # seconds for every thousand ids with a GigaPack's retired)
 
     def _hole(self):
         """the lowest free id in a gap below the game's own top, or None"""
@@ -2219,13 +2275,20 @@ class FreeIds:
         elif hole is not None:
             pid = hole
         else:
-            if self._left is None or self._size != len(self.retired):    # ids retired since: again
+            if self._left is None or self._size != len(
+                self.retired
+            ):  # ids retired since: again
                 self._left = sorted(self.retired, reverse=True)
-            while self._left and (self._left[-1] in self.busy or self._left[-1] not in self.retired):
+            while self._left and (
+                self._left[-1] in self.busy or self._left[-1] not in self.retired
+            ):
                 self._left.pop()
             if not self._left:
-                raise Error("no free player id left below %d (the game packs a player id into 18 bits)"
-                            % (PID_MAX + 1) + FULL)
+                raise Error(
+                    "no free player id left below %d (the game packs a player id into 18 bits)"
+                    % (PID_MAX + 1)
+                    + FULL
+                )
             pid = self._left.pop()
             self.retired.discard(pid)
             self._size = len(self.retired)
@@ -2258,9 +2321,27 @@ def _renumber(players, assigns, index, old, pid, where=None):
         assigns[ao + E.A_PID : ao + E.A_PID + 4] = pid.to_bytes(4, "little")
 
 
-def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, portraits=None,
-          prev=None, prev_names=None, formations=None, picked=None, prev_people=None, retired=None,
-          same_clubs=None, took=None, nation_region=None, fillers=None):
+def apply(
+    pl,
+    base,
+    db,
+    cap,
+    log=print,
+    faces=None,
+    lineups=None,
+    ids=None,
+    portraits=None,
+    prev=None,
+    prev_names=None,
+    formations=None,
+    picked=None,
+    prev_people=None,
+    retired=None,
+    same_clubs=None,
+    took=None,
+    nation_region=None,
+    fillers=None,
+):
     r"""write the recipe's player changes into the world's tables in db (the world's
     common\etc\pesdb; Player.bin and PlayerAssignment.bin come from base when the world has
     none of its own yet).  pl is the plan: its leagues carry the team ids they were given.
@@ -2296,7 +2377,7 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
     shipped = load(base, "Player.bin")
     game = shipped_ids(shipped)  # the game's own ids: a gap between them is free
     game_top = max(game)
-    shipped_n = len(shipped)                           # records past these are the world's own
+    shipped_n = len(shipped)  # records past these are the world's own
     # 24.11.2026 (rc5153 step 8, mato): FL27 1.2 added 608 players of its own, 207 of them on ids
     # GigaPack 1.0 (built on 1.1, in what were gaps then) gives its own players. Its id ledger
     # pins those ids, valid() refused them as the game's, the 207 got new ids and Build asked to
@@ -2313,17 +2394,31 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
             if u32(assigns, o + E.A_PID) in took:
                 out_tids[u32(assigns, o + E.A_TID)] += 1
             else:
-                keep += assigns[o:o + A_REC]
+                keep += assigns[o : o + A_REC]
         assigns = keep
-        players = bytearray(b"".join(players[o:o + P_REC] for o in range(0, len(players), P_REC)
-                                     if u32(players, o + P_ID) not in took))
-        index = {u32(players, i * P_REC + P_ID): i * P_REC for i in range(len(players) // P_REC)}
-        shipped_n -= len(took) * P_REC                 # they were in the game's part, in id order
+        players = bytearray(
+            b"".join(
+                players[o : o + P_REC]
+                for o in range(0, len(players), P_REC)
+                if u32(players, o + P_ID) not in took
+            )
+        )
+        index = {
+            u32(players, i * P_REC + P_ID): i * P_REC
+            for i in range(len(players) // P_REC)
+        }
+        shipped_n -= len(took) * P_REC  # they were in the game's part, in id order
         game -= took
-        log("  NOTE: players: %d players the game added in an update are on ids the id ledger gives "
+        log(
+            "  NOTE: players: %d players the game added in an update are on ids the id ledger gives "
             "the world's own players -- they are left out of this world (as they are out of the "
             "world that version was), so every id stays whose it was (%s%s)"
-            % (len(took), ", ".join(str(p) for p in sorted(took)[:8]), " ..." if len(took) > 8 else ""))
+            % (
+                len(took),
+                ", ".join(str(p) for p in sorted(took)[:8]),
+                " ..." if len(took) > 8 else "",
+            )
+        )
     else:
         out_tids = {}
 
@@ -2352,13 +2447,16 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
 
     def squad_of(tid):
         n = len(assigns) // A_REC
-        with (
-            memoryview(assigns) as m,
-            m[: n * A_REC] as whole,
-            whole.cast("I") as words,
-        ):
-            col = words[E.A_TID // 4 :: A_REC // 4].tobytes()
-        if by_tid[0] != col:
+        # 30.11.2026: this rebuilt and compared the whole club column on every
+        # call (20k new clubs x 160k assignments). `placed` keeps by_tid[0]
+        # current, so only a change in the table's length needs a rebuild.
+        if by_tid[0] is None or len(by_tid[0]) != n * 4:
+            with (
+                memoryview(assigns) as m,
+                m[: n * A_REC] as whole,
+                whole.cast("I") as words,
+            ):
+                col = words[E.A_TID // 4 :: A_REC // 4].tobytes()
             at = collections.defaultdict(list)
             for i, t in enumerate(
                 int.from_bytes(col[k : k + 4], "little") for k in range(0, len(col), 4)
@@ -2394,10 +2492,22 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
 
     # a new club's squad as mkplayers left it: place n in it is the recipe's key "n"
     first = {key: [pid for _o, pid, _a in squad_of(tid)] for key, tid in tids.items()}
-    added_ids = {}                                     # club -> [id of each "add" entry]
-    reserved = _keep_ids(prev, prev_names, changes, first, players, assigns, index, game_top,
-                         prev_people=prev_people, retired=retired, log=log, shipped=game,
-                         same_clubs=same_clubs)
+    added_ids = {}  # club -> [id of each "add" entry]
+    reserved = _keep_ids(
+        prev,
+        prev_names,
+        changes,
+        first,
+        players,
+        assigns,
+        index,
+        game_top,
+        prev_people=prev_people,
+        retired=retired,
+        log=log,
+        shipped=game,
+        same_clubs=same_clubs,
+    )
     # every clone mkplayers made is a filler until the recipe names him; name_fillers runs on
     # this set at the end, so a filler is known by his id and not by the "FL Pnnnnn" name.
     # _keep_ids may have moved a clone to keep his id from the last Build, so the set is made
@@ -2523,12 +2633,14 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
         max(u32(assigns, i * A_REC + E.A_EID) for i in range(len(assigns) // A_REC)) + 1
     )
     drop = set()
-    given = set()                                      # assignments whose shirt number the recipe gives
-    came = {}                                          # (club, player id) -> n: the n-th to come in (B331)
-    touched = set(out_tids)                            # clubs whose squad order may have gaps
-    later = {}                                         # club -> {ref: changes} of players who join it
-    tsrc = next((d for d in (db, base) if os.path.exists(os.path.join(d, "Team.bin"))), None)
-    known = set(teams(tsrc)) if tsrc else None         # None: no Team.bin to tell by
+    given = set()  # assignments whose shirt number the recipe gives
+    came = {}  # (club, player id) -> n: the n-th to come in (B331)
+    touched = set(out_tids)  # clubs whose squad order may have gaps
+    later = {}  # club -> {ref: changes} of players who join it
+    tsrc = next(
+        (d for d in (db, base) if os.path.exists(os.path.join(d, "Team.bin"))), None
+    )
+    known = set(teams(tsrc)) if tsrc else None  # None: no Team.bin to tell by
     for club, c in changes.items():
         tid = club_tid(club)
         if tid is None:
@@ -2932,6 +3044,7 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
             if i * A_REC not in drop:
                 keep += assigns[i * A_REC : (i + 1) * A_REC]
         assigns = keep
+        by_tid[0] = None  # the club column is rebuilt by the next squad_of
     # a player left with no club and made in this build is the placeholder a NewLife squad
     # replaced: the game lists him as a free agent (#96). A game player with no club stays --
     # a recipe may drop one on purpose.
@@ -3051,13 +3164,16 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
             recs = [players[o : o + P_REC] for o in range(0, len(players), P_REC)]
             players = bytearray(b"".join(sorted(recs, key=lambda rec: u32(rec, P_ID))))
         else:
-            players = players[:shipped_n] + b"".join(sorted(recs, key=lambda rec: u32(rec, P_ID)))
+            players = players[:shipped_n] + b"".join(
+                sorted(recs, key=lambda rec: u32(rec, P_ID))
+            )
     filler_ids -= drop_ids
     # the last point before Player.bin is written: every import, NewLife squad and keep is in
     # the table, so a filler can be moved off any name a real player of the world has
     if filler_ids:
         if nation_region is None:
             import fillernames
+
             nation_region = fillernames.country_regions(base)
         players = name_fillers(players, filler_ids, nation_region, log)
     _check_orders(assigns)
@@ -3071,11 +3187,12 @@ def apply(pl, base, db, cap, log=print, faces=None, lineups=None, ids=None, port
                 if str(n) not in gone and renamed.get(pid, pid) not in drop_ids
             }
         for club, pids in added_ids.items():
-            ids.setdefault(club, {}).update({"+%d" % n: pid for n, pid in enumerate(pids)
-                                             if pid not in drop_ids})
+            ids.setdefault(club, {}).update(
+                {"+%d" % n: pid for n, pid in enumerate(pids) if pid not in drop_ids}
+            )
     if fillers is not None:
         fillers.clear()
-        fillers.update(filler_ids)                     # the Build writes these ids for other tools
+        fillers.update(filler_ids)  # the Build writes these ids for other tools
     for n, b in (("Player.bin", players), ("PlayerAssignment.bin", assigns)):
         open(os.path.join(db, n), "wb").write(pesdb.wesys_pack(bytes(b)))
     if has_players(pl):
