@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import zipfile
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -192,6 +193,22 @@ def require_game_closed():
 
 
 def main():
+    # 30.11.2026: an asset-only update (new crests, kits or logos) must not
+    # rebuild 832 leagues. It writes the pictures into the installed world and
+    # leaves its tables, plan and ids exactly as they are.
+    assets_only = "--assets-only" in sys.argv
+    started = time.time()
+    last = [started]
+
+    def mark(what):
+        now = time.time()
+        print(
+            "[time] %-32s %7.1f s (total %7.1f s)"
+            % (what, now - last[0], now - started),
+            flush=True,
+        )
+        last[0] = now
+
     require_game_closed()
     if not os.path.isdir(GAME):
         raise SystemExit("missing test game: " + GAME)
@@ -203,6 +220,33 @@ def main():
     dst = os.path.join(sider, "livecpk", WORLD)
     moddir = os.path.join(sider, "modules")
     ini = os.path.join(sider, "sider.ini")
+
+    if assets_only:
+        if not os.path.isdir(dst):
+            raise SystemExit("no installed world at " + dst)
+        import giga_visuals
+        import requested_expansion as RE
+        import author_assets
+
+        staged_map = os.path.join(STAGE, giga_visuals.MAP_FILE)
+        if os.path.isfile(staged_map):
+            shutil.copy2(staged_map, os.path.join(dst, giga_visuals.MAP_FILE))
+        copy_giga_assets(dst)
+        mark("copy GigaPack assets")
+        giga_visuals.carry(dst, log=print)
+        mark("GigaPack visuals")
+        RE.carry_visuals(dst, log=print)
+        mark("OFC visuals")
+        author_assets.carry(dst, log=print)
+        mark("Argentina assets")
+        giga_visuals.install_confederation_emblems(
+            dst, os.path.join(moddir, "fl26world.txt"), log=print
+        )
+        import new_tournament_emblems
+
+        new_tournament_emblems.write(dst, log=print)
+        print("ASSETS UPDATED", dst)
+        return
 
     backup = dst + ".old"
     if os.path.exists(backup):
@@ -218,8 +262,10 @@ def main():
         os.rename(arg, argbak)
         print("Argentina world kept as", argbak)
 
+    mark("backup old world")
     fast_copytree(SRC, dst)
     print("combined world copied to", dst)
+    mark("copy world tree")
 
     import giga_visuals
 
@@ -262,17 +308,22 @@ def main():
         raise SystemExit("missing Club World Cup Lua: " + SWISS_LUA)
     shutil.copy2(SWISS_LUA, os.path.join(moddir, "fl26swiss.lua"))
     print("Club World Cup Lua installed: fl26swiss.lua")
+    mark("modules")
 
     copy_giga_assets(dst)
+    mark("copy GigaPack assets")
     import giga_visuals
 
     giga_visuals.carry(dst, log=print)
+    mark("GigaPack visual map")
     import requested_expansion as RE
 
     RE.carry_visuals(dst, log=print)
+    mark("OFC exclusive pictures")
     import author_assets
 
     author_assets.carry(dst, log=print)
+    mark("Argentina kits + crests")
     lroot = os.path.join(GAME, "SiderAddons", "livecpk")
     for name in ("_FL26ArgentinaPack", "_FL26ArgentinaPack.old"):
         pack = os.path.join(lroot, name)
@@ -285,6 +336,7 @@ def main():
     import new_tournament_emblems
 
     new_tournament_emblems.write(dst, log=print)
+    mark("emblems")
     # The helpers above work off the world's own plan; keep the staged map (which
     # carries the OFC/GigaPack name mappings) as the one that ships.
     if os.path.isfile(staged_map):
@@ -292,6 +344,7 @@ def main():
     merge_argentina_modules(moddir)
     B.switch_on(WORLD, GAME, log=print)
     normalize_roots(ini)
+    mark("switch_on")
     live = B.live_world(GAME)
     print("live world:", live)
     if live != WORLD:

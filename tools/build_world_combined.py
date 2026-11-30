@@ -20,6 +20,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 import unicodedata
 
 GAME = os.environ.get("FL26_CAPS_GAME") or r"D:\SP Football Life 2027 - pruebas"
@@ -2343,6 +2344,21 @@ def main():
     )
     args = ap.parse_args()
     os.makedirs(OUT, exist_ok=True)
+    os.environ.setdefault("FL26_BUILD_TIMES", "1")
+
+    # Phase 0 (30.11.2026): the build used to go silent for tens of minutes because
+    # leaguebuilder.build buffers its log. These marks say where the wall time goes.
+    started = time.time()
+    last = [started]
+
+    def mark(what):
+        now = time.time()
+        print(
+            "[time] %-32s %7.1f s (total %7.1f s)"
+            % (what, now - last[0], now - started),
+            flush=True,
+        )
+        last[0] = now
 
     staging = OUT
     modules = os.path.join(staging, "SiderAddons", "modules")
@@ -2387,6 +2403,7 @@ def main():
     ours_recipe = B.recipe_from_plan(ours_plan, base)
     giga_recipe = B.recipe_from_plan(giga_plan, base)
     author_recipe = B.recipe_from_plan(author_plan, base)
+    mark("load plans + recipes")
 
     # GigaPack is the winner: every league, club, cup and id it brings stays.
     merged = copy.deepcopy(giga_recipe)
@@ -2406,6 +2423,7 @@ def main():
     add_our_leagues(merged, ours_recipe, stats)
     merge_giga_primera_c(merged, log=print)
     merge_giga_serie_d(merged, log=print)
+    mark("Argentina/Brazil merges")
 
     # The author's Argentina and our additions are new to GigaPack's ids.
     prev_plan, giga_arg = merged_prev_plan(giga_plan, author_plan)
@@ -2477,6 +2495,7 @@ def main():
             busy.add(g["swap"])
             swapped += 1
     print("GigaPack Argentine places swapped", swapped, flush=True)
+    mark("game clubs + place swaps")
 
     # Giga's ids for these two leagues collide with our Primera C groups; plan() gives
     # them fresh ids from the free pool, so both pyramids can stand next to ours.
@@ -2505,15 +2524,19 @@ def main():
     BZ.apply(merged, ours_plan, base, log=print)
     add_concacaf_cups(merged, base)
     add_ofc_pro_league(merged)
+    mark("coverage/pyramids/cups")
 
     # The FL27 academy pack is built by the plan, not shipped with ids: bring it
     # in after the coverage pass so its youth leagues do not ask for senior
     # national cups, and before plan()/fit() so it gets ids and 30-place squads.
     AP.apply(merged, base, log=print)
+    mark("academy pack")
     RE.inject(merged, base, log=print)
+    mark("OFC expansion")
 
     trimmed = fit_player_changes(merged, 30)
     print("player changes trimmed to 30 places", trimmed, flush=True)
+    mark("fit player changes")
 
     recipe_path = os.path.join(OUT, "combined-recipe.json")
     with open(recipe_path, "w", encoding="utf-8") as f:
@@ -2527,9 +2550,11 @@ def main():
         len(merged.get("newlife_ids") or {}),
         flush=True,
     )
+    mark("write combined recipe")
 
     CG.annotate(merged)
     pl = B.plan(merged, base, prev=prev_plan)
+    mark("plan")
     import giga_visuals
 
     logos = pl.get("confederation_logos") or {}
@@ -2546,10 +2571,12 @@ def main():
         len(pl.get("game_supers") or []),
         flush=True,
     )
+    mark("tiers/cups")
     assert len({L["name"].strip().lower() for L in pl["leagues"]}) == len(pl["leagues"])
     plan_path = os.path.join(OUT, "leaguebuilder-plan.json")
     with open(plan_path, "w", encoding="utf-8") as f:
         json.dump(pl, f, ensure_ascii=False)
+    mark("write plan")
     import giga_visuals
 
     giga_visuals.make_map(
@@ -2580,6 +2607,7 @@ def main():
         stats["crests"],
         flush=True,
     )
+    mark("visual map + crests")
 
     global g_crest_sources
     g_crest_sources = crest_sources
@@ -2602,6 +2630,10 @@ def main():
     if os.path.isfile(stale_world):
         os.remove(stale_world)
     B.build(pl, base, staging, True, log=build_log)
+    mark("B.build")
+    for line in log:
+        if "time:" in line:
+            print(line, flush=True)
     world = os.path.join(staging, "SiderAddons", "livecpk", WORLD)
     add_home_cwc(world)
     wire_home_cwc(world, pl)
@@ -2621,6 +2653,7 @@ def main():
 
     NE.apply(staging, base, log=print)
     RE.finish(staging, log=print)
+    mark("post-build: world lines + nations")
     import pad_players as PP
 
     PP.apply(os.path.join(world, "common", "etc", "pesdb"), log=print)
@@ -2664,6 +2697,7 @@ def main():
     import author_assets
 
     author_assets.carry(world, log=print)
+    mark("modules + assets")
 
 
 giga_only = {}
@@ -2755,4 +2789,20 @@ def club_crests(cplan, gplan, cleague, gleague, stats, replace_all=False):
 
 
 if __name__ == "__main__":
-    main()
+    if "--profile" in sys.argv:
+        sys.argv.remove("--profile")
+        import cProfile
+        import pstats
+
+        profile = cProfile.Profile()
+        profile.enable()
+        try:
+            main()
+        finally:
+            profile.disable()
+            out = os.path.join(OUT, "build-profile.out")
+            profile.dump_stats(out)
+            print("[profile] " + out, flush=True)
+            pstats.Stats(profile).sort_stats("cumulative").print_stats(40)
+    else:
+        main()
