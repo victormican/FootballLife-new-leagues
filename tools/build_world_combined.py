@@ -35,6 +35,7 @@ os.environ.setdefault("FL26_LOW_CIDS", "1")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bigjson
 import add_national_groups as NG
+import academy_pack as AP
 import brazil_state_system as BZ
 import conmebol_groups as CG
 import conmebol_world_lines as W
@@ -2505,6 +2506,11 @@ def main():
     BZ.apply(merged, ours_plan, base, log=print)
     add_concacaf_cups(merged, base)
     add_ofc_pro_league(merged)
+
+    # The FL27 academy pack is built by the plan, not shipped with ids: bring it
+    # in after the coverage pass so its youth leagues do not ask for senior
+    # national cups, and before plan()/fit() so it gets ids and 30-place squads.
+    AP.apply(merged, base, log=print)
 
     trimmed = fit_player_changes(merged, 30)
     print("player changes trimmed to 30 places", trimmed, flush=True)
