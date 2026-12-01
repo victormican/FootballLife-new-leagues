@@ -1398,3 +1398,21 @@ calendar.
 - 2026-09-15: a saved season lost every club past the shipped count. Cause: the game
   serialises from a second copy of the tables that had kept the shipped sizes. Fixed by
   growing that copy too (`mlcopy` in the set name).
+
+- 2026-11-30, the 1,731-league world (_FL26SouthAmerica): three modules were out of step with
+  its size.
+  - `fl26regs600.lua` requires `regulations = 2000` and the world runs 2600, so it logged
+    "ABORTED" and wrote nothing; the recount then covered 300 records and everything past that
+    was left out of the mode copies. Regenerated for 2600 (`tools/mkregs.py 2600`) and
+    installed as `fl26regs2600.lua`: 5/5 patches applied.
+  - `fl26regnames.lua` wrote its heading table into `0x1426d1f20`, which holds code in the
+    FL27 exe; it aborted and every region fell back to the heading of the country before it.
+    Regenerated with `tools/mkregnames.py --root <world> --world fl26world.txt`: 251 rows
+    (24 shipped + 227 ours), the second cave `0x1426d6000`, 4/4 sites.
+  - `fl26comptab.lua` aborted on slot clashes: `national_extra.py` handed the regional teams
+    slots 23..114, which the shipped table already owns. `_free_slots` now starts at 124 and
+    the fifteen leagues moved to 1893-1907. With the clashes gone the table applies, but with
+    1,731 rows the game stalls before its window appears, so the module stays out of
+    `sider.ini` until the row count is understood. 186 leagues also carry ids above 4095 (the
+    10,000+ youth and regional teams), past the 12-bit entry key.
+

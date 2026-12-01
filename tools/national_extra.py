@@ -73,8 +73,9 @@ GROUPS = {
     8: ("CONIFA", "CONIFA", 852, 228),
     9: ("Regionales e históricas", "Regional and historic", 856, 229),
     10: ("Selecciones Sub", "Youth teams", 857, 230),
+    11: ("Clubes No-FIFA", "Non-FIFA Clubs", 858, 231),
 }
-GROUP_FID = {6: 401, 7: 402, 8: 403, 9: 404, 10: 405}
+GROUP_FID = {6: 401, 7: 402, 8: 403, 9: 404, 10: 405, 11: 406}
 
 SPANISH_COLORS = {
     261: ("#AA151B", "#F1BF00", "#AA151B"),
@@ -169,12 +170,16 @@ def _fifa(world_lines, team, confnames):
 
 
 def _free_slots(world_lines, count):
+    # 0..122 belong to the shipped competition table: fl26comptab reads them at
+    # startup and aborts the whole table when one of ours lands on an occupied
+    # slot (Andalusia on 23 where the game keeps competition 4).  Start past
+    # them, and past 123, which means "hidden".
     taken = {123}
     for line in world_lines:
         m = re.search(r"\bslot=(\d+)", line)
         if m:
             taken.add(int(m.group(1)))
-    return [s for s in range(22, 1898) if s not in taken][:count]
+    return [s for s in range(124, 2048) if s not in taken][:count]
 
 
 def _make_flags(world_dir, log):
@@ -381,12 +386,12 @@ def apply(staging, base, log=print):
         int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little")
         for o in range(0, len(regs), M.REG)
     }
-    cids = (c for c in range(CID_BASE, 2048) if c not in taken_cids)
+    cids = (c for c in range(CID_BASE, M.CID_LIMIT) if c not in taken_cids)
     regs_free = (r for r in range(REG_BASE, 60000) if r not in taken_regs)
 
     # Every selection needs its own Select Team slot, so every selection needs a
-    # league of its own. The game only has competition ids 0..2047: before adding
-    # rows, take over the vanilla competitions this world no longer uses at all.
+    # league of its own. The FL27 wide entry key holds 12 bits of id (0..4095):
+    # before adding rows, take over the vanilla competitions this world no longer uses.
     used_cids = {int(m.group(1)) for l in lines if (m := re.search(r"\bcid=(\d+)", l))}
     recycle = [
         o for o in range(0, len(comp), M.COMP) if M.comp_cid(comp, o) not in used_cids
@@ -460,7 +465,13 @@ def apply(staging, base, log=print):
             ents.extend(e)
         return cid, rid
 
-    slots = iter(_free_slots(lines, len(created) + 2))
+    free_slots = _free_slots(lines, len(created) + 3)  # 9/10/11: three group heads
+    print(
+        "national extra: %d creations, %d free slots (need %d)"
+        % (len(created), len(free_slots), len(created) + 2),
+        flush=True,
+    )
+    slots = iter(free_slots)
     slot_of_tid = {}
     for i, (tid, es, en, fid, group, parent) in enumerate(created):
         s = next(slots)
@@ -472,7 +483,7 @@ def apply(staging, base, log=print):
             % (rid, cid, REGION, fid, s, en)
         )
     heads = {}
-    for g in (9, 10):
+    for g in (9, 10, 11):
         es, en, _old_head, reg = GROUPS[g]
         head_slot = next(slots)
         # `reg` is the group's region id (229/230), not a regulation id.
@@ -492,7 +503,7 @@ def apply(staging, base, log=print):
                 pairs = [p for p in pairs if not p.startswith("%d:" % g)]
                 pairs.append("%d:%d" % (g, s))
             lines[i] = line[: m.start(1)] + ",".join(pairs) + line[m.end(1) :]
-    log("national extra: %d separate selection slots" % (len(slot_of_tid) + 2))
+    log("national extra: %d separate selection slots" % (len(slot_of_tid) + 3))
 
     open(team_path, "wb").write(pesdb.wesys_pack(bytes(team)))
     open(player_path, "wb").write(pesdb.wesys_pack(bytes(player)))
@@ -535,12 +546,12 @@ def _rewrite_lines(lines, created, slot_of_tid, fifa):
         if s is not None:
             group_of_slot[s] = group
             country_of_slot[s] = fid
-    for g in (9, 10):
+    for g in (9, 10, 11):
         _es, _en, slot, _reg = GROUPS[g]
         group_of_slot[slot] = g
         country_of_slot[slot] = GROUP_FID[g]
     region_of_group = {
-        reg: g for g, (_es, _en, _slot, reg) in GROUPS.items() if g in (9, 10)
+        reg: g for g, (_es, _en, _slot, reg) in GROUPS.items() if g in (9, 10, 11)
     }
     for key, mapping in (
         ("slots", group_of_slot),
