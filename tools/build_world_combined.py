@@ -2552,6 +2552,25 @@ def main():
     # in after the coverage pass so its youth leagues do not ask for senior
     # national cups, and before plan()/fit() so it gets ids and 30-place squads.
     AP.apply(merged, base, log=print)
+
+    # the academy pack pins two of its leagues on cids 25 and 26 and on their slots, which are
+    # the game's own: a league of ours never sits on a native cid or slot, so those two are let
+    # to plan() like the rest of them
+    def _num(v):
+        if isinstance(v, str) and v.strip().isdigit():
+            return int(v.strip())
+        return v if isinstance(v, int) else None
+
+    moved = 0
+    for L in merged["leagues"]:
+        cid, slot = _num(L.get("cid")), _num(L.get("slot"))
+        if cid is not None and cid < 256:
+            L.pop("cid", None)
+            moved += 1
+        if slot is not None and slot < 362:
+            L.pop("slot", None)
+    if moved:
+        print("native cids given up by our leagues:", moved, flush=True)
     mark("academy pack")
     RE.inject(merged, base, log=print)
     mark("OFC expansion")

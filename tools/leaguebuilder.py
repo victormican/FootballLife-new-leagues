@@ -372,7 +372,8 @@ OTHERS_NAMES = {
 }
 REGION_FIRST, REGION_LAST = 29, M.REGION_MAX
 CID_FROM = int(
-    os.environ.get("FL26_CID_FROM") or 130
+    os.environ.get("FL26_CID_FROM")
+    or 256  # never a cid of the game's own (94 competitions, 1..255)
 )  # research: FL26_CID_FROM=300 with FL26_CIDWIDE=1
 # builds a probe world whose ids all sit past 255 (cidwide)
 SQUAD, PLAYER_CAP = (
