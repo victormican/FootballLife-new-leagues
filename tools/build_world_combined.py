@@ -29,7 +29,7 @@ os.environ.setdefault("FL26_EXE", os.path.join(GAME, "FL_2027.exe"))
 os.environ.setdefault("FL26_CIDWIDE", "1")
 os.environ.setdefault("FL26_TOPBAND", "1")
 os.environ.setdefault("FL26_WIDE_BAND", "1")
-os.environ.setdefault("FL26_SLOTS", "1898")
+os.environ.setdefault("FL26_SLOTS", "2048")
 os.environ.setdefault("FL26_CLUB_GAPS", "1")
 os.environ.setdefault("FL26_LOW_CIDS", "1")
 
@@ -758,6 +758,25 @@ def restore_giga_home_cups(pl, giga_plan):
     )
 
 
+def write_json(obj, path):
+    """Write a plan/recipe with orjson when available (the 220-280 MB dumps)."""
+    try:
+        import orjson
+    except ImportError:
+        orjson = None
+    if orjson is not None:
+        try:
+            data = orjson.dumps(obj)
+        except TypeError:
+            data = None
+        else:
+            with open(path, "wb") as f:
+                f.write(data)
+            return
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False)
+
+
 def merge_dict(a, b):
     """Recursive dict merge; values of a win."""
     out = dict(a or {})
@@ -1041,6 +1060,7 @@ def add_missing_nations(staging, base):
         row[B.W.T_ABBR : B.W.T_ABBR + B.W.T_ABBR_LEN] = code.encode("ascii").ljust(
             B.W.T_ABBR_LEN, b"\0"
         )
+        row[B.W.T_ABBR + B.W.T_ABBR_LEN] = 0
         old = int.from_bytes(row[t_cty : t_cty + 2], "little")
         row[t_cty : t_cty + 2] = ((old & ~(0x1FF << 2)) | (fid << 2)).to_bytes(
             2, "little"
@@ -1354,8 +1374,10 @@ CWC_CYCLE = 1
 # the game's annual one (competition 1 / regulation 1), which now plays the six-team
 # Intercontinental Cup through fl26_swiss_icc.
 HOME_CWC_CID = 900
-HOME_CWC_REG = 850
-HOME_CWC_KO = 851
+# 30.11.2026: the world's cups now use 850 and its stage multiples. In the built
+# world the family 2224, 3248 ... 10416 (base 176, stage 2) and ko 177 are free.
+HOME_CWC_REG = 2224
+HOME_CWC_KO = 177
 HOME_CWC_NAME = "FIFA Club World Cup"
 HOME_CWC_REG_IDS = (HOME_CWC_REG, HOME_CWC_KO) + tuple(
     HOME_CWC_REG + 1024 * (g + 1) for g in range(8)
@@ -2539,8 +2561,7 @@ def main():
     mark("fit player changes")
 
     recipe_path = os.path.join(OUT, "combined-recipe.json")
-    with open(recipe_path, "w", encoding="utf-8") as f:
-        json.dump(merged, f, ensure_ascii=False)
+    write_json(merged, recipe_path)
     print(
         "recipe",
         stats,
@@ -2574,8 +2595,7 @@ def main():
     mark("tiers/cups")
     assert len({L["name"].strip().lower() for L in pl["leagues"]}) == len(pl["leagues"])
     plan_path = os.path.join(OUT, "leaguebuilder-plan.json")
-    with open(plan_path, "w", encoding="utf-8") as f:
-        json.dump(pl, f, ensure_ascii=False)
+    write_json(pl, plan_path)
     mark("write plan")
     import giga_visuals
 
@@ -2653,6 +2673,9 @@ def main():
 
     NE.apply(staging, base, log=print)
     RE.finish(staging, log=print)
+    import fix_team_abbr as FTA
+
+    FTA.normalise(os.path.join(world, "common", "etc", "pesdb", "Team.bin"), log=print)
     mark("post-build: world lines + nations")
     import pad_players as PP
 
@@ -2736,9 +2759,7 @@ def copy_giga_crests(world_dir, sources):
     """Use GigaPack's crest templates for the clubs our world already owns."""
     import zipfile
 
-    zip_path = (
-        os.environ.get("FL26_GIGA_ZIP") or r"C:\Users\viarm\Downloads\GigaPack-1.0.zip"
-    )
+    zip_path = os.environ.get("FL26_GIGA_ZIP") or r"D:\GigaPack-1.0.zip"
     prefix = "SiderAddons/livecpk/_FL26Megapack/common/render/symbol/flag/"
     suffix = ("_r.png", "_r_l.png", "_r_ll.png")
     wanted = {}

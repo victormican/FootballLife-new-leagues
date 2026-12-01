@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "sider", "flags")
 BASE = os.path.join(ROOT, "out", "conmebol-base")
 PLAN = os.path.join(ROOT, "out", "world-combined", "leaguebuilder-plan.json")
-GIGA = os.environ.get("FL26_GIGA_ZIP") or r"C:\Users\viarm\Downloads\GigaPack-1.0.zip"
+GIGA = os.environ.get("FL26_GIGA_ZIP") or r"D:\GigaPack-1.0.zip"
 GAME = os.environ.get("FL26_CAPS_GAME") or r"D:\SP Football Life 2027 - pruebas"
 GIGA_TEAM = os.environ.get("FL26_GIGA_TEAM") or os.path.join(
     GAME,
@@ -352,6 +352,7 @@ def install_names(world, base=BASE, log=print):
         team[o + E.T_NAME : o + E.T_NAME + 70] = _fit(nm, 70)
         team[o + 0x5B6 : o + 0x5FC] = _fit(nm, 70)
         team[o + T_ABBR : o + T_ABBR + T_ABBR_LEN] = abbr.encode("ascii")
+        team[o + T_ABBR + T_ABBR_LEN] = 0
         changed += 1
     with open(path, "wb") as f:
         f.write(pesdb.wesys_pack(bytes(team)))

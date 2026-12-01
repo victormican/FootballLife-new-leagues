@@ -303,7 +303,7 @@ def apply(staging, base, log=print):
 
     created_ages = {}
 
-    def clone(es, en, fid, group, parent_fid, tpl_o, age=None):
+    def clone(es, en, fid, group, parent_fid, tpl_o, age=None, abbr=None):
         tid = next_id(counter_tid, used_tids)
         row = bytearray(team[tpl_o : tpl_o + E.T_REC])
         row[E.T_ID : E.T_ID + 4] = tid.to_bytes(4, "little")
@@ -312,9 +312,11 @@ def apply(staging, base, log=print):
             off = E.T_NAME + s * 70
             b = en.upper().encode("utf-8")[:69]
             row[off : off + 70] = b + bytes(70 - len(b))
-        row[B.W.T_ABBR : B.W.T_ABBR + B.W.T_ABBR_LEN] = (
-            _abbr(en).encode("ascii").ljust(B.W.T_ABBR_LEN, b"\0")
+        code = (abbr or _abbr(en)).encode("ascii")[: B.W.T_ABBR_LEN]
+        row[B.W.T_ABBR : B.W.T_ABBR + B.W.T_ABBR_LEN] = code.ljust(
+            B.W.T_ABBR_LEN, b"\0"
         )
+        row[B.W.T_ABBR + B.W.T_ABBR_LEN] = 0
         old = int.from_bytes(row[0x46:0x48], "little")
         row[0x46:0x48] = ((old & ~(0x1FF << 2)) | (fid << 2)).to_bytes(2, "little")
         row[0x53] |= 0x80
@@ -362,14 +364,16 @@ def apply(staging, base, log=print):
     for fid, (en, es, tid, _o) in sorted(fifa.items()):
         for es_y, en_y, age in YOUTH:
             yfid = fid
+            tpl_o = template_o.get(tid, fallback_o)
             clone(
                 "%s %s" % (es, es_y),
                 "%s %s" % (en, en_y),
                 yfid,
                 10,
                 fid,
-                template_o.get(tid, fallback_o),
+                tpl_o,
                 age,
+                team[tpl_o + B.W.T_ABBR : tpl_o + B.W.T_ABBR + B.W.T_ABBR_LEN],
             )
 
     order = sorted(

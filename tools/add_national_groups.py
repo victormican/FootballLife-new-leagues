@@ -12,6 +12,7 @@ Countries without a team.  Nothing here reuses an orphaned player id.
 
 import os
 import re
+import unicodedata
 
 import lbplayers as P
 import leaguebuilder as B
@@ -31,6 +32,9 @@ NATIONS = [
     ("SAINT MARTIN", 100, 7),
     ("SINT MAARTEN", 101, 7),
     ("BONAIRE", 102, 7),
+    ("RÉUNION", 302, 7),
+    ("FALKLAND ISLANDS", 305, 7),
+    ("ZANZIBAR", 306, 7),
     ("HAWAII", 251, 7),
     ("MAYOTTE", 185, 7),
     (
@@ -84,12 +88,17 @@ NATIONS = [
     ("BARAWA", 259, 8),
     ("CHAGOS ISLANDS", 260, 8),
 ]
-ROWLESS_FIDS = frozenset((35, 252, 253, 254, 255, 256, 257, 258, 259, 260))
+ROWLESS_FIDS = frozenset(
+    (35, 252, 253, 254, 255, 256, 257, 258, 259, 260, 302, 305, 306)
+)
 
+# 30.11.2026: in the 832-league / 4,096-regulation world 850, 1294 and 1900
+# are taken. These ids are free in the built world (checked against its tables
+# and world file); a future build should reserve them like the CWC family.
 GROUPS = {
-    6: ("Oceania", 850, 1294, 1900, 250, 401),
-    7: ("No-FIFA", 851, 1295, 1901, 251, 402),
-    8: ("CONIFA", 852, 1296, 1902, 252, 403),
+    6: ("Oceania", 1890, 4000, 183, 253, 401),
+    7: ("No-FIFA", 1891, 4001, 184, 254, 402),
+    8: ("CONIFA", 1892, 4002, 185, 255, 403),
 }
 # The OFC's FIFA/affiliated nations already have a team of their own in the game;
 # they belong in the Oceania group too, beside the two non-FIFA teams above.
@@ -99,7 +108,12 @@ GAME = os.environ.get("FL26_CAPS_GAME") or r"D:\SP Football Life 2027 - pruebas"
 NATION_SIZE, KEEPERS = 26, 3
 WORLD = "_FL26SouthAmerica"
 C_NAMES = list(range(148, 1420 - 69, 70)) + [288]
-FLAG_SOURCE = {"AYMARA": 247}  # Wiphala was fetched under the old id
+FLAG_SOURCE = {
+    "AYMARA": 247,  # Wiphala was fetched under the old id
+    "RÉUNION": 208,  # French tricolour until a local flag is added
+    "FALKLAND ISLANDS": 204,  # British territory
+    "ZANZIBAR": 90,  # Tanzania
+}
 
 
 def install_flags(world_dir, team, log=print):
@@ -185,7 +199,9 @@ def install_flags(world_dir, team, log=print):
 
 
 def _abbr(name):
-    return ("".join(c for c in name.upper() if c.isalpha()) + "XXX")[:3]
+    # 30.11.2026: É (and any accent) is alphabetic but not ASCII; fold first.
+    s = unicodedata.normalize("NFKD", name.upper())
+    return ("".join(c for c in s if "A" <= c <= "Z") + "XXX")[:3]
 
 
 def apply(staging, base, log=print):
@@ -370,6 +386,7 @@ def apply(staging, base, log=print):
         trow[B.W.T_ABBR : B.W.T_ABBR + B.W.T_ABBR_LEN] = (
             _abbr(name).encode("ascii").ljust(B.W.T_ABBR_LEN, b"\0")
         )
+        trow[B.W.T_ABBR + B.W.T_ABBR_LEN] = 0
         old = int.from_bytes(trow[0x46:0x48], "little")
         trow[0x46:0x48] = ((old & ~(0x1FF << 2)) | (fid << 2)).to_bytes(2, "little")
         trow[0x53] |= 0x80
