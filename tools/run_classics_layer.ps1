@@ -25,8 +25,9 @@ if (-not $Layer) { $Layer = Join-Path $root 'out\classics-layer\_FL26Classics' }
 if (-not (Test-Path (Join-Path $Layer 'common\etc\pesdb\Team.bin'))) { throw "no layer at $Layer" }
 if (-not (Test-Path $backup)) { Copy-Item $ini $backup -Force }
 
-New-Item -ItemType Directory -Force -Path (Join-Path $dest 'common\etc\pesdb') | Out-Null
-Copy-Item (Join-Path $Layer 'common\etc\pesdb\*.bin') (Join-Path $dest 'common\etc\pesdb') -Force
+if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+New-Item -ItemType Directory -Force -Path $dest | Out-Null
+Copy-Item (Join-Path $Layer '*') $dest -Recurse -Force
 
 $text = Get-Content $ini -Raw
 if ($text -notmatch [regex]::Escape('_FL26Classics')) {

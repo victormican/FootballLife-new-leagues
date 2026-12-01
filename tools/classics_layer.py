@@ -24,6 +24,7 @@ import io
 import json
 import os
 import random
+import re
 import struct
 import sys
 import time
@@ -44,10 +45,12 @@ T_NATIONAL = 0x53
 POOL_CLASSIC = 1
 CLUB_ID_MAX = 81919
 LEVELS = ("Classic Clubs", "Classic Nations", "Brands")
+YOUTH_NAME = re.compile(r"\sU(15|17|20|23)$")
 BRAND_COUNTRY = 208  # the pack's own brand country
 NATIVE_CLASSICS = (
     11  # the game's own Classic Teams (Rainmakers ... Titans), kept as they are
 )
+BRAND_SQUAD = 16  # a brand's squad: the pack's own brands have 16
 # the 7 the pack ships, then these, to fill Brands up to 50 next to the game's 11 Classics
 BRANDS_FULL = (
     "Umbro Stars",
@@ -122,6 +125,38 @@ def abbr_for(name, taken):
             if c not in taken:
                 return c
     raise SystemExit("no three-letter short name left for %s" % name)
+
+
+EXCLUDE_NATIONS = ("Yugoslavia", "URSS", "URSS Classics")
+CONF_QUOTA = (
+    ("UEFA", 36),
+    ("CONMEBOL", 10),
+    ("CONCACAF", 14),
+    ("CAF", 20),
+    ("AFC", 15),
+    ("OFC", 5),
+)
+
+
+def read_selections(path):
+    """{confederation: [(Spanish name, country id)]} of the senior national teams of a
+    Selections release, in the release's own order"""
+    if not path or not os.path.exists(path):
+        return {}
+    with zipfile.ZipFile(path) as z:
+        clubs = list(
+            csv.DictReader(io.StringIO(z.read("clubs.csv").decode("utf-8-sig")))
+        )
+    out = {}
+    for c in clubs:
+        league = c.get("league") or ""
+        if not league.startswith("National Teams - "):
+            continue
+        if " U" in c["name"][-3:]:
+            continue
+        conf = league.split(" - ", 1)[1]
+        out.setdefault(conf, []).append((c["name"].strip(), c.get("country", "")))
+    return out
 
 
 def read_release(path):
@@ -235,6 +270,17 @@ def main():
         default=50,
         help="Brands folder size: pack brands + generic ones",
     )
+    ap.add_argument(
+        "--nations-to",
+        type=int,
+        default=100,
+        help="Classic Nations folder size, senior only",
+    )
+    ap.add_argument(
+        "--selections-zip",
+        default="",
+        help="a Selections release, for the Spanish nation names",
+    )
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -266,10 +312,13 @@ def main():
         "scanning Player.bin ... (%d players have a club)" % len(assigned), flush=True
     )
     want_brands = args.brands_to if "Brands" in levels else 0
+    need_free = want_brands * BRAND_SQUAD + args.nations_to * 26 + 120
+    free_pool = []
     player_hdr, player_raw, pids, templates, n_players, free_players = scan_players(
-        os.path.join(args.db, "Player.bin"), assigned, max(0, want_brands * 30 + 60)
+        os.path.join(args.db, "Player.bin"), assigned, need_free
     )
-    print("free players with a name: %d" % len(free_players), flush=True)
+    free_pool = list(free_players)
+    print("free players with a name: %d" % len(free_pool), flush=True)
     print("scanned", len(templates), "templates", flush=True)
     print(
         "world: %d teams, %d players, %d assignments"
@@ -313,30 +362,98 @@ def main():
         picked = [c for c in clubs if c["league"] == level]
         if args.limit:
             picked = picked[: args.limit]
+        if level == "Classic Nations":
+            # senior only: the pack ships each nation four times (senior, U23, U20, U17); the
+            # youth ones are the game's own Sub selections and stay where they are
+            seniors = [c for c in picked if not YOUTH_NAME.search(c["name"].strip())]
+            real = [c for c in seniors if c["name"].strip() not in EXCLUDE_NATIONS]
+            names_by_conf = read_selections(args.selections_zip)
+            conf_of = {}
+            for conf, rows in names_by_conf.items():
+                for nm, _cid in rows:
+                    conf_of[nm] = conf
+            plan, used = [], set()
+            for c in real:
+                nm = c["name"].strip()
+                plan.append(dict(c, name=nm + " Classics"))
+                used.add(nm)
+            per_conf = {}
+            for c in plan:
+                per_conf[conf_of.get(c["name"].replace(" Classics", ""), "")] = (
+                    per_conf.get(conf_of.get(c["name"].replace(" Classics", ""), ""), 0)
+                    + 1
+                )
+
+            def take_free(n):
+                if len(free_pool) < n:
+                    raise SystemExit("not enough free players for the classic nations")
+                squad = [pid for pid, _rec in free_pool[:n]]
+                del free_pool[:n]
+                return squad
+
+            for conf, quota in CONF_QUOTA:
+                room = quota - per_conf.get(conf, 0)
+                if room > 0:
+                    for nm, cid in names_by_conf.get(conf, []):
+                        if room <= 0 or len(plan) >= args.nations_to:
+                            break
+                        if (
+                            nm in used
+                            or nm in EXCLUDE_NATIONS
+                            or nm + " Classics" in names
+                        ):
+                            continue
+                        plan.append(
+                            {
+                                "name": nm + " Classics",
+                                "newlife_id": "",
+                                "country": cid,
+                                "league": level,
+                                "free_squad": take_free(26),
+                            }
+                        )
+                        used.add(nm)
+                        room -= 1
+            for conf, rows in names_by_conf.items():
+                if len(plan) >= args.nations_to:
+                    break
+                for nm, cid in rows:
+                    if len(plan) >= args.nations_to:
+                        break
+                    if nm in used or nm in EXCLUDE_NATIONS or nm + " Classics" in names:
+                        continue
+                    plan.append(
+                        {
+                            "name": nm + " Classics",
+                            "newlife_id": "",
+                            "country": cid,
+                            "league": level,
+                            "free_squad": take_free(26),
+                        }
+                    )
+                    used.add(nm)
+            picked = plan
         if level == "Brands" and want_brands > len(picked):
             # the pack ships 7 brands; the rest are generic ones on free agents of the world,
             # so Brands fills up to 50 next to the game's own 11 classics
             need = want_brands - len(picked) - NATIVE_CLASSICS
-            k = 0
+            base_brands = len(picked)
             for name in BRANDS_FULL:
-                if (
-                    len(picked)
-                    >= len([c for c in clubs if c["league"] == level]) + need
-                ):
+                if len(picked) >= base_brands + need:
                     break
                 if name in names:
                     continue
-                squad = free_players[k * 30 : (k + 1) * 30]
-                if len(squad) < 30:
+                if len(free_pool) < BRAND_SQUAD:
                     raise SystemExit("not enough free players for the generic brands")
-                k += 1
+                squad = [pid for pid, _rec in free_pool[:BRAND_SQUAD]]
+                del free_pool[:BRAND_SQUAD]
                 picked.append(
                     {
                         "name": name,
                         "newlife_id": "",
                         "country": str(BRAND_COUNTRY),
                         "league": "Brands",
-                        "free_squad": [pid for pid, _rec in squad],
+                        "free_squad": squad,
                     }
                 )
         print("%-16s %3d club(s)" % (level, len(picked)), flush=True)
@@ -350,7 +467,9 @@ def main():
             next_tid += 1
 
             name = c["name"].strip()
-            if name in names:
+            if name in names and level != "Classic Nations":
+                # clubs get the suffix so the classic one is told from the modern one;
+                # a nation keeps its own name (its folder is the one telling them apart)
                 name = (name + " Classics")[: W.T_NAME_LEN - 1]
             names.add(name)
             abbr = abbr_for(name, abbrs)
