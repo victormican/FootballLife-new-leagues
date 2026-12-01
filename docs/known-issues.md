@@ -1416,3 +1416,12 @@ calendar.
     `sider.ini` until the row count is understood. 186 leagues also carry ids above 4095 (the
     10,000+ youth and regional teams), past the 12-bit entry key.
 
+
+- 2026-12-01: the same world died a few seconds after the title screen with `c0000409` in
+  ucrtbase, and `sider.log` stopped right after "uniparam:: added 15 dummy kit blocks" /
+  "new uniparam size: 3548080". Kit Server's dummification had grown UniformParameter.bin
+  from 3,407,840 to 3,548,080 bytes and the engine's reader died on it -- the trim B529
+  describes, at a much smaller list. `dummify.uniparam = 0` in sider.ini fixes it: the kit
+  definitions the world carries are served as they are and only the blocks of clubs without
+  one are lost. `install_world_combined.py` now writes that setting on every install.
+

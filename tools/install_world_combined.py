@@ -10,8 +10,10 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -29,9 +31,7 @@ STAGE = os.environ.get("FL26_WORLD_OUT") or os.path.join(ROOT, "out", "world-com
 SRC = os.path.join(STAGE, "SiderAddons", "livecpk", WORLD)
 MODULES = os.path.join(STAGE, "SiderAddons", "modules")
 PACK = os.path.join(ROOT, "out", "lbpack-south-america")
-GIGA_ZIP = (
-    os.environ.get("FL26_GIGA_ZIP") or r"C:\Users\viarm\Downloads\GigaPack-1.0.zip"
-)
+GIGA_ZIP = os.environ.get("FL26_GIGA_ZIP") or r"D:\GigaPack-1.0.zip"
 
 WIDE_LUA = {
     "fl26comptab.wide.lua": "fl26comptab.lua",
@@ -121,8 +121,37 @@ def normalize_roots(ini):
     print("sider.ini: one active world:", WORLD)
 
 
+def force_dummify_off(ini):
+    """Stop Kit Server from rebuilding the uniform database for this world.
+
+    With 16,051 teams its fifteen dummy blocks grow UniformParameter.bin from 3,407,840 to
+    3,548,080 bytes, and the game dies at startup right after the rebuild (ucrtbase,
+    0xc0000409) -- the trim that B529 saw on a much larger kit list.  The kit definitions
+    the world carries are served as they are; only the blocks for clubs without one are lost.
+    """
+    with open(ini, encoding="utf-8", errors="replace") as f:
+        lines = f.read().splitlines()
+    out, placed = [], False
+    for line in lines:
+        if line.strip().lower().startswith("dummify.uniparam"):
+            continue
+        out.append(line)
+        if not placed and line.strip().lower().startswith("luajit.ext.enabled"):
+            out.append("dummify.uniparam = 0")
+            placed = True
+    if not placed:
+        out.append("dummify.uniparam = 0")
+    with open(ini, "w", encoding="utf-8", newline="") as f:
+        f.write("\n".join(out) + "\n")
+    print("sider.ini: dummify.uniparam = 0 (the world is too big for the rebuild)")
+
+
 def copy_giga_assets(dst):
-    """Giga's trophies, menus, crests, emblems and faces; never overwrite our own files."""
+    """Giga's trophies, menus, crests, emblems and faces; never overwrite our own files.
+
+    30.11.2026: the 41k files are read under one lock (a zip is not thread-safe)
+    and written by a pool: the copies are I/O bound and the writes run together.
+    """
     prefixes = (
         "SiderAddons/livecpk/_FL26Megapack/trophies/",
         "SiderAddons/livecpk/_FL26Megapack/common/menu/",
@@ -130,20 +159,30 @@ def copy_giga_assets(dst):
         "SiderAddons/livecpk/_FL26Megapack/common/render/symbol/emblemLc/",
         "SiderAddons/livecpk/_FL26Megapack/common/character0/model/character/",
     )
-    copied = skipped = 0
     with zipfile.ZipFile(GIGA_ZIP) as z:
-        for info in z.infolist():
-            if not info.filename.startswith(prefixes) or info.is_dir():
-                continue
+        infos = [
+            i
+            for i in z.infolist()
+            if i.filename.startswith(prefixes) and not i.is_dir()
+        ]
+        lock = threading.Lock()
+
+        def one(info):
             rel = info.filename.split("_FL26Megapack/", 1)[1]
             target = os.path.join(dst, rel.replace("/", os.sep))
             if os.path.exists(target):
-                skipped += 1
-                continue
+                return 0, 1
             os.makedirs(os.path.dirname(target), exist_ok=True)
-            with z.open(info) as src, open(target, "wb") as out:
-                shutil.copyfileobj(src, out, 1024 * 1024)
-            copied += 1
+            with lock:
+                data = z.read(info)
+            with open(target, "wb") as out:
+                out.write(data)
+            return 1, 0
+
+        with ThreadPoolExecutor(max_workers=min(16, (os.cpu_count() or 4) * 2)) as pool:
+            results = list(pool.map(one, infos))
+    copied = sum(r[0] for r in results)
+    skipped = sum(r[1] for r in results)
     print("GigaPack assets: %d copied, %d kept from our world" % (copied, skipped))
 
 
@@ -275,7 +314,7 @@ def main():
         print("GigaPack visual map installed")
 
     B.pack_dir = lambda: PACK
-    B.install_modules(GAME, log=print)
+    B.install_modules(GAME, log=print, roots=False)
     for name in (
         "fl26caps.lua",
         "fl26match.lua",
@@ -342,8 +381,9 @@ def main():
     if os.path.isfile(staged_map):
         shutil.copy2(staged_map, os.path.join(dst, giga_visuals.MAP_FILE))
     merge_argentina_modules(moddir)
-    B.switch_on(WORLD, GAME, log=print)
+    B.switch_on(WORLD, GAME, log=print, draw=False)
     normalize_roots(ini)
+    force_dummify_off(ini)
     mark("switch_on")
     live = B.live_world(GAME)
     print("live world:", live)
