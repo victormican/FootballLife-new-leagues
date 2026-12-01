@@ -312,7 +312,7 @@ def main():
         "scanning Player.bin ... (%d players have a club)" % len(assigned), flush=True
     )
     want_brands = args.brands_to if "Brands" in levels else 0
-    need_free = want_brands * BRAND_SQUAD + args.nations_to * 26 + 120
+    need_free = want_brands * BRAND_SQUAD + (args.nations_to + 2) * 26 + 120
     free_pool = []
     player_hdr, player_raw, pids, templates, n_players, free_players = scan_players(
         os.path.join(args.db, "Player.bin"), assigned, need_free
@@ -366,7 +366,11 @@ def main():
             # senior only: the pack ships each nation four times (senior, U23, U20, U17); the
             # youth ones are the game's own Sub selections and stay where they are
             seniors = [c for c in picked if not YOUTH_NAME.search(c["name"].strip())]
-            real = [c for c in seniors if c["name"].strip() not in EXCLUDE_NATIONS]
+            # Yugoslavia and the USSR are not a FIFA nation of today and are not part of the
+            # 100; they go on top of them, with the squads the pack gives
+            defunct = [c for c in seniors if c["name"].strip() in EXCLUDE_NATIONS]
+            real = seniors
+            target = args.nations_to + len(defunct)
             names_by_conf = read_selections(args.selections_zip)
             conf_of = {}
             for conf, rows in names_by_conf.items():
@@ -395,7 +399,7 @@ def main():
                 room = quota - per_conf.get(conf, 0)
                 if room > 0:
                     for nm, cid in names_by_conf.get(conf, []):
-                        if room <= 0 or len(plan) >= args.nations_to:
+                        if room <= 0 or len(plan) >= target:
                             break
                         if (
                             nm in used
@@ -415,10 +419,10 @@ def main():
                         used.add(nm)
                         room -= 1
             for conf, rows in names_by_conf.items():
-                if len(plan) >= args.nations_to:
+                if len(plan) >= target:
                     break
                 for nm, cid in rows:
-                    if len(plan) >= args.nations_to:
+                    if len(plan) >= target:
                         break
                     if nm in used or nm in EXCLUDE_NATIONS or nm + " Classics" in names:
                         continue
