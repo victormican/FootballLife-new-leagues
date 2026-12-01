@@ -1425,3 +1425,12 @@ calendar.
   definitions the world carries are served as they are and only the blocks of clubs without
   one are lost. `install_world_combined.py` now writes that setting on every install.
 
+
+- 2026-12-01, startup: the crash is the stock `ReadFile` race (see "The startup death is not
+  ours" in research-findings), not the world: it also happens with the data root off, the
+  faulting thread is the archive reader, and it hides under a debugger. Its probability is high
+  enough that a single launch often fails, so `Jugar FL27.ps1` / `Jugar FL27.bat` in the game
+  root tries up to four launches, waits for the window and then checks the game is still there
+  a minute later. `FL 2027 start.exe` alone, or `sider.exe` plus `FL_2027.exe`, leaves
+  duplicate instances and makes it worse.
+
