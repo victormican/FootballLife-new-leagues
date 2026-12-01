@@ -5888,6 +5888,11 @@ def plan(recipe, base, prev=None):
     modern_conmebol = access_recipe.get("_modern_libertadores_access") == "custom"
 
     ge, gr, gn, gcc = game_europe(access_recipe, regrow, region_of_cid, base)
+    if os.environ.get("FL26_KEEP_NATIVE", "1") == "1":
+        # the game's own competitions are never emptied, not one of them: a league of ours
+        # that used to take a native slot (the Jupiler Pro League turned into "China PR U20",
+        # the Premier League into "Navarre") gets its own cid and slot instead
+        gr = []
     gstaged = game_stage_places(access_recipe, regrow, region_of_cid, base)
     ssums = season_sums(access_recipe, regrow)
     aaccess, accup, astaged, arows, arecipe = conmebol_association_places(
@@ -14694,6 +14699,15 @@ def drawn_before(jobs, old, gone):
     return same
 
 
+def _draw_picture(job):
+    """One of pictures' draw jobs, run in a worker process (30.11.2026)."""
+    root, i, fn, args, rels = job
+    import lbassets
+
+    getattr(lbassets, fn)(root, *args)
+    return i, rels
+
+
 def pictures(pl, root, base, log=print, game=None, gone=None, old=None, known=None):
     """league logos, club crests and kits for the new leagues (tools/lbassets.py); gone (a set):
     the files of every picture whose source is not on this PC go in it (have_picture). The
@@ -14736,9 +14750,22 @@ def pictures(pl, root, base, log=print, game=None, gone=None, old=None, known=No
     )
     own = {rel: got[os.path.join(root, rel)] for rel in own_at}
     again = set()
-    for i, fn, args, rels in draws:
-        getattr(lbassets, fn)(root, *args)
-        again.update(r for r in rels if own_at.get(r, -1) > i)
+    workers = int(os.environ.get("FL26_JOBS") or max(1, (os.cpu_count() or 2) - 1))
+    if workers > 1 and len(draws) > 1:
+        from concurrent.futures import ProcessPoolExecutor
+
+        work = [(root, i, fn, args, rels) for i, fn, args, rels in draws]
+        try:
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                done = list(pool.map(_draw_picture, work))
+        except Exception:
+            done = [_draw_picture(job) for job in work]
+        for i, rels in done:
+            again.update(r for r in rels if own_at.get(r, -1) > i)
+    else:
+        for i, fn, args, rels in draws:
+            getattr(lbassets, fn)(root, *args)
+            again.update(r for r in rels if own_at.get(r, -1) > i)
     for rel in sorted(again):
         with open(os.path.join(root, rel), "wb") as f:
             f.write(own[rel])
@@ -15977,7 +16004,7 @@ def shipped_source(src, f, game):
     return os.path.join(src, f)
 
 
-def install_modules(game, log=print, settle=2.0):
+def install_modules(game, log=print, settle=2.0, roots=True):
     """put the pack's modules in the Sider folder's modules and load them from sider.ini.
 
     Every file it would replace, and sider.ini, is kept first as a restore point (keep_before;
@@ -16066,9 +16093,10 @@ def install_modules(game, log=print, settle=2.0):
     ensure_modules(
         game, order, [m for m in order if m in have and (m in shipped or m in per)], log
     )
-    roots = os.path.join(pack, "livecpk")
-    for r in sorted(os.listdir(roots)) if os.path.isdir(roots) else []:
-        install_root(game, os.path.join(roots, r), log)
+    if roots:
+        roots = os.path.join(pack, "livecpk")
+        for r in sorted(os.listdir(roots)) if os.path.isdir(roots) else []:
+            install_root(game, os.path.join(roots, r), log)
     dlls = sorted(f for f in os.listdir(src) if f.lower().endswith(".dll"))
     if dlls:
         if settle:
@@ -16165,7 +16193,7 @@ def world_cids(root):
     return {M.comp_cid(comp, i) for i in range(0, len(comp) - M.COMP + 1, M.COMP)}
 
 
-def switch_on(world, game, log=print, redraw=False):
+def switch_on(world, game, log=print, redraw=False, draw=True):
     root = os.path.join(siderdir.find(game), "livecpk", world)
     wf = os.path.join(root, MARK)
     if world.lower().endswith((".building", ".old")):
@@ -16210,7 +16238,7 @@ def switch_on(world, game, log=print, redraw=False):
         import lbstadiums, lbservers
 
         lbstadiums.write(built, siderdir.find(game), log, lbstadiums.load_edits(root))
-        lbservers.write(built, siderdir.find(game), log, root, redraw=redraw)
+        lbservers.write(built, siderdir.find(game), log, root, redraw=redraw, draw=draw)
     mods = os.path.join(root, "modules")
     regnames_for_exe(root, game, log)
     regioncats_for_exe(root, game, log)

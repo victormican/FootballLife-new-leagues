@@ -2691,6 +2691,34 @@ def main():
     )
     print("modules/fl26world.txt synced with the live world", flush=True)
 
+    # the game's own competitions are never touched: the world is checked against the game's
+    # tables before anything is copied to the game, and the build stops here if one changed
+    import native_guard as NG2
+
+    _baseline = os.path.join(ROOT, "out", "native-base.json")
+    if os.path.isfile(_baseline):
+        import json as _json
+
+        with open(_baseline, encoding="utf-8") as f:
+            _native = _json.load(f)
+        _res = NG2.guard(world, _native)
+        if _res["problems"]:
+            for _p in _res["problems"][:20]:
+                print(
+                    "  native guard: cid %s %s: %s -> %s"
+                    % (_p["cid"], _p["what"], _p.get("was", ""), _p.get("now", "")),
+                    flush=True,
+                )
+            raise SystemExit(
+                "native guard: %d problem(s) with the game's competitions -- nothing installed"
+                % len(_res["problems"])
+            )
+        print(
+            "native guard: the game's %d competitions are untouched"
+            % _res["competitions"],
+            flush=True,
+        )
+
     wide_lua = {
         "fl26comptab.wide.lua": "fl26comptab.lua",
         "fl26editlist.wide.lua": "fl26editlist.lua",

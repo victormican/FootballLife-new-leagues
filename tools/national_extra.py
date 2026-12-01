@@ -477,17 +477,27 @@ def apply(staging, base, log=print):
     )
     slots = iter(free_slots)
     slot_of_tid = {}
-    for i, (tid, es, en, fid, group, parent) in enumerate(created):
-        s = next(slots)
-        slot_of_tid[tid] = s
-        cid, rid = make_league(en, "FL_NX%d" % i, [tid], REGION, s)
-        lines.append(
-            "league %d cid=%d region=%d country=%d conf=0 slot=%d tier=0 promote=0 "
-            "demote=0 clubs=1 legs=1 kickoff=166 name=%s"
-            % (rid, cid, REGION, fid, s, en)
+    own_leagues = os.environ.get("FL26_NATIONAL_LEAGUES", "0") == "1"
+    if own_leagues:
+        for i, (tid, es, en, fid, group, parent) in enumerate(created):
+            s = next(slots)
+            slot_of_tid[tid] = s
+            cid, rid = make_league(en, "FL_NX%d" % i, [tid], REGION, s)
+            lines.append(
+                "league %d cid=%d region=%d country=%d conf=0 slot=%d tier=0 promote=0 "
+                "demote=0 clubs=1 legs=1 kickoff=166 name=%s"
+                % (rid, cid, REGION, fid, s, en)
+            )
+    else:
+        # a national team is listed by its country: it needs no competition of its own, and a
+        # one-team "league" per selection is what took the game's own slots (the Premier League
+        # turned into "Navarre").  The teams stay; the leagues and their slots do not.
+        log(
+            "national extra: the %d selections get no league of their own (FL26_NATIONAL_LEAGUES=0)"
+            % len(created)
         )
     heads = {}
-    for g in (9, 10, 11):
+    for g in (9, 10, 11) if own_leagues else ():
         es, en, _old_head, reg = GROUPS[g]
         head_slot = next(slots)
         # `reg` is the group's region id (229/230), not a regulation id.
