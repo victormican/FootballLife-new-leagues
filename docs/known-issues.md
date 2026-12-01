@@ -1411,26 +1411,27 @@ calendar.
     (24 shipped + 227 ours), the second cave `0x1426d6000`, 4/4 sites.
   - `fl26comptab.lua` aborted on slot clashes: `national_extra.py` handed the regional teams
     slots 23..114, which the shipped table already owns. `_free_slots` now starts at 124 and
-    the fifteen leagues moved to 1893-1907. With the clashes gone the table applies, but with
-    1,731 rows the game stalls before its window appears, so the module stays out of
-    `sider.ini` until the row count is understood. 186 leagues also carry ids above 4095 (the
-    10,000+ youth and regional teams), past the 12-bit entry key.
+    the fifteen leagues moved to 1893-1907 in the installed world. Synchronizing this
+    manual assignment with staging remains to be verified.
 
-
-- 2026-12-01: the same world died a few seconds after the title screen with `c0000409` in
-  ucrtbase, and `sider.log` stopped right after "uniparam:: added 15 dummy kit blocks" /
-  "new uniparam size: 3548080". Kit Server's dummification had grown UniformParameter.bin
-  from 3,407,840 to 3,548,080 bytes and the engine's reader died on it -- the trim B529
-  describes, at a much smaller list. `dummify.uniparam = 0` in sider.ini fixes it: the kit
-  definitions the world carries are served as they are and only the blocks of clubs without
-  one are lost. `install_world_combined.py` now writes that setting on every install.
-
-
-- 2026-12-01, startup: the crash is the stock `ReadFile` race (see "The startup death is not
-  ours" in research-findings), not the world: it also happens with the data root off, the
-  faulting thread is the archive reader, and it hides under a debugger. Its probability is high
-  enough that a single launch often fails, so `Jugar FL27.ps1` / `Jugar FL27.bat` in the game
-  root tries up to four launches, waits for the window and then checks the game is still there
-  a minute later. `FL 2027 start.exe` alone, or `sider.exe` plus `FL_2027.exe`, leaves
-  duplicate instances and makes it worse.
-
+- 2026-12-01, corrected diagnosis after comparing Matozanato upstream commit
+  `5e2e6a8713732f4237ce3e2c495d9e8f896b7628`:
+  - The wide competition module raised NSLOTS from upstream's 465 to 2048, but retained
+    a 4096-byte flag-stub allocation. Its code and table need 4155 bytes. Allocate from
+    the slot count. With this correction the live log reaches flags and table installation:
+    1787 rows (165 shipped + 1622 appended), covering 1731 world leagues.
+  - The Edit list also retained a fixed 4096-byte allocation. Size it for its actual
+    slots and terminator, and align its row-count guard with comptab's 4096-row guard.
+  - The wide category link tables contain 4096 words plus 96 code bytes (8288 bytes).
+    Their former 8192-byte spacing overlapped. Use 12288-byte spacing in the existing
+    36864-byte allocation; the lower-league block remains at +24576.
+  - After all three changes, a fresh launch logs 50 modules and Sider initialization
+    complete. This confirms module initialization, NOT full gameplay stability.
+  - Earlier claims that dummify-off fixed the crash, that a ReadFile race explained
+    this world's failures, and that a hidden consumer imposed 165 rows were not proven.
+    The user reported further crashes with comptab and dummify disabled. The later
+    startup/gameplay crash still requires verification and, if reproduced, a valid trace.
+  - Regulation IDs, packed competition IDs, slot indices and table row counts are
+    different domains. IDs over 4095 alone do not prove a packed-key overflow.
+  - The retry launcher checks only process/window survival and does not guarantee startup,
+    menu navigation, matches or save/load. Use the root `FL 2027 start.exe` for controlled tests.

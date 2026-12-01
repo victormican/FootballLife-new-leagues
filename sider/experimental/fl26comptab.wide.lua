@@ -70,9 +70,9 @@ local BASE, STRIDE, NROWS = 0x1434fdf00, 0x108, 165
 -- The row count is an imm32 at every COUNT_SITES site and the two by-index loops that walk the
 -- table count in dwords (wall97.md, 0x1414cac40 / 0x1414ce170), and the lookup by id compares a
 -- word, so nothing in the exe stops at 255 rows: that was our own guard, from when a world could
--- not have more than 97 leagues. 1024 covers every base regulation id (id & 0x3ff); the copy is
--- 1024 * 0x108 = 264 KB, one VirtualAlloc.
-local MAX_ROWS = 2048
+-- not have more than 97 leagues. The FL27 wide entry key carries 12 bits of id, so ids run to
+-- 4095; the copy is 4096 * 0x108 = 1.1 MB, one VirtualAlloc.
+local MAX_ROWS = 4096
 local OFF_ID, OFF_SLOT, OFF_PROMOTE, OFF_DEMOTE = 0x00, 0x04, 0x30, 0x34
 local OFF_NAME, OFF_SHORT = 0x38, 0x3c
 local OFF_SPLIT_TEXT, OFF_INFO_TEXT = 0x44, 0x48   -- League Info lines (split format, "eligibility")
@@ -314,7 +314,7 @@ local function row_set(row, off, bytes) return row:sub(1, off) .. bytes .. row:s
 local SLOT_FN = 0x140c950d0
 local SLOT_FN_PROLOGUE = "48895c240855488d6c24a94881ecd0000000"   -- 18 bytes
 local SLOT_FN_RESUME = 0x12
-local NSLOTS = 949   -- fl26slots250: 949 slots (wide band 465..948)
+local NSLOTS = 2048  -- fl26slots250.wide.fl27.lua: 2048 slots (wide band 465..2047)
 
 -- FL27 (SmokePatch, 31.10.2026): the function starts with their jmp (5 bytes, the rest as
 -- shipped) to a stub of their own that answers from its own {slot, country} list and returns --
@@ -335,7 +335,7 @@ local function install_flags(slot_country, named)
   end
   local stub
   for _, pref in ipairs({ 0x15e200000, 0x15f200000, 0x161200000, 0x171200000 }) do
-    local p = ffi.C.VirtualAlloc(ffi.cast("void*", pref), 0x1000, 0x3000, 0x40)  -- PAGE_EXECUTE_READWRITE
+    local p = ffi.C.VirtualAlloc(ffi.cast("void*", pref), 0x3b + NSLOTS * 2, 0x3000, 0x40)  -- PAGE_EXECUTE_READWRITE
     if p ~= nil then stub = tonumber(ffi.cast("uint64_t", p)); break end
   end
   if not stub then log("fl26comptab: VirtualAlloc for the flag stub failed -- no flags"); return end

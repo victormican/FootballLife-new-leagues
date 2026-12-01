@@ -55,7 +55,7 @@ local LISTED = {
   84, 73, 102, 119, 18, 22, 30, 70,  0, 1, 2, 3, 4, 5, 6,
 }
 local NO_SLOT = 123
-local NSLOTS = 949       -- fl26slots250: 949 slots (wide band 465..948)
+local NSLOTS = 2048      -- fl26slots250.wide.fl27.lua: 2048 slots (wide band 465..2047)
 
 local TABLE_LEA  = 0x1414fdbda    -- lea r12,[table] in the lookup by id (re-pointed by fl26comptab)
 local COUNT_IMM  = 0x1414fe1e1    -- imm32 of mov eax, count in the row count getter
@@ -147,7 +147,7 @@ function m.slots()
   end
   local base = TABLE_LEA + 7 + memory.unpack("i32", lea:sub(4, 7))
   local n = memory.unpack("u32", memory.read(COUNT_IMM, 4))
-  if n < 0xa5 or n > 0x800 then
+  if n < 0xa5 or n > 0x1000 then
     log(string.format("fl26editlist: row count %d is not believable -- nothing written", n))
     return nil
   end
@@ -212,7 +212,7 @@ function m.init(ctx)
 
   local C, body
   for _, pref in ipairs({ 0x15e800000, 0x15f800000, 0x161800000, 0x162800000, 0x171800000 }) do
-    local p = ffi.C.fl26editlist_VirtualAlloc(ffi.cast("void*", pref), 0x1000, 0x3000, 0x40)  -- RWX
+    local p = ffi.C.fl26editlist_VirtualAlloc(ffi.cast("void*", pref), 0x100 + 4 * (#slots + 1), 0x3000, 0x40)  -- RWX
     if p ~= nil then
       C = tonumber(ffi.cast("uint64_t", p))
       body = build(C, slots)
