@@ -44,6 +44,45 @@ T_NATIONAL = 0x53
 POOL_CLASSIC = 1
 CLUB_ID_MAX = 81919
 LEVELS = ("Classic Clubs", "Classic Nations", "Brands")
+BRAND_COUNTRY = 208  # the pack's own brand country
+NATIVE_CLASSICS = (
+    11  # the game's own Classic Teams (Rainmakers ... Titans), kept as they are
+)
+# the 7 the pack ships, then these, to fill Brands up to 50 next to the game's 11 Classics
+BRANDS_FULL = (
+    "Umbro Stars",
+    "Kappa Stars",
+    "Joma Stars",
+    "Macron Stars",
+    "Castore Stars",
+    "Hummel Stars",
+    "Le Coq Sportif Stars",
+    "Under Armour Stars",
+    "Mizuno Stars",
+    "Errea Stars",
+    "Lotto Stars",
+    "Diadora Stars",
+    "Kelme Stars",
+    "Uhlsport Stars",
+    "Mitre Stars",
+    "Patrick Stars",
+    "Penalty Stars",
+    "Topper Stars",
+    "Rete Stars",
+    "Givova Stars",
+    "Erima Stars",
+    "Jako Stars",
+    "Craft Stars",
+    "New Era Stars",
+    "BLK Stars",
+    "XBlades Stars",
+    "Zeus Stars",
+    "Saller Stars",
+    "Acerbis Stars",
+    "Kipsta Stars",
+    "Capelli Stars",
+    "Valsport Stars",
+)
 CHUNK = 4 << 20
 TEMPLATES = 320
 
@@ -103,8 +142,9 @@ def header(data):
     return data[:3], c_len, raw_len
 
 
-def scan_players(path):
-    """(header, raw length, sorted id array, template records, count) without unpacking it all"""
+def scan_players(path, assigned=None, free_wanted=0):
+    """(header, raw length, id array, template records, count, free named players) without
+    unpacking the table whole: the free ones (no assignment) stop at free_wanted"""
     with open(path, "rb") as f:
         data = f.read()
     hdr, c_len, raw_len = header(data)
@@ -112,6 +152,7 @@ def scan_players(path):
     src = data[16:]
     ids = array.array("I")
     templates = []
+    free = []
     count = 0
     next_t = 0
     buf = bytearray()
@@ -124,7 +165,16 @@ def scan_players(path):
             if count >= next_t:
                 templates.append(bytes(buf[pos : pos + E.P_REC]))
                 next_t = count + max(1, (raw_len // E.P_REC) // TEMPLATES)
-            ids.append(struct.unpack_from("<I", buf, pos + E.P_ID)[0])
+            pid = struct.unpack_from("<I", buf, pos + E.P_ID)[0]
+            ids.append(pid)
+            if len(free) < free_wanted and (
+                assigned is None or not in_sorted(assigned, pid)
+            ):
+                name = bytes(buf[pos + E.P_NAME : pos + E.P_NAME + E.P_NAME_LEN]).split(
+                    b"\0"
+                )[0]
+                if name:
+                    free.append((pid, bytes(buf[pos : pos + E.P_REC])))
             pos += E.P_REC
             count += 1
         if pos:
@@ -134,7 +184,12 @@ def scan_players(path):
     for i in range(0, len(src), CHUNK):
         eat(d.decompress(src[i : i + CHUNK]))
     eat(d.flush())
-    return hdr, raw_len, ids, templates, count
+    return hdr, raw_len, ids, templates, count, free
+
+
+def in_sorted(ids, pid):
+    i = bisect.bisect_left(ids, pid)
+    return i < len(ids) and ids[i] == pid
 
 
 def rewrite_players(src, dst, extra):
@@ -174,6 +229,12 @@ def main():
     ap.add_argument("--seed", type=int, default=27)
     ap.add_argument("--pid-max", type=int, default=3639985)
     ap.add_argument("--report", default="")
+    ap.add_argument(
+        "--brands-to",
+        type=int,
+        default=50,
+        help="Brands folder size: pack brands + generic ones",
+    )
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -192,10 +253,23 @@ def main():
     )
     assign_proto = bytes(assigns[: E.A_REC])
 
-    print("scanning Player.bin ...", flush=True)
-    player_hdr, player_raw, pids, templates, n_players = scan_players(
-        os.path.join(args.db, "Player.bin")
+    assigned = array.array(
+        "I",
+        sorted(
+            {
+                int.from_bytes(assigns[o + E.A_PID : o + E.A_PID + 4], "little")
+                for o in range(0, len(assigns), E.A_REC)
+            }
+        ),
     )
+    print(
+        "scanning Player.bin ... (%d players have a club)" % len(assigned), flush=True
+    )
+    want_brands = args.brands_to if "Brands" in levels else 0
+    player_hdr, player_raw, pids, templates, n_players, free_players = scan_players(
+        os.path.join(args.db, "Player.bin"), assigned, max(0, want_brands * 30 + 60)
+    )
+    print("free players with a name: %d" % len(free_players), flush=True)
     print("scanned", len(templates), "templates", flush=True)
     print(
         "world: %d teams, %d players, %d assignments"
@@ -239,6 +313,32 @@ def main():
         picked = [c for c in clubs if c["league"] == level]
         if args.limit:
             picked = picked[: args.limit]
+        if level == "Brands" and want_brands > len(picked):
+            # the pack ships 7 brands; the rest are generic ones on free agents of the world,
+            # so Brands fills up to 50 next to the game's own 11 classics
+            need = want_brands - len(picked) - NATIVE_CLASSICS
+            k = 0
+            for name in BRANDS_FULL:
+                if (
+                    len(picked)
+                    >= len([c for c in clubs if c["league"] == level]) + need
+                ):
+                    break
+                if name in names:
+                    continue
+                squad = free_players[k * 30 : (k + 1) * 30]
+                if len(squad) < 30:
+                    raise SystemExit("not enough free players for the generic brands")
+                k += 1
+                picked.append(
+                    {
+                        "name": name,
+                        "newlife_id": "",
+                        "country": str(BRAND_COUNTRY),
+                        "league": "Brands",
+                        "free_squad": [pid for pid, _rec in squad],
+                    }
+                )
         print("%-16s %3d club(s)" % (level, len(picked)), flush=True)
         for c in picked:
             while next_tid in taken_ids:
@@ -278,11 +378,17 @@ def main():
                 rec[T_NATIONAL] &= 0x7F
             new_teams += rec
 
-            squad = by_club.get(c["newlife_id"], [])
+            squad = c.get("free_squad") or by_club.get(c["newlife_id"], [])
             t_club = time.time()
             for i, p in enumerate(squad):
-                gid = (p.get("game_id") or "").strip()
-                if (
+                if isinstance(p, int):
+                    gid = None
+                else:
+                    gid = (p.get("game_id") or "").strip()
+                if gid is None:
+                    pid = int(p)
+                    reused += 1
+                elif (
                     gid.isdigit()
                     and bisect.bisect_left(pids, int(gid)) < len(pids)
                     and pids[bisect.bisect_left(pids, int(gid))] == int(gid)
