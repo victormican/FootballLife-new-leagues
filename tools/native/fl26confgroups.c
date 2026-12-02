@@ -241,6 +241,7 @@ static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
                           HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
                           HEAD_SLOT };
 static int g_emb[NG];                     /* group -> the competition id of its row's emblem, 0 none */
+static int g_cemb[NCTRY];                 /* country -> the competition id of its row's emblem, 0 none */
 /* lab 23/11/2026 (Argentina, the user: "Regionais > each region > its zones"): folders inside a country's level of
    Select Team. `confsub slots=<slot>:<folder>,...` puts a league in a folder; `confsubnames <folder>:<parent>:<cid>:
    <name>|...` names a folder, its parent (0: the country's level) and its row's emblem (a competition id, 0: its first
@@ -584,14 +585,14 @@ static void ts_layout(tstate* s)
         if (flat) continue;
       }
 #endif
-      push(vis, our_row(s->cslot[c], "+ %s (%d)", cname_of(c), s->ccnt[c]));
+      push(vis, our_row(g_cemb[c] ? HEAD_SLOT : s->cslot[c], "+ %s (%d)", cname_of(c), s->ccnt[c]));
       s->kind[k++] = (int16_t)(K_CTRY + c);
     }
   } else {
     static uint8_t fdone[NFOLD];
     memset(fdone, 0, sizeof fdone);
     if (s->fold) push(vis, our_row(s->fslot[s->fold], "- %s", fname_of(s->fold)));
-    else push(vis, our_row(s->cslot[s->ctry], "- %s", cname_of(s->ctry)));
+    else push(vis, our_row(g_cemb[s->ctry] ? HEAD_SLOT : s->cslot[s->ctry], "- %s", cname_of(s->ctry)));
     s->kind[k++] = K_BACK;
     for (uint64_t i = first; i < n; i++) {
       char* r = s->master.b + i * ROW;
@@ -1199,6 +1200,17 @@ static void cg_emblem(void* img, void* frame, uint32_t slot, void* path)
       ((img_comp_t)VA(IMG_COMP))(img, cid, size, 0);
       return;
     }
+    for (int c = 0; c < NCTRY; c++) {     /* a country's row with a logo of its own (the Sub-15..23 rows) */
+      size_t k = strlen(cname_of(c));
+      if (!g_cemb[c] || !k || strncmp(nm, cname_of(c), k) || (nm[k] && nm[k] != ' ')) continue;
+      ((img_show_t)VA(IMG_SHOW))(img, 1, 2);
+      ((img_show_t)VA(IMG_SHOW))(frame, 0, 2);
+      *((unsigned char*)img + 0x1c4) = 1;
+      uint32_t cid = (uint32_t)g_cemb[c];
+      uint32_t size = ((img_size_t)VA(IMG_SIZE))(img, &cid);
+      ((img_comp_t)VA(IMG_COMP))(img, cid, size, 0);
+      return;
+    }
     for (int g = 0; g < NG; g++) {
       size_t k = strlen(gname_of(g));
       if (!g_emb[g] || (uint32_t)g_head[g] != slot || strncmp(nm, gname_of(g), k) || (nm[k] && nm[k] != ' ')) continue;
@@ -1641,6 +1653,12 @@ __declspec(dllexport) void fl26_confgroups_head(int g, int slot)
 }
 /* the emblem of a group's row: competition `cid`'s (emb_<cid>*.png in the world); default none, the
  * emblem of its `heads` slot */
+/* a country's row with an emblem of its own instead of the flag of its first league */
+__declspec(dllexport) void fl26_confgroups_cname_emblem(int c, int cid)
+{
+  if (c >= 0 && c < NCTRY && cid > 0 && cid < 0x10000) g_cemb[c] = cid;
+}
+
 __declspec(dllexport) void fl26_confgroups_emblem(int g, int cid)
 {
   if (g >= 0 && g < NG && cid > 0 && cid < 0x10000) g_emb[g] = cid;

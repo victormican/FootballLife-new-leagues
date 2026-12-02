@@ -76,7 +76,7 @@ local function read_line(dir)
   local f = io.open(dir .. "fl26world.txt", "r")
   if not f then return nil, "no world file" end
   local out, names = nil, {}
-  local nationals = {}
+  local nationals, ctryemb = {}, {}
   local subs, subnames = {}, {}   -- lab 23/11/2026: folders inside a country (confsub / confsubnames)
   for line in f:lines() do
     local ns, ids, label = line:match("^%s*nationals%s+slot=(%d+)%s+teams=([%d,]+)%s+name=(.+)$")
@@ -91,6 +91,12 @@ local function read_line(dir)
     if sn then
       for fo, pa, ci, nm in sn:gmatch("(%d+):(%d+):(%d+):([^|]+)") do
         subnames[#subnames + 1] = { tonumber(fo), tonumber(pa), tonumber(ci), (nm:gsub("%s+$", "")) }
+      end
+    end
+    local ce = line:match("^%s*confctryemb%s+(.*)$")
+    if ce then
+      for c, cid in ce:gmatch("(%d+):(%d+)") do
+        ctryemb[#ctryemb + 1] = { tonumber(c), tonumber(cid) }
       end
     end
     local rest = line:match("^%s*confgroups%s+(.*)$")
@@ -114,6 +120,7 @@ local function read_line(dir)
   if not out then return nil, "no confgroups line in the world file" end
   out.names = names
   out.nationals = nationals
+  out.ctryemb = ctryemb
   out.subs, out.subnames = subs, subnames
   return out
 end
@@ -196,6 +203,12 @@ function m.init(ctx)
   for _, e in ipairs(line.cups) do setcup(e[1], e[2]) end
   for _, e in ipairs(line.names) do setname(e[1], e[2]) end
   for _, e in ipairs(line.heads) do sethead(e[1], e[2]) end
+  local setcemb = fn("fl26_confgroups_cname_emblem", "fl26_confgroups_set_t")
+  if setcemb then
+    for _, e in ipairs(line.ctryemb or {}) do setcemb(e[1], e[2]) end
+  elseif #(line.ctryemb or {}) > 0 then
+    log("confgroups: the countries' emblems need a newer fl26confgroups.dll")
+  end
   local setnational = fn("fl26_confgroups_national", "fl26_confgroups_set_t")
   local setnationalname = fn("fl26_confgroups_national_name", "fl26_confgroups_name_t")
   if setnational and setnationalname then
