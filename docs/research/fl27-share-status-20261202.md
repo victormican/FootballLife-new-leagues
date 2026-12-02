@@ -15,7 +15,7 @@ what is still broken and which tools reproduce it.
 | Assignments (PlayerAssignment.bin) | 515,668 |
 | Competition rows | 2,634 |
 | Regulations | 3,166 |
-| Entries | 19,358 |
+| Entries | 19,360 |
 | Competitions with entries | 2,432 |
 | Largest competition | 48 entries |
 | World league lines | 1,745 |
@@ -119,6 +119,9 @@ timestamped backup under `livecpk/`.
   and there is no APPCRASH; the Select Team rows are measured in the tables, not seen.
 - **Classic Clubs are still three rows.** 100 one-club rows would need about 97 slots more than
   the 2,048-slot budget has after the nations and the splits. They stay 48+48+4.
+- **85 native competitions are still empty.** The current native table has 1,847 entries in
+  115 competitions; the GigaPack reference has 3,111 in 200. This is why Africa, North America
+  and Asia lose countries and clubs. A staged native block restore is the next step.
 - **The world takes minutes to load.** It has 1,745 leagues. The Swiss club-list watch was
   disabled and INGRESAR arrives in about 170 s, but the main menu still takes minutes.
 - **Heligoland (flag 288) keeps its old placeholder.** No usable flag file was found; the rest
