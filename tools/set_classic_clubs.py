@@ -50,7 +50,7 @@ def main():
     names = [
         l.strip()
         for l in Path(args.list).read_text(encoding="utf-8-sig").splitlines()
-        if re.search(r"\b(19|20)\d{2}\b", l)
+        if l.strip()
     ]
     ents_raw = pesdb.wesys_unpack((db / "CompetitionEntry.bin").read_bytes())
     rows = {c: [] for c in COMPS}
@@ -66,9 +66,9 @@ def main():
     if len(names) > len(ids):
         raise SystemExit("more names than teams")
     split = [
-        min(len(names), 19),
-        min(max(len(names) - 19, 0), 19),
-        max(len(names) - 38, 0),
+        min(len(names), PER_ROW),
+        min(max(len(names) - PER_ROW, 0), PER_ROW),
+        max(len(names) - 2 * PER_ROW, 0),
     ]
     plan = {}
     for c, n in zip(COMPS, split):
