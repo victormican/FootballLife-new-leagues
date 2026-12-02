@@ -2711,6 +2711,9 @@ def main():
     import senior_national_pools as SNP
 
     SNP.apply(world)
+    import selection_emblems as SE
+
+    SE.apply(world)
 
     shutil.copy2(
         os.path.join(world, "fl26world.txt"),

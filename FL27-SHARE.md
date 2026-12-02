@@ -18,6 +18,9 @@ repair and the tools used to measure it.
 - [docs/research/fl27-native-national-pools-20261202.md](docs/research/fl27-native-national-pools-20261202.md):
   the native Europa/Africa/Americas/Asia lists hold senior national teams only; the
   confederation rows (`+ UEFA`, ...) keep leagues, clubs and Academy.
+- [docs/research/fl27-selection-icons-20261202.md](docs/research/fl27-selection-icons-20261202.md):
+  every selection's crest, its competition emblem and the group icons (Oceania, No-FIFA, CONIFA,
+  Regional, Sub).
 - [docs/research/limits.md](docs/research/limits.md): the engine's size limits.
 
 ## Measured
@@ -46,6 +49,7 @@ repair and the tools used to measure it.
 - `tools/native_guard.py` - check the game's 94 native competitions.
 - `tools/classics_*.py` - Classics teams, flags and crests.
 - `tools/senior_national_pools.py` - the native lists' senior teams (`nationals` lines).
+- `tools/selection_emblems.py` - crests, competition emblems and group icons of the selections.
 
 ## Known issues
 
