@@ -83,6 +83,7 @@ sizes.
 | `tools/menu_layout_flat.py` | Classic nibble, Classics group, flat No-FIFA/CONIFA/Sub, Spanish confnames and youth names. |
 | `tools/flatten_selection_rows.py` | Unique country ids, flags and Spanish names for the 52 one-team selection rows; works with the new DLL flatten. |
 | `tools/split_nofifa_two.py` | Moves Monaco and Wallis and Futuna out of the 14-team No-FIFA row into rows of their own. |
+| `tools/feed_sub_from_academy.py` | Replaces the generic players of 199 Sub teams with real Academy players of the same nationality, keeping their club. |
 | `tools/restore_native_block.py` | Restores the 210 native competitions from the GigaPack reference, mapping every club by name. |
 | `tools/fix_selection_flags.py` | Regenerates 50 flags and team emblems; moves Norfolk to flag 313 and restores 298. |
 | `tools/regroup_selection_rows.py` | Writes the grouped Classics/No-FIFA/CONIFA rows (48/34/14/42) with slot:group order and tier 0. |
@@ -130,6 +131,8 @@ timestamped backup under `livecpk/`.
   entries, 232 native competitions with 3,574 entries. Africa now has 54 countries, North
   America 35 and Asia 46. The old `native_guard` baseline is older (94 competitions/16 Belgian
   clubs), so its report is not the reference for this world.
+- **653 Sub teams still have generic players.** The Academy pack covers 104 nationalities;
+  199 teams have 26 players and were filled, the rest keep their previous rosters.
 - **The world takes minutes to load.** It has 1,745 leagues. The Swiss club-list watch was
   disabled and INGRESAR arrives in about 220 s with the native block, but the main menu still
   takes minutes.

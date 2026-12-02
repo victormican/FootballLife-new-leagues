@@ -36,6 +36,7 @@ repair and the tools used to measure it.
 - `tools/restore_native_block.py` - restores the 210 native competitions from the GigaPack reference.
 - `tools/flatten_selection_rows.py` - unique ids/flags for the 52 one-team selection rows.
 - `tools/split_nofifa_two.py` - Monaco and Wallis and Futuna as rows of their own.
+- `tools/feed_sub_from_academy.py` - 199 Sub teams with real Academy players and clubs.
 - `tools/menu_layout_flat.py` - flat selections, Classics rows and Spanish names.
 - `tools/fix_selection_flags.py` - 50 real flags, team emblems and Norfolk 313.
 - `tools/native_guard.py` - check the game's 94 native competitions.
