@@ -20,8 +20,10 @@ repair and the tools used to measure it.
 ## Measured
 
 - 16,293 teams, 3,603,340 players, 515,668 assignments.
-- 2,551 competitions with entries; the largest has 48 entries; the native block is restored
+- 2,751 competitions with entries; the largest has 48 entries; the native block is restored
   (244 native competitions, 3,574 entries; Africa 54 countries, North America 35, Asia 46).
+- 200 senior national-team rows in the FIFA continents (55 UEFA, 10 CONMEBOL, 35 CONCACAF,
+  46 AFC, 54 CAF); the club leagues and cups moved to the new group 13, Clubes.
 - Caps 17,300 teams / 18,000 coaches / 4,096 regulations / 3,922,257 players.
 - `tools/verify_world_share.py` passes; 45 old native team ids (89 rows) repaired.
 - Classics: 3 club rows (48+48+4) + 3 selection rows (34+34+34) + 1 brands row; the 242 new
@@ -37,7 +39,8 @@ repair and the tools used to measure it.
 - `tools/flatten_selection_rows.py` - unique ids/flags for the 52 one-team selection rows.
 - `tools/split_nofifa_two.py` - Monaco and Wallis and Futuna as rows of their own.
 - `tools/feed_sub_from_academy.py` - 199 Sub teams with real Academy players and clubs.
-- `tools/move_academy_subclubs.py` - 34 Academy youth leagues in the new Sub Clubes group.
+- `tools/add_senior_national_rows.py` - 200 senior national-team rows and the Clubes group.
+  (The earlier `tools/move_academy_subclubs.py` pass was reverted.)
 - `tools/menu_layout_flat.py` - flat selections, Classics rows and Spanish names.
 - `tools/fix_selection_flags.py` - 50 real flags, team emblems and Norfolk 313.
 - `tools/native_guard.py` - check the game's 94 native competitions.
@@ -45,7 +48,8 @@ repair and the tools used to measure it.
 
 ## Known issues
 
-- The corrected menus are measured in the tables but not yet checked visually by the user.
+- The senior continents and the Clubes group are measured in the tables; the in-game
+  visual check is the next step.
 - Heligoland (flag 288) keeps its old placeholder; Classic Clubs are still 3 rows (48+48+4)
   because the slot budget does not allow 100 one-club rows.
 - Country.bin expansion, teamwide15 and a full match/season/save are not verified.
