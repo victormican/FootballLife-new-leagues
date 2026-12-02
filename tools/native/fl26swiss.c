@@ -3844,7 +3844,7 @@ static void* cont_begin(int k)
 {
   unsigned char* o = (unsigned char*)((owner_fn)(uintptr_t)(g_base + OWNER_RVA))();
   void* blk = o ? *(void**)(o + 0x48) : 0;
-  if (!blk) return 0;
+  if (!blk || !*(void**)(o + 0x78)) return 0;
   int ad = abs_day();
   if (ad - g_mday[k] > 30 || ad < g_mday[k]) g_nmap[k] = 0;      /* a new season's lists */
   g_mday[k] = ad;
