@@ -238,7 +238,8 @@ static int8_t g_reg[256];                 /* region -> group, -1 none */
 static char g_cname[NCTRY][40];           /* country -> its Spanish name (the confnames line) */
 static char g_cname_en[NCTRY][40];        /* country -> its English name */
 static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
-                          HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
+                          HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
+                          HEAD_SLOT };
 static int g_emb[NG];                     /* group -> the competition id of its row's emblem, 0 none */
 /* lab 23/11/2026 (Argentina, the user: "Regionais > each region > its zones"): folders inside a country's level of
    Select Team. `confsub slots=<slot>:<folder>,...` puts a league in a folder; `confsubnames <folder>:<parent>:<cid>:
