@@ -20,24 +20,28 @@ repair and the tools used to measure it.
 ## Measured
 
 - 16,293 teams, 3,603,340 players, 515,668 assignments.
-- 2,433 competitions with entries; the largest has 48 entries.
+- 2,585 competitions with entries; the largest has 48 entries.
 - Caps 17,300 teams / 18,000 coaches / 4,096 regulations / 3,922,257 players.
 - `tools/verify_world_share.py` passes; 45 old native team ids (89 rows) repaired.
+- Classics: 3 club rows + 102 nation rows + 1 brands row; the 242 new teams are out of the
+  native pool and the 11 native classics stay in it.
+- 50 real flags regenerated; Spanish country names and `Sub-15/17/20/23` labels.
 
 ## Tools
 
 - `tools/verify_world_share.py` - check a built world before sharing.
 - `tools/repair_missing_entries.py` - map entry rows to the rebuilt club of the same name.
 - `tools/fix_world_install.py` - one-shot fusion/regrouping of the installed world.
+- `tools/menu_layout_flat.py` - flat selections, Classics rows and Spanish names.
+- `tools/fix_selection_flags.py` - 50 real flags, team emblems and Norfolk 313.
 - `tools/native_guard.py` - check the game's 94 native competitions.
 - `tools/classics_*.py` - Classics teams, flags and crests.
 
 ## Known issues
 
 - The corrected menus are measured in the tables but not yet checked visually by the user.
-- Synthetic regional/CONIFA/No-FIFA flags are still placeholders; Norfolk shares flag id 298
-  with Chinese Taipei.
-- The 14-team No-FIFA and 42-team CONIFA lists are still one row each.
+- Heligoland (flag 288) keeps its old placeholder; Classic Clubs are still 3 rows (48+48+4)
+  because the slot budget does not allow 100 one-club rows.
 - Country.bin expansion, teamwide15 and a full match/season/save are not verified.
 
 The world tables, game assets and the game itself are not in this repository. Share the built
