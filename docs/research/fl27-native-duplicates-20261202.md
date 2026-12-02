@@ -59,3 +59,26 @@ renumbering; the experiment was reverted.
 
 `livecpk/menu-restore-20261202-135203` (tables and world), `modules/fl26clubs.dll.before-20261202`,
 `pesdb/CompetitionRegulation.bin.before-rid-test`.
+
+## Correction (2026-12-02, later)
+
+The regulation ids are **not** duplicated: the only repeated key is 0 (179 empty records).  The
+earlier "178 ids shared" figure came from counting the wrong field.
+
+The live regulation of a native league holds the right clubs.  Read at run time, with the
+caps' relocated array (`block + 0x5b6d0bf0`, stride `0x314`):
+
+| key | competition | live clubs |
+|---|---|---:|
+| 17 | Premier League | 20 |
+| 18 | Serie A | 20 |
+| 50 | Bundesliga | 18 |
+| 115 | Jupiler Pro League | 18 (174 Anderlecht, 5191, ...) |
+
+Yet the Select Team row of the same league carries **one** club.  So the row is not built from
+the live regulation: it is the live team array's block for that competition, and the block is one
+row long.  Changing a native regulation's id to a free one makes its row disappear entirely (the
+game maps the competition to its own id), so the ids are not the lever.  The remaining work is
+the block the fill gives each competition in the live team array.
+
+The LaLiga experiment was reverted (`CompetitionRegulation.bin.before-laliga-test`).
