@@ -1,6 +1,7 @@
 # FL27 world share status - 2026-12-02
 
-Branch: `fl27/share-2026-12` (fork `victormican/FootballLife-new-leagues`).
+Branch: [`fl27/share-2026-12`](https://github.com/victormican/FootballLife-new-leagues/tree/fl27/share-2026-12)
+(fork `victormican/FootballLife-new-leagues`). Published 2026-12-02.
 Scope: the test install `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`.
 This document is the entry point for sharing the FL27 work: what was done, what is measured,
 what is still broken and which tools reproduce it.
@@ -134,6 +135,9 @@ timestamped backup under `livecpk/`.
 
 ## Commits used
 
+- `9a80319` share status, limits, known issues and reproduction
+- `e81ac49` world verifier, native-entry repair and teamwide tools
+- `1156495` build, caps and slot tooling update
 - `36c7afb` fusion of Serie D/Primera C/Argentina, Oceania/No-FIFA/Classics grouping, Swiss guard
 - `e672425` startup evidence and workaround
 - `55cafa1` three Classics grouping slots
