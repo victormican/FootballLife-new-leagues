@@ -109,6 +109,10 @@ local function read_world(ctx)
     if np then
       for t in np:gmatch("%d+") do nopool[#nopool + 1] = tonumber(t) end
     end
+    local sv, sr = line:match("^%s*serveslot%s+(%d+)%s+(%d+)")
+    if sv then
+      leagues[#leagues + 1] = { serve = true, slot = tonumber(sv), id = tonumber(sr) }
+    end
     local id, rest = line:match("^%s*league%s+(%d+)(.*)$")
     if id then
       local L = { id = tonumber(id) }
@@ -138,6 +142,7 @@ local POOL_CASE = { [26] = 3, [27] = 3, [28] = 3, [67] = 3, [74] = 3, [71] = 5,
 local function from_world(world)
   local slots, remap, own = {}, {}, {}
   for _, L in ipairs(world) do
+    if L.serve then slots[#slots + 1] = { L.slot, L.id } end
     if L.slot and SERVED[L.slot] then slots[#slots + 1] = { L.slot, L.id } end
     if L.slot and POOL_CASE[L.slot] then remap[#remap + 1] = { L.slot, POOL_CASE[L.slot] } end
     if L.slot and L.pick == 1 and (L.slot == 69 or L.slot == 73 or L.slot == 75) then own[#own + 1] = L.slot end

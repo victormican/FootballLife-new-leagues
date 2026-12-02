@@ -113,7 +113,7 @@ static uint16_t* slot_count(void* self, unsigned s)
 #define MAX_CLUBS   48         /* the game's own cap on that list                 */
 #define HANDLE_SHIFT 14        /* handle = team_id << 14                          */
 
-#define MAX_CFG     16
+#define MAX_CFG     128
 
 /* The three reader calls inside 0x141263b40 (the Master League club slot), as return addresses:
    count at 0x141263bd6 and 0x1412640ca, get at 0x141263bf9. */
@@ -186,6 +186,8 @@ static int cfg_index(unsigned slot)
   return -1;
 }
 
+static unsigned g_dbg2[128];
+
 /* Read our league's clubs out of its own regulation record. Returns the count, 0 if the
    regulation is not there yet or holds nothing -- in which case the caller leaves the slot
    to the game. */
@@ -196,7 +198,12 @@ static int rebuild(int i)
   if (!blk) return 0;
   void* reg = ((reg_fn)(uintptr_t)(g_base + REG_RVA))(blk, g_cfg[i].reg);
   /* a miss, or data not loaded yet, gives the dummy record -- it carries a different id */
-  if (!reg || *(uint16_t*)reg != g_cfg[i].reg) return 0;
+  if (!reg || *(uint16_t*)reg != g_cfg[i].reg) {
+    if (g_dbg2[i & 127]++ < 4)
+      logf("fl26clubs: DBG rebuild slot %u reg %u -> %p key %u", g_cfg[i].slot, g_cfg[i].reg,
+           reg, reg ? *(uint16_t*)reg : 0);
+    return 0;
+  }
   uint32_t* h = (uint32_t*)((unsigned char*)reg + REG_CLUBS);
   int n = 0;
   for (int k = 0; k < MAX_CLUBS; k++) {
@@ -204,7 +211,11 @@ static int rebuild(int i)
     if (v == 0xffffffffu || v == 0) break;
     g_list[i][n++] = v >> HANDLE_SHIFT;
   }
-  if (!n) return 0;
+  if (!n) {
+    if (g_dbg2[i & 127]++ < 8)
+      logf("fl26clubs: DBG rebuild slot %u reg %u: empty list", g_cfg[i].slot, g_cfg[i].reg);
+    return 0;
+  }
   g_n[i] = n;
   g_stat[2]++;
   return n;
@@ -304,7 +315,15 @@ static unsigned keep_build(void* self, unsigned slot, int p)
 
 /* ---- the two replacements ---- */
 
-__declspec(dllexport) unsigned count_hook(void* self, unsigned slot)
+static unsigned g_dbg[128];
+static void dbg_note(unsigned slot, unsigned n, void* self, unsigned idx, uint32_t v)
+{
+  if ((slot != 7 && slot != 88) || g_dbg[slot & 127] >= 8) return;
+  g_dbg[slot & 127]++;
+  logf("fl26clubs: DBG slot %u self %p count %u idx %u v %08x", slot, self, n, idx, v);
+}
+
+static unsigned count_hook_body(void* self, unsigned slot)
 {
   int i = cfg_index(slot);
   if (i >= 0 && self && is_pool(slot) && !owned(slot)) {
@@ -326,7 +345,14 @@ __declspec(dllexport) unsigned count_hook(void* self, unsigned slot)
   return n > slot_cap(slot) ? slot_cap(slot) : n;
 }
 
-__declspec(dllexport) unsigned get_hook(void* self, unsigned slot, unsigned idx)
+__declspec(dllexport) unsigned count_hook(void* self, unsigned slot)
+{
+  unsigned n = count_hook_body(self, slot);
+  dbg_note(slot, n, self, 0, 0);
+  return n;
+}
+
+static unsigned get_hook_body(void* self, unsigned slot, unsigned idx)
 {
   int i = cfg_index(slot);
   if (i >= 0 && is_pool(slot) && !owned(slot) && g_pool_slot == slot && g_npool >= 0 &&
@@ -348,6 +374,13 @@ __declspec(dllexport) unsigned get_hook(void* self, unsigned slot, unsigned idx)
   unsigned n = *slot_count(self, slot);
   if (idx >= n || idx >= slot_cap(slot)) return 0xffffffffu;
   return slot_list(self, slot)[idx];
+}
+
+__declspec(dllexport) unsigned get_hook(void* self, unsigned slot, unsigned idx)
+{
+  unsigned v = get_hook_body(self, slot, idx);
+  dbg_note(slot, 0, self, idx, v);
+  return v;
 }
 
 /* ---- followers and the club ranking (2026-10-08) ----

@@ -82,3 +82,22 @@ game maps the competition to its own id), so the ids are not the lever.  The rem
 the block the fill gives each competition in the live team array.
 
 The LaLiga experiment was reverted (`CompetitionRegulation.bin.before-laliga-test`).
+
+## Serving the native leagues from our regulations (2026-12-02, later)
+
+The live regulation of a native league holds its clubs (Premier 20, Jupiler 18), but the Select
+Team row carries one.  `fl26clubs` can answer a slot's count and clubs from a regulation, so the
+world can serve those rows itself:
+
+- `sider/experimental/fl26clubs.lua` reads a new line, `serveslot <slot> <regulation>`, and adds
+  it to the slots it serves (no other module reads that line).
+- `tools/native/fl26clubs.c`: `MAX_CFG` 16 -> 128.
+- The installed world carries twelve lines for the native leagues that show one club:
+  `7 17` Premier, `8 20` Ligue 1, `10 21` Eredivisie, `11 19` LaLiga, `12 22` Liga Portugal,
+  `13 29` Brasileirao A, `51 80` LaLiga 2, `52 81` Ligue 2, `88 115` Jupiler, `91 116` Mir,
+  `96 118` Super Lig, `119 162` Saudi Pro League.
+
+The DLL installs with 22 slots served, but `rebuild()` still returns 0 for those slots: the
+regulation lookup `0x1414bb000` (behind `fl26compcache`'s jump) does not hand back the record the
+DLL expects.  A `DBG rebuild` line now logs the pointer and the key it read; the next run shows
+which half fails.  Until then the hook leaves the game's list untouched, so nothing is worse.
