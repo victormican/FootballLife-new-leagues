@@ -13,12 +13,12 @@ what is still broken and which tools reproduce it.
 | Teams (Team.bin) | 16,293 |
 | Players (Player.bin) | 3,603,340 |
 | Assignments (PlayerAssignment.bin) | 515,668 |
-| Competition rows | 2,625 |
-| Regulations | 3,157 |
+| Competition rows | 2,634 |
+| Regulations | 3,166 |
 | Entries | 19,358 |
-| Competitions with entries | 2,585 |
+| Competitions with entries | 2,432 |
 | Largest competition | 48 entries |
-| World league lines | 1,898 |
+| World league lines | 1,745 |
 | Caps installed | teams 17,300 / coaches 18,000 / regulations 4,096 / players 3,922,257 |
 
 `tools/verify_world_share.py` passes on this world: no list is truncated by the 48/63 limits,
@@ -30,9 +30,9 @@ sizes.
 
 - **Classics were truncated.** A regulation stores its team count in six bits (`+0x0b & 0x3f`)
   and its club list holds 48. The three rows of 100/102/51 teams were read as 36/38/51.
-  The Classics group now has 106 rows: 3 Classic Clubs rows (48+48+4), 102 Classic Nations
-  rows (one per nation, no country submenus) and 1 Brands row with the 40 new brands. The
-  11 native brands stay in the native pool. Totals remain 100/102/40 new.
+  The Classics group now has 7 rows: 3 Classic Clubs rows (48+48+4), 3 Selecciones rows
+  (34+34+34) and 1 Brands row with the 40 new brands. The 11 native brands stay in the native
+  pool. Totals remain 100/102/40 new; every row is under 48.
 - **Brazil had two Serie D.** GigaPack's 20-club `Brasileirao Serie D` (1321) sat beside the
   16 groups. Its 20 clubs (ids 70611-70630) now take their places inside the groups; the
   duplicate competition, regulation and world line were removed.
@@ -82,6 +82,8 @@ sizes.
 | `tools/fix_world_install.py` | One-shot fix for the installed world: merges Serie D/Primera C/Argentina, splits Oceania and Classics, moves No-FIFA leagues. `--apply` writes with a backup. Do not rerun on an already fixed world (the source competitions are empty). |
 | `tools/menu_layout_flat.py` | Classic nibble, 106-row Classics group, flat No-FIFA/CONIFA/Sub, Spanish confnames and youth names. |
 | `tools/fix_selection_flags.py` | Regenerates 50 flags and team emblems; moves Norfolk to flag 313 and restores 298. |
+| `tools/regroup_selection_rows.py` | Writes the grouped Classics/No-FIFA/CONIFA rows (48/34/14/42) with slot:group order and tier 0. |
+| `tools/make_group_rows_inert.py` | Sets the grouping rows to tier 0 so the calendar does not schedule them. |
 | `tools/native_guard.py` | Checks the 94 native competitions and their regulations. |
 | `tools/native_lock.py` | Restores the native competition/regulation records byte for byte (see limits below). |
 | `tools/classics_layer.py` | Builds the Classics teams, squads and assignments from the NewLife pack. |
@@ -117,6 +119,8 @@ timestamped backup under `livecpk/`.
   and there is no APPCRASH; the Select Team rows are measured in the tables, not seen.
 - **Classic Clubs are still three rows.** 100 one-club rows would need about 97 slots more than
   the 2,048-slot budget has after the nations and the splits. They stay 48+48+4.
+- **The world takes minutes to load.** It has 1,745 leagues. The Swiss club-list watch was
+  disabled and INGRESAR arrives in about 170 s, but the main menu still takes minutes.
 - **Heligoland (flag 288) keeps its old placeholder.** No usable flag file was found; the rest
   of the 50 flags were regenerated.
 - **Native lock can duplicate memberships.** It restores records byte for byte and can leave a

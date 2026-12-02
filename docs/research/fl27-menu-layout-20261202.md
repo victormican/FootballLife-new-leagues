@@ -1,5 +1,10 @@
 # FL27 menu layout and selection flags - 2026-12-02
 
+> **Update after the audit (2026-12-02, later):** the 102 one-club Classic Nations rows below
+> were regrouped into 3 rows of 34 because a country row listing one club was the wrong menu.
+> The final layout is in [fl27-audit-20261202.md](fl27-audit-20261202.md): Classics 7 rows,
+> No-FIFA 14 in one row and CONIFA 42 in one row.
+
 Scope: `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`.
 
 ## What changed

@@ -20,11 +20,11 @@ repair and the tools used to measure it.
 ## Measured
 
 - 16,293 teams, 3,603,340 players, 515,668 assignments.
-- 2,585 competitions with entries; the largest has 48 entries.
+- 2,432 competitions with entries; the largest has 48 entries.
 - Caps 17,300 teams / 18,000 coaches / 4,096 regulations / 3,922,257 players.
 - `tools/verify_world_share.py` passes; 45 old native team ids (89 rows) repaired.
-- Classics: 3 club rows + 102 nation rows + 1 brands row; the 242 new teams are out of the
-  native pool and the 11 native classics stay in it.
+- Classics: 3 club rows (48+48+4) + 3 selection rows (34+34+34) + 1 brands row; the 242 new
+  teams are out of the native pool and the 11 native classics stay in it.
 - 50 real flags regenerated; Spanish country names and `Sub-15/17/20/23` labels.
 
 ## Tools
