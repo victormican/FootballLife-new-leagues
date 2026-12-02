@@ -2708,6 +2708,10 @@ def main():
 
     CW.wire(os.path.join(world, "fl26world.txt"))
 
+    import senior_national_pools as SNP
+
+    SNP.apply(world)
+
     shutil.copy2(
         os.path.join(world, "fl26world.txt"),
         os.path.join(modules, "fl26world.txt"),

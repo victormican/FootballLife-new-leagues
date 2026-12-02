@@ -15,15 +15,16 @@ repair and the tools used to measure it.
   the Serie D / Primera C / Argentina merge, the 48-entry and six-bit limits, Oceania and No-FIFA.
 - [docs/research/fl27-startup-20261202.md](docs/research/fl27-startup-20261202.md): the Swiss
   null-table crash and its guard.
+- [docs/research/fl27-native-national-pools-20261202.md](docs/research/fl27-native-national-pools-20261202.md):
+  the native Europa/Africa/Americas/Asia lists hold senior national teams only; the
+  confederation rows (`+ UEFA`, ...) keep leagues, clubs and Academy.
 - [docs/research/limits.md](docs/research/limits.md): the engine's size limits.
 
 ## Measured
 
 - 16,293 teams, 3,603,340 players, 515,668 assignments.
-- 2,751 competitions with entries; the largest has 48 entries; the native block is restored
+- 2,551 competitions with entries; the largest has 48 entries; the native block is restored
   (244 native competitions, 3,574 entries; Africa 54 countries, North America 35, Asia 46).
-- 200 senior national-team rows in the FIFA continents (55 UEFA, 10 CONMEBOL, 35 CONCACAF,
-  46 AFC, 54 CAF); the club leagues and cups moved to the new group 13, Clubes.
 - Caps 17,300 teams / 18,000 coaches / 4,096 regulations / 3,922,257 players.
 - `tools/verify_world_share.py` passes; 45 old native team ids (89 rows) repaired.
 - Classics: 3 club rows (48+48+4) + 3 selection rows (34+34+34) + 1 brands row; the 242 new
@@ -39,17 +40,17 @@ repair and the tools used to measure it.
 - `tools/flatten_selection_rows.py` - unique ids/flags for the 52 one-team selection rows.
 - `tools/split_nofifa_two.py` - Monaco and Wallis and Futuna as rows of their own.
 - `tools/feed_sub_from_academy.py` - 199 Sub teams with real Academy players and clubs.
-- `tools/add_senior_national_rows.py` - 200 senior national-team rows and the Clubes group.
-  (The earlier `tools/move_academy_subclubs.py` pass was reverted.)
+- `tools/move_academy_subclubs.py` - 34 Academy youth leagues in the new Sub Clubes group.
 - `tools/menu_layout_flat.py` - flat selections, Classics rows and Spanish names.
 - `tools/fix_selection_flags.py` - 50 real flags, team emblems and Norfolk 313.
 - `tools/native_guard.py` - check the game's 94 native competitions.
 - `tools/classics_*.py` - Classics teams, flags and crests.
+- `tools/senior_national_pools.py` - the native lists' senior teams (`nationals` lines).
 
 ## Known issues
 
-- The senior continents and the Clubes group are measured in the tables; the in-game
-  visual check is the next step.
+- The native continent lists hold one senior team per country (55/54/35/10/46); the
+  confederation rows keep leagues, clubs and Academy.
 - Heligoland (flag 288) keeps its old placeholder; Classic Clubs are still 3 rows (48+48+4)
   because the slot budget does not allow 100 one-club rows.
 - Country.bin expansion, teamwide15 and a full match/season/save are not verified.

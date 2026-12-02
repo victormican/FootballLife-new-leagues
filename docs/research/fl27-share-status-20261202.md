@@ -13,12 +13,12 @@ what is still broken and which tools reproduce it.
 | Teams (Team.bin) | 16,293 |
 | Players (Player.bin) | 3,603,340 |
 | Assignments (PlayerAssignment.bin) | 515,668 |
-| Competition rows | 2,953 |
-| Regulations | 3,654 |
-| Entries | 21,285 |
-| Competitions with entries | 2,751 |
+| Competition rows | 2,753 |
+| Regulations | 3,454 |
+| Entries | 21,085 |
+| Competitions with entries | 2,551 |
 | Largest competition | 48 entries |
-| World league lines | 1,947 |
+| World league lines | 1,747 |
 | Caps installed | teams 17,300 / coaches 18,000 / regulations 4,096 / players 3,922,257 |
 
 `tools/verify_world_share.py` passes on this world: no list is truncated by the 48/63 limits,
@@ -72,12 +72,6 @@ sizes.
   flag ids 1..255; the youth teams are `Afganistán Sub-15/17/20/23`. 50 flags were regenerated
   (Spanish regions, regional/CONIFA, No-FIFA) with their team emblems; Norfolk moved from flag
   298 to 313 and Chinese Taipei recovered 298.
-- **Senior national teams in the FIFA continents.** The 200 FIFA countries of groups 0-4
-  got a one-team competition holding their senior national team (cid 3002-3201, synthetic
-  country ids 468-667 with the real flag and the Spanish/English name). The club leagues
-  and cups moved to the new group 13, **Clubes** (840 slots); group 5 OFC is empty and the
-  OFC national rows stay in group 6. `tools/add_senior_national_rows.py`; backup
-  `livecpk/senior-rows-20261202-131457`. The earlier Sub Clubes pass was reverted.
 
 ## Tools
 
@@ -90,7 +84,7 @@ sizes.
 | `tools/flatten_selection_rows.py` | Unique country ids, flags and Spanish names for the 52 one-team selection rows; works with the new DLL flatten. |
 | `tools/split_nofifa_two.py` | Moves Monaco and Wallis and Futuna out of the 14-team No-FIFA row into rows of their own. |
 | `tools/feed_sub_from_academy.py` | Replaces the generic players of 199 Sub teams with real Academy players of the same nationality, keeping their club. |
-| `tools/add_senior_national_rows.py` | Creates the 200 senior national-team rows, moves the club slots to group 13 (Clubes), copies flags and writes the competition emblems. |
+| `tools/move_academy_subclubs.py` | Moves the 34 Academy youth leagues/cups to group 13, Sub Clubes. |
 | `tools/restore_native_block.py` | Restores the 210 native competitions from the GigaPack reference, mapping every club by name. |
 | `tools/fix_selection_flags.py` | Regenerates 50 flags and team emblems; moves Norfolk to flag 313 and restores 298. |
 | `tools/regroup_selection_rows.py` | Writes the grouped Classics/No-FIFA/CONIFA rows (48/34/14/42) with slot:group order and tier 0. |
@@ -104,7 +98,7 @@ sizes.
 | `tools/asset_map_from_world.py`, `tools/giga_visuals.py` | Map GigaPack crests/logos to the built ids. |
 | `tools/patchset.py`, `tools/datecave.py` | Capacity sets and the date table for the 4,096 regulations. |
 | `tools/native/fl26swiss.c` | League phase/calendar module; guarded `cont_begin`. Build with `tools/native/build-swiss.sh`. |
-| `tools/native/fl26confgroups.c` | Select Team/Competition Info tree; 14 groups including Clubes and Classics. |
+| `tools/native/fl26confgroups.c` | Select Team/Competition Info tree; 13 groups including Classics. |
 | `tools/test_b513_cupwinner.py`, `test_cidwide.py`, `test_league_band.py`, `test_ledger_shrunk_cup.py` | Native and data tests used during the work. |
 
 ## Reproduce

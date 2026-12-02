@@ -23,6 +23,7 @@ Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe); without it part 1 says so 
 Part 4 needs lupa (pip install lupa); without it, it says so and is skipped.
 No game is started.
 """
+
 import glob, os, re, shutil, struct, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,8 +44,11 @@ def find_zig():
 
 def sections(path):
     raw = open(path, "rb").read()
-    pe = struct.unpack_from("<I", raw, 0x3c)[0]
-    nsec, optsz = struct.unpack_from("<H", raw, pe + 6)[0], struct.unpack_from("<H", raw, pe + 20)[0]
+    pe = struct.unpack_from("<I", raw, 0x3C)[0]
+    nsec, optsz = (
+        struct.unpack_from("<H", raw, pe + 6)[0],
+        struct.unpack_from("<H", raw, pe + 20)[0],
+    )
     base = struct.unpack_from("<Q", raw, pe + 24 + 24)[0]
     out = []
     for i in range(nsec):
@@ -57,7 +61,7 @@ def sections(path):
 def read(raw, secs, va, n):
     for v, vsz, rp, rsz in secs:
         if v <= va < v + vsz and va - v + n <= rsz:
-            return raw[rp + va - v:rp + va - v + n]
+            return raw[rp + va - v : rp + va - v + n]
     raise AssertionError("0x%x is not in the file" % va)
 
 
@@ -65,17 +69,34 @@ checks = 0
 zig = find_zig()
 if zig:
     out = os.path.join(tempfile.mkdtemp(), "test_confgroups.exe")
-    subprocess.run([zig, "cc", "-O2", "-fno-sanitize=undefined", "-w",
-                    os.path.join(NATIVE, "test_confgroups.c"), "-o", out], check=True, cwd=NATIVE)
+    subprocess.run(
+        [
+            zig,
+            "cc",
+            "-O2",
+            "-fno-sanitize=undefined",
+            "-w",
+            os.path.join(NATIVE, "test_confgroups.c"),
+            "-o",
+            out,
+        ],
+        check=True,
+        cwd=NATIVE,
+    )
     r = subprocess.run([out], capture_output=True, text=True, timeout=120)
     sys.stdout.write(r.stdout)
-    assert r.returncode == 0 and ", 0 failed" in r.stdout, "the drill-down checks failed"
+    assert r.returncode == 0 and ", 0 failed" in r.stdout, (
+        "the drill-down checks failed"
+    )
     checks += 1
 else:
     print("SKIPPED part 1: no zig (set ZIG to zig.exe)")
 
 src = open(SRC, encoding="utf-8").read()
-defs = {m.group(1): int(m.group(2), 16) for m in re.finditer(r"^#define (\w+)\s+0x([0-9a-fA-F]+)\b", src, re.M)}
+defs = {
+    m.group(1): int(m.group(2), 16)
+    for m in re.finditer(r"^#define (\w+)\s+0x([0-9a-fA-F]+)\b", src, re.M)
+}
 sigs = re.findall(r'\{ (\w+),\s+"([0-9a-f]+)", "([^"]+)" \}', src)
 vts = re.findall(r"\{ (\w+) \+ (0x[0-9a-f]+),\s+(\w+),\s+\"([^\"]+)\" \}", src)
 assert len(sigs) >= 20 and len(vts) == 8, (len(sigs), len(vts))
@@ -84,46 +105,82 @@ if os.path.exists(exe):
     raw, secs = sections(exe)
     for name, hexs, what in sigs:
         got = read(raw, secs, defs[name], len(hexs) // 2).hex()
-        assert got == hexs, "%s (%s, 0x%x): the exe has %s, the DLL expects %s" % (name, what, defs[name], got, hexs)
+        assert got == hexs, "%s (%s, 0x%x): the exe has %s, the DLL expects %s" % (
+            name,
+            what,
+            defs[name],
+            got,
+            hexs,
+        )
         checks += 1
     for vt, off, fn, what in vts:
         got = struct.unpack("<Q", read(raw, secs, defs[vt] + int(off, 16), 8))[0]
-        assert got == defs[fn], "%s: 0x%x, the DLL expects %s 0x%x" % (what, got, fn, defs[fn])
+        assert got == defs[fn], "%s: 0x%x, the DLL expects %s 0x%x" % (
+            what,
+            got,
+            fn,
+            defs[fn],
+        )
         checks += 1
     # the three direct hooks cover whole instructions and nothing rip-relative
-    for name, n, want in (("TSC_INSERT", 6, "405556574154"), ("TSC_PICK", 5, "4889742418"),
-                          ("TSC_JUMP", 11, "4883ec38488b8100010000")):
+    for name, n, want in (
+        ("TSC_INSERT", 6, "405556574154"),
+        ("TSC_PICK", 5, "4889742418"),
+        ("TSC_JUMP", 11, "4883ec38488b8100010000"),
+    ):
         assert read(raw, secs, defs[name], n).hex() == want, name
         checks += 1
-    print("the DLL's byte checks match %s (%d sites)" % (os.path.basename(exe), len(sigs) + len(vts)))
+    print(
+        "the DLL's byte checks match %s (%d sites)"
+        % (os.path.basename(exe), len(sigs) + len(vts))
+    )
 else:
     print("SKIPPED part 2: no FL 2027 exe at %s (set FL27_EXE)" % exe)
 # ---- the numbers of a club's three lines (fl26_confgroups_numbers): one byte, FL 2027 only ----
-NUM = "f30f1005326303010f2fc8770cf30f100529330901f30f5fc1"     # the 25 bytes at 0x141508af6
-NUM_OFF = 0x15080f6                                             # where they are in the exe file
+NUM = (
+    "f30f1005326303010f2fc8770cf30f100529330901f30f5fc1"  # the 25 bytes at 0x141508af6
+)
+NUM_OFF = 0x15080F6  # where they are in the exe file
 num_sig = re.search('^#define NUM_SIG_HEX +"([0-9a-f]+)"', src, re.M).group(1)
 num_done = re.search('^#define NUM_DONE_HEX +"([0-9a-f]+)"', src, re.M).group(1)
-assert num_sig == NUM and defs["NUM_SIG"] == 0x141508af6 and defs["NUM_BYTE"] == 0x141508b07 and defs["NUM_NEW"] == 0x21
+assert (
+    num_sig == NUM
+    and defs["NUM_SIG"] == 0x141508AF6
+    and defs["NUM_BYTE"] == 0x141508B07
+    and defs["NUM_NEW"] == 0x21
+)
 checks += 1
-changed = [i for i in range(25) if num_sig[2 * i:2 * i + 2] != num_done[2 * i:2 * i + 2]]
-assert len(num_done) == 50 and changed == [defs["NUM_BYTE"] - defs["NUM_SIG"]] == [17], changed
+changed = [
+    i for i in range(25) if num_sig[2 * i : 2 * i + 2] != num_done[2 * i : 2 * i + 2]
+]
+assert len(num_done) == 50 and changed == [defs["NUM_BYTE"] - defs["NUM_SIG"]] == [
+    17
+], changed
 assert (num_sig[34:36], num_done[34:36]) == ("29", "%02x" % defs["NUM_NEW"])
 checks += 1
 # on its own: not one of the lists' byte checks (a mismatch there turns the lists off, and the
 # other way round), and reached through the exe's name only
 assert not any(name.startswith("NUM_") for name, _hex, _what in sigs)
 assert src.count("num_floor(") == 2 and "return num_floor(exe_is_fl27());" in src
-assert "num_floor" not in src[src.index("int fl26_confgroups_install(uint64_t exe_base)"):]
+assert (
+    "num_floor"
+    not in src[src.index("int fl26_confgroups_install(uint64_t exe_base)") :]
+)
 checks += 1
 if os.path.exists(exe):
     hits, i = [], raw.find(bytes.fromhex(NUM))
     while i >= 0:
         hits.append(i)
         i = raw.find(bytes.fromhex(NUM), i + 1)
-    assert hits == [NUM_OFF], "the 25 bytes are in the exe at %s, not once at 0x%x" % ([hex(h) for h in hits], NUM_OFF)
+    assert hits == [NUM_OFF], "the 25 bytes are in the exe at %s, not once at 0x%x" % (
+        [hex(h) for h in hits],
+        NUM_OFF,
+    )
     checks += 1
     vas = [v + NUM_OFF - rp for v, vsz, rp, rsz in secs if rp <= NUM_OFF < rp + rsz]
-    assert vas == [defs["NUM_SIG"]] and vas[0] - NUM_OFF == 0x140000a00, [hex(v) for v in vas]
+    assert vas == [defs["NUM_SIG"]] and vas[0] - NUM_OFF == 0x140000A00, [
+        hex(v) for v in vas
+    ]
     assert read(raw, secs, defs["NUM_SIG"], 25).hex() == num_sig
     assert read(raw, secs, defs["NUM_BYTE"], 1) == bytes([0x29])
     checks += 1
@@ -133,48 +190,77 @@ if os.path.exists(exe):
         disp = struct.unpack("<i", bytes.fromhex(hexs)[17:21])[0]
         return struct.unpack("<f", read(raw, secs, defs["NUM_SIG"] + 21 + disp, 4))[0]
 
-    assert (floor_of(num_sig), floor_of(num_done)) == (50.0, 40.0), (floor_of(num_sig), floor_of(num_done))
+    assert (floor_of(num_sig), floor_of(num_done)) == (50.0, 40.0), (
+        floor_of(num_sig),
+        floor_of(num_done),
+    )
     checks += 1
-    print("the numbers' 25 bytes: once in %s, file 0x%x = 0x%x; the byte reads 50.0 now, 40.0 once written"
-          % (os.path.basename(exe), NUM_OFF, defs["NUM_SIG"]))
+    print(
+        "the numbers' 25 bytes: once in %s, file 0x%x = 0x%x; the byte reads 50.0 now, 40.0 once written"
+        % (os.path.basename(exe), NUM_OFF, defs["NUM_SIG"])
+    )
     exe26 = os.environ.get("FL26_EXE", "E:/FL/FL26/game/FL_2026.exe")
     if os.path.exists(exe26):
         raw26, secs26 = sections(exe26)
         same = read(raw26, secs26, defs["NUM_SIG"], 25).hex() == num_sig
         del raw26
-        print("note: %s has %s 25 bytes there -- only the exe's name keeps FL26 out (parts 3 and 4)"
-              % (os.path.basename(exe26), "the same" if same else "other"))
+        print(
+            "note: %s has %s 25 bytes there -- only the exe's name keeps FL26 out (parts 3 and 4)"
+            % (os.path.basename(exe26), "the same" if same else "other")
+        )
 else:
-    print("SKIPPED the numbers' bytes in the exe: no FL 2027 exe at %s (set FL27_EXE)" % exe)
+    print(
+        "SKIPPED the numbers' bytes in the exe: no FL 2027 exe at %s (set FL27_EXE)"
+        % exe
+    )
 
 # 3. the DLL as it ships (tools/native/fl26confgroups.dll), loaded into this process, which is
 #    not FL_2027.exe: the numbers' export writes nothing, though the 25 bytes are there
 dll = os.path.join(NATIVE, "fl26confgroups.dll")
-if (os.name == "nt" and struct.calcsize("P") == 8 and os.path.exists(dll)
-        and os.path.basename(sys.executable).lower() != "fl_2027.exe"):
+if (
+    os.name == "nt"
+    and struct.calcsize("P") == 8
+    and os.path.exists(dll)
+    and os.path.basename(sys.executable).lower() != "fl_2027.exe"
+):
     import ctypes
+
     lib = ctypes.WinDLL(dll)
     assert hasattr(lib, "fl26_confgroups_numbers"), (
-        "tools/native/fl26confgroups.dll has no fl26_confgroups_numbers: build it (build-confgroups.sh)")
-    lib.fl26_confgroups_numbers.argtypes, lib.fl26_confgroups_numbers.restype = [ctypes.c_uint64], ctypes.c_int
+        "tools/native/fl26confgroups.dll has no fl26_confgroups_numbers: build it (build-confgroups.sh)"
+    )
+    lib.fl26_confgroups_numbers.argtypes, lib.fl26_confgroups_numbers.restype = (
+        [ctypes.c_uint64],
+        ctypes.c_int,
+    )
     lib.fl26_confgroups_log.argtypes = [ctypes.c_char_p, ctypes.c_int]
-    img = (ctypes.c_ubyte * (0x1508af6 + 0x1000))()
-    ctypes.memmove(ctypes.addressof(img) + 0x1508af6, bytes.fromhex(NUM), 25)
+    img = (ctypes.c_ubyte * (0x1508AF6 + 0x1000))()
+    ctypes.memmove(ctypes.addressof(img) + 0x1508AF6, bytes.fromhex(NUM), 25)
     before, text = bytes(img), ctypes.create_string_buffer(2048)
     lib.fl26_confgroups_log(text, 2048)
     rc = lib.fl26_confgroups_numbers(ctypes.addressof(img))
     lib.fl26_confgroups_log(text, 2048)
-    assert rc == 1 and bytes(img) == before, "the shipped DLL wrote outside FL_2027.exe (%d)" % rc
-    assert text.value == b"confgroups: team numbers: off not FL 2027" + bytes([10]), text.value
+    assert rc == 1 and bytes(img) == before, (
+        "the shipped DLL wrote outside FL_2027.exe (%d)" % rc
+    )
+    assert text.value == b"confgroups: team numbers: off not FL 2027" + bytes([10]), (
+        text.value
+    )
     checks += 1
-    print("the shipped DLL in %s: the numbers' export answers 1 and writes nothing"
-          % os.path.basename(sys.executable))
+    print(
+        "the shipped DLL in %s: the numbers' export answers 1 and writes nothing"
+        % os.path.basename(sys.executable)
+    )
 else:
-    print("SKIPPED part 3: no 64-bit Windows Python or no tools/native/fl26confgroups.dll")
+    print(
+        "SKIPPED part 3: no 64-bit Windows Python or no tools/native/fl26confgroups.dll"
+    )
 
 # 4. the loader (sider/experimental/fl26confgroups.lua) with stand-ins for ffi and the DLL: who is
 #    asked for what, by the exe's name and the world file
-LOADER = os.path.join(os.path.dirname(HERE), "sider", "experimental", "fl26confgroups.lua")
+LOADER = os.path.join(
+    os.path.dirname(HERE), "sider", "experimental", "fl26confgroups.lua"
+)
 MOCK = """
 local exe, dll_ok, has_numbers, numbers_rc = ...
 local calls, logs, pending = {}, {}, ""
@@ -182,6 +268,8 @@ local function said(s) pending = pending .. s .. string.char(10) end
 local exports = {
   fl26_confgroups_install = function(base) calls[#calls + 1] = "install"; said("confgroups: ok -- lists"); return 0 end,
   fl26_confgroups_log = function(buf, cap) buf.text = pending; pending = ""; return 0 end,
+  fl26_confgroups_national = function(slot, team) calls[#calls + 1] = "national:" .. slot .. ":" .. team end,
+  fl26_confgroups_national_name = function(slot, name) calls[#calls + 1] = "national-name:" .. slot .. ":" .. name end,
 }
 for _, k in ipairs({ "slot", "region", "head", "trace", "country", "cup", "cname", "emblem" }) do
   exports["fl26_confgroups_" .. k] = function() end
@@ -231,7 +319,9 @@ def loader_run(exe_path, world, dll_ok=True, has_numbers=True, numbers_rc=0):
     side = tempfile.mkdtemp()
     os.mkdir(os.path.join(side, "modules"))
     if world is not None:
-        with open(os.path.join(side, "modules", "fl26world.txt"), "w", encoding="utf-8") as f:
+        with open(
+            os.path.join(side, "modules", "fl26world.txt"), "w", encoding="utf-8"
+        ) as f:
             f.write(world)
     calls, logs = lua.execute(MOCK, exe_path, dll_ok, has_numbers, numbers_rc)
     module = lua.execute(open(LOADER, encoding="utf-8").read())
@@ -245,8 +335,12 @@ if lua_runtime() is None:
 else:
     FL26 = os.sep.join(["E:", "FL", "FL26", "game", "FL_2026.exe"])
     FL27 = os.sep.join(["E:", "FL", "FL27", "game", "FL_2027.exe"])
-    PLAIN = "league 300 7 2" + chr(10)                           # a world of no confgroups line
-    LINED = PLAIN + "confgroups slots=7:0,13:1 regions=2:0,16:1 countries=7:10 cups=0:2" + chr(10)
+    PLAIN = "league 300 7 2" + chr(10)  # a world of no confgroups line
+    LINED = (
+        PLAIN
+        + "confgroups slots=7:0,13:1 regions=2:0,16:1 countries=7:10 cups=0:2"
+        + chr(10)
+    )
     NOLINE = "confgroups: off no confgroups line in the world file"
     NOFILE = "confgroups: off no world file"
     OK = "confgroups: team numbers: ok -- one byte"
@@ -255,8 +349,12 @@ else:
         calls, logs = loader_run(FL26, world)
         assert calls == [] and logs == [why], (calls, logs)
         checks += 1
-    calls, logs = loader_run(FL26, LINED)            # a line in FL26: the lists' install says no itself
-    assert calls == ["load", "install"] and not any("team numbers" in l for l in logs), (calls, logs)
+    calls, logs = loader_run(
+        FL26, LINED
+    )  # a line in FL26: the lists' install says no itself
+    assert calls == ["load", "install"] and not any(
+        "team numbers" in l for l in logs
+    ), (calls, logs)
     checks += 1
     calls, logs = loader_run("C:/Games/PES2021.exe", LINED)
     assert "numbers" not in calls, calls
@@ -274,19 +372,46 @@ else:
     # the numbers refused (other bytes in the exe): its line, and the lists go in all the same
     calls, logs = loader_run(FL27, LINED, numbers_rc=2)
     assert calls == ["load", "numbers", "install"], calls
-    assert logs == ["confgroups: team numbers: off bytes", "confgroups: ok -- lists"], logs
+    assert logs == ["confgroups: team numbers: off bytes", "confgroups: ok -- lists"], (
+        logs
+    )
+    checks += 1
+    calls, logs = loader_run(
+        FL27,
+        LINED
+        + "nationals slot=0 teams=8,18 name=Europa\nnationals slot=4 teams=52 name=Asia\n",
+    )
+    assert calls == [
+        "load",
+        "numbers",
+        "national:0:8",
+        "national:0:18",
+        "national-name:0:Europa",
+        "national:4:52",
+        "national-name:4:Asia",
+        "install",
+    ], calls
+    assert any("slot 0: 2 senior teams" in line for line in logs), logs
     checks += 1
     # an older DLL (no such export): said once, the lists as before
     calls, logs = loader_run(FL27, LINED, has_numbers=False)
-    assert calls == ["load", "install"] and logs[0].startswith("confgroups: team numbers: off"), (calls, logs)
-    assert "newer fl26confgroups.dll" in logs[0] and logs[1:] == ["confgroups: ok -- lists"], logs
+    assert calls == ["load", "install"] and logs[0].startswith(
+        "confgroups: team numbers: off"
+    ), (calls, logs)
+    assert "newer fl26confgroups.dll" in logs[0] and logs[1:] == [
+        "confgroups: ok -- lists"
+    ], logs
     checks += 1
     # the DLL did not load (an antivirus took it): both parts say so, nothing is called
     calls, logs = loader_run(FL27, LINED, dll_ok=False)
     assert calls == ["load", "load"] and len(logs) == 2, (calls, logs)
     assert all("LoadLibraryA failed (err 126)" in l for l in logs), logs
-    assert logs[0].startswith("confgroups: team numbers: off") and logs[1].startswith("confgroups: off"), logs
+    assert logs[0].startswith("confgroups: team numbers: off") and logs[1].startswith(
+        "confgroups: off"
+    ), logs
     checks += 1
-    print("the loader: FL_2026.exe is never asked for the numbers, FL_2027.exe always, before the lists")
+    print(
+        "the loader: FL_2026.exe is never asked for the numbers, FL_2027.exe always, before the lists"
+    )
 print("test_confgroups_dll: %d checks OK" % checks)
 print("ok")

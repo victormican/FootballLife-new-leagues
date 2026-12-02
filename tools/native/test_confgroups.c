@@ -324,8 +324,13 @@ int main(void)
 
   ts_decide(t, 0);                                   /* into UEFA */
   CHECK(game_decide == 0, "a confederation is not the game's decide");
+#ifdef FL26_CONFGROUPS_NO_FLATTEN
   CHECK(shown(t) == 3 && !strcmp(name_at(t, 0), "- UEFA") && !strcmp(name_at(t, 1), "+ England (2)")
         && !strcmp(name_at(t, 2), "+ France (1)"), "UEFA: '%s' '%s' '%s'", name_at(t, 0), name_at(t, 1), name_at(t, 2));
+#else
+  CHECK(shown(t) == 3 && !strcmp(name_at(t, 0), "- UEFA") && !strcmp(name_at(t, 1), "+ England (2)")
+        && !strcmp(name_at(t, 2), "L8"), "UEFA: one-league France is directly selectable");
+#endif
   CHECK(slot_at(t, 0) == HEAD_SLOT && slot_at(t, 1) == 7 && slot_at(t, 2) == 8, "a country on its first league's slot");
   CHECK(is_header(((rvec*)(t + 0x100))->b + ROW), "a country row is ours");
   CHECK(ts_cur(t) == 1 && last_list_idx == 0 && list_sets == 1, "cursor on the first country (%llu)", (unsigned long long)ts_cur(t));
@@ -341,11 +346,17 @@ int main(void)
   CHECK(game_cancel == 0 && shown(t) == 3 && ts_cur(t) == 1 && !strcmp(name_at(t, 1), "+ England (2)"),
         "Back from England (cursor %llu)", (unsigned long long)ts_cur(t));
   *(uint32_t*)(t + 0x118) = 2;
+#ifdef FL26_CONFGROUPS_NO_FLATTEN
   ts_decide(t, 0);                                   /* France: one league, a level of its own too */
   CHECK(shown(t) == 2 && !strcmp(name_at(t, 0), "- France") && slot_at(t, 1) == 8, "France: '- France', 8");
   *(uint32_t*)(t + 0x118) = 0;
   ts_decide(t, 0);                                   /* Confirm on "- France": Back */
   CHECK(shown(t) == 3 && ts_cur(t) == 2, "'- France' goes back, cursor on France (%llu)", (unsigned long long)ts_cur(t));
+#else
+  ts_decide(t, 0);
+  CHECK(game_decide == 2 && shown(t) == 3 && ts_cur(t) == 2,
+        "one-league France goes directly to the game's team picker");
+#endif
   *(uint32_t*)(t + 0x118) = 0;
   ts_decide(t, 0);                                   /* "- UEFA": the confederations */
   CHECK(shown(t) == 8 && ts_cur(t) == 0, "'- UEFA' goes back, cursor on UEFA");
@@ -359,8 +370,11 @@ int main(void)
   CHECK(shown(t) == 8 && ts_cur(t) == 4, "Back from CAF, cursor on CAF");
 
   *(uint8_t*)(t + 0x9b) = 1;                         /* the club column: decide / cancel are the game's */
-  ts_decide(t, 0); ts_cancel(t, 0);
-  CHECK(game_decide == 2 && game_cancel == 2, "club column: the game's");
+  {
+    int before = game_decide;
+    ts_decide(t, 0); ts_cancel(t, 0);
+    CHECK(game_decide == before + 1 && game_cancel == 2, "club column: the game's");
+  }
   *(uint8_t*)(t + 0x9b) = 0;
 
   ts_pick(t, 102 * 100 + 1);                         /* a team of China: AFC / China shown, the game finds it */
@@ -646,6 +660,77 @@ int main(void)
     CHECK(s_games == 7, "the game's getter every time (%d)", s_games);
     ts_dtor(t, 0);
     s_free((rvec*)(t + 0x100));
+  }
+
+  {
+    static char national_obj[0x170];
+    char* nt = national_obj;
+    put_rows(nt, S1, 7);
+    for (unsigned slot = 0; slot < 5; slot++) {
+      uint32_t a = 8 + slot, b = 18 + slot;
+      fl26_confgroups_national(slot, a);
+      fl26_confgroups_national(slot, b);
+      fl26_confgroups_national(slot, a);
+      CHECK(g_nnational[slot] == 2, "slot %u config deduplicates ids", slot);
+      char row[ROW];
+      make_row(row, slot, 5, "Native");
+      char* entries = *(char**)(row + 8);
+      const uint32_t ids[] = { a, 81374 + slot, b, a, 81644 + slot };
+      for (int j = 0; j < 5; j++) *(uint32_t*)(entries + j * 0x50) = ids[j] << 14;
+      *(uint32_t*)(row + 0x64) = 2;
+      s_push(nt + 0x100, row);
+      row_free(row);
+    }
+    fl26_confgroups_national_name(4, "Asia");
+    fl26_confgroups_slot(700, 10);
+    const uint32_t special[] = { 700, 5, 6 };
+    put_rows(nt, special, 3);
+    ts_init(nt, 0);
+    tstate* ns = ts_find(nt);
+    CHECK(ns != NULL, "national lists are filtered alongside confederation groups");
+    if (ns) {
+      for (char* row = ns->master.b; row < ns->master.e; row += ROW) {
+        uint32_t slot = *(uint32_t*)row;
+        char *cb = *(char**)(row + 8), *ce = *(char**)(row + 0x10);
+        if (slot < 5) {
+          CHECK(ce - cb == 2 * 0x50, "slot %u keeps only two unique seniors", slot);
+          CHECK(*(uint32_t*)cb == (8 + slot) << 14 &&
+                *(uint32_t*)(cb + 0x50) == (18 + slot) << 14,
+                "slot %u preserves order and packed team handles", slot);
+          CHECK(*(uint32_t*)(row + 0x64) == 1, "slot %u remaps the retained team cursor", slot);
+          if (slot == 4) CHECK(!strcmp(str_of(row + 0x20), "Asia"), "Asia label excludes Oceania");
+        } else CHECK(ce - cb == 3 * 0x50, "slot %u clubs/Sub/classics unchanged", slot);
+      }
+      ts_pick(nt, 8u << 14);
+      CHECK(slot_at(nt, ts_cur(nt)) == 0, "native senior remains selectable");
+      ts_pick(nt, 70001);
+      CHECK(ts_find(nt)->open == 10 && slot_at(nt, ts_cur(nt)) == 700,
+            "Sub remains selectable in its own group");
+    }
+    ts_dtor(nt, 0);
+    s_free((rvec*)(nt + 0x100));
+    memset(nt, 0, 0x170);
+    ts_init(nt, 0);
+    char row[ROW];
+    make_row(row, 0, 3, "Europa");
+    char* entries = *(char**)(row + 8);
+    *(uint32_t*)entries = 81374u << 14;
+    *(uint32_t*)(entries + 0x50) = 8u << 14;
+    *(uint32_t*)(entries + 0xa0) = 8u << 14;
+    *(uint32_t*)(row + 0x64) = 0;
+    ts_insert(nt, (uint64_t)(uintptr_t)row);
+    CHECK(*(char**)(row + 0x10) - entries == 3 * 0x50 &&
+          *(uint32_t*)entries == 81374u << 14, "late insert never edits its caller's row");
+    row_free(row);
+    rvec* nv = (rvec*)(nt + 0x100);
+    CHECK(nrows(nv) == 1 && *(char**)(nv->b + 0x10) - *(char**)(nv->b + 8) == 0x50,
+          "late native row filtered without enough groups for the accordion");
+    CHECK(*(uint32_t*)(nv->b + 0x64) == 0, "removed cursor safely resets");
+    ts_init(nt, 0);
+    CHECK(*(char**)(nv->b + 0x10) - *(char**)(nv->b + 8) == 0x50,
+          "repeated init keeps the same filtered list");
+    ts_dtor(nt, 0);
+    s_free(nv);
   }
 
   /* ---------------- the numbers of a club's three lines ---------------- */

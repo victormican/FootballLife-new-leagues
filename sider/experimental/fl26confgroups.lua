@@ -76,8 +76,15 @@ local function read_line(dir)
   local f = io.open(dir .. "fl26world.txt", "r")
   if not f then return nil, "no world file" end
   local out, names = nil, {}
+  local nationals = {}
   local subs, subnames = {}, {}   -- lab 23/11/2026: folders inside a country (confsub / confsubnames)
   for line in f:lines() do
+    local ns, ids, label = line:match("^%s*nationals%s+slot=(%d+)%s+teams=([%d,]+)%s+name=(.+)$")
+    if ns then
+      local teams = {}
+      for id in ids:gmatch("%d+") do teams[#teams + 1] = tonumber(id) end
+      nationals[#nationals + 1] = { slot = tonumber(ns), teams = teams, name = label:gsub("%s+$", "") }
+    end
     local sl = line:match("^%s*confsub%s+slots=([%d:,]+)")
     if sl then for a, b in sl:gmatch("(%d+):(%d+)") do subs[#subs + 1] = { tonumber(a), tonumber(b) } end end
     local sn = line:match("^%s*confsubnames%s+(.*)$")
@@ -106,6 +113,7 @@ local function read_line(dir)
   f:close()
   if not out then return nil, "no confgroups line in the world file" end
   out.names = names
+  out.nationals = nationals
   out.subs, out.subnames = subs, subnames
   return out
 end
@@ -188,6 +196,17 @@ function m.init(ctx)
   for _, e in ipairs(line.cups) do setcup(e[1], e[2]) end
   for _, e in ipairs(line.names) do setname(e[1], e[2]) end
   for _, e in ipairs(line.heads) do sethead(e[1], e[2]) end
+  local setnational = fn("fl26_confgroups_national", "fl26_confgroups_set_t")
+  local setnationalname = fn("fl26_confgroups_national_name", "fl26_confgroups_name_t")
+  if setnational and setnationalname then
+    for _, e in ipairs(line.nationals) do
+      for _, id in ipairs(e.teams) do setnational(e.slot, id) end
+      setnationalname(e.slot, e.name)
+      log(string.format("confgroups: native nationals slot %d: %d senior teams (%s)", e.slot, #e.teams, e.name))
+    end
+  elseif #line.nationals > 0 then
+    log("confgroups: native national filters need a newer fl26confgroups.dll")
+  end
   local setemb = fn("fl26_confgroups_emblem", "fl26_confgroups_set_t")   -- a DLL before 09.11. has none
   if setemb then
     for _, e in ipairs(line.emblems) do setemb(e[1], e[2]) end
