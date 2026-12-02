@@ -26,9 +26,7 @@ sys.path.insert(0, HERE)
 
 import bigjson
 
-GIGA_ZIP = (
-    os.environ.get("FL26_GIGA_ZIP") or r"C:\Users\viarm\Downloads\GigaPack-1.0.zip"
-)
+GIGA_ZIP = os.environ.get("FL26_GIGA_ZIP") or r"D:\GigaPack-1.0.zip"
 GIGA_PLAN = os.environ.get("FL26_GIGA_PLAN") or os.path.join(
     os.environ.get("TEMP", r"C:\Users\viarm\AppData\Local\Temp"),
     "opencode",
@@ -73,6 +71,21 @@ def _index(plan):
     return by_place, by_nl, cids, kept
 
 
+def _by_name(plan):
+    """{club name (casefolded): team id} of a plan, from club_names beside teams"""
+    out = {}
+    for league in plan.get("leagues") or []:
+        names = league.get("club_names") or []
+        teams = league.get("teams") or []
+        for i, tid in enumerate(teams):
+            if not tid or i >= len(names):
+                continue
+            n = (names[i] or "").strip().casefold()
+            if n:
+                out.setdefault(n, int(tid))
+    return out
+
+
 def _map_ids(giga, final, log):
     gp, gn, gc, kept = _index(giga)
     fp, fn, fc, _ = _index(final)
@@ -89,6 +102,14 @@ def _map_ids(giga, final, log):
         if tid in kept or tid in teams:
             continue
         other = fp.get(key)
+        if other is not None:
+            teams[tid] = other
+    # the rebuilt plan shares no league ids with GigaPack's, so the club's own name is what
+    # carries its crest across: same name, same club, whatever league it plays in now
+    for n, tid in _by_name(giga).items():
+        if tid in kept or tid in teams:
+            continue
+        other = _by_name(final).get(n)
         if other is not None:
             teams[tid] = other
     for name, cid in gc.items():

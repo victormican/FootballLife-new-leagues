@@ -41,6 +41,8 @@ def survey(db):
     t = tables(db)
     comps = pesdb.comp_rows(t["Competition"])
     regs = pesdb.reg_rows(t["CompetitionRegulation"])
+    for r in regs:
+        r["id"] = int.from_bytes(r["raw"][2:4], "little")
     ents = pesdb.entry_rows(t["CompetitionEntry"])
     return comps, regs, ents
 
@@ -63,14 +65,14 @@ def baseline(db):
             "regulations": {str(r["id"]): sha(r["raw"]) for r in mine},
             "regulation_names": {str(r["id"]): r["name"] for r in mine},
             "entries": {str(e["team"]): sha(e["raw"]) for e in rows},
-            "slots": sorted({e["slot"] for e in rows if e["slot"]}),
+            "entry_teams": sorted(e["team"] for e in rows),
         }
     return {
         "source": os.path.abspath(db),
         "competitions": len(native),
         "regulations": sum(len(v["regulations"]) for v in native.values()),
         "entries": sum(len(v["entries"]) for v in native.values()),
-        "slots": sorted({s for v in native.values() for s in v["slots"]}),
+        "schema": 2,
         "native": native,
     }
 
@@ -84,12 +86,11 @@ def main():
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
     print(
-        "native baseline: %d competitions, %d regulations, %d entries, %d slots -> %s"
+        "native baseline: %d competitions, %d regulations, %d entries -> %s"
         % (
             data["competitions"],
             data["regulations"],
             data["entries"],
-            len(data["slots"]),
             args.out,
         ),
         flush=True,

@@ -17,28 +17,19 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SIZES = ((128, "_r"), (256, "_r_l"), (512, "_r_ll"))
-GOLD = (201, 162, 39, 255)
+GOLD = (186, 152, 62, 255)
 
 
-def frame(img, size, border=0.055):
-    """the flag on a square canvas with a gold frame"""
+def frame(img, size, border=0.012):
+    """the flag on a square canvas with a thin gold line at its edge, not a filled ring"""
     img = img.convert("RGBA")
-    inner = int(size * (1 - 2 * border))
     w, h = img.size
-    scale = min(inner / w, inner / h)
+    scale = min(size / w, size / h)
     fw, fh = max(1, int(w * scale)), max(1, int(h * scale))
-    out = Image.new("RGBA", (size, size), GOLD)
-    pad = int(size * border)
-    out.paste(
-        img.resize((fw, fh), Image.LANCZOS),
-        (pad + (inner - fw) // 2, pad + (inner - fh) // 2),
-    )
-    d = ImageDraw.Draw(out)
-    d.rectangle(
-        [pad - 1, pad - 1, size - pad, size - pad],
-        outline=(90, 70, 15, 255),
-        width=max(1, size // 128),
-    )
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    x, y = (size - fw) // 2, (size - fh) // 2
+    out.paste(img.resize((fw, fh), Image.LANCZOS), (x, y))
+    ImageDraw.Draw(out).rectangle([x, y, x + fw - 1, y + fh - 1], outline=GOLD, width=max(1, size // 200))
     return out
 
 

@@ -124,31 +124,25 @@ def main():
             replaced += 1
     print("native competition rows restored: %d" % replaced, flush=True)
 
-    # regulations and entries: the one-team ones go, the game's come back
-    keep_regs, gone = [], 0
+    # regulations: the game's rows go back byte for byte, under their own id.  A row of ours
+    # that reused a native competition id kept the id and the name we wrote there (Navarre on
+    # the Premier League): dropping every row of a native competition first is what gives the
+    # game's name and calendar back.
+    out_regs = []
     for o in range(0, len(regs), R):
-        row = bytes(regs[o : o + R])
-        if reg_comp(row) in junk_cids and reg_comp(row) not in native:
-            gone += 1
+        r = bytes(regs[o : o + R])
+        if reg_comp(r) in native:
             continue
-        if reg_comp(row) in native and reg_id(row) not in {
-            reg_id(r) for r in native_regs[reg_comp(row)]
-        }:
-            gone += 1
-            continue
-        keep_regs.append(row)
-    have_reg = {(reg_comp(r), reg_id(r)) for r in keep_regs}
-    added_regs = 0
+        out_regs.append(r)
+    restored_regs = 0
     for cid, rows in native_regs.items():
-        for r in rows:
-            if (cid, reg_id(r)) not in have_reg:
-                keep_regs.append(r)
-                have_reg.add((cid, reg_id(r)))
-                added_regs += 1
+        out_regs.extend(rows)
+        restored_regs += len(rows)
     print(
-        "regulations: -%d, +%d -> %d" % (gone, added_regs, len(keep_regs)), flush=True
+        "native regulations restored byte for byte: %d rows" % restored_regs, flush=True
     )
 
+    # regulations and entries: the one-team ones go, the game's come back
     keep_ents, gone_e = [], 0
     for o in range(0, len(ents), N):
         row = bytes(ents[o : o + N])
@@ -169,7 +163,7 @@ def main():
     if args.dry_run:
         return
     write_table(args.out, "Competition", ch, out_comps)
-    write_table(args.out, "CompetitionRegulation", rh, b"".join(keep_regs))
+    write_table(args.out, "CompetitionRegulation", rh, b"".join(out_regs))
     write_table(args.out, "CompetitionEntry", eh, b"".join(keep_ents))
     with open(args.world_file_out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out_lines) + "\n")

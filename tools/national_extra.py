@@ -179,7 +179,9 @@ def _free_slots(world_lines, count):
         m = re.search(r"\bslot=(\d+)", line)
         if m:
             taken.add(int(m.group(1)))
-    return [s for s in range(124, 2048) if s not in taken][:count]
+    # ours start at fl26world.SLOT_BASE (362): the game's own lists are 0..361 and a slot of
+    # theirs taken by a one-team league of ours is a native competition missing from Select Team
+    return [s for s in range(362, 2048) if s not in taken][:count]
 
 
 def _make_flags(world_dir, log):
@@ -312,7 +314,10 @@ def apply(staging, base, log=print):
             off = E.T_NAME + s * 70
             b = en.upper().encode("utf-8")[:69]
             row[off : off + 70] = b + bytes(70 - len(b))
-        code = (abbr or _abbr(en)).encode("ascii")[: B.W.T_ABBR_LEN]
+        if isinstance(abbr, (bytes, bytearray)):
+            code = bytes(abbr)[: B.W.T_ABBR_LEN]
+        else:
+            code = (abbr or _abbr(en)).encode("ascii")[: B.W.T_ABBR_LEN]
         row[B.W.T_ABBR : B.W.T_ABBR + B.W.T_ABBR_LEN] = code.ljust(
             B.W.T_ABBR_LEN, b"\0"
         )
@@ -393,80 +398,12 @@ def apply(staging, base, log=print):
     cids = (c for c in range(CID_BASE, M.CID_LIMIT) if c not in taken_cids)
     regs_free = (r for r in range(REG_BASE, 60000) if r not in taken_regs)
 
-    # Every selection needs its own Select Team slot, so every selection needs a
-    # league of its own. The FL27 wide entry key holds 12 bits of id (0..4095):
-    # before adding rows, take over the vanilla competitions this world no longer uses.
-    used_cids = {int(m.group(1)) for l in lines if (m := re.search(r"\bcid=(\d+)", l))}
-    recycle = [
-        o for o in range(0, len(comp), M.COMP) if M.comp_cid(comp, o) not in used_cids
-    ]
-    proto_o = M.find_code(comp, "ENGLAND_D1_LEAGUE")
-    proto_cid = M.comp_cid(comp, proto_o * M.COMP)
-    proto_c = bytes(comp[proto_o * M.COMP : (proto_o + 1) * M.COMP])
-    proto_r = next(
-        bytes(regs[o : o + M.REG])
-        for o in range(0, len(regs), M.REG)
-        if M.reg_cid(regs, o) == proto_cid
-    )
-    eid_next = max(
-        int.from_bytes(ents[o + M.E_EID : o + M.E_EID + 4], "little")
-        for o in range(0, len(ents), M.ENT)
-    )
-
     def make_league(name, code, teams, reg, slot):
-        nonlocal eid_next
-        teams = list(teams)
-        if recycle:
-            co = recycle.pop(0)
-            cid = M.comp_cid(comp, co)
-            ro = next(
-                o for o in range(0, len(regs), M.REG) if M.reg_cid(regs, o) == cid
-            )
-            rid = int.from_bytes(regs[ro + M.R_ID : ro + M.R_ID + 2], "little")
-            c = bytearray(proto_c)
-            M.set_comp_cid(c, cid)
-            c[M.REGION_OFF] = M.enc_region(reg)
-            M.put(c, M.CODE_OFF, code, M.COMP - M.CODE_OFF)
-            comp[co : co + M.COMP] = c
-            g = bytearray(proto_r)
-            g[M.R_NAMEID : M.R_NAMEID + 2] = bytes(2)
-            g[M.R_ID : M.R_ID + 2] = rid.to_bytes(2, "little")
-            M.set_reg_cid(g, cid)
-            g[M.R_TEAMS] = (g[M.R_TEAMS] & 0xC0) | (len(teams) & 0x3F)
-            M.set_tier(g, 1)
-            M.put_names(g, 0, name)
-            regs[ro : ro + M.REG] = g
-            ents[:] = bytearray(
-                b"".join(
-                    bytes(ents[o : o + M.ENT])
-                    for o in range(0, len(ents), M.ENT)
-                    if M.ent_cid(ents, o) != cid
-                )
-            )
-        else:
-            cid, rid = next(cids), next(regs_free)
-            M.add_league(
-                comp,
-                regs,
-                ents,
-                cid,
-                rid,
-                M.enc_region(reg),
-                name,
-                code,
-                teams,
-                tier=1,
-                quiet=True,
-            )
-            return cid, rid
-        for k, tid in enumerate(teams):
-            eid_next += 1
-            e = bytearray(M.ENT)
-            e[M.E_TEAM : M.E_TEAM + 4] = tid.to_bytes(4, "little")
-            e[M.E_EID : M.E_EID + 4] = eid_next.to_bytes(4, "little")
-            M.set_ent_cid(e, cid)
-            e[M.E_ORDER] = k + 1
-            ents.extend(e)
+        cid, rid = next(cids), next(regs_free)
+        M.add_league(
+            comp, regs, ents, cid, rid, M.enc_region(reg),
+            name, code, list(teams), tier=1, quiet=True,
+        )
         return cid, rid
 
     free_slots = _free_slots(lines, len(created) + 3)  # 9/10/11: three group heads

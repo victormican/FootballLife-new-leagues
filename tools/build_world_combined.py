@@ -2404,7 +2404,7 @@ def main():
     B.use_game(staging)
     B.EXTRA_RESERVED.update(HOME_CWC_REG_IDS)
     B.AVOID_CIDS.add(HOME_CWC_CID)
-    B.SQUAD_BASE = B.SQUAD = B.SQUAD_FIT = 30
+    B.SQUAD_BASE = B.SQUAD = B.SQUAD_FIT = B.SQUAD_MAX = 40
     print(
         "MODE cid=%d top=%s wide=%s slots=%d"
         % (
@@ -2430,7 +2430,7 @@ def main():
     # GigaPack is the winner: every league, club, cup and id it brings stays.
     merged = copy.deepcopy(giga_recipe)
     merged["world"] = WORLD
-    merged["squad"] = 30
+    merged["squad"] = 40
     crest_sources = {}
     stats = {
         "exact": 0,
@@ -2575,8 +2575,8 @@ def main():
     RE.inject(merged, base, log=print)
     mark("OFC expansion")
 
-    trimmed = fit_player_changes(merged, 30)
-    print("player changes trimmed to 30 places", trimmed, flush=True)
+    trimmed = fit_player_changes(merged, 40)
+    print("player changes trimmed to 40 places", trimmed, flush=True)
     mark("fit player changes")
 
     recipe_path = os.path.join(OUT, "combined-recipe.json")
@@ -2733,7 +2733,7 @@ def main():
                 % len(_res["problems"])
             )
         print(
-            "native guard: the game's %d competitions are untouched"
+            "native guard: names and club membership match for %d native competitions"
             % _res["competitions"],
             flush=True,
         )
