@@ -11,7 +11,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-GIGA = os.environ.get("FL26_GIGA_ZIP") or r"C:\Users\viarm\Downloads\GigaPack-1.0.zip"
+GIGA = os.environ.get("FL26_GIGA_ZIP") or r"D:\GigaPack-1.0.zip"
 WORLD = os.environ.get("FL26_CAPS_GAME") or r"D:\SP Football Life 2027 - pruebas"
 DEFAULT = os.path.join(WORLD, "SiderAddons", "livecpk", "_FL26SouthAmerica")
 PREFIX = "SiderAddons/livecpk/_FL26Megapack/"

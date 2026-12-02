@@ -77,7 +77,10 @@ def main():
         raise SystemExit(
             "regulation %s taken in this world; pick another --reg/--ko" % taken
         )
-    if not 175 < reg < REPLICA_STEP or not 175 < ko < REPLICA_STEP:
+    # A stage id (stage << 10 | base) is the same cup base: base 176, stage 2
+    # is 2224. The base must be in the cup band, the stage may be any.
+    base_reg = reg & (REPLICA_STEP - 1)
+    if not 175 < base_reg < REPLICA_STEP or not 175 < ko < REPLICA_STEP:
         raise SystemExit("--reg and --ko want free ids between 176 and 1023")
 
     native = [r for r in R if M.reg_cid(r) == NATIVE_CID]

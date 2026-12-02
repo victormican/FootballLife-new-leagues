@@ -165,7 +165,7 @@ def main():
             if tid is not None:
                 src = "GigaPack 1.0 (escudo real)"
                 url = (
-                    r"C:\Users\viarm\Downloads\GigaPack-1.0.zip → "
+                    r"D:\GigaPack-1.0.zip → "
                     "SiderAddons/livecpk/_FL26Megapack/common/render/symbol/flag/"
                     "e_%06d_r.png" % tid
                 )

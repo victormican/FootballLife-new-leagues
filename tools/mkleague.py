@@ -45,12 +45,13 @@ NAME_END = NAME_RUN2 + 10 * NAME_SLOT
 E_TEAM, E_EID, E_CID, E_ORDER = 0x00, 0x04, 0x08, 0x09
 
 # The competition id's high byte, read by the exe only with the caps set's cidwide step
-# (tools/cidwide.py; ids up to 1023). Zero in every shipped row and every world built before it,
+# (tools/cidwide.py; ids up to 4095). Zero in every shipped row and every world built before it,
 # so the readers below give the same id as the low byte alone. +0x910 is byte 0x53 of name slot
 # 19 (NAME_RUN2 + 9 * NAME_SLOT = 0x8bd): put_names keeps that slot's name to 82 bytes in a
-# wide world. The order (+9) has to stay below 64; the exe packs cid<<5 | (order-1)&31.
+# wide world. The order (+9) has to stay below 64; the exe packs cid<<5 | (order-1)&31 into a
+# dword, whose byte +0xa carries bits 16..23 of the id.
 CID_HI, R_CID_HI, E_CID_HI = 0x07, 0x910, 0x0B
-CID_LIMIT, ORDER_LIMIT = 2048, 64
+CID_LIMIT, ORDER_LIMIT = 4096, 64
 # True when the game's caps set has the cidwide step (mkworld.set_cid_wide): only then may an id
 # go past 255, and only then do the setters write the high byte -- a world below 256 is the same
 # bytes either way, as every high byte is zero already.

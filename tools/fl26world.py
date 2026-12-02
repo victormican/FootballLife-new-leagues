@@ -325,7 +325,7 @@ TOP_SLOT = {}
 WIDE_BASES = tuple(range(256, 320)) + tuple(range(500, 920))
 WIDE_IDS = tuple(1024 + b for b in WIDE_BASES)
 WIDE_SLOT_FROM = 465
-WIDE_SLOT_MAX = 1898  # mkslots.py 949 --big 8000
+WIDE_SLOT_MAX = 2048  # mkslots.py 2048 --big 2600 (30.11.2026)
 WIDE = os.environ.get("FL26_WIDE_BAND") == "1"
 WIDE_SLOT = {}
 
@@ -357,7 +357,9 @@ def set_slot_count(n):
     return TOP_SLOT
 
 
-BASE_ID_LIMIT = 2048 if WIDE else 1024  # 10 bits, or the optional stage-1 band
+BASE_ID_LIMIT = (
+    4096 if WIDE else 1024
+)  # 10 bits, or the stage-1 band plus the extra cup regs (30.11.2026: 4096)
 LEAGUE_IDS = tuple(LEAGUE_BAND) + TOP_IDS + (WIDE_IDS if WIDE else ())
 
 
@@ -610,8 +612,15 @@ def q_room(rounds, r, active=None):
     """round r's new clubs: its size (sixteen), less half the size of every round that feeds it
     (eight; sixteen from a round of 32)"""
     active = rounds if active is None else active
-    return max(0, q_size(rounds, r) - sum(q_size(rounds, j) // 2 for j in active
-                                         if j != r and (q_up(active, j) == r or q_down(active, j) == r)))
+    return max(
+        0,
+        q_size(rounds, r)
+        - sum(
+            q_size(rounds, j) // 2
+            for j in active
+            if j != r and (q_up(active, j) == r or q_down(active, j) == r)
+        ),
+    )
 
 
 def qual_room(rounds):
@@ -1005,8 +1014,17 @@ def place_league(e):
     return e[0] if e[1] else e[3]
 
 
-def uefa_places(own, replace=(), uecl=True, rank=None, alias=None, extra=(), rounds=None,
-                suppress=(), replace_uefa=()):
+def uefa_places(
+    own,
+    replace=(),
+    uecl=True,
+    rank=None,
+    alias=None,
+    extra=(),
+    rounds=None,
+    suppress=(),
+    replace_uefa=(),
+):
     """the uefa lines of a world whose own leagues have places: the shipped list and the world's
     places, competition by competition (Champions League first, as fl26swiss hands them out in
     list order), each competition's shipped places before the world's -- except the play-off,
@@ -1039,15 +1057,29 @@ def uefa_places(own, replace=(), uecl=True, rank=None, alias=None, extra=(), rou
     european = set(PLAYOFFS) | {c for c, _ in PLAYOFFS.values()}
 
     def allowed(entry, blocked):
-        return entry[2] not in european or entry in HOLDERS or place_league(entry) not in blocked
+        return (
+            entry[2] not in european
+            or entry in HOLDERS
+            or place_league(entry) not in blocked
+        )
 
     own = [e for e in own if allowed(e, suppress)]
     extra = [e for e in extra if allowed(e, suppress)]
-    if not own and not replace and not alias and not extra and not suppress and not replace_uefa:
+    if (
+        not own
+        and not replace
+        and not alias
+        and not extra
+        and not suppress
+        and not replace_uefa
+    ):
         return [], {}
     out = []
-    shipped_list = [e for e in shipped_access(alias) if e[0] not in replace
-                    and allowed(e, suppress | replace_uefa)]
+    shipped_list = [
+        e
+        for e in shipped_access(alias)
+        if e[0] not in replace and allowed(e, suppress | replace_uefa)
+    ]
     for c, _n in COMPETITIONS:
         if c in UEFA_LINE:
             mine = [e for e in own if e[2] == c]

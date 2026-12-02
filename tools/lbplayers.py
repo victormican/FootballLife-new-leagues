@@ -76,6 +76,15 @@ MIN_SQUAD = (
     18  # a new club may lose players down to this: eleven and seven on the bench
 )
 FIELDS = list(E.FIELDS)
+# line_up/best_eleven only read the abilities, the 13 position ratings, the
+# registered position and the weak foot; a slim row is half the 97 fields.
+FIELDS_SLIM = list(
+    dict.fromkeys(
+        [n for n, _b in E.ABILITIES]
+        + list(E.POSITIONS)
+        + ["Registered Position", "Weak Foot Accuracy"]
+    )
+)
 CLUB_MAX = 40  # the most players a shipped club has
 NATIONAL_MAX = 26  # the most a shipped national team has
 # what to do when the ids run out (B161, vmican 19.10.: a world of 90 leagues stopped Build with
@@ -404,6 +413,19 @@ class Squads:
             r[n] = E.show(n, (v >> b & ((1 << w) - 1)) + add)
         return r
 
+    def slim_row(self, pid, shirt=None, order=None):
+        """the fields line_up/best_eleven read, without the other 50 of a full row"""
+        o = self.index[pid]
+        rec = self.players[o : o + P_REC]
+        r = {"player": str(pid)}
+        if shirt is not None:
+            r["shirt"], r["order"] = str(shirt), str(order)
+        v = int.from_bytes(rec, "little")
+        for n in FIELDS_SLIM:
+            b, w, add = E.FIELDS[n]
+            r[n] = E.show(n, (v >> b & ((1 << w) - 1)) + add)
+        return r
+
     def squad(self, tid):
         """[row] of a club, in squad order"""
         return [
@@ -547,6 +569,7 @@ def fill_newlife(pl, base, log=print):
     out = copy.deepcopy(pl.get("players") or {})
     mine = {p["rid"]: p for p in pl.get("leagues") or [] if "rid" in p}
     proto, n, nt = None, 0, 0
+    level_cache = {}  # (place, target level) -> the same ability dict, shared
     for L in pl.get("leagues") or []:
         nl = (L.get("newlife") or {}).get("clubs") or []
         if not nl:
@@ -591,9 +614,11 @@ def fill_newlife(pl, base, log=print):
             for place in range(min(SQUAD, len(proto))):
                 key = str(place)
                 if key not in edits and key not in gone:
-                    edits[key] = at_level(
-                        proto[place], want if d is None else level(proto[place]) + d
-                    )
+                    target = want if d is None else level(proto[place]) + d
+                    ck = (place, target)
+                    if ck not in level_cache:
+                        level_cache[ck] = at_level(proto[place], target)
+                    edits[key] = level_cache[ck]
                     n += 1
                     nt += d is not None
             if edits and new_key(L["name"], k) not in out:
@@ -641,6 +666,7 @@ def fill_tiers(pl, base, log=print):
     out = copy.deepcopy(pl.get("players") or {})
     mine = {p["rid"]: p for p in pl.get("leagues") or [] if "rid" in p}
     proto, n, clubs = None, 0, 0
+    level_cache = {}  # (place, delta) -> the same ability dict, shared
     for p in pl.get("leagues") or []:
         if (p.get("newlife") or {}).get("clubs"):
             continue  # fill_newlife's: the release's squads
@@ -662,7 +688,12 @@ def fill_tiers(pl, base, log=print):
             for place in range(min(SQUAD, len(proto))):
                 key = str(place)
                 if key not in edits and key not in gone:
-                    edits[key] = at_level(proto[place], level(proto[place]) + d)
+                    ck = (place, d)
+                    if ck not in level_cache:
+                        level_cache[ck] = at_level(
+                            proto[place], level(proto[place]) + d
+                        )
+                    edits[key] = level_cache[ck]
                     moved += 1
             if not edits:
                 del c["edits"]
@@ -1411,7 +1442,7 @@ def line_up(db, base, ordered=(), log=print):
         rows = []
         for order, pid, _shirt, o in v:
             if pid in sq.index:
-                r = sq.row(pid)
+                r = sq.slim_row(pid)
                 r["player"], r["order"] = str(o), str(order)
                 rows.append(r)
         lu = roles.get(tid)
@@ -1766,6 +1797,29 @@ def name_fillers(players, ids, nation_region=None, log=print):
         u32(players, o + P_ID): o for o in range(0, len(players) - P_REC + 1, P_REC)
     }
     want = [pid for pid in sorted({int(i) for i in ids}) if pid in index]
+    # 30.11.2026: football has homonyms and the game finds a player by id, not
+    # by name. The default now gives every filler its deterministic regional
+    # name and allows duplicates (much faster). FL26_UNIQUE_FILLER_NAMES=1
+    # restores the old global-uniqueness pass.
+    if os.environ.get("FL26_UNIQUE_FILLER_NAMES") != "1":
+        given = 0
+        for pid in want:
+            o = index[pid]
+            old = E.cstr(players[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN])
+            if not fillernames.is_placeholder(old):
+                continue
+            region = nation_region.get(
+                E.getf(players[o : o + P_REC], "Nationality"), "world"
+            )
+            name = next(fillernames.candidates(pid, region), None)
+            if name is None:
+                name = "Player %d" % int(pid)
+            players[o + E.P_NAME : o + E.P_NAME + E.P_NAME_LEN * E.P_NAME_SLOTS] = (
+                E.name_slots(name)
+            )
+            given += 1
+        log("filler names: %d given (duplicates allowed)" % given)
+        return players
     filler = set(want)
     used = set()  # folded names of every real player
     for pid, o in index.items():

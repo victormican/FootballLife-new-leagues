@@ -65,7 +65,9 @@ def patch_dword(va, old_value, new_value, why, unsigned=False):
     """rewrite one 32-bit field of the instruction at va, keeping every other byte"""
     ins = insn_at(va)
     k = field_offset(ins, old_value)
-    fits = (-0x80000000 <= new_value < 0x80000000) or (unsigned and 0 <= new_value < 0x100000000)
+    fits = (-0x80000000 <= new_value < 0x80000000) or (
+        unsigned and 0 <= new_value < 0x100000000
+    )
     if not fits:
         raise SystemExit("%x: %x does not fit in the 32-bit field" % (va, new_value))
     old = bytes(ins.bytes)
@@ -150,7 +152,10 @@ def lower_tail_patches(base_new):
         )
     for s in lower_tail_sites("scaled"):
         va, old, scale = H(s["va"]), H(s["value"]), s["scale"]
-        assert delta % scale == 0, "lower tail delta 0x%x is no multiple of %d" % (delta, scale)
+        assert delta % scale == 0, "lower tail delta 0x%x is no multiple of %d" % (
+            delta,
+            scale,
+        )
         out.append(
             patch_field(
                 va,
@@ -282,7 +287,11 @@ def block_patches(new_size):
     for s in LAYOUT["block"]["size_sites"]:
         out.append(
             patch_dword(
-                H(s["va"]), SIZE_OLD, new_size, "edit block size: %s" % s["role"], unsigned=True
+                H(s["va"]),
+                SIZE_OLD,
+                new_size,
+                "edit block size: %s" % s["role"],
+                unsigned=True,
             )
         )
     for s in LAYOUT["block"]["memcpy_chunk_sites"]:
@@ -1928,15 +1937,24 @@ def copys_match_window(patches, first):
         p = hits[0]
         old, new = bytes.fromhex(p["old"]), bytes.fromhex(p["new"])
         # the whole `add reg, imm32` is patched; its immediate is the last four bytes
-        if len(old) != len(new) or old[-4:] != struct.pack("<I", H(rec["base_old"])) or old[:-4] != new[:-4]:
-            raise SystemExit("copy S: %s at 0x%x does not carry the match table's base" % (side, va))
+        if (
+            len(old) != len(new)
+            or old[-4:] != struct.pack("<I", H(rec["base_old"]))
+            or old[:-4] != new[:-4]
+        ):
+            raise SystemExit(
+                "copy S: %s at 0x%x does not carry the match table's base" % (side, va)
+            )
         base = struct.unpack("<I", new[-4:])[0]
         p["new"] = (new[:-4] + struct.pack("<I", base + first * stride)).hex()
-        p["why"] += "; copy S (Cup save) %s: block records %d..%d, where the u32 match ids live (+0x%x)" % (
-            side,
-            first,
-            first + COPYS_MATCHES - 1,
-            first * stride,
+        p["why"] += (
+            "; copy S (Cup save) %s: block records %d..%d, where the u32 match ids live (+0x%x)"
+            % (
+                side,
+                first,
+                first + COPYS_MATCHES - 1,
+                first * stride,
+            )
         )
         done += 1
     return done
@@ -2040,7 +2058,16 @@ def copyb_calendar_patches(patches, unit_bytes):
                 "copy B: %s does not carry 0x%x" % (s["va"], COPYB_CAL_OLD)
             )
         if va + k in by_va:
-            raise SystemExit("copy B: %s is already patched" % s["va"])
+            prev = by_va[va + k]
+            if prev.get("old") != want.hex():
+                raise SystemExit(
+                    "copy B: %s is already patched with a different original" % s["va"]
+                )
+            prev["new"] = struct.pack("<I", cal_new).hex()
+            prev["why"] += (
+                "; copy B calendar unit replaces the fixture shift: +0x%x" % cal_new
+            )
+            continue
         out.append(
             {
                 "va": "0x%x" % (va + k),
@@ -2063,7 +2090,16 @@ def copyb_calendar_patches(patches, unit_bytes):
                 % (va, val, ins.mnemonic, ins.op_str)
             )
         if va + k in by_va:
-            raise SystemExit("copy B: 0x%x is already patched" % (va + k))
+            prev = by_va[va + k]
+            if prev.get("old") != want.hex():
+                raise SystemExit(
+                    "copy B: 0x%x is already patched with a different original"
+                    % (va + k)
+                )
+            composed = (int(prev["new"], 16) + grow) & 0xFFFFFFFF
+            prev["new"] = struct.pack("<I", composed).hex()
+            prev["why"] += "; copy B player part +0x%x from the calendar unit" % grow
+            continue
         out.append(
             {
                 "va": "0x%x" % (va + k),
@@ -2123,7 +2159,11 @@ def copyb_calendar_patches(patches, unit_bytes):
 # allocations, the League save payload (0x141409d10) and nothing else use; the save
 # descriptor's split moves with the player part.  A League save written before this layout
 # no longer loads (decided 22.11.: League saves only, Master League is not touched).
-COPYB_GROW_FUNCS = [0x140AFD660, 0x1413FEA10, 0x1413FEDA0]  # ctor, B -> block, block -> B
+COPYB_GROW_FUNCS = [
+    0x140AFD660,
+    0x1413FEA10,
+    0x1413FEDA0,
+]  # ctor, B -> block, block -> B
 COPYB_GROW_REGIONS = [  # (table, B offset, stride, B's shipped records)
     ("teams", 0x50, 0x690, 750),
     ("coaches", 0x133A30, 0x258, 750),
@@ -2147,7 +2187,11 @@ COPYB_GROW_OUTSIDE = [  # (instruction, B offset it carries, what it is)
     (0x140AF23B3, 0xEE53D0, "load 0x140af21c0: the BH1 player part re-adopted"),
     (0x140AF23BA, 0xEE53C8, "load 0x140af21c0: its pointer"),
     (0x140AF23D4, 0xEE53C8, "load 0x140af21c0: its pointer read back"),
-    (0x1412E67F9, 0xEE53D0, "save descriptor 0x1412e67b0: the bytes stored as they are"),
+    (
+        0x1412E67F9,
+        0xEE53D0,
+        "save descriptor 0x1412e67b0: the bytes stored as they are",
+    ),
 ]
 # (instruction, table, old count, which cap): the loops over B's own tables.  "block" is the
 # block's cap (B -> block and block -> B copy that many records), "b" B's own capacity.
@@ -2163,8 +2207,20 @@ COPYB_GROW_COUNTS = [
     (0x1413FEB8C, "rec596", 12360, "block", "B -> block: match loop"),
     (0x1413FEF0C, "fixtures", 1750, "block", "block -> B: fixture loop"),
     (0x1413FEF4C, "rec596", 12360, "block", "block -> B: match loop"),
-    (0x140AF36D0, "regulations", 180, "block", "accessor 0x140af3680: mode 8 regulation bound"),
-    (0x140AF3E99, "regulations", 180, "block", "accessor 0x140af3680, B branch: regulation index bound"),
+    (
+        0x140AF36D0,
+        "regulations",
+        180,
+        "block",
+        "accessor 0x140af3680: mode 8 regulation bound",
+    ),
+    (
+        0x140AF3E99,
+        "regulations",
+        180,
+        "block",
+        "accessor 0x140af3680, B branch: regulation index bound",
+    ),
 ]
 # The constructor counts its team and coach loops, and the 750-entry side table at +0xb45ec0,
 # from one register: `mov ebp, 0x2ee` once, then `mov edi, ebp` and `mov rdi, rbp`.  The side
@@ -2195,7 +2251,9 @@ def copyb_grow_caps():
     if k > 127:
         raise SystemExit("copy B grow: 750 * %d teams does not fit imul's imm8" % k)
     if out["coaches"][1] > 0xFFFF:
-        raise SystemExit("copy B grow: %d coaches do not fit mov di, imm16" % out["coaches"][1])
+        raise SystemExit(
+            "copy B grow: %d coaches do not fit mov di, imm16" % out["coaches"][1]
+        )
     return out
 
 
@@ -2206,7 +2264,9 @@ def copyb_grow_shift():
         regions.append((off, off + old * stride, (caps[name][1] - old) * stride))
     for (a, end, _), (b, _, _) in zip(regions, regions[1:] + [(COPYB_GROW_END, 0, 0)]):
         if end != b:
-            raise SystemExit("copy B grow: a table ends at 0x%x, the next begins at 0x%x" % (end, b))
+            raise SystemExit(
+                "copy B grow: a table ends at 0x%x, the next begins at 0x%x" % (end, b)
+            )
 
     def shift(v):
         return sum(g for base, _, g in regions if base < v)
@@ -2220,9 +2280,12 @@ def compose_dword(p, va, value, delta, note):
     ins = insn_at(va)
     at = va + field_offset(ins, value) - H(p["va"])
     old, new = bytes.fromhex(p["old"]), bytearray.fromhex(p["new"])
-    if not 0 <= at <= len(new) - 4 or old[at : at + 4] != struct.pack("<I", value & 0xFFFFFFFF):
+    if not 0 <= at <= len(new) - 4 or old[at : at + 4] != struct.pack(
+        "<I", value & 0xFFFFFFFF
+    ):
         raise SystemExit(
-            "copy B grow: the patch at %s does not hold 0x%x of 0x%x" % (p["va"], value, va)
+            "copy B grow: the patch at %s does not hold 0x%x of 0x%x"
+            % (p["va"], value, va)
         )
     cur = int.from_bytes(new[at : at + 4], "little")
     new[at : at + 4] = ((cur + delta) & 0xFFFFFFFF).to_bytes(4, "little")
@@ -2295,7 +2358,9 @@ def copyb_grow_patches(patches):
         else:
             out.append(
                 patch_dword(
-                    va, v, v + delta,
+                    va,
+                    v,
+                    v + delta,
                     "copy B grown (League save): +0x%x -> +0x%x, the tables below it hold the "
                     "block's caps (%s %s)" % (v, v + delta, ins.mnemonic, ins.op_str),
                 )
@@ -2308,14 +2373,24 @@ def copyb_grow_patches(patches):
         disp = next(o.mem.disp for o in ins.operands if o.type == X86_OP_MEM)
         p = patch_over(va + field_offset(ins, disp))
         if p is None:
-            raise SystemExit("copy B grow: the biased %s lea at 0x%x is not patched" % (name, va))
-        compose_dword(p, va, disp, -shift(off), "copy B grown: B's %s at +0x%x" % (name, off + shift(off)))
+            raise SystemExit(
+                "copy B grow: the biased %s lea at 0x%x is not patched" % (name, va)
+            )
+        compose_dword(
+            p,
+            va,
+            disp,
+            -shift(off),
+            "copy B grown: B's %s at +0x%x" % (name, off + shift(off)),
+        )
         composed += 1
 
     # the object size
     p = patch_over(COPYB_SIZE_SITE)
     if p is None:
-        raise SystemExit("copy B grow: the object size at 0x%x is not patched" % COPYB_SIZE_SITE)
+        raise SystemExit(
+            "copy B grow: the object size at 0x%x is not patched" % COPYB_SIZE_SITE
+        )
     compose_dword(p, COPYB_SIZE_SITE - 1, 0x135BD10, total, "copy B grown: object size")
     composed += 1
 
@@ -2328,11 +2403,17 @@ def copyb_grow_patches(patches):
             have = int.from_bytes(bytes.fromhex(p["new"])[-4:], "little")
             if have != new or H(p["va"]) != va:
                 raise SystemExit(
-                    "copy B grow: 0x%x is already patched to %d, not %d" % (va, have, new)
+                    "copy B grow: 0x%x is already patched to %d, not %d"
+                    % (va, have, new)
                 )
             continue
         out.append(
-            patch_dword(va, old, new, "copy B grown (League save): %s: %d -> %d (%s)" % (why, old, new, name))
+            patch_dword(
+                va,
+                old,
+                new,
+                "copy B grown (League save): %s: %d -> %d (%s)" % (why, old, new, name),
+            )
         )
     # block -> B stops at the block's cap: the clamps copyb_calendar_patches wrote
     for va, name, cap in COPYB_CLAMPS:
@@ -2341,21 +2422,42 @@ def copyb_grow_patches(patches):
             raise SystemExit("copy B grow: the clamp at 0x%x is not in the set" % va)
         new = caps[name][2]
         p["new"] = (b"\x81\xff" + struct.pack("<I", new)).hex()
-        p["why"] = p["why"].replace("B's %d records" % cap, "B's %d records" % new).replace(
+        p["why"] = p["why"].replace(
+            "B's %d records" % cap, "B's %d records" % new
+        ).replace(
             "(cmp edi, %d)" % cap, "(cmp edi, %d)" % new
         ) + "; copy B grown: %d -> %d" % (cap, new)
     # the constructor's team and coach counts (see COPYB_CTOR_TEAMS)
     k = caps["teams"][1] // 750
     for va, old, new, why in [
-        (COPYB_CTOR_TEAMS, "8bfd90", "6bfd%02x" % k,
-         "imul edi, ebp, %d: %d team records (ebp keeps 750 for the side table)" % (k, 750 * k)),
-        (COPYB_CTOR_COACHES, "488bfd90", "66bf" + struct.pack("<H", caps["coaches"][1]).hex(),
-         "mov di, %d: coach records (rdi is 0 after the team loop)" % caps["coaches"][1]),
+        (
+            COPYB_CTOR_TEAMS,
+            "8bfd90",
+            "6bfd%02x" % k,
+            "imul edi, ebp, %d: %d team records (ebp keeps 750 for the side table)"
+            % (k, 750 * k),
+        ),
+        (
+            COPYB_CTOR_COACHES,
+            "488bfd90",
+            "66bf" + struct.pack("<H", caps["coaches"][1]).hex(),
+            "mov di, %d: coach records (rdi is 0 after the team loop)"
+            % caps["coaches"][1],
+        ),
     ]:
-        if d[off_of(va) : off_of(va) + len(old) // 2].hex() != old or patch_over(va, len(old) // 2):
+        if d[off_of(va) : off_of(va) + len(old) // 2].hex() != old or patch_over(
+            va, len(old) // 2
+        ):
             raise SystemExit("copy B grow: 0x%x is not %s, or is patched" % (va, old))
-        out.append({"va": "0x%x" % va, "old": old, "new": new,
-                    "why": "copy B grown (League save), ctor: " + why, "asm": "ctor count"})
+        out.append(
+            {
+                "va": "0x%x" % va,
+                "old": old,
+                "new": new,
+                "why": "copy B grown (League save), ctor: " + why,
+                "asm": "ctor count",
+            }
+        )
     return out, composed, moved, total
 
 
@@ -2378,11 +2480,24 @@ def copyb_check_fields(patches, moved):
                 end = starts[k + 1] if k + 1 < len(starts) else va + 0x10
                 for ins in md.disasm(d[off_of(f) : off_of(end)], f):
                     if ins.address <= va < ins.address + ins.size:
-                        ops = [o for o in ins.operands
-                               if (o.type == X86_OP_MEM and o.mem.base != X86_REG_RIP and o.mem.disp == value)
-                               or (o.type == X86_OP_IMM and o.imm == value)]
+                        ops = [
+                            o
+                            for o in ins.operands
+                            if (
+                                o.type == X86_OP_MEM
+                                and o.mem.base != X86_REG_RIP
+                                and o.mem.disp == value
+                            )
+                            or (o.type == X86_OP_IMM and o.imm == value)
+                        ]
                         if ops and va not in covered:
-                            bad.append((value, ins.address, "%s %s" % (ins.mnemonic, ins.op_str)))
+                            bad.append(
+                                (
+                                    value,
+                                    ins.address,
+                                    "%s %s" % (ins.mnemonic, ins.op_str),
+                                )
+                            )
                         break
                     if ins.address > va:
                         break
@@ -2390,7 +2505,10 @@ def copyb_check_fields(patches, moved):
     if bad:
         raise SystemExit(
             "copy B grow: %d site(s) still carry a moved B offset:\n%s"
-            % (len(bad), "\n".join("  0x%x  %-34s (0x%x)" % (va, t, v) for v, va, t in bad))
+            % (
+                len(bad),
+                "\n".join("  0x%x  %-34s (0x%x)" % (va, t, v) for v, va, t in bad),
+            )
         )
 
 
@@ -2400,7 +2518,8 @@ def pk32_patches(patches):
     cap = LAYOUT["arrays"]["players"]["cap_new"]
     if cap <= 0xFFFC:
         raise SystemExit(
-            "-pk32: the player cap is %d; the fixes only mean something past 65532" % cap
+            "-pk32: the player cap is %d; the fixes only mean something past 65532"
+            % cap
         )
     by_va = {int(p["va"], 16): p for p in patches}
     for va in pk32.CAP_SITES:
@@ -2422,11 +2541,15 @@ def pk32_patches(patches):
         b = a + len(q["old"]) // 2
         for s, n, v in spans:
             if s < b and a < s + n:
-                raise SystemExit("-pk32: %s overlaps the set's patch at %s" % (q["va"], v))
+                raise SystemExit(
+                    "-pk32: %s overlaps the set's patch at %s" % (q["va"], v)
+                )
     page = pk32.CAVE & ~0xFFF
     taken = [p["va"] for p in patches if int(p["va"], 16) & ~0xFFF == page]
     if taken:
-        raise SystemExit("-pk32: the cave page 0x%x is already used by %s" % (page, taken[0]))
+        raise SystemExit(
+            "-pk32: the cave page 0x%x is already used by %s" % (page, taken[0])
+        )
     return pk
 
 
@@ -2486,19 +2609,26 @@ def cidwide_patches(patches):
         return d[off_of(va) : off_of(va) + n]
 
     callers = calls_to(list(cidwide.MAP_HELPERS))
-    cw = cidwide.patches(read, in_code=lambda va: va < datecave.IMAGE_END,
-                         calls_to=lambda fn: callers[fn])
+    cw = cidwide.patches(
+        read,
+        in_code=lambda va: va < datecave.IMAGE_END,
+        calls_to=lambda fn: callers[fn],
+    )
     spans = [(int(p["va"], 16), len(p["old"]) // 2, p["va"]) for p in patches]
     for q in cw:
         a = int(q["va"], 16)
         b = a + len(q["old"]) // 2
         for s, n, v in spans:
             if s < b and a < s + n:
-                raise SystemExit("-cidwide: %s overlaps the set's patch at %s" % (q["va"], v))
+                raise SystemExit(
+                    "-cidwide: %s overlaps the set's patch at %s" % (q["va"], v)
+                )
     page = cidwide.CAVE & ~0xFFF
     taken = [p["va"] for p in patches if int(p["va"], 16) & ~0xFFF == page]
     if taken:
-        raise SystemExit("-cidwide: the cave page 0x%x is already used by %s" % (page, taken[0]))
+        raise SystemExit(
+            "-cidwide: the cave page 0x%x is already used by %s" % (page, taken[0])
+        )
     return cw
 
 
@@ -2529,7 +2659,7 @@ def main():
     # the id lookup returns the real index, the 17 allocator sites clamp every index from
     # 0xfffd up to the word 0xffff, and the selected-player feed resolves such a word by id.
     # Optional and last in the name; written as its own <set>-pk32... files.
-    # <set>[-pk32]-cidwide: the same set plus competition ids up to 1023 (cidwide.py): the
+    # <set>[-pk32]-cidwide: the same set plus competition ids up to 4095 (cidwide.py): the
     # census, the regulation builder, Select Team and EDIT read the id's high byte (Competition
     # +7, Regulation +0x910, Entry +0xb). Optional, after -pk32 when both are asked for.
     CIDWIDE = which.endswith("-cidwide")
@@ -2542,8 +2672,16 @@ def main():
     if STD:
         which = which[: -len("-standings")]
         a = sys.argv
-        t = int(a[a.index("--standings-tables") + 1]) if "--standings-tables" in a else standings.DEFAULT_T
-        n = int(a[a.index("--standings-header") + 1]) if "--standings-header" in a else standings.DEFAULT_N
+        t = (
+            int(a[a.index("--standings-tables") + 1])
+            if "--standings-tables" in a
+            else standings.DEFAULT_T
+        )
+        n = (
+            int(a[a.index("--standings-header") + 1])
+            if "--standings-header" in a
+            else standings.DEFAULT_N
+        )
         standings.check(t, n)
         STANDINGS = (t, n)
     PK32 = which.endswith("-pk32")
@@ -2556,7 +2694,9 @@ def main():
     ELEM4 = "--calendar-elem4" in sys.argv
     if ELEM4:
         if which not in CALENDAR_SETS:
-            raise SystemExit("--calendar-elem4 only means something for the -calendar set")
+            raise SystemExit(
+                "--calendar-elem4 only means something for the -calendar set"
+            )
         calwiden.ELEM = 4
     if "--calendar-ids" in sys.argv:
         if which not in CALENDAR_SETS:
@@ -2589,7 +2729,9 @@ def main():
     name = which + "-pk32" if PK32 else which
     if STD:
         if which not in MLCOPY_SETS:
-            raise SystemExit("-standings: copy A's slot grows through mlcopy; %s has none" % which)
+            raise SystemExit(
+                "-standings: copy A's slot grows through mlcopy; %s has none" % which
+            )
         name += "-standings"
         if STANDINGS != (standings.DEFAULT_T, standings.DEFAULT_N):
             name += ".t%d.h%d" % STANDINGS
@@ -2600,6 +2742,9 @@ def main():
     out_name = name + ".fl27" if FL27 else name
     if ELEM4:
         out_name += ".elem4"
+    TEAMWIDE = "--teamwide" in sys.argv
+    if TEAMWIDE:
+        out_name += ".teamwide15"
     if FL27:
         caps = LAYOUT["fl27"]["caps"]
         for name in ("teams", "coaches", "regulations"):
@@ -2617,8 +2762,12 @@ def main():
             name, n = kv.split("=")
             if name not in ("teams", "coaches", "regulations"):
                 raise SystemExit("--caps: %s? teams, coaches or regulations" % name)
-            if name == "teams" and not 0 < int(n) <= 0x3FFC:
-                raise SystemExit("--caps teams=%s: a team key's index is 14 bits" % n)
+            limit = 0x7FFC if TEAMWIDE else 0x3FFC
+            if name == "teams" and not 0 < int(n) <= limit:
+                raise SystemExit(
+                    "--caps teams=%s: a team key's index is %d bits"
+                    % (n, 15 if TEAMWIDE else 14)
+                )
             LAYOUT["arrays"][name]["cap_new"] = int(n)
             out_name += ".%s%d" % (name, int(n))
             print("%s cap %d" % (name, int(n)))
@@ -2629,7 +2778,9 @@ def main():
     if "--match-cap" in sys.argv:
         mcap = int(sys.argv[sys.argv.index("--match-cap") + 1])
         if not ELEM4:
-            raise SystemExit("--match-cap: ids past 65535 need the u32 day lists (--calendar-elem4)")
+            raise SystemExit(
+                "--match-cap: ids past 65535 need the u32 day lists (--calendar-elem4)"
+            )
         for name in ("rec596", "matchflags"):
             LAYOUT["arrays"][name]["cap_new"] = mcap
         calwiden.MATCH32 = True
@@ -2641,7 +2792,10 @@ def main():
     if "--fixture-cap" in sys.argv:
         fcap = int(sys.argv[sys.argv.index("--fixture-cap") + 1])
         if not 0 < fcap <= 32767:
-            raise SystemExit("--fixture-cap %d: kept below 32768 (a round's index may travel as a signed word)" % fcap)
+            raise SystemExit(
+                "--fixture-cap %d: kept below 32768 (a round's index may travel as a signed word)"
+                % fcap
+            )
         LAYOUT["arrays"]["fixtures"]["cap_new"] = fcap
         out_name += ".f%d" % fcap
         print("fixture cap %d" % fcap)
@@ -3013,7 +3167,8 @@ def main():
         )
         print(
             "copy B (Cup/League Mode): calendar unit at +0x%x, player part after it, object 0x%x; team/coach/"
-            "regulation fills stop at 750/1300/180 (the FL27 set grows B after the last step)" % (cal_b, size_b)
+            "regulation fills stop at 750/1300/180 (the FL27 set grows B after the last step)"
+            % (cal_b, size_b)
         )
         cs, cal_s, size_s = copys_calendar_patches(patches, calendar["unit_bytes"])
         patches += cs
@@ -3039,8 +3194,7 @@ def main():
         patches += pk
         print(
             "pk32: %d patches (id lookup 3, allocator clamps %d, selected-player stub + %d feeds "
-            "at 0x%x)"
-            % (len(pk), len(pk32.CLAMP_SITES), len(pk32.FEEDS), pk32.CAVE)
+            "at 0x%x)" % (len(pk), len(pk32.CLAMP_SITES), len(pk32.FEEDS), pk32.CAVE)
         )
 
     if STD:
@@ -3073,7 +3227,13 @@ def main():
         patches += cw
         print(
             "cidwide: %d patches (%d in place, %d caves at 0x%x): competition ids up to %d"
-            % (len(cw), len(cidwide.INPLACE), len(cidwide.CAVES), cidwide.CAVE, cidwide.CID_LIMIT - 1)
+            % (
+                len(cw),
+                len(cidwide.INPLACE),
+                len(cidwide.CAVES),
+                cidwide.CAVE,
+                cidwide.CID_LIMIT - 1,
+            )
         )
 
     if REG:
@@ -3097,7 +3257,11 @@ def main():
             "copy B (League save) grown to the block's caps: +0x%x, %d new patches, %d composed, "
             "%d fields at %d sites; %s"
             % (
-                total_b, len(gb), composed_b, len(moved_b), sum(len(v) for v in moved_b.values()),
+                total_b,
+                len(gb),
+                composed_b,
+                len(moved_b),
+                sum(len(v) for v in moved_b.values()),
                 ", ".join("%s %d->%d" % (k, v[0], v[1]) for k, v in caps_b.items()),
             )
         )

@@ -13,6 +13,7 @@ the combined world already has.
 import os
 import re
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 
 import bigjson
 
@@ -147,6 +148,7 @@ def carry(world, log=print, plan=None):
         return 0
     teams = team_map(bigjson.load_path(author_plan), bigjson.load_path(plan), log)
     copied = 0
+    pairs = []  # (source, target): the copies run in parallel (30.11.2026)
 
     folder = os.path.join(source, UNIFORM.replace("/", os.sep))
     if os.path.isdir(folder):
@@ -158,13 +160,12 @@ def carry(world, log=print, plan=None):
                 continue
             src = os.path.join(folder, name)
             dst = os.path.join(world, UNIFORM.replace("/", os.sep), str(tid))
+            os.makedirs(dst, exist_ok=True)
             for file in os.listdir(src):
                 target = os.path.join(dst, file.replace(name, str(tid), 1))
                 if os.path.exists(target):
                     continue
-                os.makedirs(dst, exist_ok=True)
-                shutil.copy2(os.path.join(src, file), target)
-                copied += 1
+                pairs.append((os.path.join(src, file), target))
 
     for group, pattern in ((FLAG, CREST), (EMBLEM, EMBLEM_RE)):
         folder = os.path.join(source, group.replace("/", os.sep))
@@ -194,7 +195,10 @@ def carry(world, log=print, plan=None):
             if os.path.exists(target):
                 continue
             os.makedirs(os.path.dirname(target), exist_ok=True)
-            shutil.copy2(os.path.join(folder, name), target)
-            copied += 1
+            pairs.append((os.path.join(folder, name), target))
+    if pairs:
+        with ThreadPoolExecutor(max_workers=min(16, (os.cpu_count() or 4) * 2)) as pool:
+            list(pool.map(lambda p: shutil.copy2(*p), pairs))
+        copied = len(pairs)
     log("Argentina assets: %d kits/crests carried to the combined world" % copied)
     return copied

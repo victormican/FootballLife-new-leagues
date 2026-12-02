@@ -21,6 +21,7 @@ The free ids are not guesses.  A competition id is one byte in all three tables,
 ceiling is 255, and the ids Football Life already uses run to 141; free ids are simply the
 ones no shipped row claims.  Regulation ids are two bytes and the same rule applies.
 """
+
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -36,7 +37,7 @@ T_ABBR, T_ABBR_LEN = 0x372, 3
 
 CID_MAX, REG_MAX = 255, 600
 # The caps set's cidwide step (tools/cidwide.py) gives the id a high byte: with it in the game a
-# world may use ids up to 1023 (mkleague.CID_LIMIT - 1). The pool still starts at 130 and runs
+# world may use ids up to 4095 (mkleague.CID_LIMIT - 1). The pool still starts at 130 and runs
 # up through 255 first, so a world that fits under 256 gets the very same ids either way.
 CID_NARROW, CID_WIDE_MAX = 255, M.CID_LIMIT - 1
 
@@ -48,14 +49,43 @@ def set_cid_wide(on):
     M.CID_WIDE = bool(on)
     CID_MAX = CID_WIDE_MAX if on else CID_NARROW
 
+
 # Competition ids below 130 that the exe treats like any other (limits branch, 2026-10-11:
 # every compare, branch and table on a competition id in .trace read statically; none of
 # these 28 is named).  Handed out only after 130..255 is used up, so a world that fits keeps
 # the ids it always had.  Not here on purpose: 6, 7, 48, 91 (continental: menus, prize
 # multiplier, eligibility), 92 (continental cup category), 65 (cup round names), and the nine
 # 50-58/64 that only pick the match presentation (CID_COSMETIC_LOW, used last of all).
-CID_SAFE_LOW = (25, 26, 38, 59, 60, 61, 62, 63, 80, 81, 83, 85, 87, 88, 89, 93, 94, 95, 96, 98,
-                99, 104, 105, 106, 107, 108, 109, 110)
+CID_SAFE_LOW = (
+    25,
+    26,
+    38,
+    59,
+    60,
+    61,
+    62,
+    63,
+    80,
+    81,
+    83,
+    85,
+    87,
+    88,
+    89,
+    93,
+    94,
+    95,
+    96,
+    98,
+    99,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+)
 CID_COSMETIC_LOW = (50, 51, 52, 53, 54, 55, 57, 58, 64)
 
 
@@ -68,8 +98,12 @@ LOW_CIDS = os.environ.get("FL26_LOW_CIDS") == "1"
 def cid_pool(cid_from=130, low=False):
     """competition ids in the order they are handed out: cid_from..255 (the safe low ones after
     them only with FL26_LOW_CIDS=1, research, or `low`: a world built with them, B159)"""
-    return ([c for c in range(cid_from, CID_MAX + 1)]
-            + ([c for c in CID_SAFE_LOW + CID_COSMETIC_LOW if c < cid_from] if LOW_CIDS or low else []))
+    return [c for c in range(cid_from, CID_MAX + 1)] + (
+        [c for c in CID_SAFE_LOW + CID_COSMETIC_LOW if c < cid_from]
+        if LOW_CIDS or low
+        else []
+    )
+
 
 # Regulation ids that are free in the tables but not free in the game: a league built on one
 # of these shows Libertadores and Asian clubs in its table, so the exe knows them.  14, 32 and
@@ -78,13 +112,34 @@ def cid_pool(cid_from=130, low=False):
 # taking both through a whole season creation.  Every good id produced a correct league and
 # not one of these did.  See docs/findings.md, "It is the regulation id, and the league count
 # has nothing to do with it".
-BAD_REG = {14, 32, 33,
-           12, 13, 63, 64, 65, 66, 69, 70, 71, 72, 73, 75, 77, 78, 101, 102,
-           # found on 2026-09-17 by the same method, in a world of thirty-nine
-           152, 153, 154,
-           # 177 is a different failure: it is dropped from the live regulation
-           # array at Master League setup, so its clubs never arrive at all
-           177}
+BAD_REG = {
+    14,
+    32,
+    33,
+    12,
+    13,
+    63,
+    64,
+    65,
+    66,
+    69,
+    70,
+    71,
+    72,
+    73,
+    75,
+    77,
+    78,
+    101,
+    102,
+    # found on 2026-09-17 by the same method, in a world of thirty-nine
+    152,
+    153,
+    154,
+    # 177 is a different failure: it is dropped from the live regulation
+    # array at Master League setup, so its clubs never arrive at all
+    177,
+}
 
 # Regulation ids that work but belong to someone else.  145 has no row in the regulation
 # file, yet the shipped J1 League relegates into it (the exe's competition table still has a
@@ -102,7 +157,9 @@ def free_ids(used, hi, want, prefer_from=0):
     """ids no shipped row claims, taken from prefer_from upward"""
     out = [i for i in range(prefer_from, hi + 1) if i not in used]
     if len(out) < want:
-        raise SystemExit("only %d free ids from %d, %d wanted" % (len(out), prefer_from, want))
+        raise SystemExit(
+            "only %d free ids from %d, %d wanted" % (len(out), prefer_from, want)
+        )
     return out[:want]
 
 
@@ -135,8 +192,11 @@ def main():
     # --regions is kept anyway, because forty-four competitions in one region is still more
     # than any shipped region holds and the menus group countries by it.  See
     # docs/findings.md, "The region is not it either".
-    regions = ([int(r) for r in get("--regions").split(",")] if "--regions" in a
-               else [int(get("--region", "16"))])
+    regions = (
+        [int(r) for r in get("--regions").split(",")]
+        if "--regions" in a
+        else [int(get("--region", "16"))]
+    )
     # How many consecutive leagues share a region. One (the default) deals the regions out
     # league by league, which is what every earlier world did. Three, together with
     # --tiers 1,2,3, builds PYRAMIDS: leagues 1-3 are the three divisions of the first
@@ -173,33 +233,54 @@ def main():
     lname = get("--league-name", "FL League %02d")
     cname = get("--club-name", "FL %04d")
 
-    comp, regs, ents = (M.load(base, n) for n in
-                        ("Competition.bin", "CompetitionRegulation.bin",
-                         "CompetitionEntry.bin"))
-    raw = bytearray(pesdb.wesys_unpack(open(os.path.join(base, "Team.bin"), "rb").read()))
+    comp, regs, ents = (
+        M.load(base, n)
+        for n in (
+            "Competition.bin",
+            "CompetitionRegulation.bin",
+            "CompetitionEntry.bin",
+        )
+    )
+    raw = bytearray(
+        pesdb.wesys_unpack(open(os.path.join(base, "Team.bin"), "rb").read())
+    )
     if len(raw) % T_REC:
-        raise SystemExit("Team.bin is %d bytes, not a whole number of records" % len(raw))
+        raise SystemExit(
+            "Team.bin is %d bytes, not a whole number of records" % len(raw)
+        )
     nteam = len(raw) // T_REC
-    print("base: %d clubs, %d competitions, %d regulations, %d entries"
-          % (nteam, len(comp) // M.COMP, len(regs) // M.REG, len(ents) // M.ENT))
+    print(
+        "base: %d clubs, %d competitions, %d regulations, %d entries"
+        % (nteam, len(comp) // M.COMP, len(regs) // M.REG, len(ents) // M.ENT)
+    )
 
-    ids = [int.from_bytes(raw[i * T_REC + T_ID:i * T_REC + T_ID + 4], "little")
-           for i in range(nteam)]
-    alts = [int.from_bytes(raw[i * T_REC + T_ALT:i * T_REC + T_ALT + 4], "little")
-            for i in range(nteam)]
+    ids = [
+        int.from_bytes(raw[i * T_REC + T_ID : i * T_REC + T_ID + 4], "little")
+        for i in range(nteam)
+    ]
+    alts = [
+        int.from_bytes(raw[i * T_REC + T_ALT : i * T_REC + T_ALT + 4], "little")
+        for i in range(nteam)
+    ]
     top_id, top_alt = max(ids), max(alts)
     if id_from:
         if id_from <= top_id:
-            raise SystemExit("--id-from %d is not above the highest shipped id %d"
-                             % (id_from, top_id))
+            raise SystemExit(
+                "--id-from %d is not above the highest shipped id %d"
+                % (id_from, top_id)
+            )
         top_id = top_alt = id_from - 1
 
     used_cid = {M.comp_cid(comp, i * M.COMP) for i in range(len(comp) // M.COMP)}
-    used_reg = {int.from_bytes(regs[i * M.REG + M.R_ID:i * M.REG + M.R_ID + 2], "little")
-                for i in range(len(regs) // M.REG)}
+    used_reg = {
+        int.from_bytes(regs[i * M.REG + M.R_ID : i * M.REG + M.R_ID + 2], "little")
+        for i in range(len(regs) // M.REG)
+    }
     cids = [c for c in cid_pool(cid_from) if c not in used_cid][:nleague]
     if len(cids) < nleague:
-        raise SystemExit("only %d free competition ids, %d wanted" % (len(cids), nleague))
+        raise SystemExit(
+            "only %d free competition ids, %d wanted" % (len(cids), nleague)
+        )
     # Which regulation ids a world uses is the one variable that has ever changed whether a
     # league comes up holding its own clubs, so it has to be nameable rather than derived.
     # --reg-ids takes the list verbatim, in league order, and checks it against the file
@@ -211,23 +292,30 @@ def main():
             raise SystemExit("--reg-ids has %d ids, %d leagues" % (len(rids), nleague))
         clash = sorted(set(rids) & used_reg)
         if clash:
-            raise SystemExit("--reg-ids %s are already claimed by shipped regulations"
-                             % ", ".join(str(c) for c in clash))
+            raise SystemExit(
+                "--reg-ids %s are already claimed by shipped regulations"
+                % ", ".join(str(c) for c in clash)
+            )
     else:
         rids = free_ids(used_reg | BAD_REG, REG_MAX, nleague, reg_from)
         for i, r in enumerate(rids):
             to = MOVED_REG.get(r)
             if to is not None:
                 if to in used_reg or to in rids:
-                    raise SystemExit("regulation %d should move to %d, but %d is taken"
-                                     % (r, to, to))
+                    raise SystemExit(
+                        "regulation %d should move to %d, but %d is taken" % (r, to, to)
+                    )
                 rids[i] = to
-    print("competition ids %s" % (", ".join(str(c) for c in cids[:8])
-                                  + (" ..." if nleague > 8 else "")))
-    print("regulation  ids %s" % (", ".join(str(r) for r in rids[:8])
-                                  + (" ..." if nleague > 8 else "")))
+    print(
+        "competition ids %s"
+        % (", ".join(str(c) for c in cids[:8]) + (" ..." if nleague > 8 else ""))
+    )
+    print(
+        "regulation  ids %s"
+        % (", ".join(str(r) for r in rids[:8]) + (" ..." if nleague > 8 else ""))
+    )
 
-    proto = raw[(nteam - 1) * T_REC:nteam * T_REC]
+    proto = raw[(nteam - 1) * T_REC : nteam * T_REC]
     made = 0
     for L in range(nleague):
         teams = []
@@ -235,30 +323,50 @@ def main():
         for k in range(n_here):
             r = bytearray(proto)
             cid_team = top_id + 1 + made
-            r[T_ID:T_ID + 4] = cid_team.to_bytes(4, "little")
-            r[T_ALT:T_ALT + 4] = (top_alt + 1 + made).to_bytes(4, "little")
-            nm = (cname % (made + 1)).encode("utf-8")[:T_NAME_LEN - 1]
+            r[T_ID : T_ID + 4] = cid_team.to_bytes(4, "little")
+            r[T_ALT : T_ALT + 4] = (top_alt + 1 + made).to_bytes(4, "little")
+            nm = (cname % (made + 1)).encode("utf-8")[: T_NAME_LEN - 1]
             ab = ("%03d" % ((made + 1) % 1000)).encode("utf-8")[:T_ABBR_LEN]
-            r[T_NAME:T_NAME + T_NAME_LEN] = nm + b"\x00" * (T_NAME_LEN - len(nm))
-            r[T_ABBR:T_ABBR + T_ABBR_LEN] = ab + b"\x00" * (T_ABBR_LEN - len(ab))
+            r[T_NAME : T_NAME + T_NAME_LEN] = nm + b"\x00" * (T_NAME_LEN - len(nm))
+            r[T_ABBR : T_ABBR + T_ABBR_LEN] = ab + b"\x00" * (T_ABBR_LEN - len(ab))
             raw += r
             teams.append(cid_team)
             made += 1
-        M.add_league(comp, regs, ents, cids[L], rids[L], regions[(L // group) % len(regions)],
-                     lname % (L + 1), "FL_LEAGUE_%02d" % (L + 1), teams, quiet=True,
-                     tier=(tiers[L % len(tiers)] if tiers else None))
-        print("  %-16s competition %-4d regulation %-4d %2d clubs %d-%d  region %3d  division %d"
-              % (lname % (L + 1), cids[L], rids[L], len(teams), teams[0], teams[-1],
-                 regions[(L // group) % len(regions)], tiers[L % len(tiers)] if tiers else 1))
+        M.add_league(
+            comp,
+            regs,
+            ents,
+            cids[L],
+            rids[L],
+            regions[(L // group) % len(regions)],
+            lname % (L + 1),
+            "FL_LEAGUE_%02d" % (L + 1),
+            teams,
+            quiet=True,
+            tier=(tiers[L % len(tiers)] if tiers else None),
+        )
+        print(
+            "  %-16s competition %-4d regulation %-4d %2d clubs %d-%d  region %3d  division %d"
+            % (
+                lname % (L + 1),
+                cids[L],
+                rids[L],
+                len(teams),
+                teams[0],
+                teams[-1],
+                regions[(L // group) % len(regions)],
+                tiers[L % len(tiers)] if tiers else 1,
+            )
+        )
 
     for k in range(orphans):
         r = bytearray(proto)
-        r[T_ID:T_ID + 4] = (top_id + 1 + made).to_bytes(4, "little")
-        r[T_ALT:T_ALT + 4] = (top_alt + 1 + made).to_bytes(4, "little")
-        nm = (cname % (made + 1)).encode("utf-8")[:T_NAME_LEN - 1]
+        r[T_ID : T_ID + 4] = (top_id + 1 + made).to_bytes(4, "little")
+        r[T_ALT : T_ALT + 4] = (top_alt + 1 + made).to_bytes(4, "little")
+        nm = (cname % (made + 1)).encode("utf-8")[: T_NAME_LEN - 1]
         ab = ("%03d" % ((made + 1) % 1000)).encode("utf-8")[:T_ABBR_LEN]
-        r[T_NAME:T_NAME + T_NAME_LEN] = nm + bytes(T_NAME_LEN - len(nm))
-        r[T_ABBR:T_ABBR + T_ABBR_LEN] = ab + bytes(T_ABBR_LEN - len(ab))
+        r[T_NAME : T_NAME + T_NAME_LEN] = nm + bytes(T_NAME_LEN - len(nm))
+        r[T_ABBR : T_ABBR + T_ABBR_LEN] = ab + bytes(T_ABBR_LEN - len(ab))
         raw += r
         made += 1
     if orphans:
@@ -276,15 +384,23 @@ def main():
         craw = open(cpath, "rb").read()
         coaches = pesdb.wesys_unpack(craw)
         add, st = mkcoaches.add_coaches(coaches, bytes(raw), top_id + 1)
-        open(os.path.join(d, "Coach.bin"), "wb").write(pesdb.wesys_pack(coaches + add, craw[:3]))
-        print("  wrote Coach.bin (%d records, %d new managers)"
-              % ((len(coaches) + len(add)) // mkcoaches.C_REC, st["added"]))
+        open(os.path.join(d, "Coach.bin"), "wb").write(
+            pesdb.wesys_pack(coaches + add, craw[:3])
+        )
+        print(
+            "  wrote Coach.bin (%d records, %d new managers)"
+            % ((len(coaches) + len(add)) // mkcoaches.C_REC, st["added"])
+        )
     else:
-        print("  no Coach.bin in --base: every new club will show the same made-up manager"
-              " (run mkcoaches.py later)")
+        print(
+            "  no Coach.bin in --base: every new club will show the same made-up manager"
+            " (run mkcoaches.py later)"
+        )
     M.write_tables(out, comp, regs, ents)
-    print("\n%d leagues, %d clubs added; %d clubs in all"
-          % (nleague, made, len(raw) // T_REC))
+    print(
+        "\n%d leagues, %d clubs added; %d clubs in all"
+        % (nleague, made, len(raw) // T_REC)
+    )
     return 0
 
 

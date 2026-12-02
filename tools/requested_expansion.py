@@ -303,7 +303,7 @@ def finish(staging, log=print):
         row = NAMES.get(m.group(1).casefold())
         if not row:
             continue
-        _name, country, fid, group = row
+        country, fid, group = row
         sl = re.search(r"\bslot=(\d+)", line)
         rg = re.search(r"\bregion=(\d+)", line)
         cf = re.search(r"\bcountry=(\d+)", line)

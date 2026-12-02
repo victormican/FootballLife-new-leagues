@@ -29,16 +29,21 @@ common\scoreboards.lua, the ones a clean install loads) read content\kits and co
 the same files.  Ours go where the module sider.ini loads reads them (GitHub #129: the made kits
 went to kit-server, which that game never read).
 """
+
 import os, re, shutil
 
 import lbstadiums
 
 KITS = os.path.join("content", "kit-server")
-SPFL_KITS = os.path.join("content", "kits")       # SPFL26's own Kit Server, common\kits.lua
+SPFL_KITS = os.path.join("content", "kits")  # SPFL26's own Kit Server, common\kits.lua
 BOARDS = os.path.join("content", "scoreboard-server")
-SPFL_BOARDS = os.path.join("content", "scoreboards")   # and its common\scoreboards.lua
-MENUS = os.path.join("content", "menu-server")       # Menu Server: no Build writes it, world zips bring lines
-SLEEVES = os.path.join("content", "SleeveBadge")     # SmokePatch's common\SleeveBadge.lua (FL 2026 and 2027)
+SPFL_BOARDS = os.path.join("content", "scoreboards")  # and its common\scoreboards.lua
+MENUS = os.path.join(
+    "content", "menu-server"
+)  # Menu Server: no Build writes it, world zips bring lines
+SLEEVES = os.path.join(
+    "content", "SleeveBadge"
+)  # SmokePatch's common\SleeveBadge.lua (FL 2026 and 2027)
 TAG = lbstadiums.TAG
 OFF = lbstadiums.OFF
 LINE = re.compile(r"^\s*(#\s*)?(\d+)\s*,\s*\"?([^\"#]*)")
@@ -48,32 +53,48 @@ def _live_modules(sider):
     """the modules the live lua.module lines of sider.ini load: names without folder and .lua"""
     mods = set()
     try:
-        with open(os.path.join(sider, "sider.ini"), encoding="utf-8-sig", errors="replace") as f:
+        with open(
+            os.path.join(sider, "sider.ini"), encoding="utf-8-sig", errors="replace"
+        ) as f:
             for l in f:
                 s = l.strip()
                 if s.startswith("lua.module") and "=" in s:
-                    n = os.path.basename(s.split("=", 1)[1].split(";")[0].strip().strip('"').replace("\\", "/")).lower()
+                    n = os.path.basename(
+                        s.split("=", 1)[1]
+                        .split(";")[0]
+                        .strip()
+                        .strip('"')
+                        .replace("\\", "/")
+                    ).lower()
                     mods.add(n[:-4] if n.endswith(".lua") else n)
     except OSError:
         pass
     return mods
 
 
-ROOT_LINE = re.compile(r'^\s*local\s+\w*root\s*=\s*"\.?[\\/]*content[\\/]+([^"\\/]+)', re.M)
+ROOT_LINE = re.compile(
+    r'^\s*local\s+\w*root\s*=\s*"\.?[\\/]*content[\\/]+([^"\\/]+)', re.M
+)
 
 
 def _reads(sider, base):
     r"""the content folder (lower case) the live module base reads, from its own root line
     (local kroot = ".\\content\\kit-server\\"), or None (modstudio.servers.module_reads)"""
     try:
-        with open(os.path.join(sider, "sider.ini"), encoding="utf-8-sig", errors="replace") as f:
+        with open(
+            os.path.join(sider, "sider.ini"), encoding="utf-8-sig", errors="replace"
+        ) as f:
             for l in f:
                 s = l.strip()
                 if s.startswith("lua.module") and "=" in s:
                     rel = s.split("=", 1)[1].split(";")[0].strip().strip('"')
                     n = os.path.basename(rel.replace("\\", "/")).lower()
                     if (n[:-4] if n.endswith(".lua") else n) == base:
-                        with open(os.path.join(sider, "modules", rel), encoding="utf-8", errors="replace") as m:
+                        with open(
+                            os.path.join(sider, "modules", rel),
+                            encoding="utf-8",
+                            errors="replace",
+                        ) as m:
                             hit = ROOT_LINE.search(m.read())
                         return hit.group(1).lower() if hit else None
     except OSError:
@@ -88,13 +109,16 @@ def _pick(sider, mods, ours, theirs, our_mod, their_mod, files):
     live = [m for m in (their_mod, our_mod) if m in mods]
     reads = _reads(sider, live[0]) if len(live) == 1 else None
     for d in (theirs, ours):
-        if reads == os.path.basename(d).lower() and os.path.isdir(os.path.join(sider, d)):
+        if reads == os.path.basename(d).lower() and os.path.isdir(
+            os.path.join(sider, d)
+        ):
             return d
     there = os.path.join(sider, theirs)
     if os.path.isdir(there) and their_mod in mods and our_mod not in mods:
         return theirs
     if not os.path.isdir(os.path.join(sider, ours)) and any(
-            os.path.isfile(os.path.join(there, f)) for f in files):
+        os.path.isfile(os.path.join(there, f)) for f in files
+    ):
         return theirs
     return ours
 
@@ -106,9 +130,18 @@ def libs(sider):
     (jibibi 19.10.): common\kits.lua on, no content\kits: Install put eu4's 1138 kit lines into
     kit-server\map.txt, and its Switch on took them all out again, writing for content\kits"""
     mods = _live_modules(sider)
-    return (_pick(sider, mods, KITS, SPFL_KITS, "kserv", "kits", ("map.txt", "config.txt")),
-            _pick(sider, mods, BOARDS, SPFL_BOARDS, "scoreboardserver", "scoreboards",
-                  ("map_competitions.txt", "config.ini")))
+    return (
+        _pick(sider, mods, KITS, SPFL_KITS, "kserv", "kits", ("map.txt", "config.txt")),
+        _pick(
+            sider,
+            mods,
+            BOARDS,
+            SPFL_BOARDS,
+            "scoreboardserver",
+            "scoreboards",
+            ("map_competitions.txt", "config.ini"),
+        ),
+    )
 
 
 def safe(name):
@@ -117,8 +150,10 @@ def safe(name):
 
 
 def is_kit_folder(d):
-    return os.path.isdir(d) and any(re.fullmatch(r"[pg]\d", n, re.I) and os.path.isdir(os.path.join(d, n))
-                                    for n in os.listdir(d))
+    return os.path.isdir(d) and any(
+        re.fullmatch(r"[pg]\d", n, re.I) and os.path.isdir(os.path.join(d, n))
+        for n in os.listdir(d)
+    )
 
 
 def wanted(pl):
@@ -136,7 +171,9 @@ def wanted(pl):
     return kits, boards
 
 
-GAME = "Clubs of the game"          # the made kits of game clubs whose place went to another club
+GAME = (
+    "Clubs of the game"  # the made kits of game clubs whose place went to another club
+)
 
 
 def replaced_clubs(pl):
@@ -154,7 +191,11 @@ def replaced_clubs(pl):
         return out
     for tid, v in ((pl.get("edits") or {}).get("clubs") or {}).items():
         if isinstance(v, dict) and "kit" in v and str(tid).isdigit():
-            out[int(tid)] = (v.get("name") or "", v.get("kit") or "", bool(v.get("crest")))
+            out[int(tid)] = (
+                v.get("name") or "",
+                v.get("kit") or "",
+                bool(v.get("crest")),
+            )
     return out
 
 
@@ -167,6 +208,7 @@ def to_make(pl, root):
     keeps its kits -- unless the world gave its place to another club (replaced_clubs): that
     club's kit is made under GAME, its place the team id. "make_kits": false makes none."""
     import kitmaker, kitpatterns
+
     if pl.get("make_kits") is False:
         return []
     out = []
@@ -181,10 +223,14 @@ def to_make(pl, root):
         for k, tid in enumerate(teams):
             if tid is None or k in game or (k < len(folders) and folders[k]):
                 continue
-            crest = os.path.join(root, "common", "render", "symbol", "flag", "e_%06d_r_ll.png" % int(tid))
+            crest = os.path.join(
+                root, "common", "render", "symbol", "flag", "e_%06d_r_ll.png" % int(tid)
+            )
             if not os.path.isfile(crest):
-                continue                      # no crest drawn: not a club of this Build's
-            seed = (names[k] if k < len(names) and names[k] else "%s/%d" % (league, k)).strip()
+                continue  # no crest drawn: not a club of this Build's
+            seed = (
+                names[k] if k < len(names) and names[k] else "%s/%d" % (league, k)
+            ).strip()
             words = kitmaker.words(home[k] if k < len(home) else "")
             own = k < len(crests) and crests[k]
             if not words and own:
@@ -193,20 +239,42 @@ def to_make(pl, root):
                 # a numbered placeholder badge (every new club gets its kits, asked for 06.11.):
                 # colours picked by its name, and the badge is not put on the shirt
                 words, crest = kitpatterns.generated_home(seed), None
-            out.append((int(tid), league, k, words,
-                        kitmaker.words(away[k] if k < len(away) else ""), crest, seed,
-                        kitmaker.words(third[k] if k < len(third) else "")))
+            out.append(
+                (
+                    int(tid),
+                    league,
+                    k,
+                    words,
+                    kitmaker.words(away[k] if k < len(away) else ""),
+                    crest,
+                    seed,
+                    kitmaker.words(third[k] if k < len(third) else ""),
+                )
+            )
     have = {x[0] for x in out}
     for tid, (name, kit, own) in sorted(replaced_clubs(pl).items()):
-        crest = os.path.join(root, "common", "render", "symbol", "flag", "e_%06d_r_ll.png" % tid)
+        crest = os.path.join(
+            root, "common", "render", "symbol", "flag", "e_%06d_r_ll.png" % tid
+        )
         words = kitmaker.words(kit)
         if tid in have or not os.path.isfile(crest) or not (words or own):
-            continue                          # no colours and a badge of initials: the game's kit stays
+            continue  # no colours and a badge of initials: the game's kit stays
         if not words:
             words = kitmaker.crest_kit(crest)
             if not words:
                 continue
-        out.append((tid, GAME, tid, words, None, crest, (name or "club %d" % tid).strip(), None))
+        out.append(
+            (
+                tid,
+                GAME,
+                tid,
+                words,
+                None,
+                crest,
+                (name or "club %d" % tid).strip(),
+                None,
+            )
+        )
     return out
 
 
@@ -220,12 +288,19 @@ def numbers_kit(lib, ours):
             continue
         if os.path.basename(d).lower() == "p1":
             names = [f.lower() for f in files]
-            if all(any(n.endswith(s + ".ftex") for n in names) for s in ("_back", "_leg", "_name")):
+            if all(
+                any(n.endswith(s + ".ftex") for n in names)
+                for s in ("_back", "_leg", "_name")
+            ):
                 return os.path.dirname(d)
     return None
 
 
-LIGHT, DARK, LOOK = 0.6, 0.05, 40      # B214: numbers this light / this dark; kits looked at at most
+LIGHT, DARK, LOOK = (
+    0.6,
+    0.05,
+    40,
+)  # B214: numbers this light / this dark; kits looked at at most
 
 
 def _inside(rel, folder):
@@ -276,9 +351,13 @@ def _lends(lib, ours, k, skip=()):
     pictures, not a kit Mod Studio drew"""
     try:
         rel = os.path.relpath(k, lib)
-    except ValueError:                        # on another drive
+    except ValueError:  # on another drive
         return False
-    if rel.startswith("..") or rel.split(os.sep)[0] == ours or any(_inside(rel, x) for x in skip):
+    if (
+        rel.startswith("..")
+        or rel.split(os.sep)[0] == ours
+        or any(_inside(rel, x) for x in skip)
+    ):
         return False
     p1 = os.path.join(k, "p1")
     if not os.path.isdir(p1) or os.path.isfile(os.path.join(k, "kitmaker.txt")):
@@ -287,7 +366,9 @@ def _lends(lib, ours, k, skip=()):
         names = [f.lower() for f in os.listdir(p1)]
     except OSError:
         return False
-    return all(any(n.endswith(x + ".ftex") for n in names) for x in ("_back", "_leg", "_name"))
+    return all(
+        any(n.endswith(x + ".ftex") for n in names) for x in ("_back", "_leg", "_name")
+    )
 
 
 def _kept_numbers(lib, ours, skip=()):
@@ -322,6 +403,7 @@ def _keep_numbers(lib, ours, kits):
 def _walk_numbers(lib, ours, made=False, skip=()):
     """numbers_kits' walk of the library"""
     import kitpics
+
     out, want, seen = [], {"light", "dark"}, 0
     for d, subs, files in sorted(os.walk(lib)):
         rel = os.path.relpath(d, lib)
@@ -330,10 +412,15 @@ def _walk_numbers(lib, ours, made=False, skip=()):
             continue
         if os.path.basename(d).lower() != "p1":
             continue
-        if not made and os.path.isfile(os.path.join(os.path.dirname(d), "kitmaker.txt")):
+        if not made and os.path.isfile(
+            os.path.join(os.path.dirname(d), "kitmaker.txt")
+        ):
             continue
         names = [f.lower() for f in files]
-        if not all(any(n.endswith(s + ".ftex") for n in names) for s in ("_back", "_leg", "_name")):
+        if not all(
+            any(n.endswith(s + ".ftex") for n in names)
+            for s in ("_back", "_leg", "_name")
+        ):
             continue
         if not out:
             out.append(os.path.dirname(d))
@@ -342,7 +429,15 @@ def _walk_numbers(lib, ours, made=False, skip=()):
         seen += 1
         c = kitpics.ink(d)
         lum = kitpics._lum(c) if c else None
-        kind = None if lum is None else "light" if lum >= LIGHT else "dark" if lum <= DARK else None
+        kind = (
+            None
+            if lum is None
+            else "light"
+            if lum >= LIGHT
+            else "dark"
+            if lum <= DARK
+            else None
+        )
         if kind in want:
             want.discard(kind)
             if os.path.dirname(d) not in out:
@@ -361,7 +456,9 @@ def _walk_numbers(lib, ours, made=False, skip=()):
 DRAWING = 4
 
 
-def _stamps(words, away, crest, numbers, lib=None, drawing=DRAWING, seed=None, third=None):
+def _stamps(
+    words, away, crest, numbers, lib=None, drawing=DRAWING, seed=None, third=None
+):
     """the kitmaker.txt stamps that count as "made from these": the first is the one written now,
     with the numbers kit by its folder inside the kit library. B104: the stamp had the numbers
     kit's whole path, so on every other PC (and on this one with the other slash) every made kit
@@ -370,16 +467,20 @@ def _stamps(words, away, crest, numbers, lib=None, drawing=DRAWING, seed=None, t
     drawing 1: the stamps of the drawing before B213, which did not name it. numbers: a folder,
     or numbers_kits' list -- drawing 3 names them all, the drawings before it the first (B214)."""
     import hashlib, kitmaker
+
     names, drawn = _drawing(words, away, numbers, lib, drawing, seed, third)
     pic = open(crest, "rb").read() if crest else b""
     if drawing >= 4:
-        drawn += (("crest",) if crest else ("no crest",))
+        drawn += ("crest",) if crest else ("no crest",)
     out = []
     for n in names:
         h = hashlib.md5()
-        for x in (words, away or "", n or "", os.path.getsize(kitmaker.MASK)) + \
-                 (("drawing %d" % drawing,) if drawing > 1 else ()) + drawn + \
-                 (("third %s" % third,) if third else ()):         # only a recipe's own third kit
+        for x in (
+            (words, away or "", n or "", os.path.getsize(kitmaker.MASK))
+            + (("drawing %d" % drawing,) if drawing > 1 else ())
+            + drawn
+            + (("third %s" % third,) if third else ())
+        ):  # only a recipe's own third kit
             h.update(str(x).encode("utf-8") + b"\0")
         h.update(pic)
         if h.hexdigest() not in out:
@@ -395,26 +496,31 @@ def _drawing(words, away, numbers, lib=None, drawing=DRAWING, seed=None, third=N
         if k and lib:
             try:
                 return os.path.relpath(k, lib).replace(os.sep, "/")
-            except ValueError:                # on another drive: the path as it is
+            except ValueError:  # on another drive: the path as it is
                 pass
         return k or ""
+
     if isinstance(numbers, (list, tuple)) and drawing >= 3:
         names = ["|".join(inside(k) for k in numbers)]
     else:
         if isinstance(numbers, (list, tuple)):
             numbers = numbers[0] if numbers else None
-        names = [inside(numbers)] + ([numbers, numbers.replace("/", os.sep), numbers.replace(os.sep, "/")]
-                                     if numbers else [""])
+        names = [inside(numbers)] + (
+            [numbers, numbers.replace("/", os.sep), numbers.replace(os.sep, "/")]
+            if numbers
+            else [""]
+        )
     if not numbers:
         # no kit lends numbers: the kit gets our own (kitnumbers), and a kit stamped before them,
         # which has none, is drawn again at the next Build
         import kitnumbers
+
         names = [kitnumbers.NAME]
     drawn = ()
     if drawing >= 4:
         try:
             kits = kitmaker.plan(words, away, seed, third)
-        except Exception:                    # a shirt the library cannot read: the words alone
+        except Exception:  # a shirt the library cannot read: the words alone
             kits = {}
         drawn = tuple("%s=%s" % (v, kits[v]) for v in sorted(kits))
     return names, drawn
@@ -425,15 +531,32 @@ def _env(words, away, numbers, lib=None, seed=None, third=None):
     says (the numbers kit, the mask, the drawing, the kits planned). With both lines as they
     were when the kit was drawn, its stamp is the same: the crest is not read again for it"""
     import hashlib, kitmaker
+
     names, drawn = _drawing(words, away, numbers, lib, DRAWING, seed, third)
     h = hashlib.md5()
-    for x in (names[0] or "", os.path.getsize(kitmaker.MASK), "drawing %d" % DRAWING) + drawn:
+    for x in (
+        names[0] or "",
+        os.path.getsize(kitmaker.MASK),
+        "drawing %d" % DRAWING,
+    ) + drawn:
         h.update(str(x).encode("utf-8") + b"\0")
     return h.hexdigest()
 
 
-def _made(tid, words, away, crest, dst, numbers, log, lib=None, ready=False, redraw=False,
-          seed=None, third=None):
+def _made(
+    tid,
+    words,
+    away,
+    crest,
+    dst,
+    numbers,
+    log,
+    lib=None,
+    ready=False,
+    redraw=False,
+    seed=None,
+    third=None,
+):
     """the kit folder dst made from words and crest, unless it was made from the same ones.
     ready: the world came ready from a zip (Install mods) with its made kits in it -- a kit
     folder with a stamp is kept as it came, whatever PC drew it (B104). redraw (a Build): a kit
@@ -443,6 +566,7 @@ def _made(tid, words, away, crest, dst, numbers, log, lib=None, ready=False, red
     numbers_kits' list, or a function giving it (write: the library is walked only when a kit
     needs it)"""
     import kitmaker, kitpics, tempfile
+
     stamp = os.path.join(dst, "kitmaker.txt")
     had, had_given, had_crest, had_env = _read_stamp(stamp)
     # B374: a Switch on draws a kit Mod Studio drew again only when what it is drawn from
@@ -457,8 +581,10 @@ def _made(tid, words, away, crest, dst, numbers, log, lib=None, ready=False, red
         return False
     if not had and _hand_kit(dst):
         # bjama82 (21.11.): a kit put in the club's folder by hand, in place of the drawn one
-        log("  kit of %s: a kit of your own is in its folder, kept (delete the folder to have one "
-            "drawn)" % dst)
+        log(
+            "  kit of %s: a kit of your own is in its folder, kept (delete the folder to have one "
+            "drawn)" % dst
+        )
         return False
     crest_md5, crest_line = _crest_md5(crest, had_crest)
     given = _given(words, away, crest, third, crest_md5)
@@ -471,21 +597,29 @@ def _made(tid, words, away, crest, dst, numbers, log, lib=None, ready=False, red
     # been drawn from the same of everything; the fourth line says so without the crest
     env = _env(words, away, numbers, lib, seed=seed, third=third)
     if had and had_given == given and had_env == env:
-        _restamp(stamp, [had, given, crest_line, env], [had, had_given, had_crest, had_env])
+        _restamp(
+            stamp, [had, given, crest_line, env], [had, had_given, had_crest, had_env]
+        )
         return False
     stamps = _stamps(words, away, crest, numbers, lib, seed=seed, third=third)
     if had in stamps:
-        _restamp(stamp, [had, given, crest_line, env], [had, had_given, had_crest, had_env])
+        _restamp(
+            stamp, [had, given, crest_line, env], [had, had_given, had_crest, had_env]
+        )
         return False
     # B166: a made kit whose files were changed after it was drawn (a kit put in its folder by
     # hand) is the player's: never drawn over
     if had and _drawn_changed(dst):
-        log("  kit of %s: its files were changed by you, kept (delete the folder to have it drawn "
-            "again)" % dst)
+        log(
+            "  kit of %s: its files were changed by you, kept (delete the folder to have it drawn "
+            "again)" % dst
+        )
         return False
     tmp = tempfile.mkdtemp(prefix="fl26kit")
     try:
-        pics = kitmaker.pictures(tmp, words, away, crest, seed=seed, **({"third": third} if third else {}))
+        pics = kitmaker.pictures(
+            tmp, words, away, crest, seed=seed, **({"third": third} if third else {})
+        )
         if os.path.isdir(dst):
             shutil.rmtree(dst)
         kitpics.make_kit(pics, tid, dst, numbers)
@@ -501,7 +635,7 @@ def _made(tid, words, away, crest, dst, numbers, log, lib=None, ready=False, red
 # scan (6 ms an open, 29 s): what they hold is kept in one file of the world's kits,
 # kitmaker-index.json, and a stamp's lines are used while its file has the size and time they
 # were read at
-STAMPS = {}                  # {normcase(path): [mtime_ns, size, lines]}
+STAMPS = {}  # {normcase(path): [mtime_ns, size, lines]}
 INDEX = "kitmaker-index.json"
 
 
@@ -527,13 +661,18 @@ def _note_stamp(stamp, lines):
     """STAMPS after a kitmaker.txt was written"""
     try:
         st = os.stat(stamp)
-        STAMPS[os.path.normcase(stamp)] = [st.st_mtime_ns, st.st_size, (list(lines) + [""] * 4)[:4]]
+        STAMPS[os.path.normcase(stamp)] = [
+            st.st_mtime_ns,
+            st.st_size,
+            (list(lines) + [""] * 4)[:4],
+        ]
     except OSError:
         STAMPS.pop(os.path.normcase(stamp), None)
 
 
 def _load_index(path):
     import json
+
     STAMPS.clear()
     try:
         with open(path, encoding="utf-8") as f:
@@ -546,8 +685,9 @@ def _load_index(path):
 
 def _save_index(path):
     import json
+
     base = os.path.normcase(os.path.dirname(path)) + os.sep
-    out = {k[len(base):]: v for k, v in STAMPS.items() if k.startswith(base)}
+    out = {k[len(base) :]: v for k, v in STAMPS.items() if k.startswith(base)}
     try:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(out, f)
@@ -574,10 +714,13 @@ def _given(words, away, crest, third=None, crest_md5=None):
     """the second line of kitmaker.txt (B374): what the kit is drawn from -- the colours, the
     crest picture, a third kit of the recipe's own -- without the drawing and the numbers kit"""
     import hashlib
+
     h = hashlib.md5()
     for x in (words, away or "", third or ""):
         h.update(str(x).encode("utf-8") + b"\0")
-    h.update((crest_md5 if crest_md5 is not None else _crest_md5(crest)[0]).encode("ascii"))
+    h.update(
+        (crest_md5 if crest_md5 is not None else _crest_md5(crest)[0]).encode("ascii")
+    )
     return h.hexdigest()
 
 
@@ -593,8 +736,13 @@ def _crest_md5(crest, had=""):
     if not crest:
         return "", "-"
     import hashlib
+
     st = os.stat(crest)
-    sig = "%d.%d.%d" % (st.st_size, st.st_mtime_ns, getattr(st, "st_birthtime_ns", 0) or 0)
+    sig = "%d.%d.%d" % (
+        st.st_size,
+        st.st_mtime_ns,
+        getattr(st, "st_birthtime_ns", 0) or 0,
+    )
     old_sig, _c, old = had.partition(":")
     if old_sig == sig and len(old) == 32:
         return old, had
@@ -605,8 +753,8 @@ def _crest_md5(crest, had=""):
     return md5, sig + ":" + md5
 
 
-COPIED = "modstudio-copy.txt"       # in a copied kit folder: what Mod Studio put there, file by file
-SLACK = 30                          # seconds: a file this much newer than ours was changed after
+COPIED = "modstudio-copy.txt"  # in a copied kit folder: what Mod Studio put there, file by file
+SLACK = 30  # seconds: a file this much newer than ours was changed after
 
 
 def _files(d):
@@ -626,7 +774,8 @@ def _changed(have, was):
     """True when the files have differ from the files was (what Mod Studio put there): one more,
     one gone, another size or a time more than SLACK apart"""
     return set(have) != set(was) or any(
-        have[r][0] != was[r][0] or abs(have[r][1] - was[r][1]) > SLACK for r in have)
+        have[r][0] != was[r][0] or abs(have[r][1] - was[r][1]) > SLACK for r in have
+    )
 
 
 def _drawn_changed(d, have=None):
@@ -647,7 +796,9 @@ def _hand_kit(d):
     of our notes (no kitmaker.txt, no modstudio-copy.txt). The same rule as prune's: a folder with
     neither note stays (bjama82 21.11.2026: a club's folder emptied and filled with the real kit
     by hand was drawn over at the next Build, the stamp being gone with the old files)"""
-    if not os.path.isdir(d) or any(os.path.isfile(os.path.join(d, n)) for n in ("kitmaker.txt", COPIED)):
+    if not os.path.isdir(d) or any(
+        os.path.isfile(os.path.join(d, n)) for n in ("kitmaker.txt", COPIED)
+    ):
         return False
     return bool(_files(d))
 
@@ -664,7 +815,8 @@ def _unpacked(d, have, was):
     except OSError:
         return False
     return set(have) == set(was) and all(
-        have[r][0] == was[r][0] and have[r][1] <= noted + SLACK for r in have)
+        have[r][0] == was[r][0] and have[r][1] <= noted + SLACK for r in have
+    )
 
 
 def _copy(src, dst, log=None):
@@ -704,13 +856,18 @@ def _copy(src, dst, log=None):
             # player's (B166's rule for a drawn kit: a file newer than its stamp), not the package's
             mine = _drawn_changed(dst, have)
             if log and not mine:
-                log("  kit folder %s: the kit drawn from colours gives way to the package's" % dst)
+                log(
+                    "  kit folder %s: the kit drawn from colours gives way to the package's"
+                    % dst
+                )
         else:
             mine = any(r not in want or have[r][1] > want[r][1] + SLACK for r in have)
         if mine:
             if log:
-                log("  kit folder %s: changed by you, kept (the package's kit is not copied over it; "
-                    "delete the folder to have it again)" % dst)
+                log(
+                    "  kit folder %s: changed by you, kept (the package's kit is not copied over it; "
+                    "delete the folder to have it again)" % dst
+                )
             return "kept"
         shutil.rmtree(dst)
     shutil.copytree(src, dst)
@@ -745,7 +902,7 @@ def prune(root, world, file="map.txt", log=print, keep=()):
         if m:
             named.add(m.group(3).strip().replace("/", "\\").rstrip("\\").lower())
     if not any(n.startswith(world.lower() + "\\") for n in named):
-        return 0                                   # a map with no line of this world: nothing is judged
+        return 0  # a map with no line of this world: nothing is judged
     out = 0
     for league in sorted(os.listdir(base)):
         ld = os.path.join(base, league)
@@ -754,8 +911,12 @@ def prune(root, world, file="map.txt", log=print, keep=()):
         for club in sorted(os.listdir(ld)):
             d = os.path.join(ld, club)
             rel = ("%s\\%s\\%s" % (world, league, club)).lower()
-            if not os.path.isdir(d) or rel in named or rel in keep or \
-                    any(n.startswith(rel + "\\") for n in named):
+            if (
+                not os.path.isdir(d)
+                or rel in named
+                or rel in keep
+                or any(n.startswith(rel + "\\") for n in named)
+            ):
                 continue
             ours = os.path.isfile(os.path.join(d, "kitmaker.txt"))
             if not ours:
@@ -782,7 +943,10 @@ def prune(root, world, file="map.txt", log=print, keep=()):
         except OSError:
             pass
     if out:
-        log("kits: %d kit folder(s) of %s that no map line names any more taken out (renamed or removed clubs)" % (out, world))
+        log(
+            "kits: %d kit folder(s) of %s that no map line names any more taken out (renamed or removed clubs)"
+            % (out, world)
+        )
     return out
 
 
@@ -792,7 +956,7 @@ def carried(l, world):
     in our tag like a line Build wrote, but Build did not write it and must not take it out:
     Switch on, run at the end of Install mods, wiped every modpack scoreboard that way (Vran,
     14.10.: "no scoreboards with the modpack")"""
-    m = LINE.match(l[:-len(OFF)] if l.endswith(OFF) else l)
+    m = LINE.match(l[: -len(OFF)] if l.endswith(OFF) else l)
     if not m:
         return False
     f = m.group(3).strip().lower().replace("/", "\\")
@@ -806,7 +970,7 @@ def carrier(l):
     86 scoreboards back (night test 15.10.) -- now it stays, switched off, until its world is on"""
     if TAG not in l:
         return None
-    m = LINE.match(l[:-len(OFF)] if l.endswith(OFF) else l)
+    m = LINE.match(l[: -len(OFF)] if l.endswith(OFF) else l)
     if not m:
         return None
     parts = m.group(3).strip().lower().replace("/", "\\").split("\\")
@@ -815,7 +979,7 @@ def carrier(l):
 
 def _key(l):
     """the team or competition id a map line is keyed by, or None"""
-    m = LINE.match(l[:-len(OFF)] if l.endswith(OFF) else l)
+    m = LINE.match(l[: -len(OFF)] if l.endswith(OFF) else l)
     return int(m.group(2)) if m else None
 
 
@@ -825,16 +989,26 @@ def world_ids(pl, root=None):
     a league's own, its cid=, cup= and scup=, a ccup line's and its ko= -- the ids a line the world
     carries from another pack is keyed by (installer.borrowed_kits / world_competitions).  (None,
     None) when there is no built world (root and its world file) to read: then nothing is taken"""
-    teams = {int(t) for p in (pl.get("leagues") or []) + (pl.get("others") or [])
-             for t in p.get("teams") or [] if str(t).isdigit()}
+    teams = {
+        int(t)
+        for p in (pl.get("leagues") or []) + (pl.get("others") or [])
+        for t in p.get("teams") or []
+        if str(t).isdigit()
+    }
     comps = None
     if root:
         try:
-            with open(os.path.join(root, "fl26world.txt"), encoding="utf-8", errors="replace") as f:
+            with open(
+                os.path.join(root, "fl26world.txt"), encoding="utf-8", errors="replace"
+            ) as f:
                 comps = set()
                 for line in f:
                     w = line.split()
-                    if w[:1] in (["league"], ["ccup"]) and len(w) > 1 and w[1].isdigit():
+                    if (
+                        w[:1] in (["league"], ["ccup"])
+                        and len(w) > 1
+                        and w[1].isdigit()
+                    ):
                         comps.add(int(w[1]))
                         for t in w[2:]:
                             k, _s, v = t.partition("=")
@@ -858,17 +1032,19 @@ def _map(path, mine, log, what, world="", sider=None, keep=None):
     rows = []
     for l in lines:
         w0 = carrier(l)
-        if w0 is not None:                     # another pack's line a world zip brought: on with its world
+        if w0 is not None:  # another pack's line a world zip brought: on with its world
             mine_w = bool(world) and w0 == safe(world).lower()
             if mine_w and keep is not None and _key(l) not in keep:
-                continue                       # its league or club is no longer in the world
-            l = re.sub(r"^(\s*)#\s*", r"\1", l[:-len(OFF)] if l.endswith(OFF) else l, count=1)
+                continue  # its league or club is no longer in the world
+            l = re.sub(
+                r"^(\s*)#\s*", r"\1", l[: -len(OFF)] if l.endswith(OFF) else l, count=1
+            )
             rows.append(l if mine_w else "#" + l)
             continue
         if TAG in l:
             continue
         if l.endswith(OFF):
-            l = re.sub(r"^(\s*)#\s*", r"\1", l[:-len(OFF)], count=1)
+            l = re.sub(r"^(\s*)#\s*", r"\1", l[: -len(OFF)], count=1)
         rows.append(l)
     taken = {key for key, _t in mine}
     out, off = [], 0
@@ -888,25 +1064,45 @@ def _map(path, mine, log, what, world="", sider=None, keep=None):
     with open(path + ".tmp", "wb") as f:
         f.write((b"\xef\xbb\xbf" if bom else b"") + data)
     os.replace(path + ".tmp", path)
-    log("%s: %d -> %s%s" % (what, len(mine), path, ", %d line(s) of your own switched off for them" % off if off else ""))
+    log(
+        "%s: %d -> %s%s"
+        % (
+            what,
+            len(mine),
+            path,
+            ", %d line(s) of your own switched off for them" % off if off else "",
+        )
+    )
     return len(mine)
 
 
 # words of a club's name that do not tell which club it is
-GENERIC = set("""fc sc sv cf ac as afc cd ud sd fk nk hnk kf ks fks sk bk ik if ff vfl vfb tsg bsc rb
+GENERIC = set(
+    """fc sc sv cf ac as afc cd ud sd fk nk hnk kf ks fks sk bk ik if ff vfl vfb tsg bsc rb
     club clube clubul klub kulubu calcio football futbol futebol fussball sport sports sporting
     sportif spor esporte esportes sportverein verein borussia united city town county athletic
     athletico atletico atletica atletico real deportivo deportiva deportes union olympique
     olympic racing inter dynamo dinamo lokomotiv spartak rapid stade wanderers rovers albion
     universidad universitario estudiantes independiente nacional academica associacao
-    asociacion sociedad san santa saint the and de del la des der los las""".split())
+    asociacion sociedad san santa saint the and de del la des der los las""".split()
+)
 
 
 def name_words(name):
     """the words of a club's (or a kit folder's) name that tell the club: lower case, no accents"""
     import unicodedata
-    s = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()
-    return {w for w in re.split(r"[^a-z0-9]+", s) if len(w) > 2 and not w.isdigit() and w not in GENERIC}
+
+    s = (
+        unicodedata.normalize("NFKD", str(name))
+        .encode("ascii", "ignore")
+        .decode()
+        .lower()
+    )
+    return {
+        w
+        for w in re.split(r"[^a-z0-9]+", s)
+        if len(w) > 2 and not w.isdigit() and w not in GENERIC
+    }
 
 
 def _yours(sider, klib, world="", names=None):
@@ -923,11 +1119,17 @@ def _yours(sider, klib, world="", names=None):
     for l in lbstadiums.read(os.path.join(sider, klib, "map.txt"))[0]:
         if TAG in l and not (world and carried(l, world)):
             continue
-        m = LINE.match(l[:-len(OFF)] if l.endswith(OFF) else l)
-        if m and (not m.group(1) or l.endswith(OFF)) and m.group(3).strip() \
-                and os.path.isdir(os.path.join(sider, klib, m.group(3).strip())):
+        m = LINE.match(l[: -len(OFF)] if l.endswith(OFF) else l)
+        if (
+            m
+            and (not m.group(1) or l.endswith(OFF))
+            and m.group(3).strip()
+            and os.path.isdir(os.path.join(sider, klib, m.group(3).strip()))
+        ):
             tid = int(m.group(2))
-            folder = m.group(3).strip().replace("/", "\\").rstrip("\\").rsplit("\\", 1)[-1]
+            folder = (
+                m.group(3).strip().replace("/", "\\").rstrip("\\").rsplit("\\", 1)[-1]
+            )
             if tid in names and not name_words(names[tid]) & name_words(folder):
                 continue
             out.add(tid)
@@ -943,7 +1145,7 @@ def yours_folders(sider, klib, tids):
     for l in lbstadiums.read(os.path.join(sider, klib, "map.txt"))[0]:
         if TAG in l:
             continue
-        m = LINE.match(l[:-len(OFF)] if l.endswith(OFF) else l)
+        m = LINE.match(l[: -len(OFF)] if l.endswith(OFF) else l)
         if m and int(m.group(2)) in tids and m.group(3).strip():
             out.add(m.group(3).strip().replace("/", "\\").rstrip("\\"))
     return out
@@ -973,13 +1175,21 @@ def fill_kit(dst, src):
     conventinho 23.11.2026 (mato: "nema posudivanja"): a club of the world dressed in a kit of the
     player's own with p1 and p2 only showed, as its third kit, the one Build lent it -- another
     club's. The world's own third kit (the made p3, GigaPack's p3) is the club's: it goes in."""
-    if not (os.path.isdir(dst) and os.path.isdir(src)) or \
-            os.path.normcase(os.path.abspath(dst)) == os.path.normcase(os.path.abspath(src)):
+    if not (os.path.isdir(dst) and os.path.isdir(src)) or os.path.normcase(
+        os.path.abspath(dst)
+    ) == os.path.normcase(os.path.abspath(src)):
         return []
     have = {n.lower() for n in os.listdir(dst)}
     added = []
-    for n in sorted(os.listdir(src), key=lambda s: (s[0].lower(), int(s[1:]) if s[1:].isdigit() else 0)):
-        if SLOT.match(n) and n.lower() not in have and os.path.isfile(os.path.join(src, n, "config.txt")):
+    for n in sorted(
+        os.listdir(src),
+        key=lambda s: (s[0].lower(), int(s[1:]) if s[1:].isdigit() else 0),
+    ):
+        if (
+            SLOT.match(n)
+            and n.lower() not in have
+            and os.path.isfile(os.path.join(src, n, "config.txt"))
+        ):
             shutil.copytree(os.path.join(src, n), os.path.join(dst, n.lower()))
             added.append(n.lower())
     for kind, ini in (("p", "order.ini"), ("g", "gk_order.ini")):
@@ -990,16 +1200,22 @@ def fill_kit(dst, src):
         if os.path.isfile(path):
             with open(path, encoding="utf-8-sig", errors="replace") as f:
                 order = [l.strip() for l in f if l.strip()]
-        else:                                # the kits it had, in number order, as Kit Server took them
-            order = sorted((n.lower() for n in os.listdir(dst) if re.fullmatch(kind + r"\d+", n, re.I)
-                            and n.lower() not in new), key=lambda s: int(s[1:]))
+        else:  # the kits it had, in number order, as Kit Server took them
+            order = sorted(
+                (
+                    n.lower()
+                    for n in os.listdir(dst)
+                    if re.fullmatch(kind + r"\d+", n, re.I) and n.lower() not in new
+                ),
+                key=lambda s: int(s[1:]),
+            )
         order += [a for a in new if a not in {o.lower() for o in order}]
         with open(path, "w", encoding="utf-8") as f:
             f.write("\n".join(order) + "\n")
     return added
 
 
-OTHER_LIBS ={"kits": (KITS, SPFL_KITS), "scoreboards": (BOARDS, SPFL_BOARDS)}
+OTHER_LIBS = {"kits": (KITS, SPFL_KITS), "scoreboards": (BOARDS, SPFL_BOARDS)}
 
 
 def _adopt(sider, lib, rel, what, log=None):
@@ -1026,7 +1242,10 @@ def _adopt(sider, lib, rel, what, log=None):
             shutil.move(src, dst)
         except OSError as e:
             if log:
-                log("  %s folder %s: could not be moved into %s (%s)" % (what, src, lib, e))
+                log(
+                    "  %s folder %s: could not be moved into %s (%s)"
+                    % (what, src, lib, e)
+                )
             return False
         return True
     return False
@@ -1039,6 +1258,7 @@ WORLD_BACKUPS = os.path.join("ModStudio", "backups", "worlds")
 def _backups_newest(sider, world):
     """the world backups of `world` (Make it editable's, a Build's ...), newest first"""
     import json
+
     base = os.path.join(sider, WORLD_BACKUPS, world)
     out = []
     try:
@@ -1051,7 +1271,12 @@ def _backups_newest(sider, world):
                 i = json.load(f)
         except (OSError, ValueError):
             continue
-        out.append(((str(i.get("time", "")), float(i.get("t") or 0)), os.path.join(base, n, "files")))
+        out.append(
+            (
+                (str(i.get("time", "")), float(i.get("t") or 0)),
+                os.path.join(base, n, "files"),
+            )
+        )
     return [d for _k, d in sorted(out, reverse=True)]
 
 
@@ -1069,7 +1294,7 @@ def _lost_kit(sider, lib, world, rel, cname, taken, memo, log=None):
     of the plan have; memo: {} kept for one write(). -> True when the kit is at rel now"""
     dst = os.path.join(sider, lib, rel)
     club = safe(cname).lower() if cname else ""
-    if "clubs" not in memo:               # club name -> its kit folders under <world>, walked once
+    if "clubs" not in memo:  # club name -> its kit folders under <world>, walked once
         memo["clubs"] = {}
         for o in dict.fromkeys((lib,) + OTHER_LIBS["kits"]):
             base = os.path.join(sider, o, world)
@@ -1083,11 +1308,16 @@ def _lost_kit(sider, lib, world, rel, cname, taken, memo, log=None):
                 except OSError:
                     continue
                 for c in clubs:
-                    memo["clubs"].setdefault(c.lower(), []).append((o, "%s\\%s\\%s" % (world, lg, c)))
-    found = [os.path.join(sider, o, r) for o, r in memo["clubs"].get(club, [])
-             if club and r.lower() not in taken and is_kit_folder(os.path.join(sider, o, r))]
+                    memo["clubs"].setdefault(c.lower(), []).append(
+                        (o, "%s\\%s\\%s" % (world, lg, c))
+                    )
+    found = [
+        os.path.join(sider, o, r)
+        for o, r in memo["clubs"].get(club, [])
+        if club and r.lower() not in taken and is_kit_folder(os.path.join(sider, o, r))
+    ]
     how = None
-    if len(found) == 1:                   # two of that name: which one was this club's is not known
+    if len(found) == 1:  # two of that name: which one was this club's is not known
         src, how = found[0], "moved"
     else:
         src = None
@@ -1123,9 +1353,16 @@ def made_rel(pl, world, league, k):
     if league == GAME:
         name = (replaced_clubs(pl).get(k) or ("",))[0]
         return "%s\\%s\\%s" % (world, safe(GAME), safe(name or "club %d" % k))
-    cn = [p for p in (pl.get("leagues") or []) + (pl.get("others") or [])
-          if (p.get("name") or "Other clubs") == league][0].get("club_names") or []
-    return "%s\\%s\\%s" % (world, safe(league), safe(cn[k] if k < len(cn) and cn[k] else "club %d" % k))
+    cn = [
+        p
+        for p in (pl.get("leagues") or []) + (pl.get("others") or [])
+        if (p.get("name") or "Other clubs") == league
+    ][0].get("club_names") or []
+    return "%s\\%s\\%s" % (
+        world,
+        safe(league),
+        safe(cn[k] if k < len(cn) and cn[k] else "club %d" % k),
+    )
 
 
 def restamp(pl, sider, root, log=print):
@@ -1164,7 +1401,7 @@ def restamp(pl, sider, root, log=print):
 # They wear the board your map gives that round (regulation 8): a phase's regulation and its ties'
 # (reg + 1024 * k, mkeuropo.prerounds_single), each a line of ours, gone with the next Switch on.
 LIBQ_KEY, LIBQ_PARENT = "conmebol:FL_LIBQ", 8
-LIBQ_TIES = (("reg", 3), ("reg2", 8))          # leaguebuilder.libq: [(m1, 3), (m2, 8)]
+LIBQ_TIES = (("reg", 3), ("reg2", 8))  # leaguebuilder.libq: [(m1, 3), (m2, 8)]
 
 
 def helper_boards(pl, path, taken=()):
@@ -1175,7 +1412,7 @@ def helper_boards(pl, path, taken=()):
     ids = (pl.get("cup_ids") or {}).get(LIBQ_KEY) or {}
     if not ids or not os.path.isfile(path):
         return []
-    boards, have = [], set()                       # the round's folders; keys of your own lines
+    boards, have = [], set()  # the round's folders; keys of your own lines
     for l in lbstadiums.read(path)[0]:
         m = LINE.match(l)
         if not m or m.group(1) or TAG in l:
@@ -1192,8 +1429,14 @@ def helper_boards(pl, path, taken=()):
         for k in range(ties + 1):
             key = reg + 1024 * k
             if key not in taken and key not in have:
-                out += [(key, "%d, %s   %s Pre-Libertadores (as %d)" % (key, f, TAG, LIBQ_PARENT))
-                        for f in boards]
+                out += [
+                    (
+                        key,
+                        "%d, %s   %s Pre-Libertadores (as %d)"
+                        % (key, f, TAG, LIBQ_PARENT),
+                    )
+                    for f in boards
+                ]
     return out
 
 
@@ -1202,7 +1445,9 @@ def split_phases(root):
     root names ("split <total> regular=<r> groups=<g1>,<g2>"), {} without one"""
     out = {}
     try:
-        with open(os.path.join(root, "fl26world.txt"), encoding="utf-8", errors="replace") as f:
+        with open(
+            os.path.join(root, "fl26world.txt"), encoding="utf-8", errors="replace"
+        ) as f:
             for line in f:
                 w = line.split()
                 if len(w) < 2 or w[0] != "split" or not w[1].isdigit():
@@ -1210,7 +1455,9 @@ def split_phases(root):
                 for t in w[2:]:
                     k, _s, v = t.partition("=")
                     if k in ("regular", "groups"):
-                        out.setdefault(int(w[1]), []).extend(int(x) for x in v.split(",") if x.isdigit())
+                        out.setdefault(int(w[1]), []).extend(
+                            int(x) for x in v.split(",") if x.isdigit()
+                        )
     except (OSError, TypeError):
         pass
     return out
@@ -1237,15 +1484,21 @@ def split_boards(mine, root):
         for reg in phases[key]:
             if reg not in taken:
                 taken.add(reg)
-                out.append((reg, "%d, %s   %s %s (split, as %d)" % (reg, rel, TAG, name, key)))
+                out.append(
+                    (reg, "%d, %s   %s %s (split, as %d)" % (reg, rel, TAG, name, key))
+                )
     return out
 
 
 def libq_keys(pl):
     """the Pre-Libertadores' regulation ids: each phase's and its ties' (reg + 1024 * k)"""
     ids = (pl.get("cup_ids") or {}).get(LIBQ_KEY) or {}
-    return [ids[f] + 1024 * k for f, ties in LIBQ_TIES if isinstance(ids.get(f), int)
-            for k in range(ties + 1)]
+    return [
+        ids[f] + 1024 * k
+        for f, ties in LIBQ_TIES
+        if isinstance(ids.get(f), int)
+        for k in range(ties + 1)
+    ]
 
 
 # B230 (antonimus 25.10.): the scoreboard alone was not enough -- Menu Server's themes, balls,
@@ -1256,8 +1509,14 @@ def libq_keys(pl):
 # by the id, gets a folder of the round's tracks for each (hard links, no copies of the music).
 HELPER_SKIP = {BOARDS.lower(), SPFL_BOARDS.lower()}
 SOUNDTRACK = os.path.join("content", "soundtrack-server")
-SOUND_SPECIFIC = ("4_Competitions_Specific", "6_Results_Specific", "8_Highlights_Specific")
-SOUND_PARENT = "CCL"                 # SoundtrackServer.lua: regulation 8 and its ties play the "CCL" folder
+SOUND_SPECIFIC = (
+    "4_Competitions_Specific",
+    "6_Results_Specific",
+    "8_Highlights_Specific",
+)
+SOUND_PARENT = (
+    "CCL"  # SoundtrackServer.lua: regulation 8 and its ties play the "CCL" folder
+)
 SOUND_MARK = "made by FL26 Mod Studio.txt"
 REST = re.compile(r"^\s*(\d+)\s*,(.*?)\s*(#.*)?$")
 
@@ -1276,10 +1535,18 @@ def helper_lines(pl, path, taken=()):
         if not m or TAG in l:
             continue
         have.add(int(m.group(1)))
-        if int(m.group(1)) == LIBQ_PARENT and m.group(2).strip() and m.group(2) not in rests:
+        if (
+            int(m.group(1)) == LIBQ_PARENT
+            and m.group(2).strip()
+            and m.group(2) not in rests
+        ):
             rests.append(m.group(2))
-    return [(key, "%d,%s   %s Pre-Libertadores (as %d)" % (key, r, TAG, LIBQ_PARENT))
-            for key in keys if key not in taken and key not in have for r in rests]
+    return [
+        (key, "%d,%s   %s Pre-Libertadores (as %d)" % (key, r, TAG, LIBQ_PARENT))
+        for key in keys
+        if key not in taken and key not in have
+        for r in rests
+    ]
 
 
 HELPER_MARK = "Pre-Libertadores (as %d)" % LIBQ_PARENT
@@ -1301,7 +1568,10 @@ def _helper_map(path, mine, log, what, sider=None):
     with open(path + ".tmp", "wb") as f:
         f.write((b"\xef\xbb\xbf" if bom else b"") + data)
     os.replace(path + ".tmp", path)
-    log("Pre-Libertadores (%s): %d line(s) as regulation %d" % (what, len(mine), LIBQ_PARENT))
+    log(
+        "Pre-Libertadores (%s): %d line(s) as regulation %d"
+        % (what, len(mine), LIBQ_PARENT)
+    )
     return len(mine)
 
 
@@ -1327,17 +1597,22 @@ def helper_servers(pl, sider, world, log=print):
         if not os.path.isdir(top):
             continue
         src = os.path.join(top, SOUND_PARENT)
-        tracks = [f for f in os.listdir(src) if f.lower().endswith(".mp3")] if os.path.isdir(src) else []
+        tracks = (
+            [f for f in os.listdir(src) if f.lower().endswith(".mp3")]
+            if os.path.isdir(src)
+            else []
+        )
         made = 0
         for name in os.listdir(top):
             dst = os.path.join(top, name)
-            if os.path.isfile(os.path.join(dst, SOUND_MARK)) and (not tracks or not name.isdigit()
-                                                                  or int(name) not in keys):
+            if os.path.isfile(os.path.join(dst, SOUND_MARK)) and (
+                not tracks or not name.isdigit() or int(name) not in keys
+            ):
                 shutil.rmtree(dst, ignore_errors=True)
         for key in keys if tracks else ():
             dst = os.path.join(top, str(key))
             if os.path.isdir(dst) and not os.path.isfile(os.path.join(dst, SOUND_MARK)):
-                continue                        # a folder of your own for the id
+                continue  # a folder of your own for the id
             os.makedirs(dst, exist_ok=True)
             for f in tracks:
                 if not os.path.exists(os.path.join(dst, f)):
@@ -1346,21 +1621,26 @@ def helper_servers(pl, sider, world, log=print):
                     except OSError:
                         shutil.copy2(os.path.join(src, f), os.path.join(dst, f))
             with open(os.path.join(dst, SOUND_MARK), "w") as f:
-                f.write("Pre-Libertadores: the tracks of %s (regulation %d), for regulation %d\n"
-                        % (SOUND_PARENT, LIBQ_PARENT, key))
+                f.write(
+                    "Pre-Libertadores: the tracks of %s (regulation %d), for regulation %d\n"
+                    % (SOUND_PARENT, LIBQ_PARENT, key)
+                )
             made += 1
         if made:
-            log("Pre-Libertadores (soundtrack %s): %d folder(s) with the %s tracks" % (sub, made, SOUND_PARENT))
+            log(
+                "Pre-Libertadores (soundtrack %s): %d folder(s) with the %s tracks"
+                % (sub, made, SOUND_PARENT)
+            )
     return n
 
 
-def write(pl, sider, log=print, root=None, redraw=False):
+def write(pl, sider, log=print, root=None, redraw=False, draw=True):
     """the plan's kits and scoreboards into Kit Server and Scoreboard Server, and a kit made for
     every other new club with colours or a crest (root: the world's folder, for the crests);
     (kits, scoreboards) written. redraw: a Build's, kits of an older drawing drawn again (B213)"""
     kits, boards = wanted(pl)
     world = safe(pl.get("world") or "FL26 world")
-    wroot = root                         # the loop below takes the name `root` for a library's folder
+    wroot = root  # the loop below takes the name `root` for a library's folder
     teams, comps = world_ids(pl, root)
     klib, blib = libs(sider)
     # B130: kserv.lua, when sider.ini loads it, stops at its start when content\kit-server has no
@@ -1370,30 +1650,48 @@ def write(pl, sider, log=print, root=None, redraw=False):
     # folder it reads (his read content\kit-server, B165), so the check is made in the folder the
     # live module reads, for either module
     comp = os.path.join(sider, klib, "map_comp.txt")
-    if {"kserv", "kits"} & _live_modules(sider) and os.path.isdir(os.path.dirname(comp)) and not os.path.exists(comp):
+    if (
+        {"kserv", "kits"} & _live_modules(sider)
+        and os.path.isdir(os.path.dirname(comp))
+        and not os.path.exists(comp)
+    ):
         try:
             open(comp, "w").close()
-            log("kits: %s had no map_comp.txt, which Kit Server needs -- an empty one made" % klib)
+            log(
+                "kits: %s had no map_comp.txt, which Kit Server needs -- an empty one made"
+                % klib
+            )
         except OSError:
             pass
-    make = to_make(pl, root) if root and os.path.isdir(os.path.join(sider, klib)) else []
+    make = (
+        to_make(pl, root) if root and os.path.isdir(os.path.join(sider, klib)) else []
+    )
     # B104: a world that came ready from a zip brought its made kits along, drawn on the PC it was
     # built on -- they are kept, not drawn again
     ready = bool(root) and os.path.exists(os.path.join(root, ".modstudio"))
     # a club with a kit line of your own keeps that kit: no kit made for it, and none of a league
     # package either (pepponeee98, 14.10.: his Serie C lines were switched off at every Build for
     # the package's kits, which went into a folder of the world again each time)
-    yours = _yours(sider, klib, world, {t: v[0] for t, v in replaced_clubs(pl).items()}) \
-        if (make or kits) else set()
-    kept = sorted({x[0] for x in kits if x[0] in yours} | {x[0] for x in make if x[0] in yours})
+    yours = (
+        _yours(sider, klib, world, {t: v[0] for t, v in replaced_clubs(pl).items()})
+        if (make or kits)
+        else set()
+    )
+    kept = sorted(
+        {x[0] for x in kits if x[0] in yours} | {x[0] for x in make if x[0] in yours}
+    )
     # the world's own folder of each club whose kit line is yours: the kits yours has not (p3,
     # g1 ...) come from it, not from the kit Build lent (fill_kit)
     own = {}
-    own_world = set()                    # the world's folders of those clubs: Build's prune keeps them
+    own_world = set()  # the world's folders of those clubs: Build's prune keeps them
     for key, name, _src in kits:
         if key in yours:
             league, _s, k = name.rpartition("/")
-            club = [p for p in (pl.get("leagues") or []) + (pl.get("others") or []) if p["name"] == league]
+            club = [
+                p
+                for p in (pl.get("leagues") or []) + (pl.get("others") or [])
+                if p["name"] == league
+            ]
             cn = (club[0].get("club_names") or []) if club else []
             cname = cn[int(k)] if k.isdigit() and int(k) < len(cn) else ""
             # the recipe's folder on this PC, else the world's copy of it (a zip's, B482)
@@ -1407,7 +1705,10 @@ def write(pl, sider, log=print, root=None, redraw=False):
     kits = [x for x in kits if x[0] not in yours]
     make = [x for x in make if x[0] not in yours]
     if kept:
-        log("kits: %d club(s) keep a kit line of your own (%s)" % (len(kept), ", ".join(map(str, kept))))
+        log(
+            "kits: %d club(s) keep a kit line of your own (%s)"
+            % (len(kept), ", ".join(map(str, kept)))
+        )
     mine_folders = yours_folders(sider, klib, set(kept))
     done = []
     # the library folders the plan's clubs have (_lost_kit takes none of them for another club)
@@ -1416,19 +1717,32 @@ def write(pl, sider, log=print, root=None, redraw=False):
         cn = p.get("club_names") or []
         for k, f in enumerate(p.get("kit_folders") or []):
             if f:
-                taken.add(("%s\\%s\\%s" % (world, safe(p["name"]), safe(cn[k] if k < len(cn) and cn[k]
-                                                                         else "club %s" % k))).lower())
-    lost = {}                            # _lost_kit's walk of the libraries and backups, once
-    for lib, file, items, what in ((klib, "map.txt", kits, "kits"),
-                                   (blib, "map_competitions.txt", boards, "scoreboards")):
+                taken.add(
+                    (
+                        "%s\\%s\\%s"
+                        % (
+                            world,
+                            safe(p["name"]),
+                            safe(cn[k] if k < len(cn) and cn[k] else "club %s" % k),
+                        )
+                    ).lower()
+                )
+    lost = {}  # _lost_kit's walk of the libraries and backups, once
+    for lib, file, items, what in (
+        (klib, "map.txt", kits, "kits"),
+        (blib, "map_competitions.txt", boards, "scoreboards"),
+    ):
         root = os.path.join(sider, lib)
         if not os.path.isdir(root):
             if items:
-                log("NOTE: %d %s come with the world, but %s is not installed -- not written" % (len(items), what, lib))
+                log(
+                    "NOTE: %d %s come with the world, but %s is not installed -- not written"
+                    % (len(items), what, lib)
+                )
             done.append(0)
             continue
         mine = []
-        adopted = 0                          # _adopt: folders of the world moved in from the other library
+        adopted = 0  # _adopt: folders of the world moved in from the other library
         # B259: the folder each id has under this world now, switched on or off (gianito9, 27.10.:
         # the r12 Modpack made editable, its European leagues renamed -- Bulgarian First League to
         # Efbet League -- and a Build left Bulgaria in the lent kits of Other Latin American teams:
@@ -1438,34 +1752,52 @@ def write(pl, sider, log=print, root=None, redraw=False):
         for l in lbstadiums.read(os.path.join(root, file))[0]:
             m = LINE.match(l)
             f = m.group(3).strip() if m else ""
-            if f.lower().startswith(world.lower() + "\\") and os.path.isdir(os.path.join(root, f)):
+            if f.lower().startswith(world.lower() + "\\") and os.path.isdir(
+                os.path.join(root, f)
+            ):
                 before.setdefault(int(m.group(2)), f)
         for key, name, src in items:
             if what == "kits":
                 league, _s, k = name.rpartition("/")
-                club = [p for p in (pl.get("leagues") or []) + (pl.get("others") or [])
-                        if p["name"] == league][0]
-                cname = (club.get("club_names") or [])[int(k)] if int(k) < len(club.get("club_names") or []) else ""
+                club = [
+                    p
+                    for p in (pl.get("leagues") or []) + (pl.get("others") or [])
+                    if p["name"] == league
+                ][0]
+                cname = (
+                    (club.get("club_names") or [])[int(k)]
+                    if int(k) < len(club.get("club_names") or [])
+                    else ""
+                )
                 rel = "%s\\%s\\%s" % (world, safe(league), safe(cname or "club %s" % k))
                 text = '%d, "%s"   %s %s' % (key, rel, TAG, name)
             else:
                 rel = "%s\\%s" % (world, safe(name))
                 text = "%d, %s   %s %s" % (key, rel, TAG, name)
-            if not os.path.isdir(os.path.join(root, rel)) and _adopt(sider, lib, rel, what, log):
+            if not os.path.isdir(os.path.join(root, rel)) and _adopt(
+                sider, lib, rel, what, log
+            ):
                 adopted += 1
             if os.path.isdir(src):
                 _copy(src, os.path.join(root, rel), log)
-            elif not os.path.isdir(os.path.join(root, rel)) and before.get(key) \
-                    and before[key].lower() != rel.lower():
-                _copy(os.path.join(root, before[key]), os.path.join(root, rel), log)   # renamed: B259
+            elif (
+                not os.path.isdir(os.path.join(root, rel))
+                and before.get(key)
+                and before[key].lower() != rel.lower()
+            ):
+                _copy(
+                    os.path.join(root, before[key]), os.path.join(root, rel), log
+                )  # renamed: B259
             elif not os.path.isdir(os.path.join(root, rel)) and not (
-                    what == "kits" and _lost_kit(sider, lib, world, rel, cname, taken, lost, log)):
+                what == "kits"
+                and _lost_kit(sider, lib, world, rel, cname, taken, lost, log)
+            ):
                 log("  %s of %s: no folder %s, skipped" % (what, name, src))
                 continue
             # else: the source is on the PC the world was built on, and the world's zip brought
             # the copy under <world>: the line stays (Install mods, whose Switch on dropped it)
             mine.append((key, text))
-        if what == "kits" and make:
+        if what == "kits" and make and draw:
             # walked once, and only when a kit is worked out: a Switch on that keeps every kit
             # does not walk the library (9 s of _FL26Megapack's, B374)
             walked = []
@@ -1474,70 +1806,140 @@ def write(pl, sider, log=print, root=None, redraw=False):
                 if not walked:
                     walked.append(numbers_kits(lib, world, skip=mine_folders))
                 return walked[0]
+
             new = later = 0
             index = os.path.join(root, world, INDEX)
             _load_index(index)
             for tid, league, k, words, away, crest, seed, third in make:
                 rel = made_rel(pl, world, league, k)
-                if not os.path.isdir(os.path.join(root, rel)) and _adopt(sider, lib, rel, what, log):
-                    adopted += 1             # the kit the zip brought, not one drawn again
-                if crest is None and not redraw and not os.path.isdir(os.path.join(root, rel)):
+                if not os.path.isdir(os.path.join(root, rel)) and _adopt(
+                    sider, lib, rel, what, log
+                ):
+                    adopted += 1  # the kit the zip brought, not one drawn again
+                if (
+                    crest is None
+                    and not redraw
+                    and not os.path.isdir(os.path.join(root, rel))
+                ):
                     # a club with no colours of its own, its kit never drawn (a world from before
                     # the pattern library, or a zip's): drawn at the next Build, not at a Switch on,
                     # which must stay quick (B104); till then it wears the kit Build lent it
                     later += 1
                     continue
                 try:
-                    drawn = _made(tid, words, away, crest, os.path.join(root, rel), numbers, log,
-                                  lib=root, ready=ready, redraw=redraw, seed=seed, third=third)
-                except Exception as e:               # one bad crest picture must not stop the Build
+                    drawn = _made(
+                        tid,
+                        words,
+                        away,
+                        crest,
+                        os.path.join(root, rel),
+                        numbers,
+                        log,
+                        lib=root,
+                        ready=ready,
+                        redraw=redraw,
+                        seed=seed,
+                        third=third,
+                    )
+                except Exception as e:  # one bad crest picture must not stop the Build
                     log("  kit of %s: not made (%s)" % (rel, e))
                     continue
                 new += drawn
-                if drawn and new % 50 == 0:          # B104: a long drawing says how far it is
-                    log("kits drawn from colours and crests: %d so far (of at most %d)" % (new, len(make)))
-                mine.append((tid, '%d, "%s"   %s %s/%d made' % (tid, rel, TAG, league, k)))
+                if drawn and new % 50 == 0:  # B104: a long drawing says how far it is
+                    log(
+                        "kits drawn from colours and crests: %d so far (of at most %d)"
+                        % (new, len(make))
+                    )
+                mine.append(
+                    (tid, '%d, "%s"   %s %s/%d made' % (tid, rel, TAG, league, k))
+                )
             if os.path.isdir(os.path.dirname(index)):
                 _save_index(index)
-            log("kits made from colours and crests: %d (%d new or changed)%s" % (
-                len(make) - later, new, "" if not walked or walked[0] else "; no kit in the library lends back numbers, so Mod Studio's own are on them"))
+            log(
+                "kits made from colours and crests: %d (%d new or changed)%s"
+                % (
+                    len(make) - later,
+                    new,
+                    ""
+                    if not walked or walked[0]
+                    else "; no kit in the library lends back numbers, so Mod Studio's own are on them",
+                )
+            )
             if later:
-                log("kits: %d club(s) without colours of their own get kits at the next Build" % later)
+                log(
+                    "kits: %d club(s) without colours of their own get kits at the next Build"
+                    % later
+                )
         if adopted:
-            log("%s: %d folder(s) of %s were in %s, which the game does not read -- moved into %s"
-                % (what, adopted, world, " / ".join(o for o in OTHER_LIBS[what]
-                                                    if os.path.normcase(o) != os.path.normcase(lib)), lib))
+            log(
+                "%s: %d folder(s) of %s were in %s, which the game does not read -- moved into %s"
+                % (
+                    what,
+                    adopted,
+                    world,
+                    " / ".join(
+                        o
+                        for o in OTHER_LIBS[what]
+                        if os.path.normcase(o) != os.path.normcase(lib)
+                    ),
+                    lib,
+                )
+            )
         if what == "scoreboards":
             mine += helper_boards(pl, os.path.join(root, file), {k for k, _t in mine})
             mine += split_boards(mine, wroot)
-        done.append(_map(os.path.join(root, file), mine, log, what, world, sider,
-                         teams if what == "kits" else comps))
-        if what == "kits" and redraw:              # a Build's, not a Switch on's (which stays quick)
+        done.append(
+            _map(
+                os.path.join(root, file),
+                mine,
+                log,
+                what,
+                world,
+                sider,
+                teams if what == "kits" else comps,
+            )
+        )
+        if (
+            what == "kits" and redraw
+        ):  # a Build's, not a Switch on's (which stays quick)
             prune(root, world, file, log, keep=own_world)
     # after the map: a line of yours that a Switch on put on again counts, and the world's folders
     # the loop above copied or drew are there
     if own and os.path.isdir(os.path.join(sider, klib)):
         for tid, rel in sorted(yours_by_tid(sider, klib, set(own)).items()):
             try:
-                added = fill_kit(os.path.join(sider, klib, rel), os.path.join(sider, klib, own[tid]))
+                added = fill_kit(
+                    os.path.join(sider, klib, rel), os.path.join(sider, klib, own[tid])
+                )
             except OSError as e:
                 log("kits: %s: the world's kits not added (%s)" % (rel, e))
                 continue
             if added:
-                log("kits: %s: your kit had no %s -- the world's put in with it (no other club's kit as %s)"
-                    % (rel, "/".join(added), "its" if len(added) == 1 else "their"))
+                log(
+                    "kits: %s: your kit had no %s -- the world's put in with it (no other club's kit as %s)"
+                    % (rel, "/".join(added), "its" if len(added) == 1 else "their")
+                )
     # B129: the other folder's map too (content\kits or content\kit-server, the one not picked
     # above): Install mods may have merged a world zip's lines there (servers.Server.pick decides
     # its folder its own way), and those lines of ours stayed on for the next world's clubs
-    for lib, other, file, what in ((klib, (KITS, SPFL_KITS), "map.txt", "kits"),
-                                   (blib, (BOARDS, SPFL_BOARDS), "map_competitions.txt", "scoreboards")):
+    for lib, other, file, what in (
+        (klib, (KITS, SPFL_KITS), "map.txt", "kits"),
+        (blib, (BOARDS, SPFL_BOARDS), "map_competitions.txt", "scoreboards"),
+    ):
         for o in other:
             path = os.path.join(sider, o, file)
             if o != lib and os.path.isfile(path):
                 # B230: with both scoreboard modules on, the Libertadores line may be in this one
                 # (antonimus: content\scoreboards), so the Pre-Libertadores goes by it here too
-                _map(path, helper_boards(pl, path) if what == "scoreboards" else [], log,
-                     what + " (" + o + ")", world, sider, teams if what == "kits" else comps)
+                _map(
+                    path,
+                    helper_boards(pl, path) if what == "scoreboards" else [],
+                    log,
+                    what + " (" + o + ")",
+                    world,
+                    sider,
+                    teams if what == "kits" else comps,
+                )
     menus(sider, world, log)
     helper_servers(pl, sider, world, log)
     sleeves(pl, sider, world, wroot, log)
@@ -1552,7 +1954,11 @@ def write(pl, sider, log=print, root=None, redraw=False):
 # 11.11., Build 5: the same match came as 24088 = 536 + 23 x 1024 -- the number is the tie's, not
 # the round's, and a u16 id leaves six bits for it: every one of the 63 gets a line.
 SLEEVE_STEP, SLEEVE_STEPS = 1024, 63
-SLEEVE_KINDS = {"poff": "promotion play-off", "lpre": "preliminary round", "gsuper": "super cup"}
+SLEEVE_KINDS = {
+    "poff": "promotion play-off",
+    "lpre": "preliminary round",
+    "gsuper": "super cup",
+}
 
 
 def sleeve_ids(pl, root=None):
@@ -1572,12 +1978,15 @@ def sleeve_ids(pl, root=None):
             if j not in seen and j <= 65535:
                 seen.add(j)
                 out.append((j, "%s, +%d" % (name, k)))
+
     for q in pl.get("leagues") or []:
         if q.get("rid") is not None:
             add(int(q["rid"]), q.get("name") or "league")
     if root:
         try:
-            with open(os.path.join(root, "fl26world.txt"), encoding="utf-8", errors="replace") as f:
+            with open(
+                os.path.join(root, "fl26world.txt"), encoding="utf-8", errors="replace"
+            ) as f:
                 for line in f:
                     w = line.split()
                     kind = w[0] if w else ""
@@ -1594,16 +2003,34 @@ def sleeve_ids(pl, root=None):
                     if kind in SLEEVE_KINDS and len(w) > 1 and w[1].isdigit():
                         add(int(w[1]), SLEEVE_KINDS[kind], True)
                         continue
-                    if kind not in ("league", "ccup") or len(w) < 2 or not w[1].isdigit():
+                    if (
+                        kind not in ("league", "ccup")
+                        or len(w) < 2
+                        or not w[1].isdigit()
+                    ):
                         continue
-                    name = line.partition(" name=")[2].strip() or "competition %s" % w[1]
+                    name = (
+                        line.partition(" name=")[2].strip() or "competition %s" % w[1]
+                    )
                     add(int(w[1]), name, kind == "ccup")
                     for t in w[2:]:
                         k, _s, v = t.partition("=")
                         if k == "name":
                             break
                         if k in ("cup", "scup", "ko") and v.isdigit():
-                            add(int(v), "%s (%s)" % (name, {"cup": "cup", "scup": "super cup", "ko": "knockout"}[k]), True)
+                            add(
+                                int(v),
+                                "%s (%s)"
+                                % (
+                                    name,
+                                    {
+                                        "cup": "cup",
+                                        "scup": "super cup",
+                                        "ko": "knockout",
+                                    }[k],
+                                ),
+                                True,
+                            )
         except OSError:
             pass
     return out
@@ -1625,7 +2052,11 @@ def sleeves(pl, sider, world, root=None, log=print):
         m = LINE.match(l)
         if m and not m.group(1) and TAG not in l and not l.endswith(OFF):
             theirs.add(int(m.group(2)))
-    mine = [(i, '%d, "%s"   %s %s' % (i, world, TAG, name)) for i, name in sleeve_ids(pl, root) if i not in theirs]
+    mine = [
+        (i, '%d, "%s"   %s %s' % (i, world, TAG, name))
+        for i, name in sleeve_ids(pl, root)
+        if i not in theirs
+    ]
     return _map(path, mine, log, "sleeve badges", world, sider)
 
 
@@ -1643,8 +2074,10 @@ def menus(sider, world, log=print):
         try:
             os.makedirs(os.path.dirname(path), exist_ok=True)
             open(path, "w").close()
-            log("menus: content\\menu-server had no map_competitions.txt, which MenuServer.lua needs -- "
-                "an empty one made")
+            log(
+                "menus: content\\menu-server had no map_competitions.txt, which MenuServer.lua needs -- "
+                "an empty one made"
+            )
         except OSError:
             pass
     lines, nl, bom, enc = lbstadiums.read(path)
@@ -1652,10 +2085,14 @@ def menus(sider, world, log=print):
     want = safe(world).lower() if world else ""
     out, changed = [], 0
     for l in lines:
-        body = l[:-len(OFF)] if l.endswith(OFF) else l
+        body = l[: -len(OFF)] if l.endswith(OFF) else l
         m = LINE.match(body) if TAG in l else None
         w0 = m.group(3).strip().replace("/", "\\").split("\\")[0] if m else ""
-        if not w0 or not w0.lower().startswith("_fl26") or not os.path.isdir(os.path.join(live, w0)):
+        if (
+            not w0
+            or not w0.lower().startswith("_fl26")
+            or not os.path.isdir(os.path.join(live, w0))
+        ):
             out.append(l)
             continue
         body = re.sub(r"^(\s*)#\s*", r"\1", body, count=1)
@@ -1668,7 +2105,10 @@ def menus(sider, world, log=print):
         with open(path + ".tmp", "wb") as f:
             f.write((b"\xef\xbb\xbf" if bom else b"") + data)
         os.replace(path + ".tmp", path)
-        log("menus: %d line(s) of world zips switched %s" % (changed, "with %s" % world if world else "off"))
+        log(
+            "menus: %d line(s) of world zips switched %s"
+            % (changed, "with %s" % world if world else "off")
+        )
     return changed
 
 
@@ -1687,7 +2127,10 @@ def collect(recipe, pl, sider, names=None):
     """fill recipe leagues' kit_folders / scoreboard from the world in the game: the folders the
     Kit Server and Scoreboard Server maps give the built plan's team and regulation ids.  A
     league that has them already keeps its own.  Returns (kit folders, scoreboards) found."""
-    built = {p["name"]: p for p in ((pl or {}).get("leagues") or []) + ((pl or {}).get("others") or [])}
+    built = {
+        p["name"]: p
+        for p in ((pl or {}).get("leagues") or []) + ((pl or {}).get("others") or [])
+    }
     klib, blib = libs(sider)
     kmap = _read_map(os.path.join(sider, klib, "map.txt"))
     bmap = _read_map(os.path.join(sider, blib, "map_competitions.txt"))
@@ -1711,7 +2154,10 @@ def collect(recipe, pl, sider, names=None):
                 fs.append(d if d and is_kit_folder(d) else "")
                 nk += 1 if fs[-1] else 0
             L["kit_folders"] = fs
-        if not (L.get("scoreboard") and os.path.isdir(L["scoreboard"])) and p.get("rid") is not None:
+        if (
+            not (L.get("scoreboard") and os.path.isdir(L["scoreboard"]))
+            and p.get("rid") is not None
+        ):
             rel = bmap.get(int(p["rid"]))
             d = os.path.join(sider, blib, rel) if rel else ""
             if d and os.path.isdir(d):

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -15,7 +16,7 @@ from modstudio.siderini import SiderIni
 
 ROOT = Path(__file__).resolve().parent.parent
 GAME = Path("D:/SP Football Life 2027 - pruebas")
-DOWNLOADS = Path.home() / "Downloads"
+DOWNLOADS = Path(os.environ.get("FL26_DOWNLOADS") or "D:/")
 WORLD = "_FL26ArgentinaPack"
 MODULES = {
     "fl26chain.dll",

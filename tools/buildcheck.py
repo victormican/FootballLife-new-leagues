@@ -19,6 +19,7 @@ already has); exits 1 on any FAIL.
 Checks 1, 3 and 4 are base-relative: they fail only on what the world introduces over the base,
 never on a condition the shipped base already has (so a normal world passes offline).
 """
+
 import os, sys
 from collections import Counter
 
@@ -27,29 +28,34 @@ sys.path.insert(0, HERE)
 import mkleague as M
 import leaguebuilder as LB
 
-T_REC, T_ID = 1532, 0x08            # Team.bin record (mkworld.T_REC, T_ID)
+T_REC, T_ID = 1532, 0x08  # Team.bin record (mkworld.T_REC, T_ID)
 SPLIT_TOTAL = 9
-GAP = 32                            # zero bytes between the two runs of ten name slots (mkleague)
-SIZES = {"Competition.bin": M.COMP, "CompetitionRegulation.bin": M.REG,
-         "CompetitionEntry.bin": M.ENT, "Team.bin": T_REC,
-         "Player.bin": 312, "PlayerAssignment.bin": 16}
+GAP = 32  # zero bytes between the two runs of ten name slots (mkleague)
+SIZES = {
+    "Competition.bin": M.COMP,
+    "CompetitionRegulation.bin": M.REG,
+    "CompetitionEntry.bin": M.ENT,
+    "Team.bin": T_REC,
+    "Player.bin": 312,
+    "PlayerAssignment.bin": 16,
+}
 
 
 def rows(b, rec):
-    return [b[i:i + rec] for i in range(0, len(b) - len(b) % rec, rec)]
+    return [b[i : i + rec] for i in range(0, len(b) - len(b) % rec, rec)]
 
 
 def reg_id(g):
-    return int.from_bytes(g[M.R_ID:M.R_ID + 2], "little")
+    return int.from_bytes(g[M.R_ID : M.R_ID + 2], "little")
 
 
 def team_id(r):
-    return int.from_bytes(r[T_ID:T_ID + 4], "little")
+    return int.from_bytes(r[T_ID : T_ID + 4], "little")
 
 
 def named(g, k):
     off = M.name_at(k)
-    return any(g[off:off + M.NAME_SLOT])
+    return any(g[off : off + M.NAME_SLOT])
 
 
 def tid_of(b):
@@ -59,12 +65,16 @@ def tid_of(b):
 def league_of(regs, ents):
     """{team id: regulation id} of the clubs in a league: the type-4 (and split-total)
     regulations of <regs>, joined to <ents> by competition id"""
-    cid_league = {M.reg_cid(g): reg_id(g) for g in rows(regs, M.REG) if g[M.R_TYPE] in (4, SPLIT_TOTAL)}
+    cid_league = {
+        M.reg_cid(g): reg_id(g)
+        for g in rows(regs, M.REG)
+        if g[M.R_TYPE] in (4, SPLIT_TOTAL)
+    }
     out = {}
     for e in rows(ents, M.ENT):
         rid = cid_league.get(M.ent_cid(e))
         if rid is not None:
-            out.setdefault(tid_of(e[M.E_TEAM:M.E_TEAM + 4]), rid)
+            out.setdefault(tid_of(e[M.E_TEAM : M.E_TEAM + 4]), rid)
     return out
 
 
@@ -73,18 +83,24 @@ def league_places(regs, ents):
     leaguebuilder.game_leagues counts leagues (no split phase), the pre-season tournaments
     (leaguebuilder.friendly_cids) left out"""
     W = LB.fl26world
-    cids = {M.reg_cid(g) for g in rows(regs, M.REG)
-            if g[M.R_TYPE] in (4, SPLIT_TOTAL) and W.fmt(g) not in (W.F_REGULAR,) + W.F_GROUPS}
+    cids = {
+        M.reg_cid(g)
+        for g in rows(regs, M.REG)
+        if g[M.R_TYPE] in (4, SPLIT_TOTAL)
+        and W.fmt(g) not in (W.F_REGULAR,) + W.F_GROUPS
+    }
     teams = {}
     for e in rows(ents, M.ENT):
         if M.ent_cid(e) in cids:
-            teams.setdefault(M.ent_cid(e), []).append(tid_of(e[M.E_TEAM:M.E_TEAM + 4]))
+            teams.setdefault(M.ent_cid(e), []).append(
+                tid_of(e[M.E_TEAM : M.E_TEAM + 4])
+            )
     friendly = LB.friendly_cids([(None, c, None, ts) for c, ts in teams.items()])
     return {t: c for c, ts in sorted(teams.items()) if c not in friendly for t in ts}
 
 
 def entry_ids(ents):
-    return {tid_of(e[M.E_TEAM:M.E_TEAM + 4]) for e in rows(ents, M.ENT)}
+    return {tid_of(e[M.E_TEAM : M.E_TEAM + 4]) for e in rows(ents, M.ENT)}
 
 
 def main():
@@ -108,52 +124,81 @@ def main():
     base_regs = base_ents = base_team = None
     if base and os.path.exists(os.path.join(base, "CompetitionRegulation.bin")):
         base_regs = M.load(base, "CompetitionRegulation.bin")
-        base_ents = M.load(base, "CompetitionEntry.bin") if os.path.exists(
-            os.path.join(base, "CompetitionEntry.bin")) else bytearray()
-        base_team = M.load(base, "Team.bin") if os.path.exists(
-            os.path.join(base, "Team.bin")) else bytearray()
+        base_ents = (
+            M.load(base, "CompetitionEntry.bin")
+            if os.path.exists(os.path.join(base, "CompetitionEntry.bin"))
+            else bytearray()
+        )
+        base_team = (
+            M.load(base, "Team.bin")
+            if os.path.exists(os.path.join(base, "Team.bin"))
+            else bytearray()
+        )
     else:
-        print("note: no base tables (%s) -- every regulation counts as new" % (base or "no --base"))
+        print(
+            "note: no base tables (%s) -- every regulation counts as new"
+            % (base or "no --base")
+        )
 
     # ---- check 1: names of the regulations the world introduces or changes (base-relative) ----
-    base_by_id = {reg_id(g): g for g in rows(base_regs, M.REG)} if base_regs is not None else {}
+    base_by_id = (
+        {reg_id(g): g for g in rows(base_regs, M.REG)} if base_regs is not None else {}
+    )
     # a slot the game itself ships empty on some regulation (slot 3 of the European ones): a new
     # regulation copied from such a prototype keeps it empty, and the game lives with that
-    shipped_empty = {k for g in base_by_id.values() for k in range(M.NAME_SLOTS) if not named(g, k)}
+    shipped_empty = {
+        k for g in base_by_id.values() for k in range(M.NAME_SLOTS) if not named(g, k)
+    }
     changed = 0
     fail_lines, info_lines = [], []
     for g in world_rows:
         i = reg_id(g)
         br = base_by_id.get(i)
         if br is not None and bytes(g) == bytes(br):
-            continue                        # identical to the base: nothing the world introduces
+            continue  # identical to the base: nothing the world introduces
         changed += 1
         new = br is None
-        fail_empty = [k for k in range(M.NAME_SLOTS)
-                      if not named(g, k) and (named(br, k) if not new else k not in shipped_empty)]
-        info_empty = [k for k in range(M.NAME_SLOTS)
-                      if not named(g, k) and (not named(br, k) if not new else k in shipped_empty)]
+        fail_empty = [
+            k
+            for k in range(M.NAME_SLOTS)
+            if not named(g, k) and (named(br, k) if not new else k not in shipped_empty)
+        ]
+        info_empty = [
+            k
+            for k in range(M.NAME_SLOTS)
+            if not named(g, k) and (not named(br, k) if not new else k in shipped_empty)
+        ]
         if fail_empty:
             fail_lines.append("reg %d: empty name slot(s) %s" % (i, fail_empty))
         if info_empty:
-            info_lines.append("reg %d: empty name slot(s) %s (the base ships %s empty too)"
-                              % (i, info_empty, "it" if not new else "such a slot"))
-        wgap = any(g[M.NAME_RUN2 - GAP:M.NAME_RUN2])
-        bgap = (not new) and any(br[M.NAME_RUN2 - GAP:M.NAME_RUN2])
+            info_lines.append(
+                "reg %d: empty name slot(s) %s (the base ships %s empty too)"
+                % (i, info_empty, "it" if not new else "such a slot")
+            )
+        wgap = any(g[M.NAME_RUN2 - GAP : M.NAME_RUN2])
+        bgap = (not new) and any(br[M.NAME_RUN2 - GAP : M.NAME_RUN2])
         if wgap and not bgap:
-            fail_lines.append("reg %d: the %d bytes before NAME_RUN2 are not zero" % (i, GAP))
+            fail_lines.append(
+                "reg %d: the %d bytes before NAME_RUN2 are not zero" % (i, GAP)
+            )
         elif wgap and bgap:
-            info_lines.append("reg %d: the %d bytes before NAME_RUN2 are not zero (also so in the base)"
-                              % (i, GAP))
+            info_lines.append(
+                "reg %d: the %d bytes before NAME_RUN2 are not zero (also so in the base)"
+                % (i, GAP)
+            )
     if fail_lines:
         fails += 1
-        print("FAIL check 1 (names of regulations the world introduces or changes): %d problem(s)"
-              % len(fail_lines))
+        print(
+            "FAIL check 1 (names of regulations the world introduces or changes): %d problem(s)"
+            % len(fail_lines)
+        )
         for b in fail_lines[:40]:
             print("     " + b)
     else:
-        print("PASS check 1: %d regulation(s) new or changed, every name slot the base fills is"
-              " still filled, gap zero" % changed)
+        print(
+            "PASS check 1: %d regulation(s) new or changed, every name slot the base fills is"
+            " still filled, gap zero" % changed
+        )
     for b in info_lines[:40]:
         print("INFO check 1: " + b)
 
@@ -169,20 +214,33 @@ def main():
     # ---- check 3: entry team ids exist in Team.bin (base-relative) ----
     world_ids = {team_id(r) for r in rows(team, T_REC)}
     world_missing = entry_ids(ents) - world_ids
-    base_missing = (entry_ids(base_ents) - {team_id(r) for r in rows(base_team, T_REC)}) \
-        if base_team is not None else set()
-    introduced = sorted(world_missing - base_missing)      # missing in the world, not in the base
-    in_both = sorted(world_missing & base_missing)         # missing in both: already the base's
+    base_missing = (
+        (entry_ids(base_ents) - {team_id(r) for r in rows(base_team, T_REC)})
+        if base_team is not None
+        else set()
+    )
+    introduced = sorted(
+        world_missing - base_missing
+    )  # missing in the world, not in the base
+    in_both = sorted(
+        world_missing & base_missing
+    )  # missing in both: already the base's
     if introduced:
         fails += 1
-        print("FAIL check 3 (CompetitionEntry -> Team.bin): %d team id(s) the world introduces: %s"
-              % (len(introduced), introduced[:40]))
+        print(
+            "FAIL check 3 (CompetitionEntry -> Team.bin): %d team id(s) the world introduces: %s"
+            % (len(introduced), introduced[:40])
+        )
     else:
-        print("PASS check 3: every CompetitionEntry team id the base has is in Team.bin (%d clubs)"
-              % len(world_ids))
+        print(
+            "PASS check 3: every CompetitionEntry team id the base has is in Team.bin (%d clubs)"
+            % len(world_ids)
+        )
     if in_both:
-        print("INFO check 3: %d team id(s) absent in both the world and the base: %s"
-              % (len(in_both), in_both[:40]))
+        print(
+            "INFO check 3: %d team id(s) absent in both the world and the base: %s"
+            % (len(in_both), in_both[:40])
+        )
 
     # ---- check 4: the "Other" nibble of a club that changed league ----
     pool = LB.T_POOL
@@ -196,9 +254,11 @@ def main():
         r = rec_of.get(t)
         if r is None:
             bad.append("club %d plays in a league but has no Team.bin record" % t)
-        elif r[pool] & 0xf0:
-            bad.append("club %d: T_POOL byte 0x%02x, high nibble should be 0 (league %s -> %s)"
-                       % (t, r[pool], bl.get(t), wl.get(t)))
+        elif r[pool] & 0xF0:
+            bad.append(
+                "club %d: T_POOL byte 0x%02x, high nibble should be 0 (league %s -> %s)"
+                % (t, r[pool], bl.get(t), wl.get(t))
+            )
     # B65: a club renamed or swapped into a league keeps its id (and a swap may keep the league
     # id too): every club with a league place and a nibble fails, but the base's own club there
     # as the base ships it (same name, same league, a nibble too) is only INFO
@@ -208,48 +268,87 @@ def main():
     shipped = []
     for t, c in sorted(league_places(regs, ents).items()):
         r = rec_of.get(t)
-        if r is None or not r[pool] & 0xf0 or wl.get(t) != bl.get(t):
-            continue                        # none, clear, or a moved club already counted above
+        if r is None or not r[pool] & 0xF0 or wl.get(t) != bl.get(t):
+            continue  # none, clear, or a moved club already counted above
         b = base_rec.get(t)
-        if b is not None and bp.get(t) == c and b[pool] & 0xf0 and bytes(b[name]) == bytes(r[name]):
+        if (
+            b is not None
+            and bp.get(t) == c
+            and b[pool] & 0xF0
+            and bytes(b[name]) == bytes(r[name])
+        ):
             shipped.append(t)
         else:
-            bad.append("club %d: T_POOL byte 0x%02x, high nibble should be 0 (a place in league %s,"
-                       " renamed or swapped in)" % (t, r[pool], wl.get(t)))
+            bad.append(
+                "club %d: T_POOL byte 0x%02x, high nibble should be 0 (a place in league %s,"
+                " renamed or swapped in)" % (t, r[pool], wl.get(t))
+            )
     if bad:
         fails += 1
-        print("FAIL check 4 (T_POOL of clubs that changed league or play in one): %d club(s)" % len(bad))
+        print(
+            "FAIL check 4 (T_POOL of clubs that changed league or play in one): %d club(s)"
+            % len(bad)
+        )
         for b in bad[:40]:
             print("     " + b)
     else:
         moved = sum(1 for t in set(wl) | set(bl) if wl.get(t) != bl.get(t))
-        print("PASS check 4: %d club(s) changed league, all with a clear T_POOL nibble" % moved)
+        print(
+            "PASS check 4: %d club(s) changed league, all with a clear T_POOL nibble"
+            % moved
+        )
     if shipped:
-        print("INFO check 4: %d club(s) with a league place and an \"Other\" nibble, as the base"
-              " ships them: %s" % (len(shipped), shipped[:40]))
+        print(
+            'INFO check 4: %d club(s) with a league place and an "Other" nibble, as the base'
+            " ships them: %s" % (len(shipped), shipped[:40])
+        )
 
     # ---- check 6: competition ids past 255 (the caps set's cidwide step, tools/cidwide.py) ----
     # The id's high byte is Competition +7, Regulation +0x910 (byte 0x53 of name slot 19) and Entry
-    # +0xb; the exe packs an entry's key as cid<<6 | order-1. So: every id below 1024, every order
-    # below 64, slot 19's name ends before the high byte, and the three tables agree on the ids.
-    comp = M.load(world, "Competition.bin") if os.path.exists(os.path.join(world, "Competition.bin")) \
+    # +0xb; the exe packs an entry's key as a dword cid<<5 | order-1. So: every id below 4096,
+    # every order below 64, slot 19's name ends before the high byte, and the three tables agree
+    # on the ids.
+    comp = (
+        M.load(world, "Competition.bin")
+        if os.path.exists(os.path.join(world, "Competition.bin"))
         else bytearray()
+    )
     ccids = {M.comp_cid(r) for r in rows(comp, M.COMP)}
     rcids = {M.reg_cid(g) for g in world_rows}
     ecids = {M.ent_cid(e) for e in rows(ents, M.ENT)}
-    bad = ["competition id %d is past %d" % (c, M.CID_LIMIT - 1)
-           for c in sorted(ccids | rcids | ecids) if c >= M.CID_LIMIT]
-    bad += ["entry of club %d in competition %d: order %d, the most is %d"
-            % (tid_of(e[M.E_TEAM:M.E_TEAM + 4]), M.ent_cid(e), e[M.E_ORDER], M.ORDER_LIMIT - 1)
-            for e in rows(ents, M.ENT) if e[M.E_ORDER] >= M.ORDER_LIMIT]
+    bad = [
+        "competition id %d is past %d" % (c, M.CID_LIMIT - 1)
+        for c in sorted(ccids | rcids | ecids)
+        if c >= M.CID_LIMIT
+    ]
+    bad += [
+        "entry of club %d in competition %d: order %d, the most is %d"
+        % (
+            tid_of(e[M.E_TEAM : M.E_TEAM + 4]),
+            M.ent_cid(e),
+            e[M.E_ORDER],
+            M.ORDER_LIMIT - 1,
+        )
+        for e in rows(ents, M.ENT)
+        if e[M.E_ORDER] >= M.ORDER_LIMIT
+    ]
     slot19 = M.name_at(M.NAME_SLOTS - 1)
-    bad += ["reg %d: the name in slot 19 runs into the competition id's high byte (+0x%x)"
-            % (reg_id(g), M.R_CID_HI) for g in world_rows
-            if M.reg_cid(g) > 255 and g[slot19:M.R_CID_HI].find(b"\0") < 0]
-    bad += ["regulation of competition %d, which Competition.bin does not have" % c
-            for c in sorted(rcids - ccids) if c > 255]
-    bad += ["entries of competition %d, which Competition.bin does not have" % c
-            for c in sorted(ecids - ccids) if c > 255]
+    bad += [
+        "reg %d: the name in slot 19 runs into the competition id's high byte (+0x%x)"
+        % (reg_id(g), M.R_CID_HI)
+        for g in world_rows
+        if M.reg_cid(g) > 255 and g[slot19 : M.R_CID_HI].find(b"\0") < 0
+    ]
+    bad += [
+        "regulation of competition %d, which Competition.bin does not have" % c
+        for c in sorted(rcids - ccids)
+        if c > 255
+    ]
+    bad += [
+        "entries of competition %d, which Competition.bin does not have" % c
+        for c in sorted(ecids - ccids)
+        if c > 255
+    ]
     wide = sorted(c for c in ccids if c > 255)
     if bad:
         fails += 1
@@ -257,14 +356,26 @@ def main():
         for b in bad[:40]:
             print("     " + b)
     else:
-        print("PASS check 6: %d competition id(s), %s" % (
-            len(ccids), "%d past 255 (%d..%d: the game needs the cidwide caps set)" % (len(wide), wide[0], wide[-1])
-            if wide else "all below 256"))
+        print(
+            "PASS check 6: %d competition id(s), %s"
+            % (
+                len(ccids),
+                "%d past 255 (%d..%d: the game needs the cidwide caps set)"
+                % (len(wide), wide[0], wide[-1])
+                if wide
+                else "all below 256",
+            )
+        )
 
     # ---- check 5: record counts (information) ----
     print("INFO check 5 (record counts, base vs world):")
-    have = [n for n in SIZES
-            if os.path.exists(os.path.join(world, n)) and base and os.path.exists(os.path.join(base, n))]
+    have = [
+        n
+        for n in SIZES
+        if os.path.exists(os.path.join(world, n))
+        and base
+        and os.path.exists(os.path.join(base, n))
+    ]
     if not have:
         print("     no table is in both the world and the base")
     for n in sorted(have):
@@ -273,10 +384,15 @@ def main():
         print("     %-26s world %6d rec  base %6d rec  (%+d)" % (n, w, b, w - b))
     for n in sorted(SIZES):
         if os.path.exists(os.path.join(world, n)) and n not in have:
-            print("     %-26s world %6d rec  base -- (only the world has it)"
-                  % (n, len(M.load(world, n)) // SIZES[n]))
+            print(
+                "     %-26s world %6d rec  base -- (only the world has it)"
+                % (n, len(M.load(world, n)) // SIZES[n])
+            )
 
-    print("buildcheck: %s" % ("all checks passed" if not fails else "%d check(s) FAILED" % fails))
+    print(
+        "buildcheck: %s"
+        % ("all checks passed" if not fails else "%d check(s) FAILED" % fails)
+    )
     return 1 if fails else 0
 
 

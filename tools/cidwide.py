@@ -1,4 +1,4 @@
-r"""cidwide.py [--review]  -> the patches that let a competition id go past 255 (up to 2047)
+r"""cidwide.py [--review]  -> the patches that let a competition id go past 255 (up to 4095)
 
 The competition id (cid) is one byte in the three pesdb tables and in ~33 instructions that
 read it before the game copies it into the live regulation record (+0x80, a dword from there
@@ -11,8 +11,9 @@ on).  This step gives the id a high byte in each table and makes those instructi
 
 All three high bytes are zero in the shipped pesdb and in every world Mod Studio has built, and
 the exe never read them before this step, so a world whose ids are all below 256 runs exactly as
-without it.  The census entry sort key is repacked from cid<<8 | (order-1) to cid<<5 | (order-1)&31:
-the id may reach 2047, and an entry past place 32 shares its sort key with one earlier in the same
+without it.  The census entry sort key is repacked from cid<<8 | (order-1) to cid<<5 | (order-1)&31,
+stored as a dword: the game's entry comparator reads word +8, byte +0xa and byte +0xb, so the id
+may reach 4095, and an entry past place 32 shares its sort key with one earlier in the same
 competition (only that competition's ordering, never another, is affected).
 
 Sites (research: notes/cid-limit-istrazivanje.md, prototype 79d9234 on branch cid-wide,
@@ -40,7 +41,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 CAVE = 0x163E00000  # its own page (datecave 0x163000000, slots 0x163400000, regs1200
 SLOT = 0x40  # 0x163800000, pk32 0x163a00000, slot7 0x163c00000)
-CID_LIMIT = 2048  # the repacked entry key holds 11 bits of id
+CID_LIMIT = 4096  # the entry key is a dword: 12 bits of id, 5 of order
 ORDER_LIMIT = 64  # ... and 5 bits of order - 1 (the cave masks the rest)
 
 # functions whose only callers must be inside the census for the map change to be exact
@@ -98,8 +99,8 @@ CAVES = [
         0x1414F1609,
         "0fb60f66ffc90fb647ff66c1e008660bc866894c2448",
         "movzx ecx, byte ptr [rdi]; dec cx; and ecx, 0x1f; movzx eax, byte ptr [rdi+2]; shl eax, 8; "
-        "mov al, byte ptr [rdi-1]; shl ax, 5; or cx, ax; mov word ptr [rsp+0x48], cx",
-        "census: entry sort key cid<<5|(order-1)&31 (11-bit id), high byte +0xb; rdx is live",
+        "mov al, byte ptr [rdi-1]; shl eax, 5; or eax, ecx; mov dword ptr [rsp+0x48], eax",
+        "census: entry sort key as a dword cid<<5|(order-1)&31, high byte +0xb; rdx is live",
     ),
     (
         0x1414F1879,
@@ -141,8 +142,8 @@ CAVES = [
         0x1414F7348,
         "410fb60e66ffc9410fb646ff66c1e008660bc866894def",
         "movzx ecx, byte ptr [r14]; dec cx; and ecx, 0x1f; movzx eax, byte ptr [r14+2]; shl eax, 8; "
-        "mov al, byte ptr [r14-1]; shl ax, 5; or cx, ax; mov word ptr [rbp-0x11], cx",
-        "Select Team: entry sort key cid<<5|(order-1)&31",
+        "mov al, byte ptr [r14-1]; shl eax, 5; or eax, ecx; mov dword ptr [rbp-0x11], eax",
+        "Select Team: entry sort key as a dword cid<<5|(order-1)&31",
     ),
     (
         0x1414F7533,
