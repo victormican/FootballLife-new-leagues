@@ -13,10 +13,10 @@ what is still broken and which tools reproduce it.
 | Teams (Team.bin) | 16,293 |
 | Players (Player.bin) | 3,603,340 |
 | Assignments (PlayerAssignment.bin) | 515,668 |
-| Competition rows | 2,634 |
-| Regulations | 3,166 |
-| Entries | 19,360 |
-| Competitions with entries | 2,432 |
+| Competition rows | 2,751 |
+| Regulations | 3,452 |
+| Entries | 21,085 |
+| Competitions with entries | 2,549 |
 | Largest competition | 48 entries |
 | World league lines | 1,745 |
 | Caps installed | teams 17,300 / coaches 18,000 / regulations 4,096 / players 3,922,257 |
@@ -119,11 +119,13 @@ timestamped backup under `livecpk/`.
   and there is no APPCRASH; the Select Team rows are measured in the tables, not seen.
 - **Classic Clubs are still three rows.** 100 one-club rows would need about 97 slots more than
   the 2,048-slot budget has after the nations and the splits. They stay 48+48+4.
-- **85 native competitions are still empty.** The current native table has 1,847 entries in
-  115 competitions; the GigaPack reference has 3,111 in 200. This is why Africa, North America
-  and Asia lose countries and clubs. A staged native block restore is the next step.
+- **The native block is restored** from the GigaPack reference: 210 competitions, 3,111 mapped
+  entries, 232 native competitions with 3,574 entries. Africa now has 54 countries, North
+  America 35 and Asia 46. The old `native_guard` baseline is older (94 competitions/16 Belgian
+  clubs), so its report is not the reference for this world.
 - **The world takes minutes to load.** It has 1,745 leagues. The Swiss club-list watch was
-  disabled and INGRESAR arrives in about 170 s, but the main menu still takes minutes.
+  disabled and INGRESAR arrives in about 220 s with the native block, but the main menu still
+  takes minutes.
 - **Heligoland (flag 288) keeps its old placeholder.** No usable flag file was found; the rest
   of the 50 flags were regenerated.
 - **Native lock can duplicate memberships.** It restores records byte for byte and can leave a
