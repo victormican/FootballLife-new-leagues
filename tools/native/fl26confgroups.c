@@ -519,6 +519,22 @@ static void ts_layout(tstate* s)
       if (c < 0) { push(vis, r); s->kind[k++] = K_GAME; continue; }
       if (done[c]) continue;
       done[c] = 1;
+#ifndef FL26_CONFGROUPS_NO_FLATTEN
+      if (s->ccnt[c] == 1) {
+        /* a country with one league is that league's row, not an extra level */
+        uint32_t one = s->cslot[c];
+        int flat = 0;
+        for (uint64_t j = first; j < n; j++) {
+          char* q = s->master.b + j * ROW;
+          if (*(uint32_t*)q != one) continue;
+          if (grp_slot(one) == s->open && ctry_slot(one) == c && fold_slot(one) == 0) {
+            push(vis, q); s->kind[k++] = K_GAME; flat = 1;
+          }
+          break;
+        }
+        if (flat) continue;
+      }
+#endif
       push(vis, our_row(s->cslot[c], "+ %s (%d)", cname_of(c), s->ccnt[c]));
       s->kind[k++] = (int16_t)(K_CTRY + c);
     }
