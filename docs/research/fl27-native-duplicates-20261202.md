@@ -123,6 +123,9 @@ The rows now carry the whole list:
 | 96 | Trendyol Super Lig | 18 |
 | 119 | Saudi Pro League | 18 |
 
+Verified again after installing the clean DLL (no debug build): the fourteen rows above, and no
+`DBG` line in `sider.log`.
+
 `serveslot` is the line: `sider/experimental/fl26clubs.lua` reads it and hands the pair to the
 DLL, which answers that slot's count and clubs from the regulation.  The installed world carries
 the fourteen lines above; `MAX_CFG` is 128.  No game table is changed.
