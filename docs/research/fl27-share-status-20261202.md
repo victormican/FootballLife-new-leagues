@@ -151,6 +151,7 @@ timestamped backup under `livecpk/`.
 
 - `9a80319` share status, limits, known issues and reproduction
 - `6814539` branch cover and published links
+- `bd593af` flat menus, classic pool split and 50 real flags
 - `e81ac49` world verifier, native-entry repair and teamwide tools
 - `1156495` build, caps and slot tooling update
 - `36c7afb` fusion of Serie D/Primera C/Argentina, Oceania/No-FIFA/Classics grouping, Swiss guard
