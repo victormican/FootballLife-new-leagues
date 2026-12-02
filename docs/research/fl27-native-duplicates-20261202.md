@@ -101,3 +101,28 @@ The DLL installs with 22 slots served, but `rebuild()` still returns 0 for those
 regulation lookup `0x1414bb000` (behind `fl26compcache`'s jump) does not hand back the record the
 DLL expects.  A `DBG rebuild` line now logs the pointer and the key it read; the next run shows
 which half fails.  Until then the hook leaves the game's list untouched, so nothing is worse.
+
+### Result (verified in game, 2026-12-02)
+
+The rows now carry the whole list:
+
+| slot | competition | clubs |
+|---|---|---:|
+| 7 | Premier League | 20 |
+| 8 | Ligue 1 | 18 |
+| 10 | Eredivisie | 18 |
+| 11 | LaLiga | 20 |
+| 12 | Liga Portugal Betclic | 18 |
+| 13 | Brasileirao Serie A | 20 |
+| 41 | Cambodian Premier League | 11 |
+| 51 | LaLiga 2 | 22 |
+| 52 | Ligue 2 BKT | 18 |
+| 68 | Kuwaiti Premier League | 12 |
+| 88 | Jupiler Pro League | 18 |
+| 91 | Mir Russian Premier Liga | 16 |
+| 96 | Trendyol Super Lig | 18 |
+| 119 | Saudi Pro League | 18 |
+
+`serveslot` is the line: `sider/experimental/fl26clubs.lua` reads it and hands the pair to the
+DLL, which answers that slot's count and clubs from the regulation.  The installed world carries
+the fourteen lines above; `MAX_CFG` is 128.  No game table is changed.
