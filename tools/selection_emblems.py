@@ -26,7 +26,8 @@ import pesdb
 
 GROUPS = frozenset((6, 7, 8, 9, 10))
 TEAM_REC, TEAM_ID, TEAM_NAME, TEAM_CTY = 1532, 8, 0x170, 0x46
-GROUP_EMBLEM = {6: 9905, 7: 9906, 8: 9907, 9: 9908, 10: 9909}
+GROUP_EMBLEM = {0: 9900, 1: 9901, 2: 9902, 3: 9903, 4: 9904, 5: 9905,
+                 6: 9905, 7: 9906, 8: 9907, 9: 9908, 10: 9909}
 GROUP_LABEL = {
     9906: ("NO", "FIFA"),
     9907: ("CONIFA", ""),

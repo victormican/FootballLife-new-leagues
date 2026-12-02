@@ -1,0 +1,61 @@
+# Native leagues, their copies and the Classics - 2026-12-02
+
+Scope: `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`.
+
+## What was measured
+
+| Item | Value |
+|---|---:|
+| Teams | 16,293 |
+| Distinct team names | 11,933 |
+| Names repeated | 3,907 |
+| Extra copies | 4,360 |
+| Competition names that appear twice | 168 |
+| Of those, exact clone pairs (same club names, different ids) | 151 |
+
+Examples: `A-League Men` (cid 130 native, 522 world), `Bahraini Premier League` (131/523),
+`Egyptian Premier League` (180/59), `Jupiler Pro League` (111, native only).  Adelaide United is
+`72289` in the native A-League and `76595` in the world's; both exist, each in its own league.
+
+## The Classics did not take teams from leagues
+
+The 242 Classics teams are separate ids (`81541`...), each in its Classics competition only.  No
+Classics team shares an id with any other competition.  Every one of the 1,747 world leagues has
+exactly the entries its `clubs=` says.  What the player sees in Classics is a **clone** of a real
+club (`Manchester United Classics`, `Kiyovu Sport Classics`), not the club itself.
+
+## Native competitions that lost clubs
+
+Against the game's own tables (`pesdb/_base`):
+
+- `J2 League` (cid 44): 20 -> 17; Albirex Niigata, Shonan Bellmare and Yokohama FC now live in
+  cid 147/771.
+- `Ligue 2` (cid 68): 21 -> 18; Amiens, Bastia, Clermont, Le Mans, ESTAC, Caen and Valenciennes
+  now live in cid 272/12/18.
+
+Some of those moves are legitimate (Le Mans and ESTAC are in Ligue 1 in this world); others are
+the duplication above.
+
+## The club list that shows one club
+
+`fl26clubs` was **not installed**: the module in `modules` was stale and answered
+`install FAILED (status 10)`.  The DLL built from `tools/native/fl26clubs.c` installs:
+
+```
+fl26clubs: fl26slots is loaded -- 2048 slots, counts at +0x59168, capacities at 163402300,
+           lists from 163400300
+fl26clubs: readers and the setter replaced, 7 slot(s) served from our regulations,
+           512 club(s) kept out of the pools
+```
+
+That serves the pool slots (national teams, Classics, "other clubs"), not the club leagues: their
+lists are the game's own, built at boot from the live regulations.  178 regulation ids are shared
+by several competitions (the Belgian league's 115 by thirteen, among them one-team Sub sides), so
+a competition can be left with another's club list.  Making the Belgian id unique made its row
+disappear, so the id/lookup relationship needs the binary search at `0x1414b7fe0` read before any
+renumbering; the experiment was reverted.
+
+## Backup
+
+`livecpk/menu-restore-20261202-135203` (tables and world), `modules/fl26clubs.dll.before-20261202`,
+`pesdb/CompetitionRegulation.bin.before-rid-test`.

@@ -153,6 +153,19 @@ def type_text(text, delay=0.01):
         time.sleep(delay)
 
 
+MOUSEEVENTF_WHEEL = 0x0800
+
+
+def wheel(notches, x=None, y=None):
+    """Scroll the window under the cursor; positive notches go up."""
+    if x is not None:
+        user32.SetCursorPos(int(x), int(y))
+    step = 120 if notches > 0 else -120
+    for _ in range(abs(int(notches))):
+        user32.mouse_event(MOUSEEVENTF_WHEEL, 0, 0, step, 0)
+        time.sleep(0.02)
+
+
 def click(x, y, button="left"):
     if not user32.SetCursorPos(int(x), int(y)):
         raise OSError("SetCursorPos failed")
@@ -432,6 +445,10 @@ def main():
     p.add_argument("--part")
     p = sub.add_parser("type")
     p.add_argument("--text", required=True)
+    p = sub.add_parser("wheel")
+    p.add_argument("--notches", type=int, required=True)
+    p.add_argument("--x", type=int)
+    p.add_argument("--y", type=int)
     p = sub.add_parser("click")
     p.add_argument("--x", type=int, required=True)
     p.add_argument("--y", type=int, required=True)
@@ -495,6 +512,8 @@ def main():
         key(a.keys)
     elif a.cmd == "type":
         type_text(a.text)
+    elif a.cmd == "wheel":
+        wheel(a.notches, a.x, a.y)
     elif a.cmd == "click":
         click(a.x, a.y, a.button)
     elif a.cmd in ("ocr", "click-text"):
