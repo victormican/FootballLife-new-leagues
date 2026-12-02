@@ -160,3 +160,53 @@ Inside `B.build`: `clubs and tables` 85 s, `squads` 305 s. The
 These two fixes are the first real answer to "do not rebuild the whole world":
 without them a full Build never left `players`. The next step is the
 per-club delta Build described in Phase 5.
+
+
+## Regulations 4096 with the full calendar (30.11.2026)
+
+The 115 home and continental cups needed more than the 2,176 regulations the old
+caps set allowed. The cap was raised to **4,096** by regenerating the full patch
+set with the 866 date keys and 867 offsets of the active set, so no cup was
+removed:
+
+- `patches/...regulations4096...json` and `sider/...regulations4096...lua`
+- `Caps: teams=16000 coaches=18000 regulations=4096 players=3598865 pk32=1`
+- `date_keys 866, date_offsets 867, cup_keys [186]`
+- generated with `FL26_WIDE_BAND=1 FL26_CIDWIDE=1 FL26_TOPBAND=1 FL26_SLOTS=1898`
+- `fl26world.BASE_ID_LIMIT = 4096` when WIDE; `datecave.WIDE_TABLE_SIZE` stays
+  2176 because the extra regulations are stage ids and the date table maps base
+  ids, so the calendar remains safe.
+- The Build uses `FL26_CAPS_LUA=<set>.lua`; the installer copies it to
+  `modules/fl26caps.lua`.
+
+
+## Parallelism and realistic names (30.11.2026)
+
+The build and install keep every phase; the slow ones now use more than one
+thread/process:
+
+- **Names**: `name_fillers` no longer forces global uniqueness. Football has
+  homonyms and the game finds a player by **id**, not by name. The default gives
+  each filler its deterministic regional name and allows duplicates; set
+  `FL26_UNIQUE_FILLER_NAMES=1` to restore the old uniqueness pass. Benchmark:
+  5,000 fillers in 1.2 s, 1,012 duplicate names (realistic).
+- **Pictures**: `leaguebuilder.pictures` runs its independent draw jobs in a
+  `ProcessPoolExecutor` (`FL26_JOBS`, default CPU count - 1) with a sequential
+  fallback.
+- **Install**: `copy_giga_assets` reads the zip under one lock and writes the
+  41k files in a thread pool; `author_assets` copies the 3,066 Argentina
+  kits/crests in a thread pool.
+- **JSON**: `orjson` writes the 220-280 MB recipe/plan when available.
+- **Squads**: `fill_tiers`/`fill_newlife` cache `(place, level)` ability
+  dicts (314 s -> 62 s in the measured run).
+- **`squad_of`** keeps the club-column index built by `placed` instead of
+  rebuilding it on every call.
+
+- **Slim rows**: `line_up`/`best_eleven` read only the abilities, the 13
+  position ratings, the registered position and the weak foot; `Slims.slim_row`
+  builds those 40 fields instead of the full 97, with identical results.
+
+The name change removes **no** process: each filler still gets a regional,
+deterministic name; only the artificial global-uniqueness check is gone, because
+football has homonyms and the game finds a player by id. `FL26_UNIQUE_FILLER_NAMES=1`
+restores the old check.

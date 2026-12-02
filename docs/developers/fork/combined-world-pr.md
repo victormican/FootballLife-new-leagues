@@ -104,3 +104,11 @@ rebuilding tables.
 - [ ] Argentina kits, OFC crests, GigaPack trophies.
 - [ ] Spanish and English names.
 - [ ] No GigaPack league, club, cup, id or asset lost.
+
+## Limit raised: regulations 4096
+
+The combined world uses 115 home/continental cups and needs more than the old
+2,176 regulation rows. The caps set was regenerated at **regulations=4096** with
+the complete 866-key date plan and cup 186, so every cup keeps its calendar.
+`BASE_ID_LIMIT` is 4096 when WIDE; `datecave.WIDE_TABLE_SIZE` stays 2176 (the
+extra regulations are stage ids, the date table maps base ids).

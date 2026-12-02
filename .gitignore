@@ -1,3 +1,7 @@
 __pycache__/
 *.pyc
 out/
+
+# generated FL27 capacity sets (share branch)
+patches/teams-coaches-*.json
+sider/fl26caps.teams-coaches-*.lua

@@ -34,6 +34,9 @@ Life 2027:
   ([research-findings.md](research/research-findings.md)), [how it works](research/how-it-works.md),
   [limits and numbers](research/limits.md), the [league phase decode](research/league-phase-swiss-decode.md)
   and the [player record](research/player-record.md).
+- [FL27 share status](research/fl27-share-status-20261202.md): what was fixed in the FL27 world,
+  the measured limits (48 entries, six-bit team count), known issues, tools and reproduction
+  steps for branch `fl27/share-2026-12`.
 
 Help and new versions: the [Discord](https://discord.gg/StQqtk3G3M). Bugs: a
 [GitHub issue](https://github.com/Matozanato/FootballLife-new-leagues/issues).

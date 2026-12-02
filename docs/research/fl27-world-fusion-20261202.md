@@ -34,6 +34,18 @@ Backups: livecpk/fix-world-20261202-080501 (tables and world file) and livecpk/f
 - native guard: the game's 94 competitions are there (0 warnings).
 - Game started with fl26swiss enabled and the null-table guard; process alive, no APPCRASH, module initialized. Menu and the corrected lists still need the user's visual check.
 
+## Native entries repaired
+
+45 team ids that no longer existed were still referenced by 89 rows of the game's own
+competitions (Leicester City, Wolfsburg, Zaragoza, Huesca, Tondela, Mirandes, Dender,
+Heidenheim, Fredericia, Livingston, Karagumruk, Paysandu and others). `tools/repair_missing_entries.py`
+read the old name from the base `Team.bin` and mapped it to the rebuilt club with the same name;
+backup `livecpk/repair-entries-20261202-085326`. Two team-0 placeholders remain in the Champions
+League and the Copa do Brasil, which are the game's own TBD slots.
+
+`tools/verify_world_share.py` now passes: 2,433 competitions with entries, largest 48, no entry
+names a missing team, caps 17,300 / 18,000 / 4,096 / 3,922,257 above the tables.
+
 ## Not done here
 
 - Synthetic flags for regional/CONIFA/No-FIFA nations are still placeholders (Croatia / flag 200) and Norfolk Island still uses Chinese Taipei's flag id 298.

@@ -1,0 +1,147 @@
+# FL27 world share status - 2026-12-02
+
+Branch: `fl27/share-2026-12` (fork `victormican/FootballLife-new-leagues`).
+Scope: the test install `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`.
+This document is the entry point for sharing the FL27 work: what was done, what is measured,
+what is still broken and which tools reproduce it.
+
+## Measured state
+
+| Item | Value |
+|---|---:|
+| Teams (Team.bin) | 16,293 |
+| Players (Player.bin) | 3,603,340 |
+| Assignments (PlayerAssignment.bin) | 515,668 |
+| Competition rows | 2,463 |
+| Regulations | 2,995 |
+| Entries | 19,369 |
+| Competitions with entries | 2,433 |
+| Largest competition | 48 entries |
+| World league lines | 1,746 |
+| Caps installed | teams 17,300 / coaches 18,000 / regulations 4,096 / players 3,922,257 |
+
+`tools/verify_world_share.py` passes on this world: no list is truncated by the 48/63 limits,
+no entry names a missing team (two team-0 placeholders remain in the Champions League and
+the Copa do Brasil, which are the game's own TBD slots), and the caps are above the table
+sizes.
+
+## What was fixed in this branch
+
+- **Classics were truncated.** A regulation stores its team count in six bits (`+0x0b & 0x3f`)
+  and its club list holds 48. The three rows of 100/102/51 teams were read as 36/38/51.
+  They are now 8 rows of at most 48: Classic Clubs 48+48+4, Classic Nations 48+48+6,
+  Brands 48+3. Totals remain 100/102/51 and every team is reachable.
+- **Brazil had two Serie D.** GigaPack's 20-club `Brasileirao Serie D` (1321) sat beside the
+  16 groups. Its 20 clubs (ids 70611-70630) now take their places inside the groups; the
+  duplicate competition, regulation and world line were removed.
+- **Colombia had two Primera C.** GigaPack's 19-club competition (703) sat beside the 27
+  groups. Its 19 clubs now take their places in the groups; 703 was removed. `Primera C
+  Especial` (543, 30 clubs) is the tier-3 parent of the groups and shares no club with them:
+  it is not a duplicate and stays.
+- **Argentina had two Primera C.** `Primera C Metropolitana` (1329, 28 clubs) sat beside the
+  two zones 877/878 (14+14). The 28 clubs now take their places in the zones; 1329 was
+  removed. All 96 Argentine competitions were compared; no other duplicate pair was found.
+- **Oceania was one row.** The single 11-club competition became 11 one-team rows (slots
+  1823-1833, group 6), one per nation, each with its own flag id.
+- **No-FIFA was mixed.** The ten 30-club country leagues (slots 907-916) moved from group 7 to
+  group 11 (Clubes No-FIFA, 17 leagues). Group 7 now holds national teams only.
+- **Native leagues named clubs that no longer existed.** 45 old team ids (89 entry rows) were
+  still referenced by Bundesliga, LaLiga, Serie B, Copa do Brasil and others. They were
+  mapped by exact name (and a short alias table) to the rebuilt clubs: Leicester City,
+  Wolfsburg, Zaragoza, Huesca, Tondela, Mirandes, Dender, Heidenheim, Fredericia, Livingston,
+  Karagumruk, Paysandu and the rest. `tools/repair_missing_entries.py`; backup
+  `livecpk/repair-entries-20261202-085326`.
+- **Startup crash with fl26swiss.** The crash was `cont_begin` walking the competition owner
+  before its table pool (`owner+0x78`) exists. It now returns 0 when the pool is null, so the
+  first call is skipped and the later call builds normally. `tools/native/fl26swiss.dll` is
+  the guarded build; the module is enabled again.
+- **Regulations raised to 4,096** with the complete 866-key date plan and cup 186, so the 115
+  home/continental cups keep their calendars. Caps set tracked as
+  `sider/fl26caps...teams17300.coaches18000.regulations4096.m600000.f32000.lua`.
+- **Native competitions guarded** by `tools/native_guard.py` and restored by
+  `tools/native_lock.py`; 94 competitions present, 0 warnings.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `tools/verify_world_share.py` | Reads the tables and world file; fails on >48 entries, a team-count field above 63, a missing team id or caps below the tables. |
+| `tools/repair_missing_entries.py` | Maps entry rows that name a removed team id to the club of the same name in the current Team.bin; `--apply` writes with a backup. |
+| `tools/fix_world_install.py` | One-shot fix for the installed world: merges Serie D/Primera C/Argentina, splits Oceania and Classics, moves No-FIFA leagues. `--apply` writes with a backup. Do not rerun on an already fixed world (the source competitions are empty). |
+| `tools/native_guard.py` | Checks the 94 native competitions and their regulations. |
+| `tools/native_lock.py` | Restores the native competition/regulation records byte for byte (see limits below). |
+| `tools/classics_layer.py` | Builds the Classics teams, squads and assignments from the NewLife pack. |
+| `tools/classics_slots.py`, `classics_groups.py` | Historical slot/group builders; the current split is in `fix_world_install.py`. |
+| `tools/classics_flags.py`, `classics_crests.py` | Gold flags and crests for the Classics layer. |
+| `tools/national_extra.py` | Regional/CONIFA/No-FIFA/Youth national teams, slots and flags. |
+| `tools/asset_map_from_world.py`, `tools/giga_visuals.py` | Map GigaPack crests/logos to the built ids. |
+| `tools/patchset.py`, `tools/datecave.py` | Capacity sets and the date table for the 4,096 regulations. |
+| `tools/native/fl26swiss.c` | League phase/calendar module; guarded `cont_begin`. Build with `tools/native/build-swiss.sh`. |
+| `tools/native/fl26confgroups.c` | Select Team/Competition Info tree; 13 groups including Classics. |
+| `tools/test_b513_cupwinner.py`, `test_cidwide.py`, `test_league_band.py`, `test_ledger_shrunk_cup.py` | Native and data tests used during the work. |
+
+## Reproduce
+
+```powershell
+# 1. Back up the world, tables and sider.ini first.
+python tools/repair_missing_entries.py --world <world> --base <base Team.bin> --apply
+python tools/fix_world_install.py --world <world> --apply
+python tools/verify_world_share.py --world <world> --caps <fl26caps.lua>
+python tools/native_guard.py --world <world>
+```
+
+`fix_world_install.py` is one-shot for the pre-fix world. It refuses to lose a GigaPack club:
+if any club has no place in its groups it aborts before writing. Both writers keep a
+timestamped backup under `livecpk/`.
+
+## Known issues and not verified
+
+- **The corrected menus have not been checked visually by the user yet.** The game reaches the
+  FL27 `INGRESAR` screen with fl26swiss enabled, the module logs `OK: Lua module initialized`,
+  and there is no APPCRASH; the Select Team rows are measured in the tables, not seen.
+- **Synthetic flags are placeholders.** Regional/CONIFA/No-FIFA nations use Croatia's flag or
+  flag 200; Norfolk Island still shares flag id 298 with Chinese Taipei. Oceania's 11 flags are
+  real. A real-flag pass is still to do.
+- **The 14-team No-FIFA list and the 42-team CONIFA list are one row each.** They are all
+  national teams, but they are not split per nation like Oceania.
+- **Native lock can duplicate memberships.** It restores records byte for byte and can leave a
+  club in two leagues or collide a RID with a new calendar. The guard omits CID 1 and 24, so its
+  `94 present` is not a full existence check.
+- **Country.bin expansion is not validated.** The file has 255 rows; the isolated test started
+  with 256/257 rows, but Edit, a match and a save were not checked. `_FL26CountryTest` is
+  disabled.
+- **Teamwide15 is not verified.** A test world/tools exist (`prepare_teamwide_test.py`,
+  `run_teamwide_test.ps1`, 17,060/17,300 sets) but real 15-bit handles above 16,380 were not
+  proven.
+- **Assets are not complete by identity.** 38 Classics crests had an exact modern twin; 102 had
+  no exact-name match. Kits and badges for every merged club still need a visual pass.
+- **Matches, a full season and saves are not verified.** Only startup and table integrity are.
+- **The build is not fully reproducible from staging.** The last Classics/fusion pass wrote to
+  the installed world; `out/world-unified` and `native_lock` exist, but a clean staged build has
+  not been re-run end to end.
+- **Some plans are historical.** `docs/research/final-world-plan.md` is the 2026-12-01 plan
+  (40-player clubs, Classics 250); the current decisions are 30 real players per Classic club,
+  26 per nation, 100/102/50 and caps 17,300/4,096.
+
+## Sharing checklist
+
+- Branch: `fl27/share-2026-12`; push with `git push -u origin fl27/share-2026-12`.
+- Generated capacity variants are ignored: `patches/teams-coaches-*.json` and
+  `sider/fl26caps.teams-coaches-*.lua`. The canonical 17,300/4,096 set stays tracked.
+- The world tables, assets and the game itself are not in this repository. Share the built
+  world separately and keep the game's assets and credits with it.
+- No game executable, CPK, save or licence file is committed.
+
+## Commits used
+
+- `36c7afb` fusion of Serie D/Primera C/Argentina, Oceania/No-FIFA/Classics grouping, Swiss guard
+- `e672425` startup evidence and workaround
+- `55cafa1` three Classics grouping slots
+- `7997000` Classics header slot 0 crash
+- `288eab9` Classics three levels and PES United
+- `8d26b40` caps 17,300 teams / 4,096 regulations
+- `615c838` native competition lock and asset map
+- `7dc5956` native restore and no competition recycling
+
+Backups from this pass: `livecpk/fix-world-20261202-080501`,
+`livecpk/fix-entry-clean-20261202-080713`, `livecpk/repair-entries-20261202-085326`.
