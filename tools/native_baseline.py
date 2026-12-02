@@ -37,6 +37,21 @@ def tables(db):
     return out
 
 
+def team_names(db):
+    """{team id: its name} of a Team.bin: the game's own identity for a club, which survives
+    the renumbering a world does (a refilled cup keeps its clubs, not their old ids)."""
+    path = os.path.join(db, "Team.bin")
+    if not os.path.isfile(path):
+        return {}
+    t = pesdb.wesys_unpack(open(path, "rb").read())
+    out = {}
+    for o in range(0, len(t) - 1532 + 1, 1532):
+        tid = int.from_bytes(t[o + 8 : o + 12], "little")
+        nm = t[o + 368 : o + 368 + 70].split(b"\0")[0].decode("utf-8", "replace")
+        out[tid] = nm.strip()
+    return out
+
+
 def survey(db):
     t = tables(db)
     comps = pesdb.comp_rows(t["Competition"])
@@ -49,6 +64,7 @@ def survey(db):
 
 def baseline(db):
     comps, regs, ents = survey(db)
+    names = team_names(db)
     native = {}
     for c in comps:
         cid = c["id"]
@@ -66,13 +82,14 @@ def baseline(db):
             "regulation_names": {str(r["id"]): r["name"] for r in mine},
             "entries": {str(e["team"]): sha(e["raw"]) for e in rows},
             "entry_teams": sorted(e["team"] for e in rows),
+            "entry_names": {str(e["team"]): names.get(e["team"], "") for e in rows},
         }
     return {
         "source": os.path.abspath(db),
         "competitions": len(native),
         "regulations": sum(len(v["regulations"]) for v in native.values()),
         "entries": sum(len(v["entries"]) for v in native.values()),
-        "schema": 2,
+        "schema": 3,
         "native": native,
     }
 

@@ -217,7 +217,7 @@ static uint64_t B;                                    /* the exe's base */
 #define REG_CID      0x80                 /* live regulation record: the competition id, a dword (tools/cidwide.py) */
 #define CLUB_REGION  1                    /* the club competitions' category */
 
-#define NG        11
+#define NG        13
 #define NCTRY     1024                    /* Country.bin ids */
 #define HEAD_SLOT 123                     /* fl26world.NO_SLOT: no league, no emblem, no flag */
 #define PSEUDO    0x0C0F0000u             /* + group: a confederation in Competition Info */
@@ -228,17 +228,17 @@ static uint64_t B;                                    /* the exe's base */
 
 static const char* const GNAME[NG] = { "UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC",
                                        "Oceania", "No-FIFA", "CONIFA", "Regionales e históricas",
-                                       "Selecciones Sub" };
+                                       "Selecciones Sub", "Clubes No-FIFA", "Classics" };
 static const char* const GNAME_EN[NG] = { "UEFA", "CONMEBOL", "CONCACAF", "AFC", "CAF", "OFC",
                                           "Oceania", "No-FIFA", "CONIFA", "Regional and historic",
-                                          "Youth internationals" };
+                                          "Youth internationals", "Non-FIFA Clubs", "Classics" };
 static int8_t g_slot[MAXSLOT];            /* slot -> group, -1 none */
 static int16_t g_sctry[MAXSLOT];          /* slot -> country, -1 none */
 static int8_t g_reg[256];                 /* region -> group, -1 none */
 static char g_cname[NCTRY][40];           /* country -> its Spanish name (the confnames line) */
 static char g_cname_en[NCTRY][40];        /* country -> its English name */
 static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
-                          HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
+                          HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT };
 static int g_emb[NG];                     /* group -> the competition id of its row's emblem, 0 none */
 /* lab 23/11/2026 (Argentina, the user: "Regionais > each region > its zones"): folders inside a country's level of
    Select Team. `confsub slots=<slot>:<folder>,...` puts a league in a folder; `confsubnames <folder>:<parent>:<cid>:

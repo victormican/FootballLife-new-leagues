@@ -41,9 +41,10 @@ class NativePreservationTest(unittest.TestCase):
         raw = bytearray(
             pesdb.wesys_unpack((self.db / "CompetitionRegulation.bin").read_bytes())
         )
-        row = bytearray(raw[: M.REG])
-        M.put_names(row, 0, "Navarre")
-        raw[: M.REG] = row
+        for off in range(0, len(raw), M.REG):
+            row = bytearray(raw[off : off + M.REG])
+            M.put_names(row, 0, "Navarre")
+            raw[off : off + M.REG] = row
         self.write("CompetitionRegulation", raw)
         self.assertTrue(
             any(

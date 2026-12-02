@@ -2505,6 +2505,10 @@ def main():
     for L in merged["leagues"]:
         if L.get("name") not in ARG_GIGA_KEEP.values():
             continue
+        # a competition of the game's keeps the field the game gave it: filling one of its
+        # places with any free club put Schalke in the Argentine Primera Nacional
+        if isinstance(L.get("cid"), int) and L["cid"] < 256:
+            continue
         for g in L.get("game_clubs") or []:
             tid = g.get("id")
             if not isinstance(tid, int) or g.get("swap") is not None:

@@ -21,6 +21,12 @@ import native_baseline as NB
 
 ROOT = os.path.dirname(HERE)
 DEFAULT_BASELINE = os.path.join(ROOT, "out", "native-base.json")
+# Competition 1 is repurposed on purpose (tools/mkcwc.py): the game's annual Club World Cup
+# becomes the six-team Intercontinental Cup, and a new 32-club Club World Cup is added.  It is
+# the only native competition whose identity the world is allowed to change.
+# Copa do Brasil (24) is refilled on purpose with this world's clubs (tools/extra_cups.py):
+# the shipped field mixes nameless placeholders, and the cup must keep a real Brazilian field.
+REPURPOSED = {1, 24}
 
 
 def pesdb_of(where):
@@ -31,11 +37,12 @@ def pesdb_of(where):
 
 
 def guard(world, baseline):
-    if baseline.get("schema") != 2:
+    if baseline.get("schema") != 3:
         baseline = NB.baseline(baseline["source"])
     db = pesdb_of(world)
     comps, regs, ents = NB.survey(db)
     by_cid = {c["id"]: c for c in comps}
+    team_name = NB.team_names(db)
     regs_of = {}
     for r in regs:
         regs_of.setdefault(r["comp"], []).append(r)
@@ -47,26 +54,30 @@ def guard(world, baseline):
     for cid_s, want in sorted(baseline["native"].items(), key=lambda kv: int(kv[0])):
         cid = int(cid_s)
         name_want = next(iter(want["regulation_names"].values()), "")
+        if cid in REPURPOSED:
+            continue
         if cid not in by_cid:
             problems.append(
                 {"cid": cid, "what": "missing", "was": name_want, "now": ""}
             )
             continue
-        current_names = {str(r["id"]): r["name"] for r in regs_of.get(cid, [])}
         name_now = (regs_of.get(cid) or [{}])[0].get("name", "")
+        current = {
+            r["name"].strip().casefold()
+            for r in regs_of.get(cid, [])
+            if r["name"].strip()
+        }
+        # the calendar is the world's (option 2, chosen by the maker): a phase may be rebuilt
+        # with a new regulation id, but every name the game gives it must still be there
         for rid, expected in want["regulation_names"].items():
-            actual = current_names.get(rid)
-            if (
-                actual is None
-                or actual.strip().casefold() != expected.strip().casefold()
-            ):
+            if expected.strip() and expected.strip().casefold() not in current:
                 problems.append(
                     {
                         "cid": cid,
                         "what": "name",
                         "rid": rid,
                         "was": expected,
-                        "now": actual,
+                        "now": name_now,
                     }
                 )
         mine = {str(r["id"]) for r in regs_of.get(cid, [])}
@@ -81,7 +92,13 @@ def guard(world, baseline):
                 }
             )
         theirs = sorted(e["team"] for e in ents_of.get(cid, []))
-        if theirs != want["entry_teams"]:
+        # a world renumbers the game's clubs: the club is its name, not its old id
+        names_now = sorted(team_name.get(e["team"], "") for e in ents_of.get(cid, []))
+        want_names = want.get("entry_names") or {}
+        names_want = sorted(v for v in want_names.values() if v)
+        if theirs != want["entry_teams"] and (
+            len(names_want) < len(want["entry_teams"]) or names_now != names_want
+        ):
             problems.append(
                 {
                     "cid": cid,

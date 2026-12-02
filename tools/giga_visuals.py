@@ -25,6 +25,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 import bigjson
+import pesdb
 
 GIGA_ZIP = os.environ.get("FL26_GIGA_ZIP") or r"D:\GigaPack-1.0.zip"
 GIGA_PLAN = os.environ.get("FL26_GIGA_PLAN") or os.path.join(
@@ -118,6 +119,58 @@ def _map_ids(giga, final, log):
             leagues[cid] = other
     log(
         "GigaPack visual ids: %d clubs, %d competitions matched"
+        % (len(teams), len(leagues))
+    )
+    return teams, leagues
+
+
+def map_from_world(giga_plan, world, log=print):
+    """{giga club id: world club id} by the club's name in the built Team.bin.
+
+    The plan a build writes before B.build has no team ids yet, so the match by name against
+    the table the build finally wrote is the only one that sees every club."""
+    giga = bigjson.load_path(giga_plan)
+    by_name = _by_name(giga)
+    if not by_name:
+        by_name = {}
+        for L in giga.get("leagues") or []:
+            tids, names = L.get("teams") or [], L.get("club_names") or []
+            for i, tid in enumerate(tids):
+                if tid and i < len(names) and names[i]:
+                    by_name.setdefault(names[i].strip().casefold(), int(tid))
+    db = os.path.join(world, "common", "etc", "pesdb")
+    raw = open(os.path.join(db, "Team.bin"), "rb").read()
+    t = pesdb.wesys_unpack(raw)
+    world_of = {}
+    for o in range(0, len(t) - 1532 + 1, 1532):
+        tid = int.from_bytes(t[o + 8 : o + 12], "little")
+        nm = t[o + 368 : o + 368 + 70].split(b"\0")[0].decode("utf-8", "replace")
+        nm = nm.strip().casefold()
+        if nm:
+            world_of.setdefault(nm, tid)
+    teams = {}
+    for nm, gid in by_name.items():
+        wid = world_of.get(nm)
+        if wid is not None:
+            teams[gid] = wid
+    leagues = {}
+    names = {}
+    wf = os.path.join(world, "fl26world.txt")
+    if os.path.isfile(wf):
+        for line in open(wf, encoding="utf-8", errors="replace"):
+            if line.startswith("league ") and " name=" in line:
+                m = re.search(r"\bcid=(\d+)", line)
+                if m:
+                    names[line.split(" name=", 1)[1].strip().casefold()] = int(
+                        m.group(1)
+                    )
+    for L in giga.get("leagues") or []:
+        nm = (L.get("name") or "").strip().casefold()
+        cid = L.get("cid")
+        if isinstance(cid, int) and nm in names:
+            leagues[cid] = names[nm]
+    log(
+        "GigaPack from the built world: %d clubs, %d competitions"
         % (len(teams), len(leagues))
     )
     return teams, leagues
