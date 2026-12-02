@@ -20,7 +20,7 @@ repair and the tools used to measure it.
 ## Measured
 
 - 16,293 teams, 3,603,340 players, 515,668 assignments.
-- 2,549 competitions with entries; the largest has 48 entries; the native block is restored
+- 2,551 competitions with entries; the largest has 48 entries; the native block is restored
   (244 native competitions, 3,574 entries; Africa 54 countries, North America 35, Asia 46).
 - Caps 17,300 teams / 18,000 coaches / 4,096 regulations / 3,922,257 players.
 - `tools/verify_world_share.py` passes; 45 old native team ids (89 rows) repaired.
@@ -35,6 +35,7 @@ repair and the tools used to measure it.
 - `tools/fix_world_install.py` - one-shot fusion/regrouping of the installed world.
 - `tools/restore_native_block.py` - restores the 210 native competitions from the GigaPack reference.
 - `tools/flatten_selection_rows.py` - unique ids/flags for the 52 one-team selection rows.
+- `tools/split_nofifa_two.py` - Monaco and Wallis and Futuna as rows of their own.
 - `tools/menu_layout_flat.py` - flat selections, Classics rows and Spanish names.
 - `tools/fix_selection_flags.py` - 50 real flags, team emblems and Norfolk 313.
 - `tools/native_guard.py` - check the game's 94 native competitions.

@@ -13,12 +13,12 @@ what is still broken and which tools reproduce it.
 | Teams (Team.bin) | 16,293 |
 | Players (Player.bin) | 3,603,340 |
 | Assignments (PlayerAssignment.bin) | 515,668 |
-| Competition rows | 2,751 |
-| Regulations | 3,452 |
+| Competition rows | 2,753 |
+| Regulations | 3,454 |
 | Entries | 21,085 |
-| Competitions with entries | 2,549 |
+| Competitions with entries | 2,551 |
 | Largest competition | 48 entries |
-| World league lines | 1,745 |
+| World league lines | 1,747 |
 | Caps installed | teams 17,300 / coaches 18,000 / regulations 4,096 / players 3,922,257 |
 
 `tools/verify_world_share.py` passes on this world: no list is truncated by the 48/63 limits,
@@ -82,6 +82,7 @@ sizes.
 | `tools/fix_world_install.py` | One-shot fix for the installed world: merges Serie D/Primera C/Argentina, splits Oceania and Classics, moves No-FIFA leagues. `--apply` writes with a backup. Do not rerun on an already fixed world (the source competitions are empty). |
 | `tools/menu_layout_flat.py` | Classic nibble, Classics group, flat No-FIFA/CONIFA/Sub, Spanish confnames and youth names. |
 | `tools/flatten_selection_rows.py` | Unique country ids, flags and Spanish names for the 52 one-team selection rows; works with the new DLL flatten. |
+| `tools/split_nofifa_two.py` | Moves Monaco and Wallis and Futuna out of the 14-team No-FIFA row into rows of their own. |
 | `tools/restore_native_block.py` | Restores the 210 native competitions from the GigaPack reference, mapping every club by name. |
 | `tools/fix_selection_flags.py` | Regenerates 50 flags and team emblems; moves Norfolk to flag 313 and restores 298. |
 | `tools/regroup_selection_rows.py` | Writes the grouped Classics/No-FIFA/CONIFA rows (48/34/14/42) with slot:group order and tier 0. |
