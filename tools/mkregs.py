@@ -39,6 +39,7 @@ was regenerated with them in layout.json (arrays.regulations.extra_cap_sites).
 
 Read-only on the exe; writes only the .lua.
 """
+
 import glob
 import os
 import struct
@@ -47,55 +48,81 @@ import sys
 import capstone
 
 IMAGE_BASE = 0x140000000
-EXE = os.path.join(os.environ.get("FL26_DIR", r"E:\FL\FL26\game"), "FL_2026.exe")
-SIDER_DIRS = [r"D:\dev\fl26\wt\limits\sider", r"D:\dev\fl26\wt\limits\sider\experimental",
-              r"E:\FL\FL26\game\SiderAddons\modules"]            # read only: overlap checks
+import flpaths
+
+EXE = os.environ.get("FL26_EXE") or flpaths.game_exe(
+    os.environ.get("FL26_DIR", r"E:\FL\FL26\game")
+)
+SIDER_DIRS = [os.environ.get("FL26_MODULES", r"E:\FL\FL26\game\SiderAddons\modules")]
+# read only: overlap checks
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-PAGE = 0x163800000            # our page; fl26caps 0x163000000, fl26slots 0x163400000
+PAGE = 0x163800000  # our page; fl26caps 0x163000000, fl26slots 0x163400000
 OLD = 300
 STRIDE = 0x314
 
 # --- the sites, with the bytes the shipped exe has there --------------------------------
-RECOUNT = 0x1414bc1c3
-RECOUNT_OLD = "448d4d32" "41baffff0000" "0f1f00"     # lea r9d,[rbp+0x32]; mov r10d,0xffff; nop3
-RECOUNT_EXIT = 0x1414bc235                           # mov rbx,[rsp+0x70] -- after the loop
+RECOUNT = 0x1414BC1C3
+RECOUNT_OLD = "448d4d3241baffff00000f1f00"  # lea r9d,[rbp+0x32]; mov r10d,0xffff; nop3
+RECOUNT_EXIT = 0x1414BC235  # mov rbx,[rsp+0x70] -- after the loop
 CONTEXT = [  # (va, hex) file bytes that pin the recount's assumptions
-    (0x1414bc1ab, "4881c758020000" "4883ed01" "75d8"),   # coach loop: rbp counts down to 0
-    (0x1414bc1b8, "8b4c2460"),                            # ecx = 0 (regulation count so far)
-    (0x1414bc1bc, "4d8d85"),                              # lea r8,[r13+REG+0x314] (disp: fl26caps)
-    (0x1414bc1d0, "66453990ecfcffff"),                    # loop: cmp word [r8-0x314], r10w
-    (0x1414bc22f, "4983e901" "759b"),                     # sub r9,1 ; jne loop
+    (0x1414BC1AB, "4881c7580200004883ed0175d8"),  # coach loop: rbp counts down to 0
+    (0x1414BC1B8, "8b4c2460"),  # ecx = 0 (regulation count so far)
+    (0x1414BC1BC, "4d8d85"),  # lea r8,[r13+REG+0x314] (disp: fl26caps)
+    (0x1414BC1D0, "66453990ecfcffff"),  # loop: cmp word [r8-0x314], r10w
+    (0x1414BC22F, "4983e901759b"),  # sub r9,1 ; jne loop
     (RECOUNT_EXIT, "488b5c2470"),
-    (0x1414bc24f, "41898d"),                              # mov [r13+COUNT], ecx
-    (0x1414bba5c, "488dbb"), (0x1414bba68, "488bcfe880de0000" "4881c714030000"),
-    (0x1414bbee5, "488dbb"), (0x1414bbef1, "488bcfe8f7d90000" "4881c714030000"),
-    (0x140fbdd40, "3d2c010000"),                          # its dummy-select (fl26caps raises it)
-    (0x140fbdd50, "4869c814030000"),
+    (0x1414BC24F, "41898d"),  # mov [r13+COUNT], ecx
+    (0x1414BBA5C, "488dbb"),
+    (0x1414BBA68, "488bcfe880de00004881c714030000"),
+    (0x1414BBEE5, "488dbb"),
+    (0x1414BBEF1, "488bcfe8f7d900004881c714030000"),
+    (0x140FBDD40, "3d2c010000"),  # its dummy-select (fl26caps raises it)
+    (0x140FBDD50, "4869c814030000"),
 ]
 DWORD_SITES = [
-    (0x1414bba63, "be", "initialiser 0x1414bb970: regulation records re-constructed in place "
-                        "(mov esi; 0x1414c98f0 per record)"),
-    (0x1414bbeec, "be", "reset 0x1414bbe60, run before a mode copy writes the block back: "
-                        "regulation records cleared in place"),
-    (0x140fbdfbf, "3d", "back edge of the regulation walk in 0x140fbdc70 (competitions a "
-                        "player's clubs are in; cmp eax / jae out / jmp home)"),
+    (
+        0x1414BBA63,
+        "be",
+        "initialiser 0x1414bb970: regulation records re-constructed in place "
+        "(mov esi; 0x1414c98f0 per record)",
+    ),
+    (
+        0x1414BBEEC,
+        "be",
+        "reset 0x1414bbe60, run before a mode copy writes the block back: "
+        "regulation records cleared in place",
+    ),
+    (
+        0x140FBDFBF,
+        "3d",
+        "back edge of the regulation walk in 0x140fbdc70 (competitions a "
+        "player's clubs are in; cmp eax / jae out / jmp home)",
+    ),
 ]
 # fl26caps must already have grown the array to N: verified, never written
 REQUIRES = [
-    (0x1414b87dd, "41be", "block constructor: __ehvec_ctor(regulations, 0x314, N) (fl26caps)"),
-    (0x1414ba5e8, "41b8", "block destructor: __ehvec_dtor(regulations, 0x314, N) (fl26caps)"),
+    (
+        0x1414B87DD,
+        "41be",
+        "block constructor: __ehvec_ctor(regulations, 0x314, N) (fl26caps)",
+    ),
+    (
+        0x1414BA5E8,
+        "41b8",
+        "block destructor: __ehvec_dtor(regulations, 0x314, N) (fl26caps)",
+    ),
 ]
 
 
 def sections(d):
-    pe = struct.unpack_from("<I", d, 0x3c)[0]
+    pe = struct.unpack_from("<I", d, 0x3C)[0]
     n = struct.unpack_from("<H", d, pe + 6)[0]
     opt = struct.unpack_from("<H", d, pe + 20)[0]
     o = pe + 24 + opt
     out = []
     for i in range(n):
-        h = d[o + i * 40:o + (i + 1) * 40]
+        h = d[o + i * 40 : o + (i + 1) * 40]
         vs, va, rs, raw = struct.unpack_from("<IIII", h, 8)
         out.append((IMAGE_BASE + va, vs, raw, rs, h[:8].rstrip(b"\0").decode("latin1")))
     return out
@@ -124,7 +151,7 @@ def branches_into(d, secs, va, total):
     lo, hi = va - 0x4000, va + 0x4000
     for start in range(lo, lo + 16):
         o = offset_of(secs, start)
-        for ins in md.disasm(d[o:o + (hi - start)], start):
+        for ins in md.disasm(d[o : o + (hi - start)], start):
             if ins.mnemonic.startswith("j") or ins.mnemonic == "call":
                 try:
                     t = int(ins.op_str, 16)
@@ -138,6 +165,7 @@ def branches_into(d, secs, va, total):
 def lua_ranges():
     """[(file, va, len)] of every {va=..., old=...} patch in the modules we can see"""
     import re
+
     pat = re.compile(r'va\s*=\s*0x([0-9a-fA-F]+)\s*,\s*old\s*=\s*"([0-9a-fA-F]*)"')
     out = []
     for dd in SIDER_DIRS:
@@ -152,16 +180,16 @@ def lua_ranges():
 def stub(n, at):
     """count the valid records among the first n; entry: r8 = rec0 + 0x314, ecx = 0"""
     b = bytearray()
-    b += bytes.fromhex("4981e8") + struct.pack("<I", STRIDE)       # sub r8, 0x314
-    b += bytes.fromhex("41b9") + struct.pack("<I", n)              # mov r9d, n
+    b += bytes.fromhex("4981e8") + struct.pack("<I", STRIDE)  # sub r8, 0x314
+    b += bytes.fromhex("41b9") + struct.pack("<I", n)  # mov r9d, n
     top = len(b)
-    b += bytes.fromhex("664181" "38" "ffff")                       # cmp word [r8], 0xffff
-    b += bytes.fromhex("7402")                                     # je +2
-    b += bytes.fromhex("ffc1")                                     # inc ecx
-    b += bytes.fromhex("4981c0") + struct.pack("<I", STRIDE)       # add r8, 0x314
-    b += bytes.fromhex("41ffc9")                                   # dec r9d
-    b += bytes([0x75, (top - (len(b) + 2)) & 0xff])                # jnz top
-    b += b"\xe9" + rel32(at + len(b) + 5, RECOUNT_EXIT)            # jmp back after the loop
+    b += bytes.fromhex("66418138ffff")  # cmp word [r8], 0xffff
+    b += bytes.fromhex("7402")  # je +2
+    b += bytes.fromhex("ffc1")  # inc ecx
+    b += bytes.fromhex("4981c0") + struct.pack("<I", STRIDE)  # add r8, 0x314
+    b += bytes.fromhex("41ffc9")  # dec r9d
+    b += bytes([0x75, (top - (len(b) + 2)) & 0xFF])  # jnz top
+    b += b"\xe9" + rel32(at + len(b) + 5, RECOUNT_EXIT)  # jmp back after the loop
     return bytes(b)
 
 
@@ -193,7 +221,7 @@ Install:
 --]]
 """
 
-TAIL = r'''
+TAIL = r"""
 local PAGES = { %(pages)s }
 
 local function unhex(s)
@@ -310,30 +338,43 @@ function m.init(ctx)
 end
 
 return m
-'''
+"""
 
 
 def main():
-    args = [x for x in sys.argv[1:] if not x.startswith("--") and not x.endswith(".lua")]
+    args = [
+        x for x in sys.argv[1:] if not x.startswith("--") and not x.endswith(".lua")
+    ]
     n = int(args[0]) if args else 600
-    use_stub = "--stub" in sys.argv or n % 6 or n // 6 > 0x7f
+    use_stub = "--stub" in sys.argv or n % 6 or n // 6 > 0x7F
     recount_only = "--recount-only" in sys.argv
-    out = (sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv
-           else os.path.join(HERE, "..", "sider", "experimental", "fl26regs%d%s.lua" % (n, "s" if "--stub" in sys.argv else "")))
-    if not OLD < n <= 0xffff:
+    out = (
+        sys.argv[sys.argv.index("--out") + 1]
+        if "--out" in sys.argv
+        else os.path.join(
+            HERE,
+            "..",
+            "sider",
+            "experimental",
+            "fl26regs%d%s.lua" % (n, "s" if "--stub" in sys.argv else ""),
+        )
+    )
+    if not OLD < n <= 0xFFFF:
         raise SystemExit("N must be above 300")
     d = open(EXE, "rb").read()
     secs = sections(d)
 
     def file_hex(va, k):
-        return d[offset_of(secs, va):offset_of(secs, va) + k].hex()
+        return d[offset_of(secs, va) : offset_of(secs, va) + k].hex()
 
     # 1. every byte the patches and their assumptions rest on
     if file_hex(RECOUNT, len(RECOUNT_OLD) // 2) != RECOUNT_OLD:
         raise SystemExit("recount at 0x%x moved" % RECOUNT)
     for va, h in CONTEXT:
         if file_hex(va, len(h) // 2) != h:
-            raise SystemExit("context 0x%x is %s, expected %s" % (va, file_hex(va, len(h) // 2), h))
+            raise SystemExit(
+                "context 0x%x is %s, expected %s" % (va, file_hex(va, len(h) // 2), h)
+            )
     for va, op, _ in DWORD_SITES:
         if file_hex(va, 5) != op + struct.pack("<I", OLD).hex():
             raise SystemExit("0x%x is not %s 300" % (va, op))
@@ -344,25 +385,51 @@ def main():
     patches, ranges, page_used = [], [], 0
     if use_stub:
         s = stub(n, PAGE)
-        patches.append((PAGE, "00" * len(s), s.hex(),
-                        "recount stub: valid regulation records among the first %d "
-                        "(r8 = record 0 + 0x314 from the game's own relocated lea), then back "
-                        "to 0x%x" % (n, RECOUNT_EXIT)))
-        site = b"\xe9" + rel32(RECOUNT + 5, PAGE) + b"\x90" * (len(RECOUNT_OLD) // 2 - 5)
-        patches.append((RECOUNT, RECOUNT_OLD, site.hex(),
-                        "recount 0x1414bc0a0: unrolled 50 x 6 = 300 regulation records -> "
-                        "jmp to the stub at 0x%x" % PAGE))
+        patches.append(
+            (
+                PAGE,
+                "00" * len(s),
+                s.hex(),
+                "recount stub: valid regulation records among the first %d "
+                "(r8 = record 0 + 0x314 from the game's own relocated lea), then back "
+                "to 0x%x" % (n, RECOUNT_EXIT),
+            )
+        )
+        site = (
+            b"\xe9" + rel32(RECOUNT + 5, PAGE) + b"\x90" * (len(RECOUNT_OLD) // 2 - 5)
+        )
+        patches.append(
+            (
+                RECOUNT,
+                RECOUNT_OLD,
+                site.hex(),
+                "recount 0x1414bc0a0: unrolled 50 x 6 = 300 regulation records -> "
+                "jmp to the stub at 0x%x" % PAGE,
+            )
+        )
         ranges.append((RECOUNT, len(RECOUNT_OLD) // 2))
         page_used = len(s)
     else:
-        patches.append((RECOUNT, "448d4d32", "448d4d%02x" % (n // 6),
-                        "recount 0x1414bc0a0: lea r9d,[rbp+passes] -- %d passes x 6 records "
-                        "= %d (was 50 x 6 = 300)" % (n // 6, n)))
+        patches.append(
+            (
+                RECOUNT,
+                "448d4d32",
+                "448d4d%02x" % (n // 6),
+                "recount 0x1414bc0a0: lea r9d,[rbp+passes] -- %d passes x 6 records "
+                "= %d (was 50 x 6 = 300)" % (n // 6, n),
+            )
+        )
         ranges.append((RECOUNT, 4))
     if not recount_only:
         for va, op, why in DWORD_SITES:
-            patches.append((va, op + struct.pack("<I", OLD).hex(), op + struct.pack("<I", n).hex(),
-                            "%s: 300 -> %d" % (why, n)))
+            patches.append(
+                (
+                    va,
+                    op + struct.pack("<I", OLD).hex(),
+                    op + struct.pack("<I", n).hex(),
+                    "%s: 300 -> %d" % (why, n),
+                )
+            )
             ranges.append((va, 5))
 
     # 2. checks: rel32 reach, no branch lands inside a range we rewrite, no other module
@@ -372,12 +439,15 @@ def main():
     for va, total in ranges:
         if total > 5:
             for a, mn, t in branches_into(d, secs, va, total):
-                problems.append("branch into 0x%x+%d from 0x%x (%s 0x%x)" % (va, total, a, mn, t))
+                problems.append(
+                    "branch into 0x%x+%d from 0x%x (%s 0x%x)" % (va, total, a, mn, t)
+                )
     for f, pva, plen in lua_ranges():
         for va, total in ranges:
             if pva < va + total and va < pva + max(plen, 1):
-                problems.append("%s: 0x%x+%d overlaps ours 0x%x+%d"
-                                % (f, pva, plen, va, total))
+                problems.append(
+                    "%s: 0x%x+%d overlaps ours 0x%x+%d" % (f, pva, plen, va, total)
+                )
     if problems:
         print("\n".join(problems))
         raise SystemExit("refusing to write: see above")
@@ -385,25 +455,50 @@ def main():
     for va, old, new, why in patches:
         print("0x%x  %s -> %s" % (va, old[:26], new[:26]))
         for ins in md.disasm(bytes.fromhex(new), va):
-            print("      %x  %-22s %s %s" % (ins.address, ins.bytes.hex(), ins.mnemonic, ins.op_str))
+            print(
+                "      %x  %-22s %s %s"
+                % (ins.address, ins.bytes.hex(), ins.mnemonic, ins.op_str)
+            )
 
-    summary = ("regulation records %d: live recount %s, re-initialisers and the 0x140fbdc70 "
-               "walk raised, %d patches" % (n, "stub" if use_stub else "in place", len(patches)))
+    summary = (
+        "regulation records %d: live recount %s, re-initialisers and the 0x140fbdc70 "
+        "walk raised, %d patches"
+        % (n, "stub" if use_stub else "in place", len(patches))
+    )
     if recount_only:
-        summary = ("regulation records %d: live recount %s (the other bounds come from "
-                   "fl26caps), %d patches" % (n, "stub" if use_stub else "in place", len(patches)))
+        summary = (
+            "regulation records %d: live recount %s (the other bounds come from "
+            "fl26caps), %d patches"
+            % (n, "stub" if use_stub else "in place", len(patches))
+        )
     setname = "regs%d" % n
-    page_note = ("Its page is 0x%x (%d bytes of code), not fl26caps' or fl26slots'. Needs "
-                 "luajit.ext.enabled = 1." % (PAGE, page_used)) if use_stub else \
-                "Allocates no page."
-    body = "\n".join('  {va=0x%x, old="%s", new="%s",\n   why="%s"},' % p for p in patches)
-    req = "\n".join('  {va=0x%x, want="%s", why="%s"},' % (va, op + struct.pack("<I", n).hex(), w)
-                    for va, op, w in REQUIRES)
-    txt = (DOC % dict(n=n, summary=summary, page_note=page_note)
-           + "\nlocal m = {}\n\nlocal requires = {\n" + req + "\n}\n\nlocal patches = {\n"
-           + body + "\n}\n"
-           + TAIL % dict(pages=("0x%x" % PAGE) if use_stub else "", n=n, set=setname,
-                         summary=summary))
+    page_note = (
+        (
+            "Its page is 0x%x (%d bytes of code), not fl26caps' or fl26slots'. Needs "
+            "luajit.ext.enabled = 1." % (PAGE, page_used)
+        )
+        if use_stub
+        else "Allocates no page."
+    )
+    body = "\n".join(
+        '  {va=0x%x, old="%s", new="%s",\n   why="%s"},' % p for p in patches
+    )
+    req = "\n".join(
+        '  {va=0x%x, want="%s", why="%s"},' % (va, op + struct.pack("<I", n).hex(), w)
+        for va, op, w in REQUIRES
+    )
+    txt = (
+        DOC % dict(n=n, summary=summary, page_note=page_note)
+        + "\nlocal m = {}\n\nlocal requires = {\n"
+        + req
+        + "\n}\n\nlocal patches = {\n"
+        + body
+        + "\n}\n"
+        + TAIL
+        % dict(
+            pages=("0x%x" % PAGE) if use_stub else "", n=n, set=setname, summary=summary
+        )
+    )
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write(txt)
     print("wrote %s: %d patches (%s)" % (out, len(patches), summary))
