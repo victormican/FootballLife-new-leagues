@@ -50,7 +50,28 @@ BRAND_COUNTRY = 208  # the pack's own brand country
 NATIVE_CLASSICS = (
     11  # the game's own Classic Teams (Rainmakers ... Titans), kept as they are
 )
-BRAND_SQUAD = 16  # a brand's squad: the pack's own brands have 16
+BRAND_SQUAD = 30  # a brand's squad: the pack's own brands have 30
+PES_UNITED = "PES United"
+# the game's own default squad (Castolo, Minanda, Ordaz ...), the ids that still exist
+PES_IDS = (
+    3601025,
+    3601026,
+    3601027,
+    3601028,
+    3601032,
+    3601034,
+    93001,
+    93002,
+    93003,
+    93010,
+    93011,
+    93012,
+    93013,
+    93016,
+    93018,
+    93020,
+    93022,
+)
 # the 7 the pack ships, then these, to fill Brands up to 50 next to the game's 11 Classics
 BRANDS_FULL = (
     "Umbro Stars",
@@ -336,12 +357,12 @@ def main():
         names.add(text(teams[o + W.T_NAME : o + W.T_NAME + W.T_NAME_LEN]))
         abbrs.add(text(teams[o + W.T_ABBR : o + W.T_ABBR + W.T_ABBR_LEN]))
 
+    # the world's own Classic Teams (pool 1, the game's Rainmakers and the like) are the
+    # prototype: a world built without the provisional layer has no "... Classics" row
     proto_row = next(
         i
         for i in range(n_teams)
-        if text(
-            teams[i * W.T_REC + W.T_NAME : i * W.T_REC + W.T_NAME + W.T_NAME_LEN]
-        ).endswith(" Classics")
+        if (teams[i * W.T_REC + T_POOL] >> 4) & 0x0F == POOL_CLASSIC
     )
     team_proto = bytes(teams[proto_row * W.T_REC : (proto_row + 1) * W.T_REC])
 
@@ -357,6 +378,7 @@ def main():
     made = []
     bad_fields = {}
     reused = 0
+    spare_pool = []  # pack players a 26-man nation leaves out: real, unassigned, for Brands
 
     for level in levels:
         picked = [c for c in clubs if c["league"] == level]
@@ -366,27 +388,18 @@ def main():
             # senior only: the pack ships each nation four times (senior, U23, U20, U17); the
             # youth ones are the game's own Sub selections and stay where they are
             seniors = [c for c in picked if not YOUTH_NAME.search(c["name"].strip())]
-            # Yugoslavia and the USSR are not a FIFA nation of today and are not part of the
-            # 100; they go on top of them, with the squads the pack gives
             defunct = [c for c in seniors if c["name"].strip() in EXCLUDE_NATIONS]
             real = seniors
             target = args.nations_to + len(defunct)
             names_by_conf = read_selections(args.selections_zip)
-            conf_of = {}
-            for conf, rows in names_by_conf.items():
-                for nm, _cid in rows:
-                    conf_of[nm] = conf
             plan, used = [], set()
             for c in real:
                 nm = c["name"].strip()
                 plan.append(dict(c, name=nm + " Classics"))
                 used.add(nm)
-            per_conf = {}
-            for c in plan:
-                per_conf[conf_of.get(c["name"].replace(" Classics", ""), "")] = (
-                    per_conf.get(conf_of.get(c["name"].replace(" Classics", ""), ""), 0)
-                    + 1
-                )
+            # the pack ships 43 senior nations (the rest are U23/U20/U17): only the shortfall
+            # is filled, with free agents nobody owns, so 26 each and not 2,600
+            need_more = max(0, target - len(plan))
 
             def take_free(n):
                 if len(free_pool) < n:
@@ -395,34 +408,11 @@ def main():
                 del free_pool[:n]
                 return squad
 
-            for conf, quota in CONF_QUOTA:
-                room = quota - per_conf.get(conf, 0)
-                if room > 0:
-                    for nm, cid in names_by_conf.get(conf, []):
-                        if room <= 0 or len(plan) >= target:
-                            break
-                        if (
-                            nm in used
-                            or nm in EXCLUDE_NATIONS
-                            or nm + " Classics" in names
-                        ):
-                            continue
-                        plan.append(
-                            {
-                                "name": nm + " Classics",
-                                "newlife_id": "",
-                                "country": cid,
-                                "league": level,
-                                "free_squad": take_free(26),
-                            }
-                        )
-                        used.add(nm)
-                        room -= 1
-            for conf, rows in names_by_conf.items():
-                if len(plan) >= target:
+            for conf in sorted(names_by_conf):
+                if need_more <= 0:
                     break
-                for nm, cid in rows:
-                    if len(plan) >= target:
+                for nm, cid in names_by_conf[conf]:
+                    if need_more <= 0:
                         break
                     if nm in used or nm in EXCLUDE_NATIONS or nm + " Classics" in names:
                         continue
@@ -436,6 +426,7 @@ def main():
                         }
                     )
                     used.add(nm)
+                    need_more -= 1
             picked = plan
         if level == "Brands" and want_brands > len(picked):
             # the pack ships 7 brands; the rest are generic ones on free agents of the world,
@@ -447,10 +438,13 @@ def main():
                     break
                 if name in names:
                     continue
-                if len(free_pool) < BRAND_SQUAD:
+                squad = spare_pool[:BRAND_SQUAD]
+                del spare_pool[: len(squad)]
+                need_free = BRAND_SQUAD - len(squad)
+                if len(free_pool) < need_free:
                     raise SystemExit("not enough free players for the generic brands")
-                squad = [pid for pid, _rec in free_pool[:BRAND_SQUAD]]
-                del free_pool[:BRAND_SQUAD]
+                squad += [pid for pid, _rec in free_pool[:need_free]]
+                del free_pool[:need_free]
                 picked.append(
                     {
                         "name": name,
@@ -458,6 +452,17 @@ def main():
                         "country": str(BRAND_COUNTRY),
                         "league": "Brands",
                         "free_squad": squad,
+                    }
+                )
+            if level == "Brands" and PES_UNITED not in names:
+                have = set(pids)
+                picked.append(
+                    {
+                        "name": PES_UNITED,
+                        "newlife_id": "",
+                        "country": str(BRAND_COUNTRY),
+                        "league": "Brands",
+                        "free_squad": [pid for pid in PES_IDS if pid in have],
                     }
                 )
         print("%-16s %3d club(s)" % (level, len(picked)), flush=True)
@@ -502,6 +507,11 @@ def main():
             new_teams += rec
 
             squad = c.get("free_squad") or by_club.get(c["newlife_id"], [])
+            if level == "Classic Nations":
+                # a senior squad is 26; the pack ships 30, and the four left out are real
+                # players nobody owns yet: Brands takes them before any free agent
+                spare_pool.extend(squad[26:])
+                squad = squad[:26]
             t_club = time.time()
             for i, p in enumerate(squad):
                 if isinstance(p, int):
@@ -511,14 +521,9 @@ def main():
                 if gid is None:
                     pid = int(p)
                     reused += 1
-                elif (
-                    gid.isdigit()
-                    and bisect.bisect_left(pids, int(gid)) < len(pids)
-                    and pids[bisect.bisect_left(pids, int(gid))] == int(gid)
-                ):
-                    pid = int(gid)
-                    reused += 1
                 else:
+                    # a classic player is a record of his own: the modern one stays where it
+                    # is, and no classic squad shares a player row with a FIFA club
                     pid = next_pid
                     next_pid += 1
                     if pid > args.pid_max:
@@ -569,6 +574,15 @@ def main():
     if not made:
         raise SystemExit("nothing picked")
 
+    # the default squad belongs to PES United now: one assignment per player, no duplicates
+    pes = set(PES_IDS)
+    kept = bytearray()
+    for o in range(0, len(assigns), E.A_REC):
+        pid = int.from_bytes(assigns[o + E.A_PID : o + E.A_PID + 4], "little")
+        if pid in pes:
+            continue
+        kept += assigns[o : o + E.A_REC]
+    assigns = kept
     new_count = len(new_players) // E.P_REC
     report = {
         "release": meta.get("version"),
