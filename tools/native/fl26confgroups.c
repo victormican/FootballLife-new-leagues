@@ -334,7 +334,8 @@ typedef struct { char *b, *e, *c; } rvec;
 #define K_FOLD  4096                       /* + folder id */
 typedef struct {
   char* obj;
-  rvec master;               /* every row the game built, in its order (owned, game memory) */
+  rvec master;               /* every row the game built, in its order: our own copies */
+  rvec orig;                 /* the game's rows themselves, freed when the list is dropped */
   char* vis_b;               /* the visible vector after the last rebuild: begin, count */
   uint64_t vis_n;
   int open;                  /* the open group, -1 none (the confederations) */
@@ -487,6 +488,7 @@ static int ts_valid(tstate* s)
 static void ts_drop(tstate* s)
 {
   if (s->master.b) ((vecop_t)VA(ROWS_FREE))(&s->master);
+  if (s->orig.b) ((vecop_t)VA(ROWS_FREE))(&s->orig);
   memset(s, 0, sizeof *s);
 }
 
@@ -704,8 +706,16 @@ static tstate* ts_take(char* t)
   memset(s, 0, sizeof *s);
   s->obj = t;
   s->open = s->ctry = -1;
-  s->master = m;                           /* moved: the visible vector starts empty */
-  memset(vis, 0, sizeof *vis);
+  /* the rows copied: a row's name and its clubs point into memory the game reuses when it
+   * rebuilds the list, and a row we still hold then shows whatever was written there last */
+  {
+    rvec copy = { 0, 0, 0 };
+    push_t push = (push_t)VA(ROWS_PUSH);
+    for (uint64_t i = 0; i < nrows(&m); i++) push(&copy, m.b + i * ROW);
+    s->orig = m;                           /* the game's own rows, freed with the list */
+    s->master = copy;
+  }
+  memset(vis, 0, sizeof *vis);             /* the visible vector starts empty */
   ts_count(s);
   return s;
 }
