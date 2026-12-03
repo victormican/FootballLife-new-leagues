@@ -488,8 +488,8 @@ static int ts_valid(tstate* s)
 
 static void ts_drop(tstate* s)
 {
-  if (s->master.b) ((vecop_t)VA(ROWS_FREE))(&s->master);
-  if (s->orig.b) ((vecop_t)VA(ROWS_FREE))(&s->orig);
+  /* the rows are not freed: the game's own lists and the rows we pushed still point into them,
+   * and a free here is what left a name reading another team's */
   memset(s, 0, sizeof *s);
 }
 
@@ -558,7 +558,10 @@ static void ts_layout(tstate* s)
   uint64_t n = nrows(&s->master), first = n, k = 0;
   for (uint64_t i = 0; i < n; i++)
     if (grp_slot(*(uint32_t*)(s->master.b + i * ROW)) >= 0) { first = i; break; }
-  ((vecop_t)VA(ROWS_CLEAR))(vis);
+  /* the rows of the level just shown are left where they are: a row's name and its clubs are
+   * shared with the rows we keep, and the game's free would leave those pointing at memory it
+   * then reuses (a team card then shows another team's name) */
+  vis->e = vis->b;
   if (s->open < 0) {
     for (uint64_t i = 0; i < first; i++) { push(vis, s->master.b + i * ROW); s->kind[k++] = K_GAME; }
     for (int g = 0; g < NG; g++) {
