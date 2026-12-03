@@ -79,7 +79,10 @@ local function read_line(dir)
   local out, names = nil, {}
   local nationals, ctryemb = {}, {}
   local subs, subnames = {}, {}   -- lab 23/11/2026: folders inside a country (confsub / confsubnames)
+  local leaguenames = {}           -- a league's slot and the name the world gives it
   for line in f:lines() do
+    local ls, ln = line:match("^%s*league%s+%d+%s+.-%bslot=(%d+)%s+.-%sname=(.*)$")
+    if ls and ln then leaguenames[#leaguenames + 1] = { tonumber(ls), (ln:gsub("%s+$", "")) } end
     local ns, ids, label = line:match("^%s*nationals%s+slot=(%d+)%s+teams=([%d,]+)%s+name=(.+)$")
     if ns then
       local teams = {}
@@ -123,6 +126,7 @@ local function read_line(dir)
   out.nationals = nationals
   out.ctryemb = ctryemb
   out.subs, out.subnames = subs, subnames
+  out.leaguenames = leaguenames
   return out
 end
 
@@ -230,6 +234,10 @@ function m.init(ctx)
     end
   elseif #line.nationals > 0 then
     log("confgroups: native national filters need a newer fl26confgroups.dll")
+  end
+  local setslotname = fn("fl26_confgroups_slot_name", "fl26_confgroups_name_t")
+  if setslotname then
+    for _, e in ipairs(line.leaguenames or {}) do setslotname(e[1], e[2]) end
   end
   local setslotemb = fn("fl26_confgroups_slot_emblem", "fl26_confgroups_set_t")
   if setslotemb then

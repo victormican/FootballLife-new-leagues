@@ -243,6 +243,7 @@ static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
 static int g_emb[NG];                     /* group -> the competition id of its row's emblem, 0 none */
 static int g_cemb[NCTRY];                 /* country -> the competition id of its row's emblem, 0 none */
 static int g_semb[MAXSLOT];               /* slot -> the emblem of a row of the game's (slotemb), 0 none */
+static char g_slotname[MAXSLOT][40];      /* slot -> the league's name in the world, "" none */
 /* lab 23/11/2026 (Argentina, the user: "Regionais > each region > its zones"): folders inside a country's level of
    Select Team. `confsub slots=<slot>:<folder>,...` puts a league in a folder; `confsubnames <folder>:<parent>:<cid>:
    <name>|...` names a folder, its parent (0: the country's level) and its row's emblem (a competition id, 0: its first
@@ -711,7 +712,16 @@ static tstate* ts_take(char* t)
   {
     rvec copy = { 0, 0, 0 };
     push_t push = (push_t)VA(ROWS_PUSH);
-    for (uint64_t i = 0; i < nrows(&m); i++) push(&copy, m.b + i * ROW);
+    for (uint64_t i = 0; i < nrows(&m); i++) {
+      char* r = m.b + i * ROW;
+      uint32_t slot = *(uint32_t*)r;
+      if (slot < MAXSLOT && g_slotname[slot][0]) {
+        char out[ROW];
+        memcpy(out, r, ROW);
+        set_str(out + 0x20, g_slotname[slot], (int)strlen(g_slotname[slot]));
+        push(&copy, out);
+      } else push(&copy, r);
+    }
     s->orig = m;                           /* the game's own rows, freed with the list */
     s->master = copy;
   }
@@ -1711,6 +1721,13 @@ __declspec(dllexport) void fl26_confgroups_emblem(int g, int cid)
 __declspec(dllexport) void fl26_confgroups_slot_emblem(int slot, int cid)
 {
   if (slot >= 0 && slot < MAXSLOT && cid > 0 && cid < 0x10000) g_semb[slot] = cid;
+}
+/* the name the world gives a league: the row's own name points into memory the game reuses
+ * when it rebuilds the list, so the row is renamed from here when the list is taken */
+__declspec(dllexport) void fl26_confgroups_slot_name(int slot, const char* name)
+{
+  if (slot < 0 || slot >= MAXSLOT || !name) return;
+  snprintf(g_slotname[slot], sizeof g_slotname[slot], "%s", name);
 }
 /* lab 23/11/2026: a league's folder (confsub) and a folder's parent, emblem and name (confsubnames) */
 __declspec(dllexport) void fl26_confgroups_fold(int slot, int f)
