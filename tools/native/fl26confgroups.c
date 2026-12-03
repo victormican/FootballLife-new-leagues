@@ -242,6 +242,7 @@ static int g_head[NG] = { HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT, HEAD_SLOT,
                           HEAD_SLOT };
 static int g_emb[NG];                     /* group -> the competition id of its row's emblem, 0 none */
 static int g_cemb[NCTRY];                 /* country -> the competition id of its row's emblem, 0 none */
+static int g_semb[MAXSLOT];               /* slot -> the emblem of a row of the game's (slotemb), 0 none */
 /* lab 23/11/2026 (Argentina, the user: "Regionais > each region > its zones"): folders inside a country's level of
    Select Team. `confsub slots=<slot>:<folder>,...` puts a league in a folder; `confsubnames <folder>:<parent>:<cid>:
    <name>|...` names a folder, its parent (0: the country's level) and its row's emblem (a competition id, 0: its first
@@ -1223,6 +1224,16 @@ static void cg_emblem(void* img, void* frame, uint32_t slot, void* path)
       return;
     }
   }
+  /* a row of the game's with an emblem of ours (`slotemb`): the native Asia list on slot 4 */
+  if (img && frame && grp_slot(slot) < 0 && slot < MAXSLOT && g_semb[slot]) {
+    ((img_show_t)VA(IMG_SHOW))(img, 1, 2);
+    ((img_show_t)VA(IMG_SHOW))(frame, 0, 2);
+    *((unsigned char*)img + 0x1c4) = 1;
+    uint32_t cid = (uint32_t)g_semb[slot];
+    uint32_t size = ((img_size_t)VA(IMG_SIZE))(img, &cid);
+    ((img_comp_t)VA(IMG_COMP))(img, cid, size, 0);
+    return;
+  }
   ((row_emblem_t)VA(ROW_EMBLEM))(img, frame, slot, path);
 }
 
@@ -1662,6 +1673,12 @@ __declspec(dllexport) void fl26_confgroups_cname_emblem(int c, int cid)
 __declspec(dllexport) void fl26_confgroups_emblem(int g, int cid)
 {
   if (g >= 0 && g < NG && cid > 0 && cid < 0x10000) g_emb[g] = cid;
+}
+/* a row of the game's (not one of ours) with an emblem of its own: the native national-team
+ * lists of slots 0..7, `slotemb <slot>:<competition id>` */
+__declspec(dllexport) void fl26_confgroups_slot_emblem(int slot, int cid)
+{
+  if (slot >= 0 && slot < MAXSLOT && cid > 0 && cid < 0x10000) g_semb[slot] = cid;
 }
 /* lab 23/11/2026: a league's folder (confsub) and a folder's parent, emblem and name (confsubnames) */
 __declspec(dllexport) void fl26_confgroups_fold(int slot, int f)

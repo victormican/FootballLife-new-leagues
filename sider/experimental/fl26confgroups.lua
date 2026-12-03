@@ -71,6 +71,7 @@ local function load_dll(path)
 end
 
 -- the world file's confgroups line: { slots = {{s, g}...}, regions = {{r, g}...}, countries = {{s, c}...},
+-- slotemb = {{slot, cid}...} (a row of the game's, its emblem),
 -- cups = {{g, cid}...}, heads = {{g, s}...}, emblems = {{g, cid}...}, trace = bool, names = {{c, name}...} }
 local function read_line(dir)
   local f = io.open(dir .. "fl26world.txt", "r")
@@ -105,7 +106,7 @@ local function read_line(dir)
       for c, nm in nl:gmatch("(%d+):([^|]+)") do names[#names + 1] = { tonumber(c), (nm:gsub("%s+$", "")) } end
     end
     if rest then
-      out = { slots = {}, regions = {}, countries = {}, cups = {}, heads = {}, emblems = {}, trace = false }
+      out = { slots = {}, regions = {}, countries = {}, cups = {}, heads = {}, emblems = {}, slotemb = {}, trace = false }
       for key, list in rest:gmatch("(%a+)=([%d:,]+)") do
         local t = out[key]
         if key == "trace" then
@@ -226,6 +227,12 @@ function m.init(ctx)
     end
   elseif #line.nationals > 0 then
     log("confgroups: native national filters need a newer fl26confgroups.dll")
+  end
+  local setslotemb = fn("fl26_confgroups_slot_emblem", "fl26_confgroups_set_t")
+  if setslotemb then
+    for _, e in ipairs(line.slotemb) do setslotemb(e[1], e[2]) end
+  elseif #line.slotemb > 0 then
+    log("confgroups: a slot's emblem needs a newer fl26confgroups.dll")
   end
   local setemb = fn("fl26_confgroups_emblem", "fl26_confgroups_set_t")   -- a DLL before 09.11. has none
   if setemb then
