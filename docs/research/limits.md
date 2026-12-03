@@ -2,6 +2,22 @@
 
 What the shipped game holds, what `fl26caps.lua` raises it to, and which walls remain.
 
+## Free agents
+
+A free agent is a player with no row in `PlayerAssignment.bin` (the club lives there, not in the
+player record).  Measured 2026-12-02:
+
+| | |
+|---|---:|
+| players | 3,603,340 |
+| assignments (rows / distinct players) | 515,668 / 505,959 |
+| **free agents now** | **3,097,381** |
+| free agents at the current cap (3,922,257) | 3,416,298 |
+| free agents at the block ceiling (4,537,393) | 4,031,434 |
+
+There is no separate free-agent table or cap: the game lists the players without a club, so the
+only limit is the player table itself.  Every player added without an assignment becomes a free
+agent; the assignment table has no cap of its own in the caps set.
 ## Current usage in the FL27 test world (2026-12-02)
 
 Measured on `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`, with the caps set
