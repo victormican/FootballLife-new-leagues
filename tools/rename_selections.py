@@ -1,8 +1,8 @@
-"""Fix the spelling of the CONIFA selections (group 8).
+"""Fix the spelling of the selection names of No-FIFA, CONIFA and Regional (groups 7, 8, 9).
 
     python tools/rename_selections.py --world <world> [--apply]
 
-The names came in English or with a typo (Székelyfold, Basque Country, Western Sahara...).  A
+The names came in English or with a typo (Székelyfold, Basque Country, Falkland Islands...).  A
 selection's name is in three places and all three change together: the world line, the
 competition's name in CompetitionRegulation.bin and the team's name and abbreviation in
 Team.bin.  Nothing else is touched.
@@ -24,33 +24,48 @@ import pesdb
 
 M.CID_WIDE = True
 
-GROUP = 8
+GROUPS = (7, 8, 9)
 NAME_LEN, ABBR_LEN = 70, 3
 T_NAME, T_ABBR = 0x170, 0x372
-MAP = {
-    "Székelyfold": "Székelyföld",
-    "Basque Country": "País Vasco",
-    "Brittany": "Bretaña",
-    "Corsica": "Córcega",
-    "Sicily": "Sicilia",
-    "Sardinia": "Cerdeña",
-    "Cornwall": "Cornualles",
-    "Provence": "Provenza",
-    "Two Sicilies": "Dos Sicilias",
-    "South Ossetia": "Osetia del Sur",
-    "Abkhazia": "Abjasia",
-    "Northern Cyprus": "Chipre del Norte",
-    "Greenland": "Groenlandia",
-    "Western Sahara": "Sahara Occidental",
-    "East Turkestan": "Turkestán Oriental",
-    "Ryukyu Islands": "Islas Ryukyu",
-    "West Papua": "Papúa Occidental",
-    "Chagos Islands": "Islas Chagos",
-    "Catalonia": "Cataluña",
-    "Raetia": "Retia",
-    "Chameria": "Camería",
-    "Matabeleland": "Matabelelandia",
-    "Heligoland": "Heligolandia",
+# group -> the names to fix: English in a Spanish menu, or a typo
+MAPS = {
+    8: {
+        "Székelyfold": "Székelyföld",
+        "Basque Country": "País Vasco",
+        "Brittany": "Bretaña",
+        "Corsica": "Córcega",
+        "Sicily": "Sicilia",
+        "Sardinia": "Cerdeña",
+        "Cornwall": "Cornualles",
+        "Provence": "Provenza",
+        "Two Sicilies": "Dos Sicilias",
+        "South Ossetia": "Osetia del Sur",
+        "Abkhazia": "Abjasia",
+        "Northern Cyprus": "Chipre del Norte",
+        "Greenland": "Groenlandia",
+        "Western Sahara": "Sahara Occidental",
+        "East Turkestan": "Turkestán Oriental",
+        "Ryukyu Islands": "Islas Ryukyu",
+        "West Papua": "Papúa Occidental",
+        "Chagos Islands": "Islas Chagos",
+        "Catalonia": "Cataluña",
+        "Raetia": "Retia",
+        "Chameria": "Camería",
+        "Matabeleland": "Matabelelandia",
+        "Heligoland": "Heligolandia",
+    },
+    7: {
+        "Martinique": "Martinica",
+        "Guadeloupe": "Guadalupe",
+        "French Guiana": "Guayana Francesa",
+        "Saint Martin": "San Martín",
+        "Falkland Islands": "Islas Malvinas",
+        "Zanzibar": "Zanzíbar",
+        "Réunion": "Reunión",
+        "Palau": "Palaos",
+        "Hawaii": "Hawái",
+    },
+    9: {},
 }
 
 
@@ -80,7 +95,7 @@ def main():
     lines = text.splitlines()
     ci = next(i for i, l in enumerate(lines) if l.startswith("confgroups "))
     slots = dict(re.findall(r"(\d+):(\d+)", field(lines[ci], "slots")))
-    group = {int(s) for s, g in slots.items() if int(g) == GROUP}
+    group = {int(s) for s, g in slots.items() if int(g) in GROUPS}
 
     regs = bytearray(
         pesdb.wesys_unpack((db / "CompetitionRegulation.bin").read_bytes())
@@ -104,30 +119,33 @@ def main():
             continue
         if int(field(l, "slot") or -1) not in group:
             continue
+        g = int(slots.get(field(l, "slot"), -1))
         old = l.rsplit("name=", 1)[1]
-        new = MAP.get(old)
+        new = MAPS.get(g, {}).get(old)
         if new:
             plan.append(
-                (i, l, int(field(l, "cid")), first.get(int(field(l, "cid"))), old, new)
+                (i, l, int(field(l, "cid")), first.get(int(field(l, "cid"))), old, new, g)
             )
-    print("renamed:", len(plan), "of", len(MAP))
+    print("renamed:", len(plan), "of", sum(len(m) for m in MAPS.values()))
     for p in plan:
-        print("   %-22s -> %s" % (p[4], p[5]))
-    missing = set(MAP) - {p[4] for p in plan}
-    if missing:
-        raise SystemExit("not found in group %d: %s" % (GROUP, sorted(missing)))
+        print("   group %d %-22s -> %s" % (p[6], p[4], p[5]))
+    present = {l.rsplit("name=", 1)[1] for l in lines if l.startswith("league ")}
+    missing = sorted(old for m in MAPS.values() for old, new in m.items()
+                     if old not in present and new not in present)
+    if missing:                          # already renamed is fine, gone is not
+        raise SystemExit("not found: %s" % missing)
     if not args.apply:
         print("dry run: no file written")
         return
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    backup = world.parent / ("conifa-names-" + stamp)
+    backup = world.parent / ("selection-names-" + stamp)
     backup.mkdir()
     for name in ("Team.bin", "CompetitionRegulation.bin"):
         shutil.copy2(db / name, backup / name)
     shutil.copy2(world / "fl26world.txt", backup / "fl26world.txt")
 
-    for i, line, cid, tid, old, new in plan:
+    for i, line, cid, tid, old, new, _ in plan:
         lines[i] = line[: line.rindex("name=")] + "name=" + new
         for o in range(0, len(regs), M.REG):
             if M.reg_cid(regs, o) != cid:

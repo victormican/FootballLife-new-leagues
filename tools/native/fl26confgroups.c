@@ -581,7 +581,8 @@ static void ts_layout(tstate* s)
     for (uint64_t i = 0; i < first; i++) { push(vis, s->master.b + i * ROW); s->kind[k++] = K_GAME; }
     for (int g = 0; g < NG; g++) {
       if (!s->nmem[g]) continue;
-      if (g == 8) {                        /* CONIFA: its countries, as a list of their own */
+      if (g == 7 || g == 8 || g == 9) {    /* No-FIFA, CONIFA, Regional: their countries, not a
+                                            * competition per country */
         push_group_teams(s, vis, g);
         s->kind[k++] = K_GAME;
         continue;
