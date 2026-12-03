@@ -69,3 +69,34 @@ Aparte hay equipos con `0x4F == 1` (nibble bajo), que NO son clásicos por esa r
 ## Valores presentes de 0x4F en Team.bin
 
 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 16, 18, 23, 83
+
+
+## Menú NO nativo: nuestro grupo 12 «Classics» (creado por nosotros)
+
+Grupo 12 (confnames `360:Classics`). **242 equipos** en 5 filas:
+
+- `Classic Clubs` cid 2900: **100 clubes** (los 56 pedidos + 44 relleno; **todos los 100 pedidos
+  de `out/classics-100.txt` están presentes**, coincidencia exacta).
+- `Selecciones 1/3`, `Selecciones 2/3`, `Selecciones 3/3` cids 2903-2905: 34 + 34 + 34 = 102
+  selecciones clásicas.
+- `Brands` cid 2906: 40 marcas.
+
+**Equipos uruguayos / con nombre uruguayo en el grupo 12:** `Peñarol 1966 Clásico`,
+`Peñarol 1987 Clásico`, `Nacional 1988 Clásico`, `Atlético Nacional 1989 Clásico`,
+`Atlético Nacional 2016 Clásico`, `Uruguay Classics`. Son **variantes clásicas del paquete
+NewLife**, no clubes que salieron de sus ligas (no tienen pool=1 y sí pueden pertenecer a
+competiciones normales además). 
+
+Ninguno de estos 242 tiene pool=1: solo aparecen en este grupo, no en el nativo Classic Teams.
+
+## ¿Por qué no ves los Classics pedidos?
+
+- En los datos los 100 pedidos **sí están** en `Classic Clubs`. Posibles causas de no verlos en
+  pantalla, por orden de probabilidad:
+  1. **Demasiada lista**: `Classic Clubs` tiene **100** entradas; si el menú pagina/límite
+     (~48 por vista) o el orden no es por id, los pedidos pueden caer fuera de la vista. El
+     documento `fl27-menu-layout-20261202` recomendaba **filas <= 48**.
+  2. **Ruido del grupo**: el grupo 12 mezcla 100 clubes + 102 selecciones + 40 marcas; los
+     equipos uruguayos/clásicos citados son extras, no sustitutos.
+  3. **Juego no reiniciado** tras el último cambio, o una captura del menú nativo (slot 5) en
+     vez del grupo `Classics`.
