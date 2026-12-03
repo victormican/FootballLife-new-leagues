@@ -474,6 +474,30 @@ int main(void)
     ts_dtor(e, 0);
   }
 
+  {
+    char menu[0x170] = { 0 };
+    rvec* rows = (rvec*)(menu + 0x100);
+    for (int i = 0; i < 6; i++) {
+      char r[ROW];
+      fl26_confgroups_slot(1800 + i, 6 + i / 3);
+      make_row(r, 1800 + i, 1, "national team");
+      **(uint32_t**)(r + 8) = (100u + i) << 14;
+      s_push(rows, r);
+      row_free(r);
+    }
+    ts_init(menu, 0);
+    CHECK(shown(menu) == 2, "only Oceania and No-FIFA at the root");
+    for (int i = 0; i < 2; i++) {
+      char* r = rows->b + i * ROW;
+      CHECK(!strcmp(name_at(menu, i), gname_of(6 + i)), "plain category name");
+      CHECK(*(char**)(r + 0x10) - *(char**)(r + 8) == 3 * 0x50, "three teams in the category itself");
+      CHECK(ts_jump(menu, 1802 + i * 3) && ts_cur(menu) == (uint64_t)i, "jump to a member slot");
+      CHECK(ts_pick(menu, (102u + i * 3) << 14) && ts_cur(menu) == (uint64_t)i, "pick the last member");
+      CHECK(ts_decide(menu, 0) == 7 && shown(menu) == 2, "native team selection without another league list");
+    }
+    ts_dtor(menu, 0);
+  }
+
   /* ---------------- Competition Info ---------------- */
   fl26_confgroups_region(2, 0); fl26_confgroups_region(3, 0); fl26_confgroups_region(4, 0); fl26_confgroups_region(5, 0);
   fl26_confgroups_region(16, 1); fl26_confgroups_region(23, 2); fl26_confgroups_region(21, 3); fl26_confgroups_region(40, 4);
