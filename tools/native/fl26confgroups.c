@@ -561,16 +561,13 @@ static void ts_layout(tstate* s)
     for (int g = 0; g < NG; g++) {
       if (!s->nmem[g]) continue;
       if (g >= 6 && g <= 9 && s->nmem[g] == 1) {
-        /* a selection group of one competition (Oceania, No-FIFA, CONIFA, Regional): its row is
-         * the competition's, renamed "+ Group (n)"; the game lists its countries when entered */
+        /* a selection group of one competition (Oceania, No-FIFA, CONIFA, Regional): the row is
+         * that competition's, named "+ Group (n)" in its regulation; the game lists its countries
+         * when it is entered */
         for (uint64_t i = first; i < n; i++) {
           char* r = s->master.b + i * ROW;
           if (grp_slot(*(uint32_t*)r) != g) continue;
-          char out[ROW], nm[96];
-          int teams = (int)((*(char* const*)(r + 0x10) - *(char* const*)(r + 8)) / 0x50);
-          memcpy(out, r, ROW);
-          set_str(out + 0x20, nm, snprintf(nm, sizeof nm, "+ %s (%d)", gname_of(g), teams));
-          push(vis, out);
+          push(vis, r);
           s->kind[k++] = K_GAME;
           break;
         }
