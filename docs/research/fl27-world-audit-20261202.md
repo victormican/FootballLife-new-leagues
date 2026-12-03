@@ -40,11 +40,14 @@ Scope: `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`, caps set
 - Group emblems: `emb_9900..9909` and `emb_9800..9803` written in their six variants (the game
   reads `_l/_ll/_b_l/_b_ll/_w_l/_w_ll`, there is no base file).
 
-## Duplicates (Hito 5, done 2026-12-02)
+## Duplicates (Hito 5, partly done 2026-12-02)
 
-- 3,905 team names repeated (native/world copies and Classics clones), 151 competition pairs.
-  The native/world merge repointed 1,210 clubs in 90 pairs and deleted the orphan copies; see
-  `fl27-duplicates-20261202.md` and `fl27-merge-plan-20261202.md`.
+- 3,905 team names repeated (native/world copies and Classics clones), 151 duplicate name rows
+  over 114 competition-id pairs.  The native/world merge repointed 1,210 clubs in 90 pairs and
+  deleted the orphan copies; see `fl27-duplicates-20261202.md` and
+  `fl27-merge-plan-20261202.md`.
+- **25 pairs remain** (both cids in 0..255) and **312 club-level groups** are duplicated across
+  competitions; the full review is `fl27-review-20261202.md`.
 
 ## What the audit says
 

@@ -89,7 +89,10 @@ Superliga de mayores queda fuera de la fusión (no tiene copia nuestra).  Backup
   nuevo.
 - Backup: `livecpk/merge-before-20261202-213009`; staging: `merge-staging-20261202-212849`.
 
-Pendiente de este hito: la comprobación en juego.
+Pendiente de este hito: la comprobación en juego.  La revisión posterior
+(`fl27-review-20261202.md`) encontró que el plan original hablaba de 114 pares de cids y este
+hito cubrió 90: quedan **25 pares internos** (los dos cids en 0..255), fuera del alcance de este
+mapa, más 312 grupos de clubes duplicados entre competiciones.
 
 ### Limpieza de huérfanos (2026-12-02)
 
