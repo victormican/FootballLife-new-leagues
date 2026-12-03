@@ -111,9 +111,10 @@ def main():
             None,
         )
         real = int(field(row, "country")) if row else None
-        code = conf_of.get(real)
+        # the world's senior leagues carry the confederation Country.bin does not always hold
+        code = senior.get(real)
         if code not in CONF:
-            code = senior.get(real)
+            code = conf_of.get(real)
         if cat is None or code not in CONF:
             skipped.append((s, real, name.group(1) if name else "?"))
             continue
