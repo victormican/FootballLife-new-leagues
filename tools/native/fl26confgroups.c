@@ -343,6 +343,7 @@ typedef struct {
   uint16_t fcnt[NFOLD];      /* leagues under each folder (its sub-folders' too) in the master rows */
   uint16_t fslot[NFOLD];     /* its first league's slot: the folder row's flag, emblem and League Info */
   int nmem[NG];
+  uint16_t gslot[NG];        /* its first league's slot: the row of a group of one competition */
   uint16_t ccnt[NCTRY];      /* leagues of each country in the master rows */
   uint16_t cslot[NCTRY];     /* its first league's slot: the country row's flag and League Info */
   int16_t kind[MAXR];        /* visible row -> K_GAME, a group, K_CTRY + country, K_BACK */
@@ -506,11 +507,13 @@ static void ts_cursor(char* t, uint64_t idx, int live)
 static void ts_count(tstate* s)
 {
   memset(s->nmem, 0, sizeof s->nmem);
+  memset(s->gslot, 0, sizeof s->gslot);
   memset(s->ccnt, 0, sizeof s->ccnt);
   for (uint64_t i = 0; i < nrows(&s->master); i++) {
     uint32_t slot = *(uint32_t*)(s->master.b + i * ROW);
     int g = grp_slot(slot), c = ctry_slot(slot);
     if (g < 0) continue;
+    if (!s->nmem[g]) s->gslot[g] = (uint16_t)slot;
     s->nmem[g]++;
     if (c >= 0 && !s->ccnt[c]++) s->cslot[c] = (uint16_t)slot;
   }
@@ -520,6 +523,10 @@ static void ts_count(tstate* s)
     for (int x = fold_slot(slot), k = 0; x && k < 16; x = g_fpar[x], k++)
       if (!s->fcnt[x]++) s->fslot[x] = (uint16_t)slot;
   }
+  /* a selection group of one competition: its row takes the group's emblem, as the header
+   * rows of the other groups do */
+  for (int g = 6; g <= 9; g++)
+    if (s->nmem[g] == 1) g_head[g] = s->gslot[g];
   if (s->fold && (s->ctry < 0 || !s->fcnt[s->fold])) s->fold = 0;
   if (s->open >= 0 && !s->nmem[s->open]) s->open = -1;
   if (s->open < 0 || s->ctry < 0 || !s->ccnt[s->ctry]) s->ctry = -1;
@@ -554,12 +561,16 @@ static void ts_layout(tstate* s)
     for (int g = 0; g < NG; g++) {
       if (!s->nmem[g]) continue;
       if (g >= 6 && g <= 9 && s->nmem[g] == 1) {
-        /* a selection group of one competition (Oceania, No-FIFA, CONIFA, Regional): the row is
-         * that competition, and the game lists its countries when it is entered */
+        /* a selection group of one competition (Oceania, No-FIFA, CONIFA, Regional): its row is
+         * the competition's, renamed "+ Group (n)"; the game lists its countries when entered */
         for (uint64_t i = first; i < n; i++) {
           char* r = s->master.b + i * ROW;
           if (grp_slot(*(uint32_t*)r) != g) continue;
-          push(vis, r);
+          char out[ROW], nm[96];
+          int teams = (int)((*(char* const*)(r + 0x10) - *(char* const*)(r + 8)) / 0x50);
+          memcpy(out, r, ROW);
+          set_str(out + 0x20, nm, snprintf(nm, sizeof nm, "+ %s (%d)", gname_of(g), teams));
+          push(vis, out);
           s->kind[k++] = K_GAME;
           break;
         }
@@ -983,6 +994,7 @@ typedef struct {
   uint32_t vis_n;
   int open;
   int nmem[NG];
+  uint16_t gslot[NG];        /* its first league's slot: the row of a group of one competition */
 } cstate;
 static cstate g_cs[4];
 static int g_ci_open = -1;                 /* the open group of the last layout (the labels) */
