@@ -58,3 +58,16 @@ del mundo por nombre y casa los clubes por nombre exacto:
 - El resto de pares casa al 100% (A-League 12/12, Bahrain 12/12, Bangladesh 13/13, ...).
 
 Salida: `out/merge-map.json` (pares y mapa club nativo -> club del mundo) y `out/merge-map.txt`.
+
+### Anomalía de la Superliga resuelta (2026-12-02)
+
+La `Superliga BetPlay` del juego (cid 124) es la de **mayores** (Santa Fe, Junior); las dos de
+nuestro mundo con el mismo nombre eran las **juveniles** (U17 y U19, Águilas Doradas y Alianza).
+Se dejan como estaban las de mayores y se renombran las juveniles:
+
+- cid 1551 -> `Superliga BetPlay U17`
+- cid 1591 -> `Superliga BetPlay U19`
+
+Con eso el mapa queda en **90 pares, 1.342 clubes, 1.342 casados 1 a 1, 0 anomalías**, y la
+Superliga de mayores queda fuera de la fusión (no tiene copia nuestra).  Backup
+`livecpk/superliga-names-20261202-212403`.
