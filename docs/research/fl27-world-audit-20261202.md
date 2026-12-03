@@ -40,10 +40,11 @@ Scope: `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`, caps set
 - Group emblems: `emb_9900..9909` and `emb_9800..9803` written in their six variants (the game
   reads `_l/_ll/_b_l/_b_ll/_w_l/_w_ll`, there is no base file).
 
-## Duplicates (pending, Hito 5)
+## Duplicates (Hito 5, done 2026-12-02)
 
 - 3,905 team names repeated (native/world copies and Classics clones), 151 competition pairs.
-  Not fixed yet; see `fl27-duplicates-20261202.md`.
+  The native/world merge repointed 1,210 clubs in 90 pairs and deleted the orphan copies; see
+  `fl27-duplicates-20261202.md` and `fl27-merge-plan-20261202.md`.
 
 ## What the audit says
 
@@ -51,3 +52,16 @@ The world is complete for what was built: no missing teams, no league whose decl
 differ from its entries, the group tree holds the expected counts, and the caps have room
 (1,007 teams, 318,917 players, 588 regulations).  The id bands to watch are the competition
 ids in 130..2047 (3 free) and the Country.bin table (full at 255).
+## Post-merge state (Hito 5, 2026-12-02)
+
+After the native/world merge (`fl27-merge-plan-20261202.md`) and the orphan cleanup:
+
+- Team: **15,081** rows (1,212 orphan doubles deleted; 2,219 ids free of 17,300, and 1,299 rows
+  below the 16,380 handle ceiling).
+- PlayerAssignment: **484,422** rows; **3,128,361** free agents.
+- Tactics: **27,020** rows; TacticsFormation **891,660** rows; every tactics row names a team
+  that exists and every formation key has its tactics row.
+- CompetitionEntry: 21,139 rows, unchanged, every one naming an existing team.
+- 1,210 duplicated clubs resolve to their world twin in 90 competition pairs; the game's
+  Superliga BetPlay (cid 124, first division) stays out of the merge because our two namesakes
+  are the U17/U19 cups (now renamed).

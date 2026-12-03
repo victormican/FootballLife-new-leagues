@@ -3,9 +3,9 @@
     python tools/merge_duplicates_apply.py --world <world> --map out/merge-map.json --staging <dir>
 
 For every pair of the map (native cid < 256 -> world cid), the native clubs are replaced by
-their world namesake in every `CompetitionEntry` row, their players are left without a club
-(the assignment's team becomes 0xFFFFFFFF) and the world lines that name them (`nopool`, `fans`,
-`fansx`) follow the world id.  The native clubs stay in Team.bin, orphaned.
+their world namesake in every `CompetitionEntry` row, their players lose their assignment row
+(the way a free agent is stored) and the world lines that name them (`nopool`, `fans`, `fansx`)
+follow the world id.  The native clubs stay in Team.bin, orphaned.
 """
 
 import argparse
@@ -22,8 +22,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import pesdb
-
-FREE = 0xFFFFFFFF
 
 
 def main():
@@ -72,16 +70,17 @@ def main():
     (sdb / "CompetitionEntry.bin").write_bytes(
         pesdb.wesys_pack(bytes(ents), (sdb / "CompetitionEntry.bin").read_bytes()[:3])
     )
-    assigns = bytearray(pesdb.wesys_unpack((sdb / "PlayerAssignment.bin").read_bytes()))
-    freed = 0
+    assigns = pesdb.wesys_unpack((sdb / "PlayerAssignment.bin").read_bytes())
+    kept, freed = [], 0
     for o in range(0, len(assigns), 16):
         team = int.from_bytes(assigns[o + 8 : o + 12], "little")
         if team in mapping:
-            assigns[o + 8 : o + 12] = FREE.to_bytes(4, "little")
             freed += 1
+        else:
+            kept.append(bytes(assigns[o : o + 16]))
     (sdb / "PlayerAssignment.bin").write_bytes(
         pesdb.wesys_pack(
-            bytes(assigns), (sdb / "PlayerAssignment.bin").read_bytes()[:3]
+            b"".join(kept), (sdb / "PlayerAssignment.bin").read_bytes()[:3]
         )
     )
     text = (staging / "fl26world.txt").read_text(encoding="utf-8-sig")

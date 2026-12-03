@@ -5,19 +5,22 @@ What the shipped game holds, what `fl26caps.lua` raises it to, and which walls r
 ## Free agents
 
 A free agent is a player with no row in `PlayerAssignment.bin` (the club lives there, not in the
-player record).  Measured 2026-12-02:
+player record).  Measured 2026-12-02, after the Hito 5 merge and its cleanup:
 
 | | |
 |---|---:|
 | players | 3,603,340 |
-| assignments (rows / distinct players) | 515,668 / 505,959 |
-| **free agents now** | **3,097,381** |
-| free agents at the current cap (3,922,257) | 3,416,298 |
-| free agents at the block ceiling (4,537,393) | 4,031,434 |
+| assignments (rows / distinct players) | 484,422 / 474,979 |
+| **free agents now** | **3,128,361** |
+| free agents at the current cap (3,922,257) | 3,447,278 |
+| free agents at the block ceiling (4,537,393) | 4,062,414 |
 
 There is no separate free-agent table or cap: the game lists the players without a club, so the
 only limit is the player table itself.  Every player added without an assignment becomes a free
-agent; the assignment table has no cap of its own in the caps set.
+agent; the assignment table has no cap of its own in the caps set.  Freeing a player means
+**removing his row**: `0xFFFFFFFF` is not a sentinel the table uses (the merge wrote it at first
+and the cleanup removed those 31,246 rows).
+
 ## Current usage in the FL27 test world (2026-12-02)
 
 Measured on `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`, with the caps set
@@ -25,8 +28,10 @@ Measured on `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`, wit
 
 | what | used | cap | free |
 |---|---:|---:|---:|
-| teams | 16,293 | 17,300 | 1,007 |
+| teams | 15,081 | 17,300 | 2,219 ids (rows: 1,299 of the 16,380 format ceiling) |
 | players | 3,603,340 | 3,922,257 | 318,917 |
+| player assignments | 484,422 | - | - |
+| free agents | 3,128,361 | = players without a row | - |
 | regulations (rows) | 3,508 | 4,096 | 588 |
 | competition ids | 2,627 | 4,096 | 1,469 (3 free in 130..2047) |
 | regulation ids | 3,328 distinct (max 64,001) | 65,536 | 62,208 |

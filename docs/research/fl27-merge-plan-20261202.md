@@ -78,8 +78,9 @@ Superliga de mayores queda fuera de la fusión (no tiene copia nuestra).  Backup
 
 - **1.210 clubes** nativos repointados a su gemelo del mundo (1.210 filas de entrada, mismas
   cuentas por liga: 21.139 entradas antes y después).
-- **31.246 asignaciones** de jugadores de esos clubes quedan con equipo libre (0xFFFFFFFF): los
-  jugadores pasan a agentes libres, no se fusionan en la plantilla del mundo.
+- **31.246 asignaciones** de jugadores de esos clubes quedan **sin fila**: sus jugadores pasan a
+  agentes libres, no se fusionan en la plantilla del mundo (la tabla representa al agente libre
+  por ausencia de fila, no por un equipo centinela).
 - **0 líneas del mundo** (`nopool`/`fans`) nombraban esos clubes.
 - Los clubes nativos quedan **huérfanos**: 16.293 equipos, 12.779 en competición, **3.514
   huérfanos** (1.210 de esta fusión; el resto venían de antes).
@@ -88,5 +89,30 @@ Superliga de mayores queda fuera de la fusión (no tiene copia nuestra).  Backup
   nuevo.
 - Backup: `livecpk/merge-before-20261202-213009`; staging: `merge-staging-20261202-212849`.
 
-Pendiente de este hito: la limpieza de los 3.514 huérfanos (2.214 del plan original) para liberar
-ids, y la comprobación en juego.
+Pendiente de este hito: la comprobación en juego.
+
+### Limpieza de huérfanos (2026-12-02)
+
+`tools/merge_cleanup_orphans.py` borró de `Team.bin` los equipos que no tenían entrada, ni
+asignación de jugador, ni línea `nopool`/`fans` del mundo: **1.212 filas** (16.293 -> 15.081).
+
+Al comprobar las referencias que quedaban aparecieron dos cosas que el primer barrido no veía:
+
+- `Tactics.bin` guarda el club en `+0x04` (dos filas por club) y `TacticsFormation.bin` cuelga
+  de la clave de táctica (33 filas por clave).  Los 1.212 equipos tenían **2.424 tácticas** y
+  **79.959 filas de formación**; `tools/merge_cleanup_tactics.py` las quitó y comprobó que toda
+  táctica viva nombra un equipo que existe y que cada clave conserva sus 33 filas.
+- Las **31.246 asignaciones** de los clubes fusionados se habían dejado con equipo
+  `0xFFFFFFFF`, un valor que la tabla no usa nunca; el juego representa un agente libre con
+  **ausencia de fila**, así que se borraron las filas (backup
+  `livecpk/assignments-before-20261202-214036`).  `merge_duplicates_apply.py` ya lo hace así.
+  Quedan 484.422 asignaciones y **3.128.361 agentes libres**.
+
+El campo `Team.bin +0x34` que dio 5 coincidencias con ids borrados **no es una referencia**:
+es la base del presupuesto de Master League (`leaguebuilder.py:9284`), no un equipo.  El resto
+de tablas no nombraba a ninguno de los 1.212.
+
+Estado tras la limpieza: **15.081 equipos**, 21.139 entradas, 27.020 tácticas, 891.660 filas de
+formación, 484.422 asignaciones; `verify_world_share` PASS y `native_guard` con el mismo aviso
+previo (cid 51).  Backups: `cleanup-before-20261202-213546` (Team.bin) y
+`tactics-before-20261202-214111`.
