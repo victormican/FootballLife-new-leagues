@@ -540,6 +540,35 @@ static const char* nm_text(const int* nmem)
  *   a group open    "- UEFA" (the way back), then its countries -- a country of one league is
  *                   that league's row -- and its leagues of no country, in the game's order;
  *   a country open  "- Albania", then its leagues */
+
+/* One row holding every team of a selection group: the game opens its countries, not a
+ * competition per country (CONIFA, group 8).  The row stands on the hidden slot, so it keeps no
+ * flag and no league of its own; the emblem is the group's (`emblems`). */
+static void push_group_teams(tstate* s, rvec* vis, int group)
+{
+  char row[ROW], teams[750 * 0x50];
+  unsigned count = 0;
+  for (uint64_t i = 0; i < nrows(&s->master) && count < 750; i++) {
+    const char* r = s->master.b + i * ROW;
+    if (grp_slot(*(const uint32_t*)r) != group) continue;
+    const char* end = *(char* const*)(r + 0x10);
+    for (const char* t = *(char* const*)(r + 8); t != end && count < 750; t += 0x50)
+      memcpy(teams + count++ * 0x50, t, 0x50);
+  }
+  memset(row, 0, ROW);
+  *(uint32_t*)row = HEAD_SLOT;
+  {
+    char nm[96];
+    int len = snprintf(nm, sizeof nm, "+ %s (%u)", gname_of(group), count);
+    set_str(row + 0x20, nm, len);
+  }
+  set_str(row + 0x40, "", 0);
+  *(char**)(row + 8) = teams;
+  *(char**)(row + 0x10) = *(char**)(row + 0x18) = teams + count * 0x50;
+  row[0x60] = 1;
+  ((push_t)VA(ROWS_PUSH))(vis, row);
+}
+
 static void ts_layout(tstate* s)
 {
   rvec* vis = (rvec*)(s->obj + 0x100);
@@ -552,6 +581,11 @@ static void ts_layout(tstate* s)
     for (uint64_t i = 0; i < first; i++) { push(vis, s->master.b + i * ROW); s->kind[k++] = K_GAME; }
     for (int g = 0; g < NG; g++) {
       if (!s->nmem[g]) continue;
+      if (g == 8) {                        /* CONIFA: its countries, as a list of their own */
+        push_group_teams(s, vis, g);
+        s->kind[k++] = K_GAME;
+        continue;
+      }
       push(vis, our_row((uint32_t)g_head[g], "+ %s (%d)", gname_of(g), s->nmem[g]));
       s->kind[k++] = (int16_t)g;
     }
