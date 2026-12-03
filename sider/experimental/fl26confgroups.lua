@@ -197,9 +197,16 @@ function m.init(ctx)
   if not (install and getlog and setslot and setreg and sethead and settrace and setctry and setcup and setname) then
     log("confgroups: off GetProcAddress failed (an old fl26confgroups.dll?)"); return
   end
-  for _, e in ipairs(line.slots) do setslot(e[1], e[2]) end
+  local direct_group = { [7] = true, [8] = true, [11] = true } -- No-FIFA, CONIFA, Non-FIFA Clubs
+  local direct_slot = {}
+  for _, e in ipairs(line.slots) do
+    setslot(e[1], e[2])
+    direct_slot[e[1]] = direct_group[e[2]]
+  end
   for _, e in ipairs(line.regions) do setreg(e[1], e[2]) end
-  for _, e in ipairs(line.countries) do setctry(e[1], e[2]) end
+  for _, e in ipairs(line.countries) do
+    setctry(e[1], direct_slot[e[1]] and -1 or e[2])
+  end
   for _, e in ipairs(line.cups) do setcup(e[1], e[2]) end
   for _, e in ipairs(line.names) do setname(e[1], e[2]) end
   for _, e in ipairs(line.heads) do sethead(e[1], e[2]) end
