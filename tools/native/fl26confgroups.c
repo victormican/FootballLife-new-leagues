@@ -342,7 +342,6 @@ typedef struct {
   uint16_t fcnt[NFOLD];      /* leagues under each folder (its sub-folders' too) in the master rows */
   uint16_t fslot[NFOLD];     /* its first league's slot: the folder row's flag, emblem and League Info */
   int nmem[NG];
-  int team_list_slot[NG];    /* representative real slot for a national-team list, -1 for folders */
   uint16_t ccnt[NCTRY];      /* leagues of each country in the master rows */
   uint16_t cslot[NCTRY];     /* its first league's slot: the country row's flag and League Info */
   int16_t kind[MAXR];        /* visible row -> K_GAME, a group, K_CTRY + country, K_BACK */
@@ -505,25 +504,12 @@ static void ts_cursor(char* t, uint64_t idx, int live)
 /* the rows of each group and country, and each country's first slot */
 static void ts_count(tstate* s)
 {
-  unsigned team_count[NG] = { 0 };
-  memset(s->team_list_slot, 0xff, sizeof s->team_list_slot);
   memset(s->nmem, 0, sizeof s->nmem);
   memset(s->ccnt, 0, sizeof s->ccnt);
   for (uint64_t i = 0; i < nrows(&s->master); i++) {
     uint32_t slot = *(uint32_t*)(s->master.b + i * ROW);
     int g = grp_slot(slot), c = ctry_slot(slot);
     if (g < 0) continue;
-    if (g == 6 || g == 7) {
-      const char* row = s->master.b + i * ROW;
-      uintptr_t begin = *(const uintptr_t*)(row + 8), end = *(const uintptr_t*)(row + 0x10);
-      if (end < begin || (!begin && end) || (end - begin) % 0x50 || end - begin > 750 * 0x50)
-        team_count[g] = 751;
-      else if (end > begin) {
-        if (!team_count[g]) s->team_list_slot[g] = (int)slot;
-        team_count[g] += (unsigned)((end - begin) / 0x50);
-      }
-      if (team_count[g] > 750) s->team_list_slot[g] = -1;
-    }
     s->nmem[g]++;
     if (c >= 0 && !s->ccnt[c]++) s->cslot[c] = (uint16_t)slot;
   }
@@ -553,35 +539,6 @@ static const char* nm_text(const int* nmem)
  *   a group open    "- UEFA" (the way back), then its countries -- a country of one league is
  *                   that league's row -- and its leagues of no country, in the game's order;
  *   a country open  "- Albania", then its leagues */
-static void push_team_list(tstate* s, rvec* vis, int group)
-{
-  char row[ROW], teams[750 * 0x50];
-  unsigned count = 0;
-  for (uint64_t i = 0; i < nrows(&s->master); i++) {
-    const char* r = s->master.b + i * ROW;
-    if (grp_slot(*(const uint32_t*)r) != group) continue;
-    const char* end = *(char* const*)(r + 0x10);
-    for (const char* team = *(char* const*)(r + 8); team != end; team += 0x50) {
-      if (!count) memcpy(row, r, ROW);
-      unsigned j = 0;
-      uint32_t id = *(const uint32_t*)team >> 14;
-      while (j < count && (*(uint32_t*)(teams + j * 0x50) >> 14) != id) j++;
-      if (j == count) memcpy(teams + count++ * 0x50, team, 0x50);
-    }
-  }
-  *(char**)(row + 8) = teams;
-  *(char**)(row + 0x10) = *(char**)(row + 0x18) = teams + count * 0x50;
-  *(uint32_t*)(row + 0x64) = 0;
-  set_str(row + 0x20, gname_of(group), (int)strlen(gname_of(group)));
-  ((push_t)VA(ROWS_PUSH))(vis, row);
-}
-
-static uint32_t team_list_slot(tstate* s, uint32_t slot)
-{
-  int g = grp_slot(slot);
-  return g >= 0 && s->team_list_slot[g] >= 0 ? (uint32_t)s->team_list_slot[g] : slot;
-}
-
 static void ts_layout(tstate* s)
 {
   rvec* vis = (rvec*)(s->obj + 0x100);
@@ -594,11 +551,6 @@ static void ts_layout(tstate* s)
     for (uint64_t i = 0; i < first; i++) { push(vis, s->master.b + i * ROW); s->kind[k++] = K_GAME; }
     for (int g = 0; g < NG; g++) {
       if (!s->nmem[g]) continue;
-      if (s->team_list_slot[g] >= 0) {
-        push_team_list(s, vis, g);
-        s->kind[k++] = K_GAME;
-        continue;
-      }
       push(vis, our_row((uint32_t)g_head[g], "+ %s (%d)", gname_of(g), s->nmem[g]));
       s->kind[k++] = (int16_t)g;
     }
@@ -670,7 +622,6 @@ static int64_t ts_kind_at(tstate* s, int kind)
 /* the visible index of the row of the game with that slot, -1 none */
 static int64_t ts_slot_at(tstate* s, uint32_t slot)
 {
-  slot = team_list_slot(s, slot);
   rvec* vis = (rvec*)(s->obj + 0x100);
   for (uint64_t i = 0; i < s->vis_n; i++)
     if (s->kind[i] == K_GAME && *(uint32_t*)(vis->b + i * ROW) == slot) return (int64_t)i;
@@ -782,7 +733,6 @@ static void ts_enter(tstate* s, int kind)
 static void ts_level_of(tstate* s, uint32_t slot)
 {
   s->open = grp_slot(slot);
-  if (s->open >= 0 && s->team_list_slot[s->open] >= 0) s->open = -1;
   s->ctry = -1;
   s->fold = 0;
   if (s->open >= 0 && !s->nmem[s->open]) s->open = -1;
@@ -965,7 +915,7 @@ static uint64_t ts_insert(char* t, uint64_t row)
 static void ts_open_for(tstate* s, uint32_t slot)
 {
   int g = grp_slot(slot);
-  if (g < 0 || !s->nmem[g] || s->team_list_slot[g] >= 0) {
+  if (g < 0 || !s->nmem[g]) {
     if (s->open < 0) return;
     s->open = s->ctry = -1; s->fold = 0;   /* a row of no group: on the confederations' level */
   } else {
@@ -1005,10 +955,7 @@ static uint64_t ts_jump(char* t, uint64_t slot)
   tstate* s = ts_find(t);
   if (s) s = ts_take(t);
   else s = ts_late(t);
-  if (s) {
-    ts_open_for(s, (uint32_t)slot);
-    slot = team_list_slot(s, (uint32_t)slot);
-  }
+  if (s) ts_open_for(s, (uint32_t)slot);
   return t_jump(t, slot);
 }
 
@@ -1240,13 +1187,11 @@ static void* cg_label(void* out, uint32_t region)
 static void cg_emblem(void* img, void* frame, uint32_t slot, void* path)
 {
   const char* row = (const char*)path - 0x40;
-  int group = grp_slot(slot);
-  int team_list = (group == 6 || group == 7) && !strcmp(str_of(row + 0x20), gname_of(group));
-  if (img && frame && (team_list || is_header(row))) {
-    const char* nm = str_of(row + 0x20) + (team_list ? 0 : 2);
+  if (img && frame && is_header(row)) {
+    const char* nm = str_of(row + 0x20) + 2;
     for (int f = 1; f < NFOLD; f++) {      /* lab 23/11/2026: a folder with an emblem of its own */
       size_t k = strlen(fname_of(f));
-      if (team_list || !g_femb[f] || !k || strncmp(nm, fname_of(f), k) || (nm[k] && nm[k] != ' ')) continue;
+      if (!g_femb[f] || !k || strncmp(nm, fname_of(f), k) || (nm[k] && nm[k] != ' ')) continue;
       ((img_show_t)VA(IMG_SHOW))(img, 1, 2);
       ((img_show_t)VA(IMG_SHOW))(frame, 0, 2);
       *((unsigned char*)img + 0x1c4) = 1;
@@ -1257,7 +1202,7 @@ static void cg_emblem(void* img, void* frame, uint32_t slot, void* path)
     }
     for (int c = 0; c < NCTRY; c++) {     /* a country's row with a logo of its own (the Sub-15..23 rows) */
       size_t k = strlen(cname_of(c));
-      if (team_list || !g_cemb[c] || !k || strncmp(nm, cname_of(c), k) || (nm[k] && nm[k] != ' ')) continue;
+      if (!g_cemb[c] || !k || strncmp(nm, cname_of(c), k) || (nm[k] && nm[k] != ' ')) continue;
       ((img_show_t)VA(IMG_SHOW))(img, 1, 2);
       ((img_show_t)VA(IMG_SHOW))(frame, 0, 2);
       *((unsigned char*)img + 0x1c4) = 1;
@@ -1268,7 +1213,7 @@ static void cg_emblem(void* img, void* frame, uint32_t slot, void* path)
     }
     for (int g = 0; g < NG; g++) {
       size_t k = strlen(gname_of(g));
-      if (!g_emb[g] || (team_list ? g != group : (uint32_t)g_head[g] != slot) || strncmp(nm, gname_of(g), k) || (nm[k] && nm[k] != ' ')) continue;
+      if (!g_emb[g] || (uint32_t)g_head[g] != slot || strncmp(nm, gname_of(g), k) || (nm[k] && nm[k] != ' ')) continue;
       ((img_show_t)VA(IMG_SHOW))(img, 1, 2);
       ((img_show_t)VA(IMG_SHOW))(frame, 0, 2);
       *((unsigned char*)img + 0x1c4) = 1;
