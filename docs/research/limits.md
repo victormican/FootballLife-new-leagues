@@ -2,6 +2,27 @@
 
 What the shipped game holds, what `fl26caps.lua` raises it to, and which walls remain.
 
+## Current usage in the FL27 test world (2026-12-02)
+
+Measured on `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`, with the caps set
+`fl26caps.lua` (teams 17,300 / coaches 18,000 / regulations 4,096 / players 3,922,257):
+
+| what | used | cap | free |
+|---|---:|---:|---:|
+| teams | 16,293 | 17,300 | 1,007 |
+| players | 3,603,340 | 3,922,257 | 318,917 |
+| regulations (rows) | 3,508 | 4,096 | 588 |
+| competition ids | 2,627 | 4,096 | 1,469 (3 free in 130..2047) |
+| regulation ids | 3,328 distinct (max 64,001) | 65,536 | 62,208 |
+| Select Team slots | 1,827 | 2,048 | 156 (362..2047) |
+| Country.bin rows | 255 | 255 | 0 |
+
+- 1,799 `league` lines; groups `0=305, 1=268, 2=92, 3=67, 4=71, 5=37, 6=11, 7=26, 8=57,
+  9=15, 10=853, 11=17, 12=7`.
+- 2,603 competitions with entries; largest row 48; every `clubs=` matches its entries.
+- The next walls: the competition-id band 130..2047 (3 free) and `Country.bin` (full).  The
+  team and player caps still have room for one more big pack.
+- Full report: `fl27-world-audit-20261202.md`.
 | what | shipped | with fl26caps | notes |
 |---|---|---|---|
 | clubs (team table) | 750 (743 used) | 2,400 | 0.2.2; up to 0.2.1 the table held 1,600 and **1,536 clubs in total was a hard wall** in the season generator. The FL27 combined world gives every new club a 30-man squad (older builds gave 22). Our test world plays 86 new leagues with 1,294 new clubs |
