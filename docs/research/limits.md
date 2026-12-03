@@ -20,9 +20,11 @@ Measured on `D:\SP Football Life 2027 - pruebas`, world `_FL26SouthAmerica`, wit
 - 1,799 `league` lines; groups `0=305, 1=268, 2=92, 3=67, 4=71, 5=37, 6=11, 7=26, 8=57,
   9=15, 10=853, 11=17, 12=7`.
 - 2,603 competitions with entries; largest row 48; every `clubs=` matches its entries.
-- The next walls: the competition-id band 130..2047 (3 free) and `Country.bin` (full).  The
-  team and player caps still have room for one more big pack.
-- Full report: `fl27-world-audit-20261202.md`.
+- The competition-id band 130..2047 is full (3 free), but 2048..4095 has **1,454 free**: the
+  real cid space is 0..4095 (12 bits).  `Country.bin` can grow to **400 rows** (the country list
+  reserves 400; 255 is a repo guard).  The player cap can go to **4,537,393** (the block must
+  stay under `0x7fffffff`); 6.4M would need 64-bit addressing.
+- Full reports: `fl27-world-audit-20261202.md` and `fl27-walls-20261202.md`.
 | what | shipped | with fl26caps | notes |
 |---|---|---|---|
 | clubs (team table) | 750 (743 used) | 2,400 | 0.2.2; up to 0.2.1 the table held 1,600 and **1,536 clubs in total was a hard wall** in the season generator. The FL27 combined world gives every new club a 30-man squad (older builds gave 22). Our test world plays 86 new leagues with 1,294 new clubs |
