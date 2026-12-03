@@ -43,3 +43,18 @@
 - No se borran competiciones nativas (se quedan, con los clubes del mundo).
 - No se tocan escudos, kits ni plantillas del mundo.
 - No se borran equipos hasta la fase 6.
+
+### Paso 1 hecho: mapa y auditoría (2026-12-02)
+
+`tools/merge_duplicates_map.py` (solo lectura) empareja cada competición nativa con su copia
+del mundo por nombre y casa los clubes por nombre exacto:
+
+- **91 pares**, **1.344 clubes nativos**, **1.342 casados 1 a 1**.
+- **141 competiciones nativas sin copia en el mundo**: se quedan como están (las grandes:
+  Premier, LaLiga, Serie A, Bundesliga, Ligue 1, Jupiler...).
+- **2 anomalías, en un solo par**: `Superliga BetPlay` (cid 124) tiene dos copias en el mundo
+  (1551 y 1591) y sus dos clubes (Independiente Santa Fe, Junior FC) no aparecen en la elegida;
+  ese par se aparta para revisarlo a mano.
+- El resto de pares casa al 100% (A-League 12/12, Bahrain 12/12, Bangladesh 13/13, ...).
+
+Salida: `out/merge-map.json` (pares y mapa club nativo -> club del mundo) y `out/merge-map.txt`.
