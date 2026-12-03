@@ -71,3 +71,22 @@ Se dejan como estaban las de mayores y se renombran las juveniles:
 Con eso el mapa queda en **90 pares, 1.342 clubes, 1.342 casados 1 a 1, 0 anomalías**, y la
 Superliga de mayores queda fuera de la fusión (no tiene copia nuestra).  Backup
 `livecpk/superliga-names-20261202-212403`.
+
+### Fusión aplicada (2026-12-02)
+
+`tools/merge_duplicates_apply.py` sobre una copia (staging), verificado y luego instalado:
+
+- **1.210 clubes** nativos repointados a su gemelo del mundo (1.210 filas de entrada, mismas
+  cuentas por liga: 21.139 entradas antes y después).
+- **31.246 asignaciones** de jugadores de esos clubes quedan con equipo libre (0xFFFFFFFF): los
+  jugadores pasan a agentes libres, no se fusionan en la plantilla del mundo.
+- **0 líneas del mundo** (`nopool`/`fans`) nombraban esos clubes.
+- Los clubes nativos quedan **huérfanos**: 16.293 equipos, 12.779 en competición, **3.514
+  huérfanos** (1.210 de esta fusión; el resto venían de antes).
+- `verify_world_share` PASS; ninguna competición con un nombre de club repetido (las 5 que hay ya
+  estaban); `native_guard` con el mismo aviso previo (cid 51 renombrado por el Academy), ninguno
+  nuevo.
+- Backup: `livecpk/merge-before-20261202-213009`; staging: `merge-staging-20261202-212849`.
+
+Pendiente de este hito: la limpieza de los 3.514 huérfanos (2.214 del plan original) para liberar
+ids, y la comprobación en juego.
