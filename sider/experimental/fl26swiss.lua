@@ -209,7 +209,7 @@ local function read_world(ctx)
       local gsize = tonumber(crest:match("group_size=(%d+)") or 4)
       if gsize < 2 or gsize > 6 then gsize = 4 end
       local qual = tonumber(crest:match("qual=(%d+)") or 2)
-      if qual < 0 or qual > 9 then qual = 2 end
+      if qual < 0 or qual > 15 then qual = 2 end
       local c = { tonumber(cid), tonumber(crest:match("ko=(%d+)") or 0), groups + gsize * 256, {} }
       c.qual = qual
       for er, ep in (crest:match("entry=([%d:,]+)") or ""):gmatch("(%d+):(%d+)") do

@@ -5088,7 +5088,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     int mixed = (v[p + 2] >> 14) & 1;   /* sizes=: the groups need not all be gsize */
     if (c->gsize < 2 || c->gsize > 6) c->gsize = 4;
     c->qual = (uint16_t)((v[p + 3] >> 8) & 0xfu);
-    if (c->qual > 9) c->qual = 2;
+    if (c->qual > 11) c->qual = 2;
     unsigned ne = v[p + 3] & 0xffu; p += 4;
     c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->ngsizes = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->nl_on = c->nl_promote = c->nl_demote = c->nl_gpos = c->nl_gnum = 0; c->nl_up = c->nl_down = 0;
@@ -8133,6 +8133,7 @@ static int ccup_progress(int k, uint16_t r, void* started)
   if (c->qual == 5 || c->qual == 7) nk = 4;   /* three winners + best runner-up / four winners */
   if (c->qual == 6) nk = 8;                   /* top two of each group and the four pre-seeded clubs */
   if (c->qual == 8) nk = c->groups == 5 ? 8 : 32;  /* 5 groups: 5 winners + 3 best runners-up; 12: + 8 best thirds */
+  if (c->qual == 11) nk = 16;                 /* six groups: top two + four best thirds */
   if (c->qual == 9) nk = 8;                   /* three groups of six: winners, runners-up and two best thirds */
   if (!c->qual || !c->ko) {
     logf("fl26swiss: cup %u -- its groups are over on day %d; no knockout in this cup", (unsigned)c->reg, today());
@@ -8232,6 +8233,32 @@ static int ccup_progress(int k, uint16_t r, void* started)
            (unsigned)c->reg, (unsigned)c->groups);
       return 0;
     }
+  } else if (c->qual == 11) {
+    /* a 24-team continental cup: six groups of four; the top two of each group and the four
+       best thirds to a round of 16.  The bracket pairs the four best thirds with four winners,
+       two winners with two runners-up, and the other four runners-up in two ties. */
+    if (c->groups != 6) {
+      logf("fl26swiss: cup %u -- qual 11 wants six groups, not %u; knockout not filled",
+           (unsigned)c->reg, (unsigned)c->groups);
+      return 0;
+    }
+    ccup_key_t w[6], r[6], t[6];
+    for (int g = 0; g < 6; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g]) || !ccup_row_key(c, g, 2, &t[g])) {
+        logf("fl26swiss: cup %u -- group %c has no three-row table; knockout not filled",
+             (unsigned)c->reg, 'A' + g);
+        return 0;
+      }
+    ccup_key_sort(t, 6);
+    buf[0] = w[0].club; buf[1] = t[0].club;
+    buf[2] = w[1].club; buf[3] = t[1].club;
+    buf[4] = w[2].club; buf[5] = t[2].club;
+    buf[6] = w[3].club; buf[7] = t[3].club;
+    buf[8] = w[4].club; buf[9] = r[0].club;
+    buf[10] = w[5].club; buf[11] = r[1].club;
+    buf[12] = r[2].club; buf[13] = r[3].club;
+    buf[14] = r[4].club; buf[15] = r[5].club;
+    logf("fl26swiss: cup %u -- 6 groups: top two + 4 best thirds (16)", (unsigned)c->reg);
   } else if (c->qual == 9) {
     /* the 2028-29 League A: three groups of six, the winners and runners-up plus the two best
        third-placed teams to the quarter-finals */
