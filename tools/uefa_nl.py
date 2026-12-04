@@ -238,7 +238,7 @@ for league, qual in ((LEAGUE_A, 2), (LEAGUE_B, 0), (LEAGUE_C, 0), (LEAGUE_D, 0))
         )
     )
     if league["cid"] == 768:
-        line += " fill=247 days=250,257,264,271,278,285"
+        line += " fill=247"
     line += " name=" + league["name"]
     lines.append(line)
 
