@@ -113,6 +113,10 @@ static uint16_t       g_reg[MAX_REGS];
 static int            g_nreg = 0;
 #define MAX_CGROUP 2048
 static uint16_t       g_cgroup[MAX_CGROUP]; static int g_ncgroup = 0;
+static uint8_t        g_reg_rounds[65536];
+static unsigned char* get_rec(uint16_t id);
+static uint32_t rec_count(void* rec);
+static uint32_t* rec_clubs(unsigned char* rec);
 static int is_cgroup(uint16_t id)
 {
   for (int i = 0; i < g_ncgroup; i++) if (g_cgroup[i] == id) return 1;
@@ -300,7 +304,7 @@ static cell_t* cell_at(void* ctx, uint32_t leg, uint32_t i, uint32_t j)
   return (cell_t*)(rowv->b + (size_t)j * sizeof(cell_t));
 }
 
-static int group_n_build(void* ctx, int n);
+static int group_n_build(void* ctx, int n, int rounds);
 /* The replacement for 0x1413f3e00. MS x64 ABI: rcx = ctx, dx = regulation id, r8b = flag. */
 static int spread_leagues(const uint32_t* clubs, int n, const fl26_pair_t* table, int npairs, int pot,
                           uint8_t* perm, uint16_t id);
@@ -314,7 +318,8 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
   if (ctx) {
     vec_t* cl0 = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
     size_t n0 = (cl0->b && cl0->e >= cl0->b) ? (size_t)(cl0->e - cl0->b) / 4 : 0;
-    if (is_cgroup(id) && (n0 == 3 || (n0 >= 5 && n0 <= 8))) return group_n_build(ctx, (int)n0);
+    if (is_cgroup(id) && (n0 == 3 || (n0 >= 5 && n0 <= 8)))
+      return group_n_build(ctx, (int)n0, (int)g_reg_rounds[id]);
   }
   if (ctx && european(id)) {
     vec_t* cl = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
@@ -408,7 +413,7 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
    schedule. The circle method writes a round robin into the same grid the shipped builder
    uses: six clubs get four matchdays (the four matches each the CONCACAF League A plays),
    three clubs a double round robin (six matchdays, four matches each). */
-static int group_n_build(void* ctx, int n)
+static int group_n_build(void* ctx, int n, int rounds)
 {
   if (!ctx || n < 2 || n > 8) return 0;
   vec_t* clubs = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
@@ -416,7 +421,8 @@ static int group_n_build(void* ctx, int n)
   uint32_t* padded = (uint32_t*)((unsigned char*)ctx + OFF_PADDED);
   size_t have = (clubs->b && clubs->e >= clubs->b) ? (size_t)(clubs->e - clubs->b) / 4 : 0;
   if (have < (size_t)n || *padded < (uint32_t)n || *legs < 1) return 0;
-  int rounds = n == 6 ? 4 : n == 3 ? 6 : (n % 2 ? n : n - 1) * (*legs > 1 ? 2 : 1);
+  if (rounds < 1 || rounds > 8)
+    rounds = n == 6 ? 4 : n == 3 ? 6 : (n % 2 ? n : n - 1) * (*legs > 1 ? 2 : 1);
   ((grid_fn)(uintptr_t)(g_base + GRID_RVA))(ctx);
   int written = 0;
   /* six clubs: four rounds, each club two at home and two away (the first four rounds of the
@@ -424,7 +430,7 @@ static int group_n_build(void* ctx, int n)
   static const uint8_t S6[4][3][2] = {
     {{0,5},{1,4},{2,3}}, {{0,1},{5,2},{3,4}}, {{2,0},{1,3},{4,5}}, {{3,0},{4,2},{5,1}}
   };
-  if (n == 6) {
+  if (n == 6 && rounds == 4) {
     for (int r = 0; r < 4; r++)
       for (int i = 0; i < 3; i++) {
         int a = S6[r][i][0], b = S6[r][i][1];
@@ -464,8 +470,18 @@ char group_handler(void* ctx)
 {
   vec_t* clubs = ctx ? (vec_t*)((unsigned char*)ctx + OFF_CLUBS) : 0;
   size_t nclubs = (clubs && clubs->b && clubs->e >= clubs->b) ? (size_t)(clubs->e - clubs->b) / 4 : 0;
-  if (nclubs == 3 || (nclubs >= 5 && nclubs <= 8))
-    return group_n_build(ctx, (int)nclubs);
+  if (nclubs == 3 || (nclubs >= 5 && nclubs <= 8)) {
+    int r = 0;
+    vec_t* gcl = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
+    for (int i = 0; i < g_ncgroup && !r; i++) {
+      unsigned char* gr = get_rec(g_cgroup[i]);
+      if (!gr || rec_count(gr) != nclubs) continue;
+      int same = 1;
+      for (size_t k = 0; k < nclubs && same; k++) same = rec_clubs(gr)[k] == *(uint32_t*)(gcl->b + k * 4);
+      if (same) r = g_reg_rounds[g_cgroup[i]];
+    }
+    return group_n_build(ctx, (int)nclubs, r);
+  }
   if (nclubs < FL26_SWISS_MIN_CLUBS)
     return ((group_fn)(uintptr_t)g_tramp_group)(ctx);
   logf("fl26swiss: group builder asked for %u clubs -- passed on to the league-phase draw",
@@ -4834,6 +4850,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                  uint16_t gdays[6]; uint8_t ngd;       /* the group stage's own days (UEFA NL: September-November) */
                  uint16_t nl_up, nl_down;              /* the cups above and below in a promotion ladder */
                  uint8_t nl_on, nl_promote, nl_demote, nl_gpos, nl_gnum; /* and its counts */
+                 uint8_t grounds;                      /* a group stage's rounds (0: by its size) */
                  int filled_year;
                  int why_year;       /* the season ccup_fill_days last said why it could not fill it */
                  uint16_t like;      /* 0.2.0: the shipped domestic cup whose shape and dates it takes, 0 = none */
@@ -5033,6 +5050,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
   if ((!v && n) || n < 0) return -1;
   g_nccup = 0;
   g_ncgroup = 0;
+  memset(g_reg_rounds, 0, sizeof g_reg_rounds);
   g_ccup_gen++;
   size_t p = 0;
   for (int i = 0; i < n && g_nccup < MAX_CCUP; i++) {
@@ -5066,8 +5084,8 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
         g_nccup++;
         continue;
       }
-      if (c->n != 2 && c->n != 4 && c->n != 8 && c->n != 16 && c->n != 32) {
-        logf("fl26swiss: cup %u -- a knockout of %u clubs is not 2, 4, 8, 16 or 32; left out", (unsigned)c->ko,
+      if (c->n != 2 && c->n != 4 && c->n != 8 && c->n != 16 && c->n != 29 && c->n != 32) {
+        logf("fl26swiss: cup %u -- a knockout of %u clubs is not 2, 4, 8, 16, 29 or 32; left out", (unsigned)c->ko,
              (unsigned)c->n);
         continue;
       }
@@ -5117,7 +5135,7 @@ __declspec(dllexport) int fl26_swiss_ccup_opts(const uint32_t* v, int n)
   size_t p = 0;
   for (int i = 0; v && i < n; i++) {
     uint32_t ko = v[p], fill = v[p + 1], national = v[p + 2], nd = v[p + 3];
-    uint32_t fixed = (national >> 1) & 1; national &= 1;
+    uint32_t fixed = (national >> 1) & 1, rounds = (national >> 2) & 0xf; national &= 1;
     p += 4;
     const uint32_t* days = v + p; p += nd;
     uint32_t nc = v[p++];
@@ -5127,6 +5145,8 @@ __declspec(dllexport) int fl26_swiss_ccup_opts(const uint32_t* v, int n)
       if (g_ccup[k].ko ? g_ccup[k].ko == ko : g_ccup[k].reg == ko) c = &g_ccup[k];
     if (!c) { logf("fl26swiss: cup options for %u -- no such cup in the list; left out", (unsigned)ko); continue; }
     c->fill = (uint16_t)(fill <= 365 ? fill : 0); c->national = national ? 1 : 0; c->fixed = fixed ? 1 : 0;
+    c->grounds = (uint8_t)(rounds > 32 ? 0 : rounds);
+    if (c->groups) for (int g = 0; g < c->groups; g++) g_reg_rounds[ccup_rep(c, g)] = c->grounds;
     c->nd = 0;
     for (uint32_t j = 0; j < nd && j < CCUP_MAX_DAYS; j++) if (days[j] >= 1 && days[j] <= 365) c->days[c->nd++] = (uint16_t)days[j];
     c->nc = 0;
@@ -5136,9 +5156,10 @@ __declspec(dllexport) int fl26_swiss_ccup_opts(const uint32_t* v, int n)
            (unsigned)ko, (unsigned)c->nc, (unsigned)c->n);
       c->nc = 0;
     }
-    logf("fl26swiss: cup %u options -- fill %s%u, %s, %u day(s), %u invited club(s), %s groups", (unsigned)ko,
-         c->fill ? "on day " : "with the play-off ", (unsigned)c->fill, c->national ? "national" : "continental",
-         (unsigned)c->nd, (unsigned)c->nc, c->fixed ? "ordered" : "drawn");
+    logf("fl26swiss: cup %u options -- fill %s%u, %s, %u day(s), %u invited club(s), %s groups, %u round(s)",
+         (unsigned)ko, c->fill ? "on day " : "with the play-off ", (unsigned)c->fill,
+         c->national ? "national" : "continental", (unsigned)c->nd, (unsigned)c->nc,
+         c->fixed ? "ordered" : "drawn", (unsigned)c->grounds);
     got++;
   }
   return got;

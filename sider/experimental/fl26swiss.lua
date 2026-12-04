@@ -217,6 +217,7 @@ local function read_world(ctx)
       end
       local fill, nat = tonumber(crest:match("fill=(%d+)") or 0), tonumber(crest:match("national=(%d+)") or 0)
       local order = tonumber(crest:match("order=(%d+)") or 0)
+      local rounds = tonumber(crest:match("rounds=(%d+)") or 0)
       local days, clubs, seeds, gdays = {}, {}, {}, {}
       for d in (crest:match("days=([%d,]+)") or ""):gmatch("%d+") do days[#days + 1] = tonumber(d) end
       for t in (crest:match("clubs=([%d,]+)") or ""):gmatch("%d+") do clubs[#clubs + 1] = tonumber(t) end
@@ -224,8 +225,8 @@ local function read_world(ctx)
       for d in (crest:match("gdays=([%d,]+)") or ""):gmatch("%d+") do gdays[#gdays + 1] = tonumber(d) end
       c.seeds = seeds
       c.gdays = gdays
-      if fill > 0 or nat > 0 or order > 0 or #days > 0 or #clubs > 0 then
-        c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0), days = days, clubs = clubs }
+      if fill > 0 or nat > 0 or order > 0 or rounds > 0 or #days > 0 or #clubs > 0 then
+        c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0) + rounds * 4, days = days, clubs = clubs }
       end
       -- alt=<entry>:<league>[:<from>],...: a national cup winner's entry, the league its place
       -- falls back to and the first position of it to try (0.2.0, fl26_swiss_ccup_alt: the
