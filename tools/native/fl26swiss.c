@@ -4741,7 +4741,7 @@ _Static_assert(MAX_CCUP == MAX_CCUP_FWD, "the Club World Cup sizes its list of c
    Champions League play-off, late August); national -- its clubs may also be in another of these
    cups (a league cup's clubs play in the continental one too); days -- the knockout's own days in
    place of CCUP_KO_DAYS; clubs -- team ids invited by name, in place of the league positions */
-typedef struct { uint16_t reg, ko, groups, n; uint16_t ereg[CCUP_MAX_ENTRY]; uint8_t erank[CCUP_MAX_ENTRY];
+typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize; uint16_t ereg[CCUP_MAX_ENTRY]; uint8_t erank[CCUP_MAX_ENTRY];
                  uint16_t ealt[CCUP_MAX_ENTRY];
                  uint8_t efrom[CCUP_MAX_ENTRY];   /* alt=: the first position of ealt to try */
                  uint16_t fill, national, nd, nc; uint16_t days[CCUP_MAX_DAYS]; uint32_t clubs[CCUP_MAX_ENTRY];
@@ -4943,7 +4943,10 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
   size_t p = 0;
   for (int i = 0; i < n && g_nccup < MAX_CCUP; i++) {
     ccup_t* c = &g_ccup[g_nccup];
-    c->reg = v[p]; c->ko = v[p + 1]; c->groups = v[p + 2]; unsigned ne = v[p + 3]; p += 4;
+    c->reg = v[p]; c->ko = v[p + 1]; c->groups = v[p + 2] & 0xffu;
+    c->gsize = (uint16_t)((v[p + 2] >> 8) & 0x3fu);
+    if (c->gsize < 2 || c->gsize > 6) c->gsize = 4;
+    unsigned ne = v[p + 3]; p += 4;
     c->n = 0; c->fill = c->national = c->nd = c->nc = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->cycle = 0xffff;
     memset(c->ealt, 0, sizeof c->ealt);
@@ -4975,13 +4978,13 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
       g_nccup++;
       continue;
     }
-    if (c->groups > CCUP_MAX_GROUPS || c->n != 4u * c->groups) {
-      logf("fl26swiss: cup %u -- %u group(s) and %u entries do not make groups of four; left out",
-           (unsigned)c->reg, (unsigned)c->groups, (unsigned)c->n);
+    if (c->groups > CCUP_MAX_GROUPS || c->n != c->gsize * c->groups) {
+      logf("fl26swiss: cup %u -- %u group(s) of %u and %u entries do not match; left out",
+           (unsigned)c->reg, (unsigned)c->groups, (unsigned)c->gsize, (unsigned)c->n);
       continue;
     }
-    logf("fl26swiss: cup %u (knockout %u) from the world file: %u groups, %u entries", (unsigned)c->reg,
-         (unsigned)c->ko, (unsigned)c->groups, (unsigned)c->n);
+    logf("fl26swiss: cup %u (knockout %u) from the world file: %u groups of %u, %u entries", (unsigned)c->reg,
+         (unsigned)c->ko, (unsigned)c->groups, (unsigned)c->gsize, (unsigned)c->n);
     g_nccup++;
   }
   return g_nccup;

@@ -205,7 +205,10 @@ local function read_world(ctx)
     end
     local cid, crest = line:match("^%s*ccup%s+(%d+)(.*)$")
     if cid then
-      local c = { tonumber(cid), tonumber(crest:match("ko=(%d+)") or 0), tonumber(crest:match("groups=(%d+)") or 0), {} }
+      local groups = tonumber(crest:match("groups=(%d+)") or 0)
+      local gsize = tonumber(crest:match("group_size=(%d+)") or 4)
+      if gsize < 2 or gsize > 6 then gsize = 4 end
+      local c = { tonumber(cid), tonumber(crest:match("ko=(%d+)") or 0), groups + gsize * 256, {} }
       for er, ep in (crest:match("entry=([%d:,]+)") or ""):gmatch("(%d+):(%d+)") do
         c[4][#c[4] + 1] = { tonumber(er), tonumber(ep) }
       end
