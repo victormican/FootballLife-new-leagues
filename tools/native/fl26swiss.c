@@ -7708,13 +7708,14 @@ static int ccup_progress(int k, uint16_t r, void* started)
            (unsigned)c->reg, (unsigned)c->groups, (unsigned)c->nseeds);
       return 0;
     }
-    ccup_key_t q[4];
-    if (!ccup_row_key(c, 0, 0, &q[0]) || !ccup_row_key(c, 0, 1, &q[1]) ||
-        !ccup_row_key(c, 1, 0, &q[2]) || !ccup_row_key(c, 1, 1, &q[3])) {
+    ccup_key_t q[4], w[2], r[2];
+    if (!ccup_row_key(c, 0, 0, &w[0]) || !ccup_row_key(c, 0, 1, &r[0]) ||
+        !ccup_row_key(c, 1, 0, &w[1]) || !ccup_row_key(c, 1, 1, &r[1])) {
       logf("fl26swiss: cup %u -- a group has no two-row table; quarter-finals not filled", (unsigned)c->reg);
       return 0;
     }
-    ccup_key_sort(q, 4);
+    ccup_key_sort(w, 2); ccup_key_sort(r, 2);
+    q[0] = w[0]; q[1] = w[1]; q[2] = r[0]; q[3] = r[1];
     uint32_t sd[4];
     for (int i = 0; i < 4; i++) {
       sd[i] = canon_club(full_club(c->seeds[i]));
