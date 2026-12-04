@@ -4861,7 +4861,7 @@ _Static_assert(MAX_CCUP == MAX_CCUP_FWD, "the Club World Cup sizes its list of c
    Champions League play-off, late August); national -- its clubs may also be in another of these
    cups (a league cup's clubs play in the continental one too); days -- the knockout's own days in
    place of CCUP_KO_DAYS; clubs -- team ids invited by name, in place of the league positions */
-typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ereg[CCUP_MAX_ENTRY]; uint8_t erank[CCUP_MAX_ENTRY];
+typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint8_t gsizes[CCUP_MAX_GROUPS], ngsizes; uint16_t ereg[CCUP_MAX_ENTRY]; uint8_t erank[CCUP_MAX_ENTRY];
                  uint16_t ealt[CCUP_MAX_ENTRY];
                  uint8_t efrom[CCUP_MAX_ENTRY];   /* alt=: the first position of ealt to try */
                  uint16_t fill, national, nd, nc; uint16_t days[CCUP_MAX_DAYS]; uint32_t clubs[CCUP_MAX_ENTRY];
@@ -5085,11 +5085,12 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     ccup_t* c = &g_ccup[g_nccup];
     c->reg = v[p]; c->ko = v[p + 1]; c->groups = v[p + 2] & 0xffu;
     c->gsize = (uint16_t)((v[p + 2] >> 8) & 0x3fu);
+    int mixed = (v[p + 2] >> 14) & 1;   /* sizes=: the groups need not all be gsize */
     if (c->gsize < 2 || c->gsize > 6) c->gsize = 4;
     c->qual = (uint16_t)((v[p + 3] >> 8) & 0xfu);
     if (c->qual > 9) c->qual = 2;
     unsigned ne = v[p + 3] & 0xffu; p += 4;
-    c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
+    c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->ngsizes = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->nl_on = c->nl_promote = c->nl_demote = c->nl_gpos = c->nl_gnum = 0; c->nl_up = c->nl_down = 0;
     c->nfrom = 0; c->from = c->until = 0;
     c->cycle = 0xffff;
@@ -5122,7 +5123,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
       g_nccup++;
       continue;
     }
-    if (c->groups > CCUP_MAX_GROUPS || c->n != c->gsize * c->groups) {
+    if (c->groups > CCUP_MAX_GROUPS || (!mixed && c->n != c->gsize * c->groups)) {
       logf("fl26swiss: cup %u -- %u group(s) of %u and %u entries do not match; left out",
            (unsigned)c->reg, (unsigned)c->groups, (unsigned)c->gsize, (unsigned)c->n);
       continue;
@@ -5137,6 +5138,29 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
 
 /* The four-year cups, n pairs of u32: knockout id, season offset 0..3. Called after
    fl26_swiss_ccup (a cup is named by its knockout id), before the first fill. */
+/* The per-group sizes of a mixed cup (League C of 19: 6, 6, 7), n records of
+   id, count, sizes.  The cup's entries are already in fl26_swiss_ccup's list. */
+__declspec(dllexport) int fl26_swiss_ccup_sizes(const uint16_t* v, int n)
+{
+  int got = 0;
+  size_t p = 0;
+  while (v && p + 2 <= (size_t)n) {
+    uint16_t id = v[p++], cnt = v[p++];
+    if (cnt > CCUP_MAX_GROUPS || p + cnt > (size_t)n) break;
+    ccup_t* c = 0;
+    for (int k = 0; k < g_nccup; k++)
+      if (g_ccup[k].ko ? g_ccup[k].ko == id : g_ccup[k].reg == id) c = &g_ccup[k];
+    if (c) {
+      c->ngsizes = (uint8_t)cnt;
+      for (unsigned j = 0; j < cnt; j++) c->gsizes[j] = (uint8_t)v[p + j];
+      got++;
+      logf("fl26swiss: cup %u -- %u group(s) of mixed sizes", (unsigned)id, (unsigned)cnt);
+    }
+    p += cnt;
+  }
+  return got;
+}
+
 __declspec(dllexport) int fl26_swiss_ccup_cycle(const uint32_t* v, int n)
 {
   int got = 0;
@@ -7542,16 +7566,18 @@ field_done:
   u32vec v = { g_ccup_field[k], g_ccup_field[k] + n, g_ccup_field[k] + n };
   ((setcl_fn)(uintptr_t)(g_base + SETCL_RVA))(c->reg, &v, 1);
   run_flush();
-  if ((c->fixed || c->gsize != 4) && c->groups) {
+  if ((c->fixed || c->gsize != 4 || c->ngsizes) && c->groups) {
     /* groups of N (or groups in the order the world file lists them): split the field, each
-       group its own list */
+       group its own list.  sizes= gives a mixed cup: League C of 19 in 6, 6, 7. */
+    unsigned off = 0;
     for (int g = 0; g < c->groups; g++) {
-      unsigned off = (unsigned)g * c->gsize;
-      u32vec gv = { g_ccup_field[k] + off, g_ccup_field[k] + off + c->gsize,
-                    g_ccup_field[k] + off + c->gsize };
+      unsigned sz = (c->ngsizes && g < c->ngsizes) ? c->gsizes[g] : c->gsize;
+      u32vec gv = { g_ccup_field[k] + off, g_ccup_field[k] + off + sz,
+                    g_ccup_field[k] + off + sz };
       ((setcl_fn)(uintptr_t)(g_base + SETCL_RVA))(ccup_rep(c, g), &gv, 1);
       logf("fl26swiss: cup %u -- group %c of %u: %u club(s)", (unsigned)c->reg, 'A' + g,
-           (unsigned)c->gsize, (unsigned)c->gsize);
+           sz, sz);
+      off += sz;
     }
     run_flush();
   } else {

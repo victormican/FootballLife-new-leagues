@@ -223,6 +223,8 @@ local function read_world(ctx)
       for t in (crest:match("clubs=([%d,]+)") or ""):gmatch("%d+") do clubs[#clubs + 1] = tonumber(t) end
       local guests = {}
       for t in (crest:match("guest=([%d,]+)") or ""):gmatch("%d+") do guests[#guests + 1] = tonumber(t) end
+      local sizes = {}
+      for s in (crest:match("sizes=([%d,]+)") or ""):gmatch("%d+") do sizes[#sizes + 1] = tonumber(s) end
       local guestyear = tonumber(crest:match("guestyear=(%d+)") or 0)
       local guestfixed = tonumber(crest:match("guestfixed=(%d+)") or 0)
       for t in (crest:match("seeds=([%d,]+)") or ""):gmatch("%d+") do seeds[#seeds + 1] = tonumber(t) end
@@ -239,6 +241,7 @@ local function read_world(ctx)
       c.from = froms
       c.seeds = seeds
       c.gdays = gdays
+      if #sizes > 0 then c.sizes = sizes; c[3] = c[3] + 16384 end
       local yfrom = 0
       local yuntil = tonumber(crest:match("until=(%d+)") or 0)
       for y, sep in crest:gmatch("from=(%d+)([^%d]?)") do
@@ -1104,6 +1107,26 @@ function m.init(ctx)
               end
               local m = tonumber(ffi.cast("fl26_swiss_first_t", po)(obuf, nopt))
               log(string.format("fl26swiss: world file -- options for %d cup(s), %d matched", nopt, m))
+            end
+          end
+          -- mixed group sizes (League C 2028-29: 6, 6, 7)
+          local szc = {}
+          for _, c in ipairs(ccups) do if c.sizes then szc[#szc + 1] = c end end
+          if #szc > 0 then
+            local psz = ffi.C.GetProcAddress(h, "fl26_swiss_ccup_sizes")
+            if psz == nil then
+              log("fl26swiss: this fl26swiss.dll has no mixed group sizes (fl26_swiss_ccup_sizes)")
+            else
+              local total = 0
+              for _, c in ipairs(szc) do total = total + 2 + #c.sizes end
+              local sb = ffi.new("uint16_t[?]", total)
+              local q = 0
+              for _, c in ipairs(szc) do
+                sb[q], sb[q + 1] = (c[2] > 0 and c[2] or c[1]), #c.sizes; q = q + 2
+                for _, s in ipairs(c.sizes) do sb[q] = s; q = q + 1 end
+              end
+              local m = tonumber(ffi.cast("fl26_swiss_access_t", psz)(sb, total))
+              log(string.format("fl26swiss: world file -- %d mixed group cup(s), %d taken", #szc, m))
             end
           end
           -- CONMEBOL cups on the South American calendar, after their normal options
