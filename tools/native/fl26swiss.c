@@ -43,6 +43,7 @@
 
 #include "fl26savedir.h"
 #include "fl26swiss_table.h"
+#include "fl26leagues_table.h"
 #include "fl26swiss_draw.h"
 
 #define GEN_RVA   0x13f3e00    /* bool build_generic_schedule(ctx, u16 reg id, u8 flag) */
@@ -103,6 +104,8 @@ typedef char (*gen_fn)(void* ctx, uint64_t reg, uint64_t flag);
 typedef void (*grid_fn)(void* ctx);
 typedef char (*group_fn)(void* ctx);
 typedef uint64_t (*date_fn)(uint64_t reg, void* vec);
+
+static int is_leagues_phase(uint16_t id);
 
 static uint64_t       g_base = 0;
 #include "fl26layout.h"   /* block offsets read from the code fl26caps patched */
@@ -368,16 +371,20 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
   ((grid_fn)(uintptr_t)(g_base + GRID_RVA))(ctx);      /* the game's own grid, cleared */
 
   int six = id == UECL_ROW;
-  const fl26_pair_t* table = six ? FL26_SWISS6 : FL26_SWISS36;
-  int npairs = six ? FL26_SWISS6_PAIRS : FL26_SWISS36_PAIRS;
-  int nmd = six ? FL26_SWISS6_MATCHDAYS : FL26_SWISS36_MATCHDAYS;
+  int leagues = is_leagues_phase((uint16_t)id);
+  const fl26_pair_t* table = leagues ? FL26_LEAGUES : six ? FL26_SWISS6 : FL26_SWISS36;
+  int npairs = leagues ? FL26_LEAGUES_PAIRS : six ? FL26_SWISS6_PAIRS : FL26_SWISS36_PAIRS;
+  int nmd = leagues ? FL26_LEAGUES_MATCHDAYS : six ? FL26_SWISS6_MATCHDAYS : FL26_SWISS36_MATCHDAYS;
   int rejected = 0, skipped = 0;
   /* Which club sits on which place of the draw: the table is by list position, so on its own it
      pairs whoever the positions hold, two clubs of one league included (Evo-Web, 2026-09-28:
      Manchester United - Manchester City on the fourth round). */
   uint8_t perm[FL26_SWISS36_CLUBS];
-  spread_leagues((const uint32_t*)clubs->b, nclubs < FL26_SWISS36_CLUBS ? (int)nclubs : FL26_SWISS36_CLUBS, table, npairs,
-                 six ? 6 : 9, perm, id);
+  if (leagues)
+    for (int i = 0; i < FL26_SWISS36_CLUBS; i++) perm[i] = (uint8_t)i;
+  else
+    spread_leagues((const uint32_t*)clubs->b, nclubs < FL26_SWISS36_CLUBS ? (int)nclubs : FL26_SWISS36_CLUBS, table, npairs,
+                   six ? 6 : 9, perm, id);
   for (int k = 0; k < npairs; k++) {
     const fl26_pair_t* p = &table[k];
     if (p->home >= nclubs || p->away >= nclubs) { skipped++; continue; }
@@ -5035,6 +5042,19 @@ static int ccup_of(uint16_t id, int* ko)
   }
   return -1;
 }
+/* The Leagues Cup: one group of 36 clubs, the first 18 MLS and the last 18 Liga MX, with its own
+   cross-conference pair table.  A world names it groups=1 sizes=36; the ccup parser keeps that
+   size in gsizes[0]. */
+static int is_leagues_phase(uint16_t id)
+{
+  for (int k = 0; k < g_nccup; k++) {
+    const ccup_t* c = &g_ccup[k];
+    if (c->groups == 1 && c->ngsizes == 1 && c->gsizes[0] == 36 &&
+        (id == c->reg || id == ccup_rep(c, 0))) return 1;
+  }
+  return 0;
+}
+
 /* A club already in a continental cup: one of ours, or the game's own Libertadores (group stage
    reg 9, qualifying round reg 8) or AFC Champions League (reg 15), whose fields are set on day 0,
    long before a cup of ours is filled at the end of August. Without the game's three, Boca Juniors
@@ -8273,12 +8293,46 @@ static int ccup_progress(int k, uint16_t r, void* started)
   if (c->qual == 8) nk = c->groups == 5 ? 8 : 32;  /* 5 groups: 5 winners + 3 best runners-up; 12: + 8 best thirds */
   if (c->qual == 11) nk = 16;                 /* six groups: top two + four best thirds */
   if (c->qual == 9) nk = 8;                   /* three groups of six: winners, runners-up and two best thirds */
+  if (c->qual == 10) nk = 8;                  /* Leagues Cup: top four of each conference */
   if (!c->qual || !c->ko) {
     logf("fl26swiss: cup %u -- its groups are over on day %d; no knockout in this cup", (unsigned)c->reg, today());
     g_ccup_done[k] = 0;
     return 0;
   }
-  if (c->qual == 1) {
+  if (c->qual == 10) {
+    /* The Leagues Cup: one 36-club table, the first 18 field clubs MLS and the last 18 Liga MX.
+       Take the top four of each half and pair them 1-4, 2-3. */
+    if (c->groups != 1) {
+      logf("fl26swiss: cup %u -- qual 10 wants one table, not %u; knockout not filled",
+           (unsigned)c->reg, (unsigned)c->groups);
+      return 0;
+    }
+    unsigned char* t = ccup_group_table(c, 0);
+    uint32_t rows = t ? *(uint32_t*)(t + 0x3c0) : 0;
+    if (rows < 36 || rows > 48) {
+      logf("fl26swiss: cup %u -- the Leagues Cup table has %u rows; knockout not filled",
+           (unsigned)c->reg, (unsigned)rows);
+      return 0;
+    }
+    uint32_t mls[4], mx[4]; int nm = 0, nx = 0;
+    for (uint32_t j = 0; j < rows && (nm < 4 || nx < 4); j++) {
+      uint32_t club = *(uint32_t*)(t + j * 20);
+      int half = 0;
+      for (int e = 0; e < 18 && e < c->n; e++) if (same_club(g_ccup_field[k][e], club)) { half = 1; break; }
+      if (!half)
+        for (int e = 18; e < 36 && e < c->n; e++) if (same_club(g_ccup_field[k][e], club)) { half = 2; break; }
+      if (half == 1 && nm < 4) mls[nm++] = club;
+      else if (half == 2 && nx < 4) mx[nx++] = club;
+    }
+    if (nm < 4 || nx < 4) {
+      logf("fl26swiss: cup %u -- only %d MLS and %d Liga MX clubs in the table; knockout not filled",
+           (unsigned)c->reg, nm, nx);
+      return 0;
+    }
+    for (int j = 0; j < 4; j++) { buf[2 * j] = mls[j]; buf[2 * j + 1] = mx[3 - j]; }
+    logf("fl26swiss: cup %u -- Leagues Cup: %08x/%08x/%08x/%08x MLS, %08x/%08x/%08x/%08x Liga MX",
+         (unsigned)c->reg, mls[0], mls[1], mls[2], mls[3], mx[0], mx[1], mx[2], mx[3]);
+  } else if (c->qual == 1) {
     for (int g = 0; g < c->groups; g++) {
       unsigned char* t = ccup_group_table(c, g);
       uint32_t rows = t ? *(uint32_t*)(t + 0x3c0) : 0;
