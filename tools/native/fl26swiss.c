@@ -6418,6 +6418,7 @@ static void lpre_fill_days(void)
    qualifying (reg 8/master or one of its four ties) but did not reach reg 9.
    Four such entries therefore become the four F3 losers in the Sudamericana groups. */
 #define QUAL_LOSER 255
+#define CUP_RUNNER 254   /* a cup entry: the other finalist, from the final match */
 static uint32_t qual_loser(uint16_t q, const uint32_t* taken, unsigned nt, const char** how)
 {
   unsigned char* g = get_rec(R_LIBGROUP);
@@ -6927,7 +6928,11 @@ static int ccup_fill_one(int k, void* started)
       }
       continue;
     }
-    if (c->erank[i] == QUAL_LOSER) {               /* eliminated in Libertadores F3 */
+    if (c->erank[i] == CUP_RUNNER) {              /* the cup's runner-up */
+      club = knockout_runner_now(c->ereg[i]); how = "cup runner-up";
+      if (club && has_club(g_ccup_field[k], n, club)) club = 0;
+      if (!club) logf("fl26swiss:   cup %u entry: reg %u has no runner-up to send", (unsigned)c->reg, (unsigned)c->ereg[i]);
+    } else if (c->erank[i] == QUAL_LOSER) {               /* eliminated in Libertadores F3 */
       club = qual_loser(c->ereg[i], g_ccup_field[k], n, &how);
       if (!club)
         logf("fl26swiss:   cup %u entry: reg %u -- %s",
