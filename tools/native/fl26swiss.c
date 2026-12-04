@@ -6575,7 +6575,13 @@ static void lpre_fill(int i)
   unsigned n = 0;
   for (unsigned j = 0; j < 2u * l->ties; j++) {
     const char* how = ""; uint32_t club = 0;
-    if (!l->erank[j]) {
+    if (l->erank[j] == 254) {
+      /* the runner-up of a cup (a placement cup's second club) */
+      club = knockout_runner_now(l->ereg[j]);
+      how = "cup runner-up";
+      if (club) club = canon_club(club);
+      if (club && has_club(l->club, n, club)) club = 0;
+    } else if (!l->erank[j]) {
       int tk = -1;
       if (lpre_of(l->ereg[j], &tk) >= 0) {
         /* winner of a tie belonging to an earlier pre-round (F1 -> F2) */
