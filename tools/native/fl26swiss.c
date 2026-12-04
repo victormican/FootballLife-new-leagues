@@ -10762,6 +10762,9 @@ static int icc_dates(uint64_t reg, void* vec, uint64_t* rv)
    - a round's legs byte: bits 0-1 the legs, bit 4 TC_LEG_RESEED -- its ties' sources are its field, paired 1 v N,
      2 v N-1 ... by the general table of the cup's leagues (position in the zone, points, goal difference, goals:
      the Primera Nacional's "Tabla general"), the forced seeds first (a source with TC_SRC_SEED: the final's loser);
+     bit 5 TC_LEG_DRAW -- the round's pairings are drawn at its fill from its sources, the runners-up shuffled
+     within the regions bits 8-15 name (a split: the first N ties, then the rest), never against the winner's
+     own group;
    - w / l of another cup: 0x20000000 | reg << 8 | tie (reg 0: this cup). */
 #define TC_MAX 48
 #define TC_MAXR 8
@@ -10772,6 +10775,7 @@ static int icc_dates(uint64_t reg, void* vec, uint64_t* rv)
 #define TC_SRC_LOSE 0x30000000u
 #define TC_SRC_SEED 0x08000000u
 #define TC_LEG_RESEED 0x10
+#define TC_LEG_DRAW  0x20   /* lab 04/12/2026: this round's pairings are drawn */
 #define TC_F_BETTER 1
 #define TC_F_HOMEBEST 2   /* lab 21/11/2026: one-match ties: the better placed (general table) at home, whichever side it is */
 /* lab 23/11/2026 (Argentina's cups, GUIA-ARGENTINA-FL27.md 3.8-3.9):
@@ -10820,7 +10824,7 @@ static lhalf_t g_lh[LH_MAX]; static int g_nlh = 0;
 #define TC_MAXGM 24
 typedef struct { uint8_t round, slot; uint32_t a, b; } tc_tie_t;
 typedef struct {
-  uint16_t reg, fill; uint8_t tier, flags; int nr; uint8_t legs[TC_MAXR], reseed[TC_MAXR], nch[TC_MAXR], kind[TC_MAXR][4];
+  uint16_t reg, fill; uint8_t tier, flags; int nr; uint8_t legs[TC_MAXR], reseed[TC_MAXR], draw[TC_MAXR], split[TC_MAXR], nch[TC_MAXR], kind[TC_MAXR][4];
   uint16_t day[TC_MAXR][2];
   int nt; tc_tie_t t[TC_MAXT];
   int ng; uint8_t gn[TC_MAXG]; uint32_t gs[TC_MAXG][TC_MAXGM];   /* ranked groups of candidates (TC_SRC_RANK) */
@@ -10890,7 +10894,9 @@ __declspec(dllexport) int fl26_swiss_tcup(const uint32_t* v, int n)
   c->nr = (int)v[p++];
   if (c->nr < 1 || c->nr > TC_MAXR || n < p + 3 * c->nr + 1) { logf("fl26swiss: tcup -- bad line (%d values)", n); return g_ntc; }
   for (int r = 0; r < c->nr; r++) {
-    c->legs[r] = (uint8_t)(v[p] & 3); c->reseed[r] = (v[p] & TC_LEG_RESEED) != 0; if (!r) c->from = (uint16_t)(v[p] >> 16); p++;
+    c->legs[r] = (uint8_t)(v[p] & 3); c->reseed[r] = (v[p] & TC_LEG_RESEED) != 0;
+    c->draw[r] = (v[p] & TC_LEG_DRAW) != 0; c->split[r] = (uint8_t)((v[p] >> 8) & 0xff);
+    if (!r) c->from = (uint16_t)(v[p] >> 16); p++;
     c->day[r][0] = (uint16_t)v[p++]; c->day[r][1] = (uint16_t)v[p++];
   }
   c->nt = (int)v[p++];
@@ -11280,12 +11286,47 @@ static void tc_make(tcup_t* c, int r, int year)
            seed[nsd - 1 - i]);
     }
   } else {
-    for (int k = 0; k < c->nt; k++) {
-      if (c->t[k].round != r) continue;
+    int tie_ix[TC_MAXT], nties = 0;
+    uint32_t asrc[TC_MAXT], bsrc[TC_MAXT];
+    for (int k = 0; k < c->nt; k++)
+      if (c->t[k].round == r) { tie_ix[nties] = k; asrc[nties] = c->t[k].a; bsrc[nties] = c->t[k].b; nties++; }
+    int drawn = c->draw[r] && nties > 1 && !(r == 0 && c->y1 == year);   /* lab 04/12/2026: a real draw */
+    if (drawn) {
+      int split = c->split[r] && c->split[r] < nties ? c->split[r] : nties;
+      uint32_t seed = 0x9e3779b9u ^ ((uint32_t)c->reg << 16) ^ (uint32_t)year * 2654435761u;
+      for (int i = 0; i < nties; i++) seed = seed * 1664525u + 1013904223u + asrc[i] + bsrc[i];
+      int lo = 0, hi = nties;
+      for (int region = 0; region < 2; region++) {
+        if (region) { lo = split; hi = nties; }
+        if (hi - lo < 2) continue;
+        for (int i = hi - 1; i > lo; i--) {
+          seed = seed * 1664525u + 1013904223u;
+          int j = lo + (int)((seed >> 8) % (uint32_t)(i - lo + 1));
+          uint32_t t2 = asrc[i]; asrc[i] = asrc[j]; asrc[j] = t2;
+          t2 = bsrc[i]; bsrc[i] = bsrc[j]; bsrc[j] = t2;
+        }
+        for (int i = lo; i < hi; i++) {          /* a runner-up of the winner's own group is not drawn */
+          uint32_t ga = asrc[i], gb = bsrc[i];
+          if ((ga & 0xf0000000u) != TC_SRC_TAB || (gb & 0xf0000000u) != TC_SRC_TAB) continue;
+          if (((ga >> 8) & 0xffff) != ((gb >> 8) & 0xffff)) continue;
+          for (int j = lo; j < hi; j++) {
+            if (j == i) continue;
+            uint32_t gb2 = bsrc[j];
+            if ((gb2 & 0xf0000000u) != TC_SRC_TAB || ((gb2 >> 8) & 0xffff) == ((ga >> 8) & 0xffff)) continue;
+            uint32_t ga2 = asrc[j];
+            if ((ga2 & 0xf0000000u) == TC_SRC_TAB && ((ga2 >> 8) & 0xffff) == ((gb >> 8) & 0xffff)) continue;
+            bsrc[i] = gb2; bsrc[j] = gb; break;
+          }
+        }
+      }
+      logf("fl26swiss: tcup -- reg %u round %d: drawn, %d tie(s), regions %d+%d", (unsigned)c->reg, r + 1, nties, split, nties - split);
+    }
+    for (int i = 0; i < nties; i++) {
+      int k = tie_ix[i];
       int given = r == 0 && c->y1 == year && k < c->n1;           /* lab 23/11/2026: that year's real draw */
-      uint32_t A = tc_source(c, (given ? c->a1[k] : c->t[k].a) & ~TC_SRC_SEED, year, used, nu);
+      uint32_t A = tc_source(c, (given ? c->a1[k] : asrc[i]) & ~TC_SRC_SEED, year, used, nu);
       if (A) used[nu++] = A;
-      uint32_t B = tc_source(c, (given ? c->b1[k] : c->t[k].b) & ~TC_SRC_SEED, year, used, nu);
+      uint32_t B = tc_source(c, (given ? c->b1[k] : bsrc[i]) & ~TC_SRC_SEED, year, used, nu);
       if (B) used[nu++] = B;
       if (!A || !B) { logf("fl26swiss: tcup -- reg %u tie %d: a club missing (%08x / %08x); left out", (unsigned)c->reg, k, A, B); continue; }
       if ((c->flags & TC_F_HOMEBEST) && c->legs[r] != 2) {      /* lab 21/11/2026: the better placed at home */

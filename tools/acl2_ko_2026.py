@@ -52,8 +52,26 @@ def main():
     ties.append((2, win(10), win(11)))
     ties.append((3, win(12), win(13)))
 
-    # R16 two legs; QF, SF and final one match (the AFC's centralised venues)
-    v = [REG, 34, 2049, 4, 2, 41, 48, 1, 62, 62, 1, 97, 97, 1, 136, 136, len(ties)]
+    # R16 two legs and a real draw (bit 5, split 4+4 for West/East); QF, SF and final one match
+    v = [
+        REG,
+        34,
+        2049,
+        4,
+        2 | 0x20 | (4 << 8),
+        41,
+        48,
+        1,
+        62,
+        62,
+        1,
+        97,
+        97,
+        1,
+        136,
+        136,
+        len(ties),
+    ]
     for r, a, b in ties:
         v += [r, a, b]
     v.append(0)
