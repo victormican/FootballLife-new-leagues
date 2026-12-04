@@ -113,7 +113,7 @@ static uint16_t* slot_count(void* self, unsigned s)
 #define MAX_CLUBS   48         /* the game's own cap on that list                 */
 #define HANDLE_SHIFT 14        /* handle = team_id << 14                          */
 
-#define MAX_CFG     128
+#define MAX_CFG     2048
 
 /* The three reader calls inside 0x141263b40 (the Master League club slot), as return addresses:
    count at 0x141263bd6 and 0x1412640ca, get at 0x141263bf9. */
