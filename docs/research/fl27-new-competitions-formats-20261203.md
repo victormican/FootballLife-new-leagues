@@ -223,3 +223,13 @@ Formato real:
 | 13 | **UEFA Nations League** | Ligas A/B/C/D, ascensos, fase final | Alta |
 | 14 | **Concacaf Nations League** | Ligas A/B/C, ascensos, fase final | Alta |
 | 15 | **FIFA World Cup 2026** | 48/12×4 + 8 mejores terceros; bits de reg 34/35 | Alta |
+
+
+### Estado CAF U-23 AFCON: CREADA (2026-12-03, 23:08)
+
+- `Competition` cid **3171**, `FL_CAFU23`, conf CAF (5), region 222. 
+- Regulacion de grupos **63001** (2 grupos de 4; replicas 64025 y 65049) y knockout **63002** (4 clubes). 
+- 8 selecciones Sub-23: Marruecos, Egipto, Nigeria, Senegal, Costa de Marfil, Ghana, Camerun y Sudafrica. 
+- `ccup 63001 ko=63002 groups=2 entry=... national=1`. 
+- `sider.log`: `cup 63001 (knockout 63002) from the world file: 2 groups, 8 entries`; juego arranca. 
+- Respaldo `D:/FL27-backups/caf-u23-20261203-230851`. 
