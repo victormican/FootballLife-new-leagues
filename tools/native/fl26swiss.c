@@ -111,6 +111,13 @@ unsigned char*        g_tramp_date = 0;
 unsigned char*        g_tramp_group = 0;
 static uint16_t       g_reg[MAX_REGS];
 static int            g_nreg = 0;
+#define MAX_CGROUP 2048
+static uint16_t       g_cgroup[MAX_CGROUP]; static int g_ncgroup = 0;
+static int is_cgroup(uint16_t id)
+{
+  for (int i = 0; i < g_ncgroup; i++) if (g_cgroup[i] == id) return 1;
+  return 0;
+}
 
 /* calls seen, schedules written, refused, cells out of range, calendars written */
 static volatile uint32_t g_stat[5];
@@ -293,6 +300,7 @@ static cell_t* cell_at(void* ctx, uint32_t leg, uint32_t i, uint32_t j)
   return (cell_t*)(rowv->b + (size_t)j * sizeof(cell_t));
 }
 
+static int group_n_build(void* ctx, int n);
 /* The replacement for 0x1413f3e00. MS x64 ABI: rcx = ctx, dx = regulation id, r8b = flag. */
 static int spread_leagues(const uint32_t* clubs, int n, const fl26_pair_t* table, int npairs, int pot,
                           uint8_t* perm, uint16_t id);
@@ -301,6 +309,13 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
 {
   g_stat[0]++;
   uint16_t id = (uint16_t)reg;
+  /* a group of three or of five to eight: the generic builder would give it a full round
+     robin (a group of six, ten matchdays), so the group builder writes its own */
+  if (ctx) {
+    vec_t* cl0 = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
+    size_t n0 = (cl0->b && cl0->e >= cl0->b) ? (size_t)(cl0->e - cl0->b) / 4 : 0;
+    if (is_cgroup(id) && (n0 == 3 || (n0 >= 5 && n0 <= 8))) return group_n_build(ctx, (int)n0);
+  }
   if (ctx && european(id)) {
     vec_t* cl = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
     seen_once(0, id, (cl->b && cl->e >= cl->b) ? (size_t)(cl->e - cl->b) / 4 : 0);
@@ -4990,6 +5005,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
   /* per cup: reg, ko, groups, entries, then (reg, position) per entry */
   if ((!v && n) || n < 0) return -1;
   g_nccup = 0;
+  g_ncgroup = 0;
   g_ccup_gen++;
   size_t p = 0;
   for (int i = 0; i < n && g_nccup < MAX_CCUP; i++) {
@@ -5038,6 +5054,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     }
     logf("fl26swiss: cup %u (knockout %u) from the world file: %u groups of %u, %u entries", (unsigned)c->reg,
          (unsigned)c->ko, (unsigned)c->groups, (unsigned)c->gsize, (unsigned)c->n);
+    for (int g = 0; g < c->groups && g_ncgroup < MAX_CGROUP; g++) g_cgroup[g_ncgroup++] = ccup_rep(c, g);
     g_nccup++;
   }
   return g_nccup;
