@@ -318,7 +318,7 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
   if (ctx) {
     vec_t* cl0 = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
     size_t n0 = (cl0->b && cl0->e >= cl0->b) ? (size_t)(cl0->e - cl0->b) / 4 : 0;
-    if (is_cgroup(id) && (n0 == 3 || (n0 >= 5 && n0 <= 8)))
+    if (is_cgroup(id) && (n0 == 3 || (n0 == 4 && g_reg_rounds[id] > 0) || (n0 >= 5 && n0 <= 8)))
       return group_n_build(ctx, (int)n0, (int)g_reg_rounds[id]);
   }
   if (ctx && european(id)) {
@@ -487,7 +487,7 @@ char group_handler(void* ctx)
 {
   vec_t* clubs = ctx ? (vec_t*)((unsigned char*)ctx + OFF_CLUBS) : 0;
   size_t nclubs = (clubs && clubs->b && clubs->e >= clubs->b) ? (size_t)(clubs->e - clubs->b) / 4 : 0;
-  if (nclubs == 3 || (nclubs >= 5 && nclubs <= 8)) {
+  if (nclubs == 3 || nclubs == 4 || (nclubs >= 5 && nclubs <= 8)) {
     int r = 0;
     vec_t* gcl = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
     for (int i = 0; i < g_ncgroup && !r; i++) {
@@ -497,6 +497,7 @@ char group_handler(void* ctx)
       for (size_t k = 0; k < nclubs && same; k++) same = rec_clubs(gr)[k] == *(uint32_t*)(gcl->b + k * 4);
       if (same) r = g_reg_rounds[g_cgroup[i]];
     }
+    if (nclubs == 4 && r == 0) return 0;
     return group_n_build(ctx, (int)nclubs, r);
   }
   if (nclubs < FL26_SWISS_MIN_CLUBS)
