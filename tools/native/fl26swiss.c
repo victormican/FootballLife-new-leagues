@@ -4741,7 +4741,7 @@ _Static_assert(MAX_CCUP == MAX_CCUP_FWD, "the Club World Cup sizes its list of c
    Champions League play-off, late August); national -- its clubs may also be in another of these
    cups (a league cup's clubs play in the continental one too); days -- the knockout's own days in
    place of CCUP_KO_DAYS; clubs -- team ids invited by name, in place of the league positions */
-typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize; uint16_t ereg[CCUP_MAX_ENTRY]; uint8_t erank[CCUP_MAX_ENTRY];
+typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ereg[CCUP_MAX_ENTRY]; uint8_t erank[CCUP_MAX_ENTRY];
                  uint16_t ealt[CCUP_MAX_ENTRY];
                  uint8_t efrom[CCUP_MAX_ENTRY];   /* alt=: the first position of ealt to try */
                  uint16_t fill, national, nd, nc; uint16_t days[CCUP_MAX_DAYS]; uint32_t clubs[CCUP_MAX_ENTRY];
@@ -4946,7 +4946,9 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     c->reg = v[p]; c->ko = v[p + 1]; c->groups = v[p + 2] & 0xffu;
     c->gsize = (uint16_t)((v[p + 2] >> 8) & 0x3fu);
     if (c->gsize < 2 || c->gsize > 6) c->gsize = 4;
-    unsigned ne = v[p + 3]; p += 4;
+    c->qual = (uint16_t)((v[p + 3] >> 8) & 0xfu);
+    if (c->qual < 1 || c->qual > 4) c->qual = 2;
+    unsigned ne = v[p + 3] & 0xffu; p += 4;
     c->n = 0; c->fill = c->national = c->nd = c->nc = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->cycle = 0xffff;
     memset(c->ealt, 0, sizeof c->ealt);
@@ -7111,13 +7113,26 @@ static int ccup_fill_one(int k, void* started)
   u32vec v = { g_ccup_field[k], g_ccup_field[k] + n, g_ccup_field[k] + n };
   ((setcl_fn)(uintptr_t)(g_base + SETCL_RVA))(c->reg, &v, 1);
   run_flush();
-  u32vec w = { g_ccup_field[k], g_ccup_field[k] + n, g_ccup_field[k] + n };
-  ((gdraw_fn)(uintptr_t)(g_base + GDRAW_RVA))(c->reg, &w, 1);
-  run_flush();
+  if (c->gsize != 4 && c->groups) {
+    /* groups of N: split the field in order, each group its own list */
+    for (int g = 0; g < c->groups; g++) {
+      unsigned off = (unsigned)g * c->gsize;
+      u32vec gv = { g_ccup_field[k] + off, g_ccup_field[k] + off + c->gsize,
+                    g_ccup_field[k] + off + c->gsize };
+      ((setcl_fn)(uintptr_t)(g_base + SETCL_RVA))(ccup_rep(c, g), &gv, 1);
+      logf("fl26swiss: cup %u -- group %c of %u: %u club(s)", (unsigned)c->reg, 'A' + g,
+           (unsigned)c->gsize, (unsigned)c->gsize);
+    }
+    run_flush();
+  } else {
+    u32vec w = { g_ccup_field[k], g_ccup_field[k] + n, g_ccup_field[k] + n };
+    ((gdraw_fn)(uintptr_t)(g_base + GDRAW_RVA))(c->reg, &w, 1);
+    run_flush();
+  }
   /* Modern Sudamericana: entry order is four pots of eight. Keep one club from
      each pot in every group instead of letting the generic draw bunch the
      first-stage winners together. */
-  if (c->cal && c->groups && n % c->groups == 0 && n / c->groups <= 8) {
+  if (c->gsize == 4 && c->cal && c->groups && n % c->groups == 0 && n / c->groups <= 8) {
     unsigned per = n / c->groups;
     uint32_t grp[CCUP_MAX_GROUPS][8];
     /* B243: no two clubs of one association in a group, CONMEBOL's rule (antonimus, 26.10.:
@@ -7499,7 +7514,19 @@ static int ccup_progress(int k, uint16_t r, void* started)
   unsigned char* ko = get_rec(c->ko);
   if (!ko || rec_count(ko)) return 0;
   static uint32_t buf[2 * CCUP_MAX_GROUPS];
-  int nk = 2 * c->groups;
+  int nk = c->groups * c->qual;
+  if (c->qual == 1) {
+    for (int g = 0; g < c->groups; g++) {
+      unsigned char* t = ccup_group_table(c, g);
+      uint32_t rows = t ? *(uint32_t*)(t + 0x3c0) : 0;
+      if (rows < 2 || rows > 8) {
+        logf("fl26swiss: cup %u -- group %c has a table of %u rows; knockout not filled", (unsigned)c->reg,
+             'A' + g, (unsigned)rows);
+        return 0;
+      }
+      buf[g] = *(uint32_t*)(t);
+    }
+  } else
   for (int i = 0; i < nk; i++) {
     /* first half: group 2j's winner v group 2j+1's runner-up; second half the other way round */
     int half = i >= c->groups, j = (i % c->groups) / 2, away = i & 1;

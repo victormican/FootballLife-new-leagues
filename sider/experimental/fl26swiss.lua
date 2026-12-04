@@ -208,7 +208,10 @@ local function read_world(ctx)
       local groups = tonumber(crest:match("groups=(%d+)") or 0)
       local gsize = tonumber(crest:match("group_size=(%d+)") or 4)
       if gsize < 2 or gsize > 6 then gsize = 4 end
+      local qual = tonumber(crest:match("qual=(%d+)") or 2)
+      if qual < 1 or qual > 4 then qual = 2 end
       local c = { tonumber(cid), tonumber(crest:match("ko=(%d+)") or 0), groups + gsize * 256, {} }
+      c.qual = qual
       for er, ep in (crest:match("entry=([%d:,]+)") or ""):gmatch("(%d+):(%d+)") do
         c[4][#c[4] + 1] = { tonumber(er), tonumber(ep) }
       end
@@ -910,7 +913,7 @@ function m.init(ctx)
           for _, c in ipairs(ccups) do len = len + 4 + 2 * #c[4] end
           local cbuf, p = ffi.new("uint16_t[?]", len), 0
           for _, c in ipairs(ccups) do
-            cbuf[p], cbuf[p + 1], cbuf[p + 2], cbuf[p + 3] = c[1], c[2], c[3], #c[4]; p = p + 4
+            cbuf[p], cbuf[p + 1], cbuf[p + 2], cbuf[p + 3] = c[1], c[2], c[3], #c[4] + c.qual * 256; p = p + 4
             for _, e in ipairs(c[4]) do cbuf[p], cbuf[p + 1] = e[1], e[2]; p = p + 2 end
           end
           local k = tonumber(ffi.cast("fl26_swiss_access_t", pc)(cbuf, #ccups))
