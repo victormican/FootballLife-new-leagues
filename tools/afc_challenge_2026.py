@@ -70,6 +70,13 @@ def main():
         if o is None:
             raise SystemExit("reg %d not found" % rid)
         regs[o + M.R_TEAMS] = (regs[o + M.R_TEAMS] & 0xC0) | teams
+    # the master says how many groups the competition has (0x10, low five bits)
+    o = next(
+        x
+        for x in range(0, len(regs), M.REG)
+        if int.from_bytes(regs[x + M.R_ID : x + M.R_ID + 2], "little") == REG
+    )
+    regs[o + 0x10] = (regs[o + 0x10] & ~0x1F) | 5
 
     stamp = time.strftime("%Y%m%d-%H%M%S")
     bak = Path(r"D:\FL27-backups") / ("afc-challenge-20-" + stamp)
