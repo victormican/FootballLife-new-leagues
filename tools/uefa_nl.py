@@ -239,6 +239,7 @@ for league, qual in ((LEAGUE_A, 2), (LEAGUE_B, 0), (LEAGUE_C, 0), (LEAGUE_D, 0))
     )
     if league["cid"] == 768:
         line += " fill=247"
+    line += " from=2026 until=2026"
     line += " name=" + league["name"]
     lines.append(line)
 

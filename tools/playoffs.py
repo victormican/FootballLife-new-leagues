@@ -157,12 +157,13 @@ def main():
         k[M.R_TEAMS] = (k[M.R_TEAMS] & 0xC0) | p["teams"]
         M.put_names(k, 0, p["name"])
         regs.extend(k)
+        year = 2026 if p["comp"] == CNL_COMP else 2027
         v = [
             p["reg"],
             p["fill"],
-            2049,
+            2049 + (year << 16),
             1,
-            2,
+            2 + (year << 16),
             p["days"][0],
             p["days"][1],
             len(p["ties"]),

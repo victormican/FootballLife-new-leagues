@@ -209,7 +209,7 @@ local function read_world(ctx)
       local gsize = tonumber(crest:match("group_size=(%d+)") or 4)
       if gsize < 2 or gsize > 6 then gsize = 4 end
       local qual = tonumber(crest:match("qual=(%d+)") or 2)
-      if qual < 0 or qual > 6 then qual = 2 end
+      if qual < 0 or qual > 9 then qual = 2 end
       local c = { tonumber(cid), tonumber(crest:match("ko=(%d+)") or 0), groups + gsize * 256, {} }
       c.qual = qual
       for er, ep in (crest:match("entry=([%d:,]+)") or ""):gmatch("(%d+):(%d+)") do
@@ -231,6 +231,9 @@ local function read_world(ctx)
       c.from = froms
       c.seeds = seeds
       c.gdays = gdays
+      local yfrom = tonumber(crest:match("from=(%d+)") or 0)
+      local yuntil = tonumber(crest:match("until=(%d+)") or 0)
+      c.years = (yfrom > 0 or yuntil > 0) and { yfrom, yuntil } or nil
       if fill > 0 or nat > 0 or order > 0 or rounds > 0 or #days > 0 or #clubs > 0 then
         c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0) + rounds * 4, days = days, clubs = clubs }
       end
@@ -944,6 +947,24 @@ function m.init(ctx)
           end
           local k = tonumber(ffi.cast("fl26_swiss_access_t", pc)(cbuf, #ccups))
           log(string.format("fl26swiss: world file -- %d continental cup(s), %d accepted", #ccups, k))
+          -- the seasons a cup is played (2026-27 and 2028-29 coexist)
+          local ny = 0
+          for _, c in ipairs(ccups) do if c.years then ny = ny + 3 end end
+          if ny > 0 then
+            local py = ffi.C.GetProcAddress(h, "fl26_swiss_ccup_years")
+            if py == nil then
+              log("fl26swiss: this fl26swiss.dll has no cup years (fl26_swiss_ccup_years); every cup is annual")
+            else
+              local ybuf, q = ffi.new("uint16_t[?]", ny), 0
+              for _, c in ipairs(ccups) do
+                if c.years then
+                  ybuf[q], ybuf[q + 1], ybuf[q + 2] = c[2] > 0 and c[2] or c[1], c.years[1], c.years[2]; q = q + 3
+                end
+              end
+              local m = tonumber(ffi.cast("fl26_swiss_access_t", py)(ybuf, ny))
+              log(string.format("fl26swiss: world file -- %d cup-year record(s), %d taken", ny // 3, m))
+            end
+          end
           -- placement cups: entries as a round's winner or loser of another cup
           local nf = 0
           for _, c in ipairs(ccups) do if c.from and #c.from > 0 then nf = nf + 2 + 4 * #c.from end end

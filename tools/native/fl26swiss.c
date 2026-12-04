@@ -430,7 +430,24 @@ static int group_n_build(void* ctx, int n, int rounds)
   static const uint8_t S6[4][3][2] = {
     {{0,5},{1,4},{2,3}}, {{0,1},{5,2},{3,4}}, {{2,0},{1,3},{4,5}}, {{3,0},{4,2},{5,1}}
   };
-  if (n == 6 && rounds == 4) {
+  /* six matches (the 2028-29 Nations League): five rounds of the single round robin and
+     the same-pot pair once more, home and away, three home and three away for every club */
+  static const uint8_t S6R6[6][3][2] = {
+    {{0,5},{1,4},{2,3}}, {{0,1},{2,5},{3,4}}, {{0,2},{1,3},{4,5}},
+    {{3,0},{4,2},{5,1}}, {{4,0},{5,3},{2,1}}, {{1,0},{3,2},{5,4}}
+  };
+  if (n == 6 && rounds == 6) {
+    for (int r = 0; r < 6; r++)
+      for (int i = 0; i < 3; i++) {
+        int a = S6R6[r][i][0], b = S6R6[r][i][1];
+        cell_t* h = cell_at(ctx, 0, (uint32_t)a, (uint32_t)b);
+        cell_t* w = cell_at(ctx, 0, (uint32_t)b, (uint32_t)a);
+        if (!h || !w) continue;
+        h->md = (uint32_t)r + 1; h->side = 0;
+        w->md = (uint32_t)r + 1; w->side = 1;
+        written++;
+      }
+  } else if (n == 6 && rounds == 4) {
     for (int r = 0; r < 4; r++)
       for (int i = 0; i < 3; i++) {
         int a = S6[r][i][0], b = S6[r][i][1];
@@ -4854,6 +4871,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                  uint8_t grounds;                      /* a group stage's rounds (0: by its size) */
                  uint16_t freg[CCUP_MAX_ENTRY];       /* from=: a round's winner/loser as an entry */
                  uint8_t fkind[CCUP_MAX_ENTRY], fslot[CCUP_MAX_ENTRY], fwin[CCUP_MAX_ENTRY], nfrom;
+                 uint16_t from, until;                 /* the seasons a cup is played (0: no bound) */
                  int filled_year;
                  int why_year;       /* the season ccup_fill_days last said why it could not fill it */
                  uint16_t like;      /* 0.2.0: the shipped domestic cup whose shape and dates it takes, 0 = none */
@@ -4984,8 +5002,10 @@ static uint32_t ccup_day(const ccup_t* c, int ko, int j)
    filled and dated only in the seasons of its cycle. 0xffff is the ordinary annual cadence. */
 static int ccup_due(const ccup_t* c)
 {
-  if (c->cycle == 0xffff) return 1;
   int y = (abs_day() + 183) / 365;
+  if (c->from && y < c->from) return 0;
+  if (c->until && y > c->until) return 0;
+  if (c->cycle == 0xffff) return 1;
   return ((y - c->cycle) % 4 + 4) % 4 == 0;
 }
 static int ccup_world(const ccup_t* c)
@@ -5063,11 +5083,11 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     c->gsize = (uint16_t)((v[p + 2] >> 8) & 0x3fu);
     if (c->gsize < 2 || c->gsize > 6) c->gsize = 4;
     c->qual = (uint16_t)((v[p + 3] >> 8) & 0xfu);
-    if (c->qual > 6) c->qual = 2;
+    if (c->qual > 9) c->qual = 2;
     unsigned ne = v[p + 3] & 0xffu; p += 4;
     c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->nl_on = c->nl_promote = c->nl_demote = c->nl_gpos = c->nl_gnum = 0; c->nl_up = c->nl_down = 0;
-    c->nfrom = 0;
+    c->nfrom = 0; c->from = c->until = 0;
     c->cycle = 0xffff;
     memset(c->ealt, 0, sizeof c->ealt);
     memset(c->efrom, 0, sizeof c->efrom);
@@ -5278,6 +5298,23 @@ __declspec(dllexport) int fl26_swiss_ccup_from(const uint16_t* v, int n)
       logf("fl26swiss: cup %u -- %u entrie(s) from rounds", (unsigned)id, (unsigned)c->nfrom);
       got++;
     }
+  }
+  return got;
+}
+
+/* The seasons a cup is played, n records of three u16: cup id, from, until (0 no bound). */
+__declspec(dllexport) int fl26_swiss_ccup_years(const uint16_t* v, int n)
+{
+  int got = 0;
+  for (int i = 0; v && i + 3 <= n; i += 3) {
+    uint16_t id = v[i], from = v[i + 1], until = v[i + 2];
+    ccup_t* c = 0;
+    for (int k = 0; k < g_nccup; k++)
+      if (g_ccup[k].ko ? g_ccup[k].ko == id : g_ccup[k].reg == id) c = &g_ccup[k];
+    if (!c) { logf("fl26swiss: years for %u -- no such cup; left out", (unsigned)id); continue; }
+    c->from = from; c->until = until;
+    logf("fl26swiss: cup %u -- seasons %u..%u", (unsigned)id, (unsigned)from, (unsigned)until);
+    got++;
   }
   return got;
 }
@@ -7943,6 +7980,7 @@ static int ccup_progress(int k, uint16_t r, void* started)
   int nk = c->groups * c->qual;
   if (c->qual == 5 || c->qual == 7) nk = 4;   /* three winners + best runner-up / four winners */
   if (c->qual == 6) nk = 8;                   /* top two of each group and the four pre-seeded clubs */
+  if (c->qual == 9) nk = 8;                   /* three groups of six: winners, runners-up and two best thirds */
   if (!c->qual || !c->ko) {
     logf("fl26swiss: cup %u -- its groups are over on day %d; no knockout in this cup", (unsigned)c->reg, today());
     g_ccup_done[k] = 0;
@@ -7994,6 +8032,24 @@ static int ccup_progress(int k, uint16_t r, void* started)
     buf[0] = four[0].club; buf[1] = four[3].club; buf[2] = four[1].club; buf[3] = four[2].club;
     logf("fl26swiss: cup %u -- League C finals: %08x v %08x, %08x v %08x (best runner-up %c)",
          (unsigned)c->reg, buf[0], buf[1], buf[2], buf[3], 'A' + (best < 0 ? 0 : best));
+  } else if (c->qual == 9) {
+    /* the 2028-29 League A: three groups of six, the winners and runners-up plus the two best
+       third-placed teams to the quarter-finals */
+    if (c->groups != 3) {
+      logf("fl26swiss: cup %u -- qual 9 wants three groups, not %u; knockout not filled",
+           (unsigned)c->reg, (unsigned)c->groups);
+      return 0;
+    }
+    ccup_key_t w[3], r[3], t[3];
+    for (int g = 0; g < 3; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g]) || !ccup_row_key(c, g, 2, &t[g])) {
+        logf("fl26swiss: cup %u -- group %c has no three-row table; knockout not filled", (unsigned)c->reg, 'A' + g);
+        return 0;
+      }
+    ccup_key_sort(t, 3);
+    buf[0] = w[0].club; buf[1] = w[1].club; buf[2] = w[2].club;
+    buf[3] = r[0].club; buf[4] = r[1].club; buf[5] = r[2].club;
+    buf[6] = t[0].club; buf[7] = t[1].club;
   } else if (c->qual == 7) {
     /* League B's finals: the four group winners ranked 1..4, the bracket 1 v 4 and 2 v 3 */
     if (c->groups != 4) {
