@@ -8149,6 +8149,36 @@ static void ccup_feed_write(ccup_t* c, int year)
         return;
       }
     for (int g = 0; g < 4; g++) { out[n++] = w[g].club; out[n++] = r[g].club; }
+  } else if (c->feed_rule == 3) {
+    if (c->groups != 4) { logf("fl26swiss: cup %u -- feed rule 3 wants four groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 4; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g]) || !ccup_row_key(c, g, 2, &t[g])) {
+        logf("fl26swiss: cup %u -- feed rule 3: group %c has no three-row table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 4; g++) { out[n++] = w[g].club; out[n++] = r[g].club; }
+    ccup_key_sort(t, 4);
+    out[n++] = t[0].club; out[n++] = t[1].club;
+  } else if (c->feed_rule == 4) {
+    if (c->groups != 2) { logf("fl26swiss: cup %u -- feed rule 4 wants two groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 2; g++) {
+      for (int p = 0; p < 3; p++) {
+        ccup_key_t k;
+        if (!ccup_row_key(c, g, p, &k)) { logf("fl26swiss: cup %u -- feed rule 4: group %c has no %d rows", (unsigned)c->reg, 'A' + g, p + 1); return; }
+        out[n++] = k.club;
+      }
+      if (!ccup_row_key(c, g, 3, &t[g])) { logf("fl26swiss: cup %u -- feed rule 4: group %c has no fourth row", (unsigned)c->reg, 'A' + g); return; }
+    }
+    ccup_key_sort(t, 2);
+    out[n++] = t[0].club;
+  } else if (c->feed_rule == 5) {
+    if (c->groups != 2) { logf("fl26swiss: cup %u -- feed rule 5 wants two groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 2; g++) {
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &t[g])) { logf("fl26swiss: cup %u -- feed rule 5: group %c has no two rows", (unsigned)c->reg, 'A' + g); return; }
+      out[n++] = w[g].club;
+    }
+    ccup_key_sort(t, 2);
+    out[n++] = t[0].club;
   } else if (c->feed_rule == 6) {
     if (c->groups != 2) { logf("fl26swiss: cup %u -- feed rule 6 wants two groups", (unsigned)c->reg); return; }
     for (int g = 0; g < 2; g++)
@@ -8165,13 +8195,27 @@ static void ccup_feed_write(ccup_t* c, int year)
         return;
       }
     for (int g = 0; g < 4; g++) out[n++] = w[g].club;
+  } else if (c->feed_rule == 8) {
+    if (c->groups != 2) { logf("fl26swiss: cup %u -- feed rule 8 wants two groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 2; g++)
+      if (!ccup_row_key(c, g, 0, &w[g])) { logf("fl26swiss: cup %u -- feed rule 8: group %c has no table", (unsigned)c->reg, 'A' + g); return; }
+    ccup_key_sort(w, 2);
+    out[n++] = w[0].club;
+  } else if (c->feed_rule == 9) {
+    if (c->groups != 1) { logf("fl26swiss: cup %u -- feed rule 9 wants one group", (unsigned)c->reg); return; }
+    if (!ccup_row_key(c, 0, 0, &w[0])) { logf("fl26swiss: cup %u -- feed rule 9: no table", (unsigned)c->reg); return; }
+    out[n++] = w[0].club;
   } else {
     logf("fl26swiss: cup %u -- feed rule %u is not one this module knows", (unsigned)c->reg, (unsigned)c->feed_rule);
     return;
   }
-  g_nfeed[c->feed] = n;
-  memcpy(g_feed[c->feed], out, sizeof(uint32_t) * (size_t)n);
+  final_t* f = final_of((uint16_t)(0xE000 + c->feed));
+  if (!f) f = final_new((uint16_t)(0xE000 + c->feed));
+  if (!f) { logf("fl26swiss: cup %u -- feed %u has no room in the state", (unsigned)c->reg, (unsigned)c->feed); return; }
+  f->reg = (uint16_t)(0xE000 + c->feed); f->n = (uint16_t)n; f->day = abs_day();
+  memcpy(f->club, out, sizeof(uint32_t) * (size_t)n);
   c->feed_year = year;
+  state_store();
   logf("fl26swiss: cup %u -- feed %u: %d place(s) written", (unsigned)c->reg, (unsigned)c->feed, n);
 }
 
@@ -10946,9 +10990,9 @@ static uint32_t tc_better_winner(const tcup_t* c, const tc_tie_t* t, const uint3
    placement brackets may be two-legged; rc_tie_winner reads both */
 static uint32_t ccup_rnd_club(uint16_t reg, uint8_t kind, uint8_t slot, uint8_t win)
 {
-  if (kind == 0xFE) {                 /* a continental qualifier's feed list */
-    int id = (int)reg - 0xE000;
-    if (id >= 0 && id < MAX_FEED && slot < g_nfeed[id]) return g_feed[id][slot];
+  if (kind == 0xFE) {                 /* a continental qualifier's feed list (kept in the state) */
+    final_t* f = final_of(reg);
+    if (f && slot < f->n) return f->club[slot];
     return 0;
   }
   if (kind == 0xff) {

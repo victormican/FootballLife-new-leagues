@@ -1,0 +1,399 @@
+import re
+import shutil
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, "tools")
+import mkleague as M
+import pesdb
+
+M.CID_WIDE = True
+WORLD = Path(
+    r"D:\SP Football Life 2027 - pruebas\SiderAddons\livecpk\_FL26SouthAmerica"
+)
+DB = WORLD / "common/etc/pesdb"
+WF = WORLD / "fl26world.txt"
+MOD_WF = WORLD.parent.parent / "modules" / "fl26world.txt"
+T_COUNTRY = 0x46
+R_BACK, R_GROUP, R_GROUPS = 0x06, 0x0A, 0x10
+TAB = 0x10000000
+WIN = 0x20000000
+
+# cid, reg, size, groups, group_size, rounds, name, feed, rule, gdays, fill, template
+CUPS = [
+    (
+        3313,
+        58162,
+        16,
+        4,
+        4,
+        3,
+        "CAF U17 Africa Cup of Nations",
+        3,
+        3,
+        (130, 135, 140),
+        125,
+        3229,
+    ),
+    (
+        3314,
+        58163,
+        16,
+        4,
+        4,
+        3,
+        "Concacaf U17 Championship",
+        4,
+        2,
+        (130, 135, 140),
+        125,
+        3229,
+    ),
+    (
+        3315,
+        58164,
+        10,
+        2,
+        5,
+        4,
+        "CONMEBOL U17 Championship",
+        5,
+        4,
+        (130, 135, 140, 145),
+        125,
+        3229,
+    ),
+    (3316, 58165, 8, 2, 4, 3, "OFC U17 Championship", 6, 5, (130, 135, 140), 125, 3229),
+    (
+        3317,
+        58166,
+        16,
+        4,
+        4,
+        3,
+        "CAF U20 Africa Cup of Nations",
+        13,
+        7,
+        (170, 175, 180),
+        165,
+        3230,
+    ),
+    (
+        3318,
+        58167,
+        16,
+        4,
+        4,
+        3,
+        "Concacaf U20 Championship",
+        14,
+        7,
+        (170, 175, 180),
+        165,
+        3230,
+    ),
+    (
+        3319,
+        58168,
+        10,
+        2,
+        5,
+        4,
+        "CONMEBOL U20 Championship",
+        15,
+        6,
+        (170, 175, 180, 185),
+        165,
+        3230,
+    ),
+    (
+        3320,
+        58169,
+        8,
+        2,
+        4,
+        3,
+        "OFC U19 Championship",
+        16,
+        8,
+        (170, 175, 180),
+        165,
+        3230,
+    ),
+]
+U17_HOST = 80799
+U20_HOSTS = [81500, 81324]
+INTER_REG = 58171
+INTER_CID = 3230
+INTER_SOURCES = [59185, 59190, 59192, 59193]  # U20 AFC/CAF/CONMEBOL/OFC group A
+
+
+def find_reg(regs, rid):
+    for o in range(0, len(regs), M.REG):
+        if int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little") == rid:
+            return o
+    raise SystemExit("reg %d not found" % rid)
+
+
+def find_comp(comp, cid):
+    for o in range(0, len(comp), M.COMP):
+        if M.comp_cid(comp, o) == cid:
+            return o
+    raise SystemExit("cid %d not found" % cid)
+
+
+def tag(row, cid, rid, name, teams, groups=None, back=None, group=None):
+    row = bytearray(row)
+    row[M.R_ID : M.R_ID + 2] = rid.to_bytes(2, "little")
+    M.set_reg_cid(row, cid)
+    row[M.R_TEAMS] = (row[M.R_TEAMS] & 0xC0) | teams
+    if back is not None:
+        row[R_BACK : R_BACK + 2] = back.to_bytes(2, "little")
+    if group is not None:
+        row[R_GROUP] = group
+    if groups is not None:
+        row[R_GROUPS] = (row[R_GROUPS] & ~0x1F) | groups
+    M.put_names(row, 0, name)
+    return row
+
+
+def tab(reg, pos):
+    return TAB | (reg << 8) | pos
+
+
+def win(reg, tie):
+    return WIN | (reg << 8) | tie
+
+
+def main():
+    comp = bytearray(pesdb.wesys_unpack((DB / "Competition.bin").read_bytes()))
+    regs = bytearray(
+        pesdb.wesys_unpack((DB / "CompetitionRegulation.bin").read_bytes())
+    )
+    ents = bytearray(pesdb.wesys_unpack((DB / "CompetitionEntry.bin").read_bytes()))
+    heads = {
+        n: (DB / (n + ".bin")).read_bytes()[:3]
+        for n in ("Competition", "CompetitionRegulation", "CompetitionEntry")
+    }
+    raw = pesdb.wesys_unpack((DB / "Team.bin").read_bytes())
+    info = {}
+    for o in range(0, len(raw), 1532):
+        tid = int.from_bytes(raw[o + 8 : o + 12], "little")
+        info[tid] = (
+            raw[o + 368 : o + 368 + 70].split(b"\0")[0].decode("utf-8", "ignore")
+        )
+    text = WF.read_text(encoding="utf-8-sig")
+    lines = text.splitlines()
+    conf = {}
+    for l in lines:
+        if l.startswith("league ") and " Sub-" not in l:
+            m = re.search(r"\bcountry=(\d+)", l)
+            c = re.search(r"\bconf=(\d+)", l)
+            if m and c and int(c.group(1)):
+                conf[int(m.group(1))] = int(c.group(1))
+
+    def tconf(tid):
+        o = next(
+            (
+                o
+                for o in range(0, len(raw), 1532)
+                if int.from_bytes(raw[o + 8 : o + 12], "little") == tid
+            ),
+            None,
+        )
+        if o is None:
+            return 0
+        c = (
+            int.from_bytes(raw[o + T_COUNTRY : o + T_COUNTRY + 2], "little") >> 2
+        ) & 0x1FF
+        return conf.get(c, 0)
+
+    def current(key):
+        l = next(x for x in lines if x.startswith(key))
+        return [
+            int(x) for x in re.search(r"clubs=([\d,]+)", l).group(1).split(",") if x
+        ]
+
+    u17 = current("ccup 1928 ")
+    u20 = current("ccup 1927 ")
+    pool17 = [t for t in info if info[t].endswith(" Sub-17")]
+    pool20 = [t for t in info if info[t].endswith(" Sub-20")]
+
+    def pick(cur, pool, cf, n):
+        out = [t for t in cur if tconf(t) == cf]
+        for t in sorted(pool):
+            if len(out) >= n:
+                break
+            if t not in out and tconf(t) == cf:
+                out.append(t)
+        return out[:n]
+
+    teams = {
+        3313: pick(u17, pool17, 5, 16),
+        3314: pick(u17, pool17, 6, 16),
+        3315: pick(u17, pool17, 4, 10),
+        3316: pick(u17, pool17, 7, 8),
+        3317: pick(u20, pool20, 5, 16),
+        3318: pick(u20, pool20, 6, 16),
+        3319: pick(u20, pool20, 4, 10),
+        3320: pick(u20, pool20, 7, 8),
+    }
+    for cid, v in teams.items():
+        assert len(v) == next(c[2] for c in CUPS if c[0] == cid), (cid, len(v))
+
+    comp17 = find_comp(comp, 3229)
+    comp20 = find_comp(comp, 3230)
+    master_tpl = bytearray(regs[find_reg(regs, 34) : find_reg(regs, 34) + M.REG])
+    tpl4 = bytearray(regs[find_reg(regs, 2104) : find_reg(regs, 2104) + M.REG])
+    eid = max(
+        int.from_bytes(ents[o : o + 4], "little")
+        for o in range(0, len(ents), M.ENT)
+        if int.from_bytes(ents[o : o + 4], "little") != 0xFFFFFFFF
+    )
+    existing = {M.comp_cid(comp, o) for o in range(0, len(comp), M.COMP)}
+    for (
+        cid,
+        reg,
+        size,
+        groups,
+        gsize,
+        rounds,
+        name,
+        feed,
+        rule,
+        gdays,
+        fill,
+        template,
+    ) in CUPS:
+        if cid in existing:
+            continue
+        src = comp17 if template == 3229 else comp20
+        c = bytearray(comp[src : src + M.COMP])
+        M.set_comp_cid(c, cid)
+        M.put(c, M.CODE_OFF, "FL_%s" % name.replace(" ", "_")[:24], M.COMP - M.CODE_OFF)
+        comp.extend(c)
+        regs.extend(tag(master_tpl, cid, reg, name, size, groups=groups))
+        for g in range(groups):
+            regs.extend(
+                tag(
+                    master_tpl,
+                    cid,
+                    reg + 1024 * (g + 1),
+                    name,
+                    gsize,
+                    back=reg,
+                    group=g,
+                )
+            )
+        order = 0
+        for team in teams[cid]:
+            order += 1
+            eid += 1
+            ents.extend(pesdb.entry_pack(team, eid, cid, order))
+        line = (
+            "ccup %d ko=0 groups=%d group_size=%d qual=0 entry=%s clubs=%s national=1 "
+            "order=1 rounds=%d gdays=%s fill=%d from=2026 until=2026 feed=%d:%d name=%s"
+            % (
+                reg,
+                groups,
+                gsize,
+                ",".join("0:0" for _ in teams[cid]),
+                ",".join(map(str, teams[cid])),
+                rounds,
+                ",".join(map(str, gdays)),
+                fill,
+                feed,
+                rule,
+                name,
+            )
+        )
+        lines.append(line)
+        print(line)
+
+    # intercontinental U20 play-off: four group A runners-up -> one leg semi-finals and final
+    inter_off = next(
+        (
+            o
+            for o in range(0, len(regs), M.REG)
+            if int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little") == INTER_REG
+        ),
+        None,
+    )
+    if inter_off is None:
+        regs.extend(
+            tag(tpl4, INTER_CID, INTER_REG, "Repechaje intercontinental Sub-20", 4)
+        )
+    srcs = [tab(r, 2) for r in INTER_SOURCES]
+    ties = [
+        (0, srcs[0], srcs[1]),
+        (0, srcs[2], srcs[3]),
+        (1, win(INTER_REG, 0), win(INTER_REG, 1)),
+    ]
+    v = [INTER_REG, 185, 2049, 2, 1, 190, 190, 1, 193, 193, len(ties)]
+    for r, a, b in ties:
+        v += [r, a, b]
+    v.append(0)
+    inter_line = "sline fl26_swiss_tcup " + " ".join(str(x) for x in v)
+    lines = [
+        l for l in lines if not l.startswith("sline fl26_swiss_tcup %d " % INTER_REG)
+    ]
+    lines.append(inter_line)
+    print(inter_line)
+
+    # World Cups from the feeds
+    def feed_from(fid, n):
+        return ["%d:254:%d:l" % (0xE000 + fid, p) for p in range(n)]
+
+    u17_from = []
+    for fid, n in ((1, 11), (2, 8), (3, 10), (4, 8), (5, 7), (6, 3)):
+        u17_from += feed_from(fid, n)
+    u20_from = []
+    for fid, n in ((11, 4), (12, 4), (13, 4), (14, 4), (15, 4), (16, 1)):
+        u20_from += feed_from(fid, n)
+    u20_from.append("%d:53:0:w" % INTER_REG)
+    assert len(u17_from) == 47 and len(u20_from) == 22
+
+    for i, l in enumerate(lines):
+        if l.startswith("ccup 1928 "):
+            lines[i] = (
+                "ccup 1928 ko=58076 groups=12 group_size=4 qual=8 entry=%s clubs=%d from=%s "
+                "national=1 order=1 rounds=3 gdays=308,311,314 days=319,323,327,331,335 "
+                "fill=301 from=2027 until=2027 name=Mundial Sub-17"
+                % (",".join("0:0" for _ in range(48)), U17_HOST, ",".join(u17_from))
+            )
+        elif l.startswith("ccup 1927 "):
+            lines[i] = (
+                "ccup 1927 ko=58074 groups=6 group_size=4 qual=11 entry=%s clubs=%s from=%s "
+                "national=1 order=1 rounds=3 gdays=260,263,266 days=270,274,278,282 "
+                "fill=253 from=2027 until=2027 name=Mundial Sub-20"
+                % (
+                    ",".join("0:0" for _ in range(24)),
+                    ",".join(map(str, U20_HOSTS)),
+                    ",".join(u20_from),
+                )
+            )
+
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    bak = Path(r"D:\FL27-backups") / ("youth-feeds-all-" + stamp)
+    bak.mkdir(parents=True, exist_ok=True)
+    for n in ("Competition", "CompetitionRegulation", "CompetitionEntry"):
+        shutil.copy2(DB / (n + ".bin"), bak / (n + ".bin"))
+    shutil.copy2(WF, bak / "fl26world.txt")
+    (DB / "Competition.bin").write_bytes(
+        pesdb.wesys_pack(bytes(comp), heads["Competition"])
+    )
+    (DB / "CompetitionRegulation.bin").write_bytes(
+        pesdb.wesys_pack(bytes(regs), heads["CompetitionRegulation"])
+    )
+    (DB / "CompetitionEntry.bin").write_bytes(
+        pesdb.wesys_pack(bytes(ents), heads["CompetitionEntry"])
+    )
+    WF.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    MOD_WF.write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    print("u17 from", len(u17_from), "u20 from", len(u20_from))
+    print("backup", bak)
+
+
+if __name__ == "__main__":
+    main()
