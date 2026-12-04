@@ -225,6 +225,8 @@ local function read_world(ctx)
       for t in (crest:match("guest=([%d,]+)") or ""):gmatch("%d+") do guests[#guests + 1] = tonumber(t) end
       local sizes = {}
       for s in (crest:match("sizes=([%d,]+)") or ""):gmatch("%d+") do sizes[#sizes + 1] = tonumber(s) end
+      local fid, frule = crest:match("feed=(%d+):(%d+)")
+      if fid then c.feed = tonumber(fid); c.feed_rule = tonumber(frule) end
       local guestyear = tonumber(crest:match("guestyear=(%d+)") or 0)
       local guestfixed = tonumber(crest:match("guestfixed=(%d+)") or 0)
       for t in (crest:match("seeds=([%d,]+)") or ""):gmatch("%d+") do seeds[#seeds + 1] = tonumber(t) end
@@ -1127,6 +1129,24 @@ function m.init(ctx)
               end
               local m = tonumber(ffi.cast("fl26_swiss_access_t", psz)(sb, total))
               log(string.format("fl26swiss: world file -- %d mixed group cup(s), %d taken", #szc, m))
+            end
+          end
+          -- continental qualifier feeds (Sub-17/Sub-20 World Cup places)
+          local fe = {}
+          for _, c in ipairs(ccups) do if c.feed then fe[#fe + 1] = c end end
+          if #fe > 0 then
+            local pf = ffi.C.GetProcAddress(h, "fl26_swiss_ccup_feed")
+            if pf == nil then
+              log("fl26swiss: this fl26swiss.dll has no qualifier feeds (fl26_swiss_ccup_feed)")
+            else
+              local fb = ffi.new("uint16_t[?]", 3 * #fe)
+              local q = 0
+              for _, c in ipairs(fe) do
+                fb[q], fb[q + 1], fb[q + 2] = (c[2] > 0 and c[2] or c[1]), c.feed, c.feed_rule
+                q = q + 3
+              end
+              local m = tonumber(ffi.cast("fl26_swiss_access_t", pf)(fb, 3 * #fe))
+              log(string.format("fl26swiss: world file -- %d qualifier feed(s), %d taken", #fe, m))
             end
           end
           -- CONMEBOL cups on the South American calendar, after their normal options

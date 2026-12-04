@@ -4866,6 +4866,8 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint8_t gsiz
                  uint8_t efrom[CCUP_MAX_ENTRY];   /* alt=: the first position of ealt to try */
                  uint16_t fill, national, nd, nc; uint16_t days[CCUP_MAX_DAYS]; uint32_t clubs[CCUP_MAX_ENTRY];
                  uint16_t seeds[8]; uint8_t nseeds, fixed; /* qual 6: the pre-seeded clubs; fixed: groups in list order */
+                 uint8_t feed, feed_rule; /* a continental qualifier's feed: id and selection rule */
+                 int feed_year;
                  uint8_t pick;         /* clubs= is a guest pool: one club drawn from it at each fill */
                  uint16_t guest_year, guest_fixed; /* the calendar year that keeps one fixed guest (2027) */
                  uint16_t gdays[6]; uint8_t ngd;       /* the group stage's own days (UEFA NL: September-November) */
@@ -4885,6 +4887,9 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint8_t gsiz
                  uint16_t first[CCUP_MAX_ENTRY]; /* optional first-season winner fallbacks (Recopa) */
                } ccup_t;
 static ccup_t g_ccup[MAX_CCUP]; static int g_nccup = 0;
+#define MAX_FEED 32
+#define FEED_MAX 48
+static uint32_t g_feed[MAX_FEED][FEED_MAX]; static int g_nfeed[MAX_FEED];
 static int nl_new_field(const ccup_t* c, uint32_t* out, int cap);
 static uint32_t ccup_rnd_club(uint16_t reg, uint8_t kind, uint8_t slot, uint8_t win);
 __declspec(dllexport) int fl26_swiss_tcup_result(uint32_t reg, uint32_t tie, uint32_t* win, uint32_t* lose);
@@ -5090,7 +5095,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     c->qual = (uint16_t)((v[p + 3] >> 8) & 0xfu);
     if (c->qual > 11) c->qual = 2;
     unsigned ne = v[p + 3] & 0xffu; p += 4;
-    c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->ngsizes = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
+    c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->ngsizes = 0; c->feed = c->feed_rule = 0; c->feed_year = -1; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->nl_on = c->nl_promote = c->nl_demote = c->nl_gpos = c->nl_gnum = 0; c->nl_up = c->nl_down = 0;
     c->nfrom = 0; c->from = c->until = 0;
     c->cycle = 0xffff;
@@ -5157,6 +5162,25 @@ __declspec(dllexport) int fl26_swiss_ccup_sizes(const uint16_t* v, int n)
       logf("fl26swiss: cup %u -- %u group(s) of mixed sizes", (unsigned)id, (unsigned)cnt);
     }
     p += cnt;
+  }
+  return got;
+}
+
+/* A continental qualifier's feed (Sub-17/Sub-20 World Cup places): id, selection rule.
+   The cup writes its N qualifiers at the end of its groups; the World Cup reads them as
+   from=0xE000+id:254:pos:l. */
+__declspec(dllexport) int fl26_swiss_ccup_feed(const uint16_t* v, int n)
+{
+  int got = 0;
+  for (int i = 0; v && i + 2 < n; i += 3) {
+    uint16_t id = v[i], feed = v[i + 1], rule = v[i + 2];
+    ccup_t* c = 0;
+    for (int k = 0; k < g_nccup; k++)
+      if (g_ccup[k].ko ? g_ccup[k].ko == id : g_ccup[k].reg == id) c = &g_ccup[k];
+    if (!c) { logf("fl26swiss: feed for %u -- no such cup; left out", (unsigned)id); continue; }
+    c->feed = (uint8_t)feed; c->feed_rule = (uint8_t)rule;
+    got++;
+    logf("fl26swiss: cup %u -- feed %u rule %u", (unsigned)id, (unsigned)feed, (unsigned)rule);
   }
   return got;
 }
@@ -8097,6 +8121,60 @@ static int nl_new_field(const ccup_t* c, uint32_t* out, int cap)
   return n;
 }
 
+/* The continental qualifier's N places, written from its final group tables.
+   1: 4 groups, top two + 3 best thirds (UEFA U17, 11)
+   2: 4 groups, top two (AFC U17 / CONCACAF U17, 8)
+   6: 2 groups, top two (UEFA U19 / CONMEBOL U20, 4)
+   7: 4 groups, top one (AFC/CAF/CONCACAF U20, 4) */
+static void ccup_feed_write(ccup_t* c, int year)
+{
+  if (!c->feed || c->feed >= MAX_FEED) return;
+  uint32_t out[FEED_MAX]; int n = 0;
+  ccup_key_t w[8], r[8], t[8];
+  if (c->feed_rule == 1) {
+    if (c->groups != 4) { logf("fl26swiss: cup %u -- feed rule 1 wants four groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 4; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g]) || !ccup_row_key(c, g, 2, &t[g])) {
+        logf("fl26swiss: cup %u -- feed rule 1: group %c has no three-row table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 4; g++) { out[n++] = w[g].club; out[n++] = r[g].club; }
+    ccup_key_sort(t, 4);
+    out[n++] = t[0].club; out[n++] = t[1].club; out[n++] = t[2].club;
+  } else if (c->feed_rule == 2) {
+    if (c->groups != 4) { logf("fl26swiss: cup %u -- feed rule 2 wants four groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 4; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g])) {
+        logf("fl26swiss: cup %u -- feed rule 2: group %c has no two-row table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 4; g++) { out[n++] = w[g].club; out[n++] = r[g].club; }
+  } else if (c->feed_rule == 6) {
+    if (c->groups != 2) { logf("fl26swiss: cup %u -- feed rule 6 wants two groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 2; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g])) {
+        logf("fl26swiss: cup %u -- feed rule 6: group %c has no two-row table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 2; g++) { out[n++] = w[g].club; out[n++] = r[g].club; }
+  } else if (c->feed_rule == 7) {
+    if (c->groups != 4) { logf("fl26swiss: cup %u -- feed rule 7 wants four groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 4; g++)
+      if (!ccup_row_key(c, g, 0, &w[g])) {
+        logf("fl26swiss: cup %u -- feed rule 7: group %c has no table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 4; g++) out[n++] = w[g].club;
+  } else {
+    logf("fl26swiss: cup %u -- feed rule %u is not one this module knows", (unsigned)c->reg, (unsigned)c->feed_rule);
+    return;
+  }
+  g_nfeed[c->feed] = n;
+  memcpy(g_feed[c->feed], out, sizeof(uint32_t) * (size_t)n);
+  c->feed_year = year;
+  logf("fl26swiss: cup %u -- feed %u: %d place(s) written", (unsigned)c->reg, (unsigned)c->feed, n);
+}
+
 static int ccup_progress(int k, uint16_t r, void* started)
 {
   const ccup_t* c = &g_ccup[k];
@@ -8119,6 +8197,10 @@ static int ccup_progress(int k, uint16_t r, void* started)
        (unsigned)r, today(), g_ccup_done[k]);
   if (g_ccup_done[k] == all) state_store();   /* the group tables survive a save and load */
   if (g_ccup_done[k] != all) return 0;
+  {
+    int y = (abs_day() + 183) / 365;
+    if (c->feed && c->feed_year != y) ccup_feed_write((ccup_t*)c, y);
+  }
   for (int i = 0; i < g_nlpre; i++)
     if (g_lpre[i].poko && g_lpre[i].ko == c->ko) {
       logf("fl26swiss: cup %u -- groups over; round of 16 waits for Sudamericana play-off %u",
@@ -10864,6 +10946,11 @@ static uint32_t tc_better_winner(const tcup_t* c, const tc_tie_t* t, const uint3
    placement brackets may be two-legged; rc_tie_winner reads both */
 static uint32_t ccup_rnd_club(uint16_t reg, uint8_t kind, uint8_t slot, uint8_t win)
 {
+  if (kind == 0xFE) {                 /* a continental qualifier's feed list */
+    int id = (int)reg - 0xE000;
+    if (id >= 0 && id < MAX_FEED && slot < g_nfeed[id]) return g_feed[id][slot];
+    return 0;
+  }
   if (kind == 0xff) {
     uint32_t w = 0, l = 0;
     if (!fl26_swiss_tcup_result(reg, slot, &w, &l)) return 0;
