@@ -1,0 +1,135 @@
+# FL27 — formatos reales de las competiciones pedidas (2026-12-03)
+
+Documento de diseño. **No se ha modificado el mundo.** Fuente de la verdad de formato; la
+implementación va por fases con respaldo.
+
+## Estado actual en el mundo
+
+Ya existen como `ccup` nativos/copiados:
+
+| competición | línea actual | problema |
+|---|---|---|
+| UEFA Nations League | `ccup 2096 ... groups=4 entry=41:1..41:16` | solo 4 grupos; no representa Ligas A/B/C/D ni ascensos |
+| Concacaf Nations League | `ccup 2101 ... groups=2 entry=41:1..41:8` | solo 2 grupos; no Ligas A/B/C |
+| ASEAN Cup | `ccup 2106 ... groups=2 entry=41:1..41:8` | 8 selecciones; el formato real es 10/12 |
+| AFC Champions League Two | `ccup 2059 ... groups=8 entry=...` | 8 grupos de 4 = 32: formato correcto; faltan rondas reales |
+| AFC Challenge League | `ccup 2067 ... groups=8 entry=...` | 8 grupos; el real 2025/26 es **20 clubes / 5 grupos de 4** |
+| Finalissima | `ccup 2115 ... groups=0 entry=41:1,41:2` | correcto |
+| FIFA ASEAN Cup | no existe | crear |
+| ASEAN Hyundai Cup | no existe | crear |
+| Shopee Cup | no existe | crear |
+| Mundial Sub-15/17/20 | no existen | crear |
+
+## 1. FIFA ASEAN Cup (selecciones)
+
+Formato 2025-26 anunciado: **dos divisiones** (División 1 y División 2), cada una con **dos
+grupos de cuatro** a una vuelta; los campeones de grupo disputan la final de su división;
+el campeón de División 2 asciende y el último de División 1 desciende.
+
+- Participantes: selecciones ASEAN (11 + Timor-Leste), repartidas por ranking.
+- Fase de grupos: 2 × 4 por división, 3 jornadas.
+- Final divisional: 1 partido (o ida/vuelta si el calendario lo permite).
+- Ascenso/descenso: 1 plaza.
+
+## 2. ASEAN Hyundai Cup (ASEAN Championship, selecciones)
+
+Formato real 2024: **10 selecciones**, dos grupos de cinco, round-robin a una vuelta;
+top 2 de cada grupo → **semifinales y final a doble partido**; 3.º/4.º puesto opcional.
+
+- 10 equipos: 9 clasificados directos + 1 ganador de previa (2 equipos).
+- Grupos: 2 × 5, 4 jornadas.
+- KO: semifinales ida/vuelta, final ida/vuelta.
+
+## 3. Shopee Cup (ASEAN Club Championship)
+
+Formato 2024-25/2025-26: **12 clubes**, dos grupos de seis, round-robin simple (6 partidos);
+**top 4 de cada grupo → cuartos**; cuartos/semis/final a doble partido (final a doble).
+
+- 12 clubes de las ligas ASEAN.
+- Grupos: 2 × 6, 5 jornadas.
+- KO: 8 equipos, QF/SF/final ida/vuelta.
+
+## 4. AFC Champions League Two
+
+Formato 2025-26: **32 clubes**, 8 grupos de 4 (4 Oeste + 4 Este), ida y vuelta;
+top 2 → octavos; cuartos y semifinales a **un solo partido**; final a un solo partido.
+
+- 32 plazas: campeones/posiciones de ligas AFC + previas.
+- Grupos: 8 × 4, 6 jornadas.
+- KO: R16 ida/vuelta; QF/SF/final single-leg.
+
+## 5. AFC Challenge League
+
+Formato 2025-26: **20 clubes**, 5 grupos de 4 en sede única (single round-robin);
+**3 campeones + mejor segundo → cuartos**; cuartos/semis ida/vuelta; final single-leg.
+
+- 20 clubes de asociaciones AFC emergentes.
+- Grupos: 5 × 4, 3 jornadas.
+- KO: 8 clubes; QF/SF a doble; final a un partido.
+
+## 6. UEFA Nations League
+
+Formato real 2024-25:
+- **Liga A**: 16 selecciones, 4 grupos de 4; top 2 → fase final (semis/final).
+- **Liga B**: 16, 4 grupos de 4; campeones ascienden; últimos descienden.
+- **Liga C**: 16, 4 grupos de 4; campeones ascienden; dos peores descienden.
+- **Liga D**: 6, 2 grupos de 3; campeones ascienden.
+- Ascensos/descensos y play-offs entre segundos/terceros.
+- Fase final: 4 equipos, semifinales y final a un partido.
+
+No cabe en un solo `ccup` de 4 grupos: requiere **cuatro competiciones/regulaciones** (A/B/C/D)
+con promoción entre ellas.
+
+## 7. Concacaf Nations League
+
+Formato real 2024-25:
+- **Liga A**: 16 selecciones, 4 grupos de 4; top 2 → fase final (4).
+- **Liga B**: 16, 4 grupos de 4; campeones ascienden.
+- **Liga C**: 12, 2 grupos de 6; campeones ascienden.
+- Fase final: semifinales y final.
+- Ascensos/descensos entre ligas.
+
+## 8. Mundial Sub-17 (FIFA 2025)
+
+**48 selecciones**, 12 grupos de 4, round-robin; 1.º y 2.º + **8 mejores terceros** →
+**ronda de 32**; eliminación directa a un partido hasta la final.
+
+## 9. Mundial Sub-20 (FIFA 2025)
+
+**24 selecciones**, 6 grupos de 4; 1.º y 2.º + **4 mejores terceros** → **octavos**;
+eliminación directa a un partido.
+
+## 10. Mundial Sub-15
+
+No hay Mundial FIFA oficial Sub-15. Se usa el **formato del último Mundial grande de 48**
+(Sub-17 2025): 48 selecciones, 12 grupos de 4, 1.º/2.º + 8 mejores terceros → ronda de 32,
+eliminación directa. Si se prefiere un formato más corto: 24 selecciones / 6 grupos de 4 /
+16 octavos.
+
+## Clasificación (formato de clasificación)
+
+Para los tres Mundiales Sub:
+- Plazas por confederación (modelo FIFA): UEFA 16, CONMEBOL 6, CONCACAF 6, CAF 8, AFC 8, OFC 2,
+  anfitrión 1 (ajustar a 48).
+- Clasificación por **campeonatos continentales Sub** ya existentes en el mundo (Sub-15/17/20/23).
+- Relleno por ranking FIFA Sub si faltan plazas.
+- Fase final: sorteo por bombos, sin equipos del mismo país en el mismo grupo.
+
+Para clubes:
+- ACL2/Challenge/Shopee: plazas por **posición final de liga** y **campeón de copa** del país;
+  previas para campeones de ligas menores.
+- ASEAN Hyundai/FIFA ASEAN: ranking de selecciones ASEAN; previa para las dos últimas.
+
+## Implementación por fases
+
+1. **Piloto ACL2**: corregir `ccup` a 32/8 grupos y KO real; validar en juego. 
+2. Challenge League: 20/5 grupos + mejor segundo. 
+3. Shopee Cup: 12/2×6 + QF. 
+4. ASEAN Hyundai Cup: 10/2×5 + semis/final. 
+5. FIFA ASEAN Cup: dos divisiones. 
+6. UEFA Nations League: A/B/C/D con promoción. 
+7. Concacaf Nations League: A/B/C. 
+8. Mundiales Sub-15/17/20 con clasificación por confederación. 
+
+Cada fase: backup, `ccup`/regulación, `lpre`/calendario, logos, `serveslot`, validar `clubs=`,
+arrancar juego y comprobar. No se toca lo estable sin backup.
