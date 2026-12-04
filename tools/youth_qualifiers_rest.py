@@ -31,7 +31,7 @@ CUPS = [
         3,
         "CAF U17 Africa Cup of Nations",
         3,
-        3,
+        2,
         (130, 135, 140),
         125,
         3229,
@@ -64,7 +64,7 @@ CUPS = [
         125,
         3229,
     ),
-    (3316, 58165, 8, 2, 4, 3, "OFC U17 Championship", 6, 5, (130, 135, 140), 125, 3229),
+    (3316, 58165, 8, 2, 4, 3, "OFC U17 Championship", 0, 0, (130, 135, 140), 125, 3229),
     (
         3317,
         58166,
@@ -350,7 +350,22 @@ def main():
             (1, win(ko_reg, 2), win(ko_reg, 3)),
             (2, win(ko_reg, 4), win(ko_reg, 5)),
         ]
-        v = [ko_reg, 182, 2049 | (2026 << 16), 3, 1 | (2026 << 16), 190, 190, 1, 194, 194, 1, 198, 198, len(ties)]
+        v = [
+            ko_reg,
+            182,
+            2049 | (2026 << 16),
+            3,
+            1 | (2026 << 16),
+            190,
+            190,
+            1,
+            194,
+            194,
+            1,
+            198,
+            198,
+            len(ties),
+        ]
         for r, a, b in ties:
             v += [r, a, b]
         v.append(0)
@@ -364,6 +379,93 @@ def main():
     # the group cups no longer feed the World Cup directly: their quarter-final winners do
     for i, l in enumerate(lines):
         if l.startswith(("ccup 58161 ", "ccup 58166 ", "ccup 58167 ")):
+            lines[i] = re.sub(r" feed=\d+:\d+", "", l)
+
+    # U17: the CAF play-offs of the third-placed teams and the OFC semi-finals, final and third place
+    caf_play = 58179
+    o = next(
+        (
+            o
+            for o in range(0, len(regs), M.REG)
+            if int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little") == caf_play
+        ),
+        None,
+    )
+    if o is None:
+        regs.extend(tag(tpl4, 3313, caf_play, "CAF U17 Africa Cup of Nations", 4))
+    caf_ties = [
+        (0, tab(59186, 3), tab(60210, 3)),
+        (0, tab(61234, 3), tab(62258, 3)),
+    ]
+    v = [
+        caf_play,
+        147,
+        2049 | (2026 << 16),
+        1,
+        1 | (2026 << 16),
+        150,
+        150,
+        len(caf_ties),
+    ]
+    for r, a, b in caf_ties:
+        v += [r, a, b]
+    v.append(0)
+    line = "sline fl26_swiss_tcup " + " ".join(str(x) for x in v)
+    lines = [
+        l for l in lines if not l.startswith("sline fl26_swiss_tcup %d " % caf_play)
+    ]
+    lines.append(line)
+    print(line)
+
+    ofc_semi, ofc_final, ofc_third = 58176, 58177, 58178
+    for ko_reg, teams in ((ofc_semi, 4), (ofc_final, 2), (ofc_third, 2)):
+        o = next(
+            (
+                o
+                for o in range(0, len(regs), M.REG)
+                if int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little") == ko_reg
+            ),
+            None,
+        )
+        if o is None:
+            regs.extend(tag(tpl4, 3316, ko_reg, "OFC U17 Championship", teams))
+    ofc_lines = [
+        (
+            ofc_semi,
+            [
+                (0, tab(59189, 1), tab(60213, 2)),
+                (0, tab(60213, 1), tab(59189, 2)),
+            ],
+            150,
+        ),
+        (ofc_final, [(0, win(ofc_semi, 0), win(ofc_semi, 1))], 154),
+        (ofc_third, [(0, lose(ofc_semi, 0), lose(ofc_semi, 1))], 154),
+    ]
+    for ko_reg, ties, day in ofc_lines:
+        v = [
+            ko_reg,
+            day - 3,
+            2049 | (2026 << 16),
+            1,
+            1 | (2026 << 16),
+            day,
+            day,
+            len(ties),
+        ]
+        for r, a, b in ties:
+            v += [r, a, b]
+        v.append(0)
+        line = "sline fl26_swiss_tcup " + " ".join(str(x) for x in v)
+        lines = [
+            l for l in lines if not l.startswith("sline fl26_swiss_tcup %d " % ko_reg)
+        ]
+        lines.append(line)
+        print(line)
+
+    for i, l in enumerate(lines):
+        if l.startswith("ccup 58162 "):
+            lines[i] = l.replace(" feed=3:3", " feed=3:2")
+        elif l.startswith("ccup 58165 "):
             lines[i] = re.sub(r" feed=\d+:\d+", "", l)
 
     # intercontinental U20 play-off: four group A runners-up -> one leg semi-finals and final
@@ -420,7 +522,19 @@ def main():
         (0, lose(OFC_FINAL_REG, 0), rank(2)),
         (1, win(INTER_REG, 0), win(INTER_REG, 1)),
     ]
-    v = [INTER_REG, 187, 2049 | (2026 << 16), 2, 1 | (2026 << 16), 190, 190, 1, 193, 193, len(ties)]
+    v = [
+        INTER_REG,
+        187,
+        2049 | (2026 << 16),
+        2,
+        1 | (2026 << 16),
+        190,
+        190,
+        1,
+        193,
+        193,
+        len(ties),
+    ]
     for r, a, b in ties:
         v += [r, a, b]
     groups = [
@@ -449,8 +563,13 @@ def main():
         return ["%d:254:%d:l" % (0xE000 + fid, p) for p in range(n)]
 
     u17_from = []
-    for fid, n in ((1, 11), (2, 8), (3, 10), (4, 8), (5, 7), (6, 3)):
-        u17_from += feed_from(fid, n)
+    u17_from += feed_from(1, 11)
+    u17_from += feed_from(2, 8)
+    u17_from += feed_from(3, 8)
+    u17_from += ["58179:52:0:w", "58179:52:1:w"]
+    u17_from += feed_from(4, 8)
+    u17_from += feed_from(5, 7)
+    u17_from += ["58177:53:0:w", "58177:53:0:l", "58178:53:0:w"]
     u20_from = []
     u20_from += feed_from(11, 4)
     for _cid, ko, _name, _groups in U20_KOS:
