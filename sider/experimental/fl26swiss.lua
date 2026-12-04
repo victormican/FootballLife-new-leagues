@@ -962,7 +962,7 @@ function m.init(ctx)
                 end
               end
               local m = tonumber(ffi.cast("fl26_swiss_access_t", py)(ybuf, ny))
-              log(string.format("fl26swiss: world file -- %d cup-year record(s), %d taken", ny // 3, m))
+              log(string.format("fl26swiss: world file -- %d cup-year record(s), %d taken", ny / 3, m))
             end
           end
           -- placement cups: entries as a round's winner or loser of another cup
