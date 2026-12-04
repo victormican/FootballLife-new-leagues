@@ -61,6 +61,7 @@ def main():
             + ENTRY
             + " guest="
             + guests
+            + " guestyear=2027 guestfixed=56"
             + " from="
             + froms
             + " fill=177 national=1 days=180,187,194,201,208,215 name="
