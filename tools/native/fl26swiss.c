@@ -4830,6 +4830,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                  uint8_t efrom[CCUP_MAX_ENTRY];   /* alt=: the first position of ealt to try */
                  uint16_t fill, national, nd, nc; uint16_t days[CCUP_MAX_DAYS]; uint32_t clubs[CCUP_MAX_ENTRY];
                  uint16_t seeds[8]; uint8_t nseeds, fixed; /* qual 6: the pre-seeded clubs; fixed: groups in list order */
+                 uint16_t gdays[6]; uint8_t ngd;       /* the group stage's own days (UEFA NL: September-November) */
                  int filled_year;
                  int why_year;       /* the season ccup_fill_days last said why it could not fill it */
                  uint16_t like;      /* 0.2.0: the shipped domestic cup whose shape and dates it takes, 0 = none */
@@ -4949,6 +4950,7 @@ static uint32_t ccup_day(const ccup_t* c, int ko, int j)
 {
   if (ko && c->like && !ccup_like_ok(c)) return LCUP_OLD_DAYS[j < 7 ? j : 6];
   if (ko && c->nd) return c->days[j < c->nd ? j : c->nd - 1];
+  if (!ko && c->ngd) return c->gdays[j < c->ngd ? j : c->ngd - 1];
   int cr = ccup_region((ccup_t*)c);
   return ko ? CCUP_KO_DAYS[cr][ccup_tier(c)][j] : CCUP_GROUP_DAYS[cr][ccup_tier(c)][j];
 }
@@ -4974,7 +4976,7 @@ static int ccup_of(uint16_t id, int* ko)
     const ccup_t* c = &g_ccup[k];
     *ko = id == c->ko;
     if (id == c->reg || id == c->ko) return k;
-    if (c->groups && id > 1024 && (id & 0x3ff) == c->reg && id <= ccup_rep(c, c->groups - 1)) return k;
+    if (c->groups && id > c->reg && (id - c->reg) % 1024 == 0 && id <= ccup_rep(c, c->groups - 1)) return k;
   }
   return -1;
 }
@@ -5036,7 +5038,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     c->qual = (uint16_t)((v[p + 3] >> 8) & 0xfu);
     if (c->qual > 6) c->qual = 2;
     unsigned ne = v[p + 3] & 0xffu; p += 4;
-    c->n = 0; c->fill = c->national = c->nd = c->nc = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
+    c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->cycle = 0xffff;
     memset(c->ealt, 0, sizeof c->ealt);
     memset(c->efrom, 0, sizeof c->efrom);
@@ -5156,6 +5158,34 @@ __declspec(dllexport) int fl26_swiss_ccup_seeds(const uint32_t* v, int n)
       c->nseeds = 0;
       for (uint32_t j = 0; j < cnt; j++) c->seeds[c->nseeds++] = (uint16_t)v[p + j];
       logf("fl26swiss: cup %u -- %u pre-seeded club(s)", (unsigned)id, (unsigned)c->nseeds);
+      got++;
+    }
+    p += cnt;
+  }
+  return got;
+}
+
+/* The group stage's own days, n numbers: id, count, days, repeated. The id is the cup's
+   knockout, or its regulation for a cup without one. Called after fl26_swiss_ccup and its
+   options. Answers the cups taken. */
+__declspec(dllexport) int fl26_swiss_ccup_gdays(const uint32_t* v, int n)
+{
+  int got = 0;
+  size_t p = 0;
+  while (v && p + 2 <= (size_t)n) {
+    uint32_t id = v[p], cnt = v[p + 1];
+    p += 2;
+    if (cnt > 6 || p + cnt > (size_t)n) break;
+    ccup_t* c = 0;
+    for (int k = 0; k < g_nccup; k++)
+      if (g_ccup[k].ko ? g_ccup[k].ko == id : g_ccup[k].reg == id) c = &g_ccup[k];
+    if (!c) {
+      logf("fl26swiss: group days for %u -- no such cup in the list; left out", (unsigned)id);
+    } else {
+      c->ngd = 0;
+      for (uint32_t j = 0; j < cnt; j++)
+        if (v[p + j] >= 1 && v[p + j] <= 365) c->gdays[c->ngd++] = (uint16_t)v[p + j];
+      logf("fl26swiss: cup %u -- %u group day(s) of its own", (unsigned)id, (unsigned)c->ngd);
       got++;
     }
     p += cnt;
@@ -7652,7 +7682,15 @@ static int ccup_progress(int k, uint16_t r, void* started)
   const ccup_t* c = &g_ccup[k];
   unsigned all = (1u << c->groups) - 1;
   if (r == c->reg) g_ccup_done[k] = all;
-  else g_ccup_done[k] |= 1u << (((r >> 10) - 1) & 31);
+  else {
+    int g = (int)(((int)r - (int)c->reg) / 1024) - 1;
+    if (g >= 0 && g < c->groups) g_ccup_done[k] |= 1u << g;
+    else {
+      logf("fl26swiss: cup %u -- progression for reg %u, which is not one of its groups; left alone",
+           (unsigned)c->reg, (unsigned)r);
+      return 0;
+    }
+  }
   logf("fl26swiss: cup %u -- progression for reg %u on day %d (groups reported %02x)", (unsigned)c->reg,
        (unsigned)r, today(), g_ccup_done[k]);
   if (g_ccup_done[k] != all) return 0;

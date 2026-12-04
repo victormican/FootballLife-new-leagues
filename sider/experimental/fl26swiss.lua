@@ -217,11 +217,13 @@ local function read_world(ctx)
       end
       local fill, nat = tonumber(crest:match("fill=(%d+)") or 0), tonumber(crest:match("national=(%d+)") or 0)
       local order = tonumber(crest:match("order=(%d+)") or 0)
-      local days, clubs, seeds = {}, {}, {}
+      local days, clubs, seeds, gdays = {}, {}, {}, {}
       for d in (crest:match("days=([%d,]+)") or ""):gmatch("%d+") do days[#days + 1] = tonumber(d) end
       for t in (crest:match("clubs=([%d,]+)") or ""):gmatch("%d+") do clubs[#clubs + 1] = tonumber(t) end
       for t in (crest:match("seeds=([%d,]+)") or ""):gmatch("%d+") do seeds[#seeds + 1] = tonumber(t) end
+      for d in (crest:match("gdays=([%d,]+)") or ""):gmatch("%d+") do gdays[#gdays + 1] = tonumber(d) end
       c.seeds = seeds
+      c.gdays = gdays
       if fill > 0 or nat > 0 or order > 0 or #days > 0 or #clubs > 0 then
         c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0), days = days, clubs = clubs }
       end
@@ -922,6 +924,25 @@ function m.init(ctx)
           end
           local k = tonumber(ffi.cast("fl26_swiss_access_t", pc)(cbuf, #ccups))
           log(string.format("fl26swiss: world file -- %d continental cup(s), %d accepted", #ccups, k))
+          -- the group stage's own days (UEFA NL: September-November)
+          local ng = 0
+          for _, c in ipairs(ccups) do if #c.gdays > 0 then ng = ng + 2 + #c.gdays end end
+          if ng > 0 then
+            local pg = ffi.C.GetProcAddress(h, "fl26_swiss_ccup_gdays")
+            if pg == nil then
+              log("fl26swiss: this fl26swiss.dll has no group days (fl26_swiss_ccup_gdays); the weeks of before are used")
+            else
+              local gbuf, q = ffi.new("uint32_t[?]", ng), 0
+              for _, c in ipairs(ccups) do
+                if #c.gdays > 0 then
+                  gbuf[q], gbuf[q + 1] = (c[2] > 0 and c[2] or c[1]), #c.gdays; q = q + 2
+                  for _, d in ipairs(c.gdays) do gbuf[q] = d; q = q + 1 end
+                end
+              end
+              local m = tonumber(ffi.cast("fl26_swiss_access_t", pg)(gbuf, ng))
+              log(string.format("fl26swiss: world file -- %d group-day list(s), %d taken", (ng > 0 and 1 or 0), m))
+            end
+          end
           -- the pre-seeded clubs of a group cup's knockout (qual 6)
           local ns, nsl = 0, 0
           for _, c in ipairs(ccups) do if #c.seeds > 0 then ns = ns + 2 + #c.seeds; nsl = nsl + 1 end end
@@ -968,7 +989,7 @@ function m.init(ctx)
               for _, c in ipairs(ccups) do
                 local o = c.opts
                 if o then
-                  obuf[q], obuf[q + 1], obuf[q + 2], obuf[q + 3] = c[2], o.fill, o.national, #o.days; q = q + 4
+                  obuf[q], obuf[q + 1], obuf[q + 2], obuf[q + 3] = (c[2] > 0 and c[2] or c[1]), o.fill, o.national, #o.days; q = q + 4
                   for _, d in ipairs(o.days) do obuf[q] = d; q = q + 1 end
                   obuf[q] = #o.clubs; q = q + 1
                   for _, t in ipairs(o.clubs) do obuf[q] = t; q = q + 1 end
