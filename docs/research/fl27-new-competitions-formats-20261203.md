@@ -254,3 +254,14 @@ puesto. Todo Sub-20, con **Francia Sub-20** como invitada fija; el resto se sort
 Francia Sub-20 queda fija en ntry (siempre invitada). La fase de grupos la sortea el motor de
 copas en cada edicion; se anadio cupdraw 63007 random como refuerzo. No se fija a Francia en
 un grupo concreto. Respaldo del world: D:/FL27-backups/toulon-random-20261203-2320.txt.
+
+
+### Estado Carabao Cup: CREADA / renombrada (2026-12-03, 23:20)
+
+El mundo ya tenia kcup reg=48 top=17 low=79,365,366 size=32 sf2=27 ... sobre la competicion
+CUSTOM_CUP (cid 37, reg 48); era el prototipo de Nissin. Se renombro la competicion a
+**Carabao Cup** (codigo CARABAO_CUP, conf UEFA) y la regulacion 48 a Carabao Cup, con
+R_TEAMS=32. sider.log: kcup -- reg 48, top 17, 3 division(s) below, first round filled on
+day 213. Respaldo D:/FL27-backups/carabao-name-20261203-232009.
+
+No se porto aun l26chain promotion play-off del PR #156; el cup se juega con kcup.
