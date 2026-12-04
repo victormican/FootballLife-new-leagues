@@ -361,7 +361,7 @@ local function world_kcup(ctx)
   local path = ctx.sider_dir:gsub("[/" .. sep .. "]+$", "") .. sep .. "modules" .. sep .. "fl26world.txt"
   local f = io.open(path, "r")
   if not f then return nil end
-  local out
+  local out = {}
   for line in f:lines() do
     local rest = line:match("^%s*kcup%s+(.*)$")
     if rest then
@@ -372,15 +372,16 @@ local function world_kcup(ctx)
       end
       local low, fill, days = nums("low"), nums("fill"), nums("days")
       if #fill == 8 and #days == 8 then
-        out = { nums("reg")[1] or 0, nums("top")[1] or 0, nums("size")[1] or 32, nums("sf2")[1] or 0, #low }
-        for _, x in ipairs(low) do out[#out + 1] = x end
-        for _, x in ipairs(fill) do out[#out + 1] = x end
-        for _, x in ipairs(days) do out[#out + 1] = x end
+        local cup = { nums("reg")[1] or 0, nums("top")[1] or 0, nums("size")[1] or 32, nums("sf2")[1] or 0, #low }
+        for _, x in ipairs(low) do cup[#cup + 1] = x end
+        for _, x in ipairs(fill) do cup[#cup + 1] = x end
+        for _, x in ipairs(days) do cup[#cup + 1] = x end
+        out[#out + 1] = cup
       end
     end
   end
   f:close()
-  return out
+  return #out > 0 and out or nil
 end
 
 -- lab (12/11/2026): the staged league cup -- `stcup top=<reg> low=<reg>,... pre=<reg> r1=<n>,<s> r2=<n>,<s>
@@ -1057,16 +1058,18 @@ function m.init(ctx)
         end
       end
       do   -- the staged league cup on one regulation (lab, 12/11/2026)
-        local kc = world_kcup(ctx)
-        if kc then
+        local kcs = world_kcup(ctx)
+        if kcs then
           local pk = ffi.C.GetProcAddress(h, "fl26_swiss_kcup")
           if pk == nil then
-            log("fl26swiss: this fl26swiss.dll has no one-regulation league cup (fl26_swiss_kcup); the kcup line is not played")
+            log("fl26swiss: this fl26swiss.dll has no one-regulation league cup (fl26_swiss_kcup); the kcup lines are not played")
           else
-            local b = ffi.new("uint16_t[?]", #kc)
-            for i, x in ipairs(kc) do b[i - 1] = x end
-            local ok = tonumber(ffi.cast("fl26_swiss_access_t", pk)(b, #kc))
-            log(string.format("fl26swiss: world file -- one-regulation league cup %s", ok == 1 and "taken" or "refused"))
+            for _, kc in ipairs(kcs) do
+              local b = ffi.new("uint16_t[?]", #kc)
+              for i, x in ipairs(kc) do b[i - 1] = x end
+              local ok = tonumber(ffi.cast("fl26_swiss_access_t", pk)(b, #kc))
+              log(string.format("fl26swiss: world file -- one-regulation league cup %s (reg %d)", ok == 1 and "taken" or "refused", kc[1]))
+            end
             local _, area = world_stcup(ctx)
             local pa = ffi.C.GetProcAddress(h, "fl26_swiss_stcup_area")
             if pa ~= nil and #area > 0 then

@@ -2206,10 +2206,11 @@ static void access_capture(void)
   if (running) logf("fl26swiss: access -- %d league(s) mid-season: their New Year table stands (day %d)", running, d);
 }
 /* a cup's winner retained at a teardown, else asked of the game now */
-static uint16_t g_kcup_reg = 0;     /* the kcup's regulation (set with its world line, below) */
+static uint16_t g_kcup_regs[8] = {0};  /* the kcups' regulations (set with their world lines) */
 static uint32_t cup_winner_within(uint16_t reg, int maxage)
 {
-  if (g_kcup_reg && reg == g_kcup_reg && maxage < 330) maxage = 330;
+  for (int q = 0; q < 8; q++)
+    if (g_kcup_regs[q] && reg == g_kcup_regs[q] && maxage < 330) maxage = 330;
   cupwin_t* w = cupwin_of(reg);
   int d = abs_day();
   if (w && d >= w->day && d - w->day < maxage) return w->club;
@@ -8572,11 +8573,21 @@ typedef struct {
   int year_made[KC_ROUNDS], year_reg, year_euro, year_champ;
   uint32_t euro[24]; unsigned neuro; uint32_t champ;
 } kcup_t;
-static kcup_t g_kc;
+#define MAX_KCUP 8
+static kcup_t g_kc_all[MAX_KCUP]; static int g_nkcup = 0; static kcup_t* g_kc_cur = 0;
+static void kcup_tick_one(void);
+static void kcup_tick(void)
+{
+  for (int i = 0; i < g_nkcup; i++) { g_kc_cur = &g_kc_all[i]; kcup_tick_one(); }
+}
+
+#define g_kc (*g_kc_cur)
 
 __declspec(dllexport) int fl26_swiss_kcup(const uint16_t* v, int n)
 {
   /* reg, top, size, sf2, nlow, low..., fill x8, day x8 */
+  if (g_nkcup >= MAX_KCUP) return 0;
+  g_kc_cur = &g_kc_all[g_nkcup++];
   memset(&g_kc, 0, sizeof g_kc);
   if (!v || n < 5) return 0;
   int p = 0;
@@ -8587,7 +8598,7 @@ __declspec(dllexport) int fl26_swiss_kcup(const uint16_t* v, int n)
   for (int r = 0; r < KC_ROUNDS; r++) g_kc.day[r] = v[p++];
   for (int r = 0; r < KC_ROUNDS; r++) g_kc.year_made[r] = -1;
   g_kc.year_reg = g_kc.year_euro = g_kc.year_champ = -1;
-  g_kc.on = 1; g_kcup_reg = g_kc.reg;
+  g_kc.on = 1; g_kcup_regs[g_nkcup - 1] = g_kc.reg;
   logf("fl26swiss: kcup -- the staged league cup on one regulation: reg %u, top %u, %d division(s) below, "
        "first round filled on day %u", (unsigned)g_kc.reg, (unsigned)g_kc.top, g_kc.nlow, (unsigned)g_kc.fill[0]);
   return 1;
@@ -8816,7 +8827,7 @@ static unsigned kc_lower(uint32_t* out)
   return n;
 }
 
-static void kcup_tick(void)
+static void kcup_tick_one(void)
 {
   if (!g_kc.on || today() < 1) return;
   int year = lpre_year();
