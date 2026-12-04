@@ -133,3 +133,37 @@ Para clubes:
 
 Cada fase: backup, `ccup`/regulación, `lpre`/calendario, logos, `serveslot`, validar `clubs=`,
 arrancar juego y comprobar. No se toca lo estable sin backup.
+
+
+## 11. CFU Club Shield (CONCACAF Caribe)
+
+Formato 2025: **24 clubes**, **4 grupos de 6** en sede única; solo los **4 campeones de grupo**
+pasan a **semifinales**; semifinales y final a un partido (el formato 2025 jugó 2 partidos por
+club en la fase de grupos). 
+
+- 24 plazas de las asociaciones CFU. 
+- Grupos: 4 × 6, fase corta en sede única. 
+- KO: 4 campeones → semifinales → final. 
+- Los dos primeros del Shield ganan plaza para la **CONCACAF Caribbean Cup**. 
+
+## 12. Carabao Cup (EFL Cup) — versión Nissin PR #156
+
+Fuente de verdad: PR [#156](https://github.com/Matozanato/FootballLife-new-leagues/pull/156)
+de **Nissin (`nissindiaz`)**, rama `fl27-carabao`, sha `9ba3304b6df6f5e7be38db83981464b465bf4d3c`
+(draft; encima de `main`). 
+
+Formato real que implementa:
+- **92 clubes**. 
+- **R1: 72 clubes EFL**, sorteo **North/South**. 
+- **R2**: entran los clubes de **Premier League que no juegan competición europea**. 
+- **R3**: entran los clubes de **Premier League en Europa**. 
+- Luego **R4, cuartos, semifinales a doble partido y final a un partido**. 
+- **Ronda preliminar** solo si las divisiones inferiores tienen más clubes de los que caben en R1. 
+- Ganador → **play-off de Conference League**; si ya tiene plaza europea, pasa al mejor clasificado de Premier League sin plaza. Línea `uefa <reg> 0 <comp> <league>`, como la FA Cup. 
+- **Una competición, una regulación** (no 10 cids/130 regs): cada ronda la crea el match maker y se guarda en la carrera. 
+- `fl26chain`: el ganador del play-off de ascenso sube en lugar del club que el juego promovió por posición. 
+- Menús: Fase inicial (R1/R2), Fase eliminatória (R3-final), goles, asistencias, títulos individuales, equipo del torneo y reglas. 
+
+Pendiente del PR: mundo con 9 clubes ingleses en Europa (preliminar), regla de tarjetas (3 amarillas vs 2), plaza Conference en el cambio de temporada, goles/asistencias por edición, lista acumulada de participantes, fechas un día tarde y hub strip. 
+
+**No se copia el PR a ciegas:** es draft, `mergeable=false`. Se porta el núcleo `kcup`/`stcup` y su formato, validando en nuestro mundo.
