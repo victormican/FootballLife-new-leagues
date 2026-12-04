@@ -149,7 +149,7 @@ local function read_world(ctx)
   local path = ctx.sider_dir:gsub("[/" .. sep .. "]+$", "") .. sep .. "modules" .. sep .. "fl26world.txt"
   local f = io.open(path, "r")
   if not f then return nil end
-  local leagues, splits, uefa, ccups, dlike, qrounds, lpres = {}, {}, {}, {}, {}, {}, {}
+  local leagues, splits, uefa, ccups, dlike, qrounds, lpres, nls = {}, {}, {}, {}, {}, {}, {}, {}
   confed = {}
   seasonsum = {}
   gsplits = {}
@@ -256,6 +256,18 @@ local function read_world(ctx)
                  or CCUP_COMP[crest:match("%sname=(.-)%s*$") or ""]
       if c[2] > 0 or groups > 0 then ccups[#ccups + 1] = c end   -- groups=0: a straight knockout
     end
+    -- nl <reg> up=<reg> down=<reg> promote=<n> demote=<n> [gpos=<p> gnum=<n>]: the promotion
+    -- ladder of a group cup (UEFA/Concacaf Nations League)
+    local nr, nrest = line:match("^%s*nl%s+(%d+)(.*)$")
+    if nr then
+      local nup = tonumber(nrest:match("up=(%d+)") or 0)
+      local ndown = tonumber(nrest:match("down=(%d+)") or 0)
+      local npro = tonumber(nrest:match("promote=(%d+)") or 0)
+      local ndem = tonumber(nrest:match("demote=(%d+)") or 0)
+      local npos = tonumber(nrest:match("gpos=(%d+)") or 0)
+      local ngn = tonumber(nrest:match("gnum=(%d+)") or 0)
+      nls[#nls + 1] = { tonumber(nr), nup, ndown, npro, ndem, npos, ngn }
+    end
     -- confed <flag>:<code>,...: each country's confederation, so a continental champion of
     -- ours replaces a club of its own confederation in the game's Club World Cup (0.2.0)
     local cf = line:match("^%s*confed%s+([%d:,]+)")
@@ -304,7 +316,7 @@ local function read_world(ctx)
     end
   end
   f:close()
-  return leagues, splits, uefa, ccups, dlike, qrounds, lpres
+  return leagues, splits, uefa, ccups, dlike, qrounds, lpres, nls
 end
 
 -- lab (17/11/2026): `lpname <reg> <name>` (fl26_swiss_lphase_name)
@@ -690,6 +702,7 @@ function m.init(ctx)
     typedef void (*fl26_swiss_uecl_t)(const uint32_t*, int);
     typedef void (*fl26_swiss_ko_tick_t)(void);
     typedef int  (*fl26_swiss_access_t)(const uint16_t*, int);
+    typedef int  (*fl26_swiss_access32_t)(const uint32_t*, int);
     typedef int  (*fl26_swiss_cwc_cycle_t)(int);
     typedef int  (*fl26_swiss_first_t)(const uint32_t*, int);
     typedef void (*fl26_swiss_wm_report_t)(uint32_t*);
@@ -723,7 +736,7 @@ function m.init(ctx)
       ffi.cast("fl26_swiss_uecl_t", pu)(ubuf, #UECL)
     end
     -- the leagues whose calendar follows their own size: the world file's, when there is one
-    local world, splits, uefa, ccups, dlike, qrounds, lpres = read_world(ctx)
+    local world, splits, uefa, ccups, dlike, qrounds, lpres, nls = read_world(ctx)
     if world then
       local cwc = world_cwc(ctx)
       if cwc then
@@ -939,7 +952,7 @@ function m.init(ctx)
                   for _, d in ipairs(c.gdays) do gbuf[q] = d; q = q + 1 end
                 end
               end
-              local m = tonumber(ffi.cast("fl26_swiss_access_t", pg)(gbuf, ng))
+              local m = tonumber(ffi.cast("fl26_swiss_access32_t", pg)(gbuf, ng))
               log(string.format("fl26swiss: world file -- %d group-day list(s), %d taken", (ng > 0 and 1 or 0), m))
             end
           end
@@ -958,8 +971,22 @@ function m.init(ctx)
                   for _, t in ipairs(c.seeds) do sbuf[q] = t; q = q + 1 end
                 end
               end
-              local m = tonumber(ffi.cast("fl26_swiss_access_t", ps)(sbuf, ns))
+              local m = tonumber(ffi.cast("fl26_swiss_access32_t", ps)(sbuf, ns))
               log(string.format("fl26swiss: world file -- %d pre-seeded list(s), %d taken", nsl, m))
+            end
+          end
+          -- the promotion ladders of the group cups
+          if #nls > 0 then
+            local pn = ffi.C.GetProcAddress(h, "fl26_swiss_nl")
+            if pn == nil then
+              log("fl26swiss: this fl26swiss.dll has no promotion ladders (fl26_swiss_nl); no promotion or relegation")
+            else
+              local nbuf = ffi.new("uint16_t[?]", 7 * #nls)
+              for i, n in ipairs(nls) do
+                for j = 0, 6 do nbuf[7 * (i - 1) + j] = n[j + 1] end
+              end
+              local m = tonumber(ffi.cast("fl26_swiss_access_t", pn)(nbuf, 7 * #nls))
+              log(string.format("fl26swiss: world file -- %d promotion ladder(s), %d taken", #nls, m))
             end
           end
           -- each continental cup's competition, for the standings' zone strip

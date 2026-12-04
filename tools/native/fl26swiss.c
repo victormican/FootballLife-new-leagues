@@ -2179,7 +2179,7 @@ static int unplayed(unsigned char* rec, unsigned char* t, uint32_t rows)
 }
 /* keep reg's final table at the July teardown, while it still exists; 1 kept, -1 a table nobody
    has played, 0 nothing to keep (or kept already this summer) */
-static int keep_final(uint16_t reg, int d, int ad)
+static int keep_final_min(uint16_t reg, int d, int ad, uint32_t minrows)
 {
   if (ssum_of(reg)) return 0;       /* a whole season's total: its table is ssum_keep's alone */
   final_t* f = final_of(reg);
@@ -2190,7 +2190,7 @@ static int keep_final(uint16_t reg, int d, int ad)
   if (!rec) return 0;
   unsigned char* t = ((table_fn)(uintptr_t)(g_base + TABLE_RVA))(reg);
   uint32_t rows = t ? *(uint32_t*)(t + 0x3c0) : 0;
-  if (rows < 4 || rows > FINAL_MAX) return 0;
+  if (rows < minrows || rows > FINAL_MAX) return 0;
   /* A new career is built on day 216 and its tables exist then, with nobody having played:
      the clubs in list order. Kept, they stood in for last season's finish and the
      first-season order below never ran (2026-09-27: "final tables of 31 league(s) kept on
@@ -2203,6 +2203,7 @@ static int keep_final(uint16_t reg, int d, int ad)
   for (uint32_t k = 0; k < rows; k++) f->club[k] = *(uint32_t*)(t + k * 20);
   return 1;
 }
+static int keep_final(uint16_t reg, int d, int ad) { return keep_final_min(reg, d, ad, 4); }
 /* at the July teardown: every access league's final table, while it still exists */
 static void access_capture(void)
 {
@@ -4831,6 +4832,8 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                  uint16_t fill, national, nd, nc; uint16_t days[CCUP_MAX_DAYS]; uint32_t clubs[CCUP_MAX_ENTRY];
                  uint16_t seeds[8]; uint8_t nseeds, fixed; /* qual 6: the pre-seeded clubs; fixed: groups in list order */
                  uint16_t gdays[6]; uint8_t ngd;       /* the group stage's own days (UEFA NL: September-November) */
+                 uint16_t nl_up, nl_down;              /* the cups above and below in a promotion ladder */
+                 uint8_t nl_on, nl_promote, nl_demote, nl_gpos, nl_gnum; /* and its counts */
                  int filled_year;
                  int why_year;       /* the season ccup_fill_days last said why it could not fill it */
                  uint16_t like;      /* 0.2.0: the shipped domestic cup whose shape and dates it takes, 0 = none */
@@ -4841,6 +4844,8 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                  uint16_t first[CCUP_MAX_ENTRY]; /* optional first-season winner fallbacks (Recopa) */
                } ccup_t;
 static ccup_t g_ccup[MAX_CCUP]; static int g_nccup = 0;
+static int nl_new_field(const ccup_t* c, uint32_t* out, int cap);
+static int keep_group_final(uint16_t reg, int ad);
 /* fl26_swiss_ccup_like's records, read by fl26_swiss_ccup (called after it): knockout -> shipped cup */
 static uint16_t g_clike[MAX_CCUP][2]; static int g_nclike = 0;
 static uint16_t clike_of(uint16_t ko)
@@ -5039,6 +5044,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     if (c->qual > 6) c->qual = 2;
     unsigned ne = v[p + 3] & 0xffu; p += 4;
     c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
+    c->nl_on = c->nl_promote = c->nl_demote = c->nl_gpos = c->nl_gnum = 0; c->nl_up = c->nl_down = 0;
     c->cycle = 0xffff;
     memset(c->ealt, 0, sizeof c->ealt);
     memset(c->efrom, 0, sizeof c->efrom);
@@ -5189,6 +5195,35 @@ __declspec(dllexport) int fl26_swiss_ccup_gdays(const uint32_t* v, int n)
       got++;
     }
     p += cnt;
+  }
+  return got;
+}
+
+/* The promotion ladders: n records of seven u16, reg, up, down, promote, demote, gpos, gnum.
+   gpos 0: the bottom `demote` of the league ranking go down; gpos > 0: the positions
+   gpos..gpos+gnum-1 of every group. Called after fl26_swiss_ccup and its options. */
+__declspec(dllexport) int fl26_swiss_nl(const uint16_t* v, int n)
+{
+  int got = 0;
+  for (int i = 0; v && i + 7 <= n; i += 7) {
+    uint16_t reg = v[i], up = v[i + 1], down = v[i + 2];
+    ccup_t* c = 0;
+    for (int k = 0; k < g_nccup; k++) if (g_ccup[k].reg == reg) c = &g_ccup[k];
+    if (!c) {
+      logf("fl26swiss: nl for reg %u -- no such cup; left out", (unsigned)reg);
+      continue;
+    }
+    c->nl_on = 1;
+    c->nl_up = up; c->nl_down = down;
+    c->nl_promote = (uint8_t)(v[i + 3] > 32 ? 32 : v[i + 3]);
+    c->nl_demote = (uint8_t)(v[i + 4] > 32 ? 32 : v[i + 4]);
+    c->nl_gpos = (uint8_t)(v[i + 5] > 32 ? 32 : v[i + 5]);
+    c->nl_gnum = (uint8_t)(v[i + 6] > 32 ? 32 : v[i + 6]);
+    logf("fl26swiss: cup %u -- promotion ladder: up %u, down %u, promote %u, demote %u%s%u+%u",
+         (unsigned)reg, (unsigned)up, (unsigned)down, (unsigned)c->nl_promote,
+         (unsigned)c->nl_demote, c->nl_gpos ? " by group positions " : " from the bottom ",
+         (unsigned)c->nl_gpos, c->nl_gpos ? (unsigned)c->nl_gnum : 0);
+    got++;
   }
   return got;
 }
@@ -7058,18 +7093,26 @@ static int ccup_fill_one(int k, void* started)
   if (!c->national) cont_build();                 /* this season's Libertadores / AFC places, for ccup_club */
   int suda = modern_suda_ccup() == k;
   int single = ccup_like_ok(c);
+  /* a promotion ladder's next field: the previous season's tables decide who goes up and
+     down; without them (the first season) the world file's list stands */
+  uint32_t nlfield[CCUP_MAX_ENTRY];
+  const uint32_t* field = c->clubs;
+  if (c->nl_on && c->groups && nl_new_field(c, nlfield, CCUP_MAX_ENTRY) == (int)c->n) {
+    field = nlfield;
+    logf("fl26swiss: cup %u -- next season's field from the promotion ladder", (unsigned)c->reg);
+  }
   if (single)
     logf("fl26swiss: cup %u -- a single-match knockout of %u (reg %u's shape), day %d", (unsigned)c->ko, cn,
          (unsigned)c->like, today());
   for (unsigned i = 0; i < cn; i++) {
     const char* how = ""; uint32_t club = 0;
     if (c->nc) {                                   /* invited by name */
-      club = canon_club(full_club(c->clubs[i]));
+      club = canon_club(full_club(field[i]));
       if (club && !has_club(g_ccup_field[k], n, club)) {
         g_ccup_field[k][n++] = club; g_ccup_nf[k] = n;
-        logf("fl26swiss:   cup %u entry %2u: team %u -> %08x (invited)", (unsigned)c->reg, n, (unsigned)c->clubs[i], club);
+        logf("fl26swiss:   cup %u entry %2u: team %u -> %08x (invited)", (unsigned)c->reg, n, (unsigned)field[i], club);
       } else {
-        logf("fl26swiss:   cup %u entry: team %u is not in any league of this season", (unsigned)c->reg, (unsigned)c->clubs[i]);
+        logf("fl26swiss:   cup %u entry: team %u is not in any league of this season", (unsigned)c->reg, (unsigned)field[i]);
         gaps++;
       }
       continue;
@@ -7677,15 +7720,136 @@ static void ccup_key_sort(ccup_key_t* v, int n)
       ccup_key_t t = v[j]; v[j] = v[j - 1]; v[j - 1] = t;
     }
 }
+/* ---- promotion and relegation between group cups ----
+ * A league's overall ranking is its groups' positions: every winner, then every runner-up,
+ * and so on, the points, goal difference and goals of the season deciding inside a band.
+ * The next season's field is the previous one less the teams that go up and down plus the
+ * teams that come up and down from the cups linked by `nl`. The group tables are kept when
+ * their last match is played (keep_group_final), so the ladder works after a save and load. */
+typedef struct { uint32_t club; int pos, pts, gd, gf; } nl_key_t;
+static ccup_t* nl_cup(uint16_t reg)
+{
+  for (int k = 0; k < g_nccup; k++) if (g_ccup[k].reg == reg) return &g_ccup[k];
+  return 0;
+}
+static int nl_better(const nl_key_t* a, const nl_key_t* b)
+{
+  if (a->pos != b->pos) return a->pos < b->pos;
+  if (a->pts != b->pts) return a->pts > b->pts;
+  if (a->gd != b->gd) return a->gd > b->gd;
+  return a->gf > b->gf;
+}
+static int nl_rank(const ccup_t* c, nl_key_t* out, int cap)
+{
+  int n = 0;
+  for (int g = 0; g < c->groups; g++) {
+    uint16_t rep = ccup_rep(c, g);
+    unsigned char* t = ccup_group_table(c, g);
+    uint32_t rows = t ? *(uint32_t*)(t + 0x3c0) : 0;
+    int any = 0;
+    for (uint32_t j = 0; t && j < rows && j < 8; j++) any |= t[j * 20 + 0x0f];
+    if (t && !any) t = 0;              /* the new season's list, nobody has played it */
+    final_t* f = (!t || rows < 2) ? final_of(rep) : 0;
+    if (f && f->n >= 2) rows = f->n;
+    if (rows < 2 || rows > 8 || n + (int)rows > cap) {
+      logf("fl26swiss: nl -- cup %u group %c has no final table; the ladder waits", (unsigned)c->reg, 'A' + g);
+      return 0;
+    }
+    for (uint32_t j = 0; j < rows; j++) {
+      nl_key_t* k = &out[n++];
+      k->pos = (int)j + 1; k->pts = k->gd = k->gf = 0;
+      if (t) {
+        const unsigned char* r = t + j * 20;
+        uint64_t v = 0;
+        for (int b = 0; b < 6; b++) v |= (uint64_t)r[9 + b] << (8 * b);
+        int gf = (int)(((v >> 24) & 63) | (((v >> 30) & 63) << 6));
+        int ga = (int)(((v >> 36) & 63) | (((v >> 42) & 63) << 6));
+        k->club = *(const uint32_t*)r; k->pts = r[8]; k->gd = gf - ga; k->gf = gf;
+      } else {
+        k->club = f->club[j];
+      }
+    }
+  }
+  for (int i = 1; i < n; i++)
+    for (int j = i; j > 0 && nl_better(&out[j], &out[j - 1]); j--) {
+      nl_key_t t = out[j]; out[j] = out[j - 1]; out[j - 1] = t;
+    }
+  return n;
+}
+static int nl_up_set(const ccup_t* c, const nl_key_t* rk, int nr, uint32_t* out)
+{
+  int n = 0;
+  for (int i = 0; i < c->nl_promote && i < nr; i++) out[n++] = rk[i].club;
+  return n;
+}
+static int nl_down_set(const ccup_t* c, const nl_key_t* rk, int nr, uint32_t* out)
+{
+  int n = 0;
+  if (c->nl_gpos) {
+    for (int i = 0; i < nr; i++)
+      if (rk[i].pos >= c->nl_gpos && rk[i].pos < c->nl_gpos + c->nl_gnum) out[n++] = rk[i].club;
+  } else {
+    for (int i = 0; i < c->nl_demote && i < nr; i++) out[n++] = rk[nr - 1 - i].club;
+  }
+  return n;
+}
+/* the next season's field of c: 0 when there is no ladder or the tables are not there */
+static int nl_new_field(const ccup_t* c, uint32_t* out, int cap)
+{
+  if (!c->nl_on || !c->groups || !c->n) return 0;
+  nl_key_t rk[CCUP_MAX_ENTRY], dr[CCUP_MAX_ENTRY], ur[CCUP_MAX_ENTRY];
+  int nr = nl_rank(c, rk, CCUP_MAX_ENTRY);
+  if (nr != (int)c->n) return 0;
+  const uint32_t* prev = c->clubs;
+  int np = c->nc ? (int)c->nc : (int)c->n;
+  unsigned char* rec = get_rec(c->reg);
+  if (rec && rec_count(rec) == c->n) { prev = rec_clubs(rec); np = (int)c->n; }
+
+  uint32_t drop[CCUP_MAX_ENTRY], add[CCUP_MAX_ENTRY];
+  int nd = 0, na = 0, nup = 0, ndown = 0;
+  nup = nl_up_set(c, rk, nr, drop + nd); nd += nup;
+  ndown = nl_down_set(c, rk, nr, drop + nd); nd += ndown;
+  int from_down = 0, from_up = 0;
+  ccup_t* down = nl_cup(c->nl_down);
+  if (down) {
+    int dn = nl_rank(down, dr, CCUP_MAX_ENTRY);
+    from_down = nl_up_set(down, dr, dn, add + na); na += from_down;
+  }
+  ccup_t* up = nl_cup(c->nl_up);
+  if (up) {
+    int un = nl_rank(up, ur, CCUP_MAX_ENTRY);
+    from_up = nl_down_set(up, ur, un, add + na); na += from_up;
+  }
+  int n = 0;
+  for (int i = 0; i < na && n < cap; i++) if (!has_club(out, n, add[i])) out[n++] = add[i];
+  for (int i = 0; i < np && n < cap; i++) {
+    uint32_t x = prev[i];
+    if (!(x >> 14) || has_club(drop, nd, x) || has_club(out, n, x)) continue;
+    out[n++] = x;
+  }
+  if (n != (int)c->n) {
+    logf("fl26swiss: nl -- cup %u: the ladder makes %d clubs, not %u; the world list stands",
+         (unsigned)c->reg, n, (unsigned)c->n);
+    return 0;
+  }
+  logf("fl26swiss: nl -- cup %u: %d in from below, %d in from above, %d down, %d up",
+       (unsigned)c->reg, from_down, from_up, ndown, nup);
+  return n;
+}
+
 static int ccup_progress(int k, uint16_t r, void* started)
 {
   const ccup_t* c = &g_ccup[k];
   unsigned all = (1u << c->groups) - 1;
-  if (r == c->reg) g_ccup_done[k] = all;
-  else {
+  if (r == c->reg) {
+    g_ccup_done[k] = all;
+    for (int g = 0; g < c->groups; g++) keep_final_min(ccup_rep(c, g), today(), abs_day(), 2);
+  } else {
     int g = (int)(((int)r - (int)c->reg) / 1024) - 1;
-    if (g >= 0 && g < c->groups) g_ccup_done[k] |= 1u << g;
-    else {
+    if (g >= 0 && g < c->groups) {
+      g_ccup_done[k] |= 1u << g;
+      keep_final_min(r, today(), abs_day(), 2);
+    } else {
       logf("fl26swiss: cup %u -- progression for reg %u, which is not one of its groups; left alone",
            (unsigned)c->reg, (unsigned)r);
       return 0;

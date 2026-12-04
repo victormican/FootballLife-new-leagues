@@ -242,6 +242,15 @@ for league, qual in ((LEAGUE_A, 2), (LEAGUE_B, 0), (LEAGUE_C, 0), (LEAGUE_D, 0))
     line += " name=" + league["name"]
     lines.append(line)
 
+for line in (
+    "nl 2096 up=0 down=58016 promote=0 demote=4",
+    "nl 58016 up=2096 down=58017 promote=4 demote=4",
+    "nl 58017 up=58016 down=58018 promote=4 demote=2",
+    "nl 58018 up=58017 down=0 promote=2 demote=0",
+):
+    if line not in lines:
+        lines.append(line)
+
 stamp = time.strftime("%Y%m%d-%H%M%S")
 bak = Path(r"D:\FL27-backups") / ("uefa-nl-" + stamp)
 bak.mkdir(parents=True, exist_ok=True)
