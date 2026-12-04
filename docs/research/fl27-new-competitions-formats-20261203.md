@@ -265,3 +265,11 @@ R_TEAMS=32. sider.log: kcup -- reg 48, top 17, 3 division(s) below, first round 
 day 213. Respaldo D:/FL27-backups/carabao-name-20261203-232009.
 
 No se porto aun l26chain promotion play-off del PR #156; el cup se juega con kcup.
+
+
+### Estado AFC Champions League Two: YA EXISTE (2026-12-03)
+
+- Competicion cid **515**, ccup 2059 ko=2060 groups=8, comp=8, nombre AFC Champions League Two.
+- l26swiss: **cup 2059 (knockout 2060) ... 8 groups, 32 entries**. 
+- Regulacion de grupos 2059 (type 2) y knockout 2060 (type 3, 16 clubes). 
+- No se creo otra competicion: ya estaba en el mundo y el motor la carga. Solo queda validar en pantalla el formato de R16/QF/SF/final.
