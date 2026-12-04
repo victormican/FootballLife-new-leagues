@@ -233,3 +233,17 @@ Formato real:
 - `ccup 63001 ko=63002 groups=2 entry=... national=1`. 
 - `sider.log`: `cup 63001 (knockout 63002) from the world file: 2 groups, 8 entries`; juego arranca. 
 - Respaldo `D:/FL27-backups/caf-u23-20261203-230851`. 
+
+
+## 16. Torneo de Esperanzas de Toulon (Maurice Revello) - CREADO
+
+Formato 2025: **8 selecciones Sub-20**, **2 grupos de 4**, top 2 -> semifinales; final y tercer
+puesto. Todo Sub-20, con **Francia Sub-20** como invitada fija; el resto se sortea.
+
+- cid **3172**, `FL_TOULON`, conf UEFA (2), region 222.
+- Regulacion de grupos **63007** (2 grupos; replicas 64031/65055) y knockout **63008**.
+- Invitados: Francia, Japon, Mali, Congo, Mexico, Dinamarca, Panama y Arabia Saudita
+  (orden barajado con semilla 2026; Francia siempre dentro).
+- `ccup 63007 ko=63008 groups=2 entry=... national=1`.
+- `sider.log`: `cup 63007 (knockout 63008) ... 2 groups, 8 entries`.
+- Respaldo `D:/FL27-backups/toulon-20261203-231215`.
