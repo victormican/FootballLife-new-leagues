@@ -221,6 +221,8 @@ local function read_world(ctx)
       local days, clubs, seeds, gdays = {}, {}, {}, {}
       for d in (crest:match("days=([%d,]+)") or ""):gmatch("%d+") do days[#days + 1] = tonumber(d) end
       for t in (crest:match("clubs=([%d,]+)") or ""):gmatch("%d+") do clubs[#clubs + 1] = tonumber(t) end
+      local guests = {}
+      for t in (crest:match("guest=([%d,]+)") or ""):gmatch("%d+") do guests[#guests + 1] = tonumber(t) end
       for t in (crest:match("seeds=([%d,]+)") or ""):gmatch("%d+") do seeds[#seeds + 1] = tonumber(t) end
       for d in (crest:match("gdays=([%d,]+)") or ""):gmatch("%d+") do gdays[#gdays + 1] = tonumber(d) end
       local froms = {}
@@ -234,8 +236,8 @@ local function read_world(ctx)
       local yfrom = tonumber(crest:match("from=(%d+)") or 0)
       local yuntil = tonumber(crest:match("until=(%d+)") or 0)
       c.years = (yfrom > 0 or yuntil > 0) and { yfrom, yuntil } or nil
-      if fill > 0 or nat > 0 or order > 0 or rounds > 0 or #days > 0 or #clubs > 0 then
-        c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0) + rounds * 4, days = days, clubs = clubs }
+      if fill > 0 or nat > 0 or order > 0 or rounds > 0 or #days > 0 or #clubs > 0 or #guests > 0 then
+        c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0) + rounds * 4 + (#guests > 0 and 64 or 0), days = days, clubs = (#guests > 0 and guests or clubs) }
       end
       -- alt=<entry>:<league>[:<from>],...: a national cup winner's entry, the league its place
       -- falls back to and the first position of it to try (0.2.0, fl26_swiss_ccup_alt: the

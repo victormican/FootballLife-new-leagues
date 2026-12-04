@@ -4865,6 +4865,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                  uint8_t efrom[CCUP_MAX_ENTRY];   /* alt=: the first position of ealt to try */
                  uint16_t fill, national, nd, nc; uint16_t days[CCUP_MAX_DAYS]; uint32_t clubs[CCUP_MAX_ENTRY];
                  uint16_t seeds[8]; uint8_t nseeds, fixed; /* qual 6: the pre-seeded clubs; fixed: groups in list order */
+                 uint8_t pick;         /* clubs= is a guest pool: one club drawn from it at each fill */
                  uint16_t gdays[6]; uint8_t ngd;       /* the group stage's own days (UEFA NL: September-November) */
                  uint16_t nl_up, nl_down;              /* the cups above and below in a promotion ladder */
                  uint8_t nl_on, nl_promote, nl_demote, nl_gpos, nl_gnum; /* and its counts */
@@ -5161,7 +5162,7 @@ __declspec(dllexport) int fl26_swiss_ccup_opts(const uint32_t* v, int n)
   size_t p = 0;
   for (int i = 0; v && i < n; i++) {
     uint32_t ko = v[p], fill = v[p + 1], national = v[p + 2], nd = v[p + 3];
-    uint32_t fixed = (national >> 1) & 1, rounds = (national >> 2) & 0xf; national &= 1;
+    uint32_t fixed = (national >> 1) & 1, rounds = (national >> 2) & 0xf, pick = (national >> 6) & 1; national &= 1;
     p += 4;
     const uint32_t* days = v + p; p += nd;
     uint32_t nc = v[p++];
@@ -5171,13 +5172,14 @@ __declspec(dllexport) int fl26_swiss_ccup_opts(const uint32_t* v, int n)
       if (g_ccup[k].ko ? g_ccup[k].ko == ko : g_ccup[k].reg == ko) c = &g_ccup[k];
     if (!c) { logf("fl26swiss: cup options for %u -- no such cup in the list; left out", (unsigned)ko); continue; }
     c->fill = (uint16_t)(fill <= 365 ? fill : 0); c->national = national ? 1 : 0; c->fixed = fixed ? 1 : 0;
+    c->pick = pick ? 1 : 0;
     c->grounds = (uint8_t)(rounds > 32 ? 0 : rounds);
     if (c->groups) for (int g = 0; g < c->groups; g++) g_reg_rounds[ccup_rep(c, g)] = c->grounds;
     c->nd = 0;
     for (uint32_t j = 0; j < nd && j < CCUP_MAX_DAYS; j++) if (days[j] >= 1 && days[j] <= 365) c->days[c->nd++] = (uint16_t)days[j];
     c->nc = 0;
     for (uint32_t j = 0; j < nc && j < CCUP_MAX_ENTRY; j++) if (clubs[j] && !(clubs[j] >> 18)) c->clubs[c->nc++] = clubs[j];
-    if (c->nc && c->nc + c->nfrom != c->n) {
+    if (!c->pick && c->nc && c->nc + c->nfrom != c->n) {
       logf("fl26swiss: cup %u -- %u invited clubs + %u from rounds for a field of %u; the invitations are dropped",
            (unsigned)ko, (unsigned)c->nc, (unsigned)c->nfrom, (unsigned)c->n);
       c->nc = 0;
@@ -7182,18 +7184,42 @@ static int ccup_fill_one(int k, void* started)
   uint16_t unplayed_phase = 0;
   g_ccup_nf[k] = 0;
   if (!cn) return 0;
-  if (c->nfrom && c->nc + c->nfrom == c->n) {
+  unsigned nfix = c->pick && c->nc ? 1 : c->nc;
+  if (c->nfrom && nfix + c->nfrom == c->n) {
+    uint32_t guest = 0;
+    if (c->pick && c->nc) {
+      for (unsigned t = 0; t < c->nc && !guest; t++) {
+        uint32_t g = canon_club(full_club(c->clubs[q_rand(c->nc)]));
+        if (g && !has_club(g_ccup_field[k], n, g)) guest = g;
+      }
+      if (!guest) {
+        logf("fl26swiss: cup %u -- no guest of its %u-club pool is in this career; not started",
+             (unsigned)c->reg, (unsigned)c->nc);
+        return 0;
+      }
+      logf("fl26swiss: cup %u -- guest %08x picked from %u", (unsigned)c->reg, guest, (unsigned)c->nc);
+    }
     for (unsigned i = 0; i < cn; i++) {
-      uint32_t club = i < c->nc
-                        ? canon_club(full_club(c->clubs[i]))
-                        : ccup_rnd_club(c->freg[i - c->nc], c->fkind[i - c->nc], c->fslot[i - c->nc], c->fwin[i - c->nc]);
+      int isfrom = i >= nfix;
+      uint32_t club = !isfrom
+                        ? (c->pick ? guest : canon_club(full_club(c->clubs[i])))
+                        : ccup_rnd_club(c->freg[i - nfix], c->fkind[i - nfix], c->fslot[i - nfix], c->fwin[i - nfix]);
       if (club && !has_club(g_ccup_field[k], n, club)) {
         g_ccup_field[k][n++] = club; g_ccup_nf[k] = n;
-        logf("fl26swiss:   cup %u entry %2u: reg %u round %#x tie %u %s -> %08x", (unsigned)c->reg, n,
-             (unsigned)c->freg[i], (unsigned)c->fkind[i], (unsigned)c->fslot[i], c->fwin[i] ? "winner" : "loser", club);
+        if (!isfrom)
+          logf("fl26swiss:   cup %u entry %2u: %s %08x", (unsigned)c->reg, n,
+               c->pick ? "guest" : "invited", club);
+        else
+          logf("fl26swiss:   cup %u entry %2u: reg %u round %#x tie %u %s -> %08x", (unsigned)c->reg, n,
+               (unsigned)c->freg[i - nfix], (unsigned)c->fkind[i - nfix], (unsigned)c->fslot[i - nfix],
+               c->fwin[i - nfix] ? "winner" : "loser", club);
       } else {
-        logf("fl26swiss:   cup %u entry: reg %u round %#x tie %u has no %s yet", (unsigned)c->reg,
-             (unsigned)c->freg[i], (unsigned)c->fkind[i], (unsigned)c->fslot[i], c->fwin[i] ? "winner" : "loser");
+        if (isfrom)
+          logf("fl26swiss:   cup %u entry: reg %u round %#x tie %u has no %s yet", (unsigned)c->reg,
+               (unsigned)c->freg[i - nfix], (unsigned)c->fkind[i - nfix], (unsigned)c->fslot[i - nfix],
+               c->fwin[i - nfix] ? "winner" : "loser");
+        else
+          logf("fl26swiss:   cup %u entry: guest %08x is not in this career", (unsigned)c->reg, club);
         gaps++;
       }
     }

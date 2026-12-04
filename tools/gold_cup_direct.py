@@ -9,8 +9,29 @@ WF = WORLD / "fl26world.txt"
 MOD_WF = WORLD.parent.parent / "modules" / "fl26world.txt"
 
 # 2027 Gold Cup: eight direct places (four CNL A quarter-final winners and the four
-# CNL B group winners), Saudi Arabia as the invited guest, seven prelim winners.
-FIXED = [56]
+# CNL B group winners), a random guest from South America or Asia, seven prelim winners.
+GUESTS = [
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    1128,
+    1129,  # CONMEBOL
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    1010,
+    1026,
+    1032,
+    1033,  # AFC
+]
 FROM = (
     [(2104, 51, k, 1) for k in range(4)]
     + [(58013, 52, 0, 0), (58013, 52, 1, 0), (58013, 53, 0, 1), (58013, 53, 0, 0)]
@@ -29,7 +50,7 @@ def main():
             continue
         head = line.split(" entry=")[0]
         tail = line.split(" name=", 1)[1]
-        clubs = ",".join(str(x) for x in FIXED)
+        guests = ",".join(str(x) for x in GUESTS)
         froms = ",".join(
             "%d:%d:%d:%s" % (reg, kind, slot, "w" if win else "l")
             for reg, kind, slot, win in FROM
@@ -38,8 +59,8 @@ def main():
             head
             + " entry="
             + ENTRY
-            + " clubs="
-            + clubs
+            + " guest="
+            + guests
             + " from="
             + froms
             + " fill=177 national=1 days=180,187,194,201,208,215 name="
