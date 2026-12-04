@@ -11008,6 +11008,11 @@ static uint32_t tc_better_winner(const tcup_t* c, const tc_tie_t* t, const uint3
    placement brackets may be two-legged; rc_tie_winner reads both */
 static uint32_t ccup_rnd_club(uint16_t reg, uint8_t kind, uint8_t slot, uint8_t win)
 {
+  if (kind == 0xFC) {                 /* a league table's place: the native qualifier's table */
+    const char* how = "";
+    uint32_t x = cwc_club(reg, (int)slot + 1, &how);
+    return x ? canon_club(x) : 0;
+  }
   if (kind == 0xFE) {                 /* a continental qualifier's feed list (kept in the state) */
     final_t* f = final_of(reg);
     if (f && slot < f->n) return f->club[slot];
