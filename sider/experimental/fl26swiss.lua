@@ -209,18 +209,21 @@ local function read_world(ctx)
       local gsize = tonumber(crest:match("group_size=(%d+)") or 4)
       if gsize < 2 or gsize > 6 then gsize = 4 end
       local qual = tonumber(crest:match("qual=(%d+)") or 2)
-      if qual < 1 or qual > 4 then qual = 2 end
+      if qual < 0 or qual > 6 then qual = 2 end
       local c = { tonumber(cid), tonumber(crest:match("ko=(%d+)") or 0), groups + gsize * 256, {} }
       c.qual = qual
       for er, ep in (crest:match("entry=([%d:,]+)") or ""):gmatch("(%d+):(%d+)") do
         c[4][#c[4] + 1] = { tonumber(er), tonumber(ep) }
       end
       local fill, nat = tonumber(crest:match("fill=(%d+)") or 0), tonumber(crest:match("national=(%d+)") or 0)
-      local days, clubs = {}, {}
+      local order = tonumber(crest:match("order=(%d+)") or 0)
+      local days, clubs, seeds = {}, {}, {}
       for d in (crest:match("days=([%d,]+)") or ""):gmatch("%d+") do days[#days + 1] = tonumber(d) end
       for t in (crest:match("clubs=([%d,]+)") or ""):gmatch("%d+") do clubs[#clubs + 1] = tonumber(t) end
-      if fill > 0 or nat > 0 or #days > 0 or #clubs > 0 then
-        c.opts = { fill = fill, national = nat, days = days, clubs = clubs }
+      for t in (crest:match("seeds=([%d,]+)") or ""):gmatch("%d+") do seeds[#seeds + 1] = tonumber(t) end
+      c.seeds = seeds
+      if fill > 0 or nat > 0 or order > 0 or #days > 0 or #clubs > 0 then
+        c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0), days = days, clubs = clubs }
       end
       -- alt=<entry>:<league>[:<from>],...: a national cup winner's entry, the league its place
       -- falls back to and the first position of it to try (0.2.0, fl26_swiss_ccup_alt: the
@@ -249,7 +252,7 @@ local function read_world(ctx)
       -- that still has its default name is known by that
       c.comp = tonumber((crest:gsub("%sname=.*$", "")):match("%scomp=(%d+)") or "")
                  or CCUP_COMP[crest:match("%sname=(.-)%s*$") or ""]
-      if c[2] > 0 then ccups[#ccups + 1] = c end   -- groups=0: a straight knockout
+      if c[2] > 0 or groups > 0 then ccups[#ccups + 1] = c end   -- groups=0: a straight knockout
     end
     -- confed <flag>:<code>,...: each country's confederation, so a continental champion of
     -- ours replaces a club of its own confederation in the game's Club World Cup (0.2.0)
@@ -919,9 +922,28 @@ function m.init(ctx)
           end
           local k = tonumber(ffi.cast("fl26_swiss_access_t", pc)(cbuf, #ccups))
           log(string.format("fl26swiss: world file -- %d continental cup(s), %d accepted", #ccups, k))
+          -- the pre-seeded clubs of a group cup's knockout (qual 6)
+          local ns, nsl = 0, 0
+          for _, c in ipairs(ccups) do if #c.seeds > 0 then ns = ns + 2 + #c.seeds; nsl = nsl + 1 end end
+          if ns > 0 then
+            local ps = ffi.C.GetProcAddress(h, "fl26_swiss_ccup_seeds")
+            if ps == nil then
+              log("fl26swiss: this fl26swiss.dll has no pre-seeded clubs (fl26_swiss_ccup_seeds); they are not placed")
+            else
+              local sbuf, q = ffi.new("uint32_t[?]", ns), 0
+              for _, c in ipairs(ccups) do
+                if #c.seeds > 0 then
+                  sbuf[q], sbuf[q + 1] = c[2] > 0 and c[2] or c[1], #c.seeds; q = q + 2
+                  for _, t in ipairs(c.seeds) do sbuf[q] = t; q = q + 1 end
+                end
+              end
+              local m = tonumber(ffi.cast("fl26_swiss_access_t", ps)(sbuf, ns))
+              log(string.format("fl26swiss: world file -- %d pre-seeded list(s), %d taken", nsl, m))
+            end
+          end
           -- each continental cup's competition, for the standings' zone strip
           local zone = {}
-          for _, c in ipairs(ccups) do if c.comp then zone[#zone + 1] = { c[2], c.comp } end end
+          for _, c in ipairs(ccups) do if c.comp and c[2] > 0 then zone[#zone + 1] = { c[2], c.comp } end end
           if #zone > 0 then
             local pz = ffi.C.GetProcAddress(h, "fl26_swiss_ccup_zone")
             if pz == nil then

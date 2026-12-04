@@ -1118,7 +1118,10 @@ static uint32_t full_club(uint32_t c)
 {
   return club_of_id(c);
 }
-/* a team id (any size: our clubs run past 65536) as the leagues hold it, or 0 */
+static unsigned char* team_array(uint32_t* n);
+static uint32_t team_at(const unsigned char* a, uint32_t i);
+/* a team id (any size: our clubs run past 65536) as the leagues hold it, or as the team array
+   holds a national side that no league list names, or 0 */
 static uint32_t club_of_id(uint32_t c)
 {
 #ifdef FL26_RCAL_TEST
@@ -1135,6 +1138,12 @@ static uint32_t club_of_id(uint32_t c)
       uint32_t v = rec_clubs(r)[i];
       if ((v >> 14) == c) return v;
     }
+  }
+  uint32_t nt = 0;
+  const unsigned char* a = team_array(&nt);
+  for (uint32_t i = 0; a && i < nt; i++) {
+    uint32_t v = team_at(a, i);
+    if ((v >> 14) == c) return v;
   }
   return 0;
 }
@@ -4746,6 +4755,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                  uint16_t ealt[CCUP_MAX_ENTRY];
                  uint8_t efrom[CCUP_MAX_ENTRY];   /* alt=: the first position of ealt to try */
                  uint16_t fill, national, nd, nc; uint16_t days[CCUP_MAX_DAYS]; uint32_t clubs[CCUP_MAX_ENTRY];
+                 uint16_t seeds[8]; uint8_t nseeds, fixed; /* qual 6: the pre-seeded clubs; fixed: groups in list order */
                  int filled_year;
                  int why_year;       /* the season ccup_fill_days last said why it could not fill it */
                  uint16_t like;      /* 0.2.0: the shipped domestic cup whose shape and dates it takes, 0 = none */
@@ -4880,6 +4890,7 @@ static int ccup_world(const ccup_t* c)
 {
   if (!ccup_due(c)) return 0;
   if (!c->groups) return get_rec(c->ko) != 0;
+  if (!c->ko) return get_rec(c->reg) && get_rec(ccup_rep(c, 0)) && get_rec(ccup_rep(c, c->groups - 1));
   return get_rec(c->reg) && get_rec(c->ko) && get_rec(ccup_rep(c, 0)) && get_rec(ccup_rep(c, c->groups - 1));
 }
 /* which cup a regulation belongs to (0-based), and whether it is the knockout: -1 = none */
@@ -4948,7 +4959,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     c->gsize = (uint16_t)((v[p + 2] >> 8) & 0x3fu);
     if (c->gsize < 2 || c->gsize > 6) c->gsize = 4;
     c->qual = (uint16_t)((v[p + 3] >> 8) & 0xfu);
-    if (c->qual < 1 || c->qual > 4) c->qual = 2;
+    if (c->qual > 6) c->qual = 2;
     unsigned ne = v[p + 3] & 0xffu; p += 4;
     c->n = 0; c->fill = c->national = c->nd = c->nc = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->cycle = 0xffff;
@@ -5022,14 +5033,16 @@ __declspec(dllexport) int fl26_swiss_ccup_opts(const uint32_t* v, int n)
   size_t p = 0;
   for (int i = 0; v && i < n; i++) {
     uint32_t ko = v[p], fill = v[p + 1], national = v[p + 2], nd = v[p + 3];
+    uint32_t fixed = (national >> 1) & 1; national &= 1;
     p += 4;
     const uint32_t* days = v + p; p += nd;
     uint32_t nc = v[p++];
     const uint32_t* clubs = v + p; p += nc;
     ccup_t* c = 0;
-    for (int k = 0; k < g_nccup; k++) if (g_ccup[k].ko == ko) c = &g_ccup[k];
+    for (int k = 0; k < g_nccup; k++)
+      if (g_ccup[k].ko ? g_ccup[k].ko == ko : g_ccup[k].reg == ko) c = &g_ccup[k];
     if (!c) { logf("fl26swiss: cup options for %u -- no such cup in the list; left out", (unsigned)ko); continue; }
-    c->fill = (uint16_t)(fill <= 365 ? fill : 0); c->national = national ? 1 : 0;
+    c->fill = (uint16_t)(fill <= 365 ? fill : 0); c->national = national ? 1 : 0; c->fixed = fixed ? 1 : 0;
     c->nd = 0;
     for (uint32_t j = 0; j < nd && j < CCUP_MAX_DAYS; j++) if (days[j] >= 1 && days[j] <= 365) c->days[c->nd++] = (uint16_t)days[j];
     c->nc = 0;
@@ -5039,10 +5052,37 @@ __declspec(dllexport) int fl26_swiss_ccup_opts(const uint32_t* v, int n)
            (unsigned)ko, (unsigned)c->nc, (unsigned)c->n);
       c->nc = 0;
     }
-    logf("fl26swiss: cup %u options -- fill %s%u, %s, %u day(s), %u invited club(s)", (unsigned)ko,
+    logf("fl26swiss: cup %u options -- fill %s%u, %s, %u day(s), %u invited club(s), %s groups", (unsigned)ko,
          c->fill ? "on day " : "with the play-off ", (unsigned)c->fill, c->national ? "national" : "continental",
-         (unsigned)c->nd, (unsigned)c->nc);
+         (unsigned)c->nd, (unsigned)c->nc, c->fixed ? "ordered" : "drawn");
     got++;
+  }
+  return got;
+}
+
+/* The pre-seeded clubs of a group cup's knockout (qual 6), n numbers: id, count, team ids,
+   repeated. The id is the cup's knockout, or its regulation for a cup without one. Called
+   after fl26_swiss_ccup and its options. Answers the cups taken. */
+__declspec(dllexport) int fl26_swiss_ccup_seeds(const uint32_t* v, int n)
+{
+  int got = 0;
+  size_t p = 0;
+  while (v && p + 2 <= (size_t)n) {
+    uint32_t id = v[p], cnt = v[p + 1];
+    p += 2;
+    if (cnt > 8 || p + cnt > (size_t)n) break;
+    ccup_t* c = 0;
+    for (int k = 0; k < g_nccup; k++)
+      if (g_ccup[k].ko ? g_ccup[k].ko == id : g_ccup[k].reg == id) c = &g_ccup[k];
+    if (!c) {
+      logf("fl26swiss: seeds for %u -- no such cup in the list; left out", (unsigned)id);
+    } else {
+      c->nseeds = 0;
+      for (uint32_t j = 0; j < cnt; j++) c->seeds[c->nseeds++] = (uint16_t)v[p + j];
+      logf("fl26swiss: cup %u -- %u pre-seeded club(s)", (unsigned)id, (unsigned)c->nseeds);
+      got++;
+    }
+    p += cnt;
   }
   return got;
 }
@@ -7119,8 +7159,9 @@ static int ccup_fill_one(int k, void* started)
   u32vec v = { g_ccup_field[k], g_ccup_field[k] + n, g_ccup_field[k] + n };
   ((setcl_fn)(uintptr_t)(g_base + SETCL_RVA))(c->reg, &v, 1);
   run_flush();
-  if (c->gsize != 4 && c->groups) {
-    /* groups of N: split the field in order, each group its own list */
+  if ((c->fixed || c->gsize != 4) && c->groups) {
+    /* groups of N (or groups in the order the world file lists them): split the field, each
+       group its own list */
     for (int g = 0; g < c->groups; g++) {
       unsigned off = (unsigned)g * c->gsize;
       u32vec gv = { g_ccup_field[k] + off, g_ccup_field[k] + off + c->gsize,
@@ -7501,6 +7542,35 @@ static unsigned char* ccup_group_table(const ccup_t* c, int g)
                (unsigned)c->reg, 'A' + g, (unsigned)rows, yr, (unsigned)n);
   return t2;
 }
+/* A group table row's club and its ranking key (points, goal difference, goals: the columns
+   the game's own tiebreak uses). 0 when the row is not there. */
+typedef struct { uint32_t club; int pts, gd, gf; } ccup_key_t;
+static int ccup_row_key(const ccup_t* c, int g, int pos, ccup_key_t* k)
+{
+  unsigned char* t = ccup_group_table(c, g);
+  uint32_t rows = t ? *(uint32_t*)(t + 0x3c0) : 0;
+  if (!t || pos < 0 || (uint32_t)pos >= rows || rows > 8) return 0;
+  const unsigned char* r = t + pos * 20;
+  uint64_t v = 0;
+  for (int b = 0; b < 6; b++) v |= (uint64_t)r[9 + b] << (8 * b);
+  int f = (int)(((v >> 24) & 63) | (((v >> 30) & 63) << 6));
+  int a = (int)(((v >> 36) & 63) | (((v >> 42) & 63) << 6));
+  k->club = *(const uint32_t*)r; k->pts = r[8]; k->gd = f - a; k->gf = f;
+  return 1;
+}
+static int ccup_key_better(const ccup_key_t* a, const ccup_key_t* b)
+{
+  if (a->pts != b->pts) return a->pts > b->pts;
+  if (a->gd != b->gd) return a->gd > b->gd;
+  return a->gf > b->gf;
+}
+static void ccup_key_sort(ccup_key_t* v, int n)
+{
+  for (int i = 1; i < n; i++)
+    for (int j = i; j > 0 && ccup_key_better(&v[j], &v[j - 1]); j--) {
+      ccup_key_t t = v[j]; v[j] = v[j - 1]; v[j - 1] = t;
+    }
+}
 static int ccup_progress(int k, uint16_t r, void* started)
 {
   const ccup_t* c = &g_ccup[k];
@@ -7521,6 +7591,13 @@ static int ccup_progress(int k, uint16_t r, void* started)
   if (!ko || rec_count(ko)) return 0;
   static uint32_t buf[2 * CCUP_MAX_GROUPS];
   int nk = c->groups * c->qual;
+  if (c->qual == 5) nk = 4;              /* the three group winners and the best runner-up */
+  if (c->qual == 6) nk = 8;              /* top two of each group and the four pre-seeded clubs */
+  if (!c->qual || !c->ko) {
+    logf("fl26swiss: cup %u -- its groups are over on day %d; no knockout in this cup", (unsigned)c->reg, today());
+    g_ccup_done[k] = 0;
+    return 0;
+  }
   if (c->qual == 1) {
     for (int g = 0; g < c->groups; g++) {
       unsigned char* t = ccup_group_table(c, g);
@@ -7544,6 +7621,59 @@ static int ccup_progress(int k, uint16_t r, void* started)
       buf[2 * j] = *(uint32_t*)(a + j * 20);
       buf[2 * j + 1] = *(uint32_t*)(b + (3 - j) * 20);
     }
+  } else if (c->qual == 5) {
+    /* League C's finals: the three group winners and the best runner-up, ranked 1..4; the
+       bracket pairs 1 v 4 and 2 v 3 */
+    if (c->groups != 3) {
+      logf("fl26swiss: cup %u -- qual 5 wants three groups, not %u; knockout not filled",
+           (unsigned)c->reg, (unsigned)c->groups);
+      return 0;
+    }
+    ccup_key_t four[4];
+    int n = 0, best = -1;
+    for (int g = 0; g < 3; g++) {
+      ccup_key_t w, s2;
+      if (!ccup_row_key(c, g, 0, &w) || !ccup_row_key(c, g, 1, &s2)) {
+        logf("fl26swiss: cup %u -- group %c has no two-row table; knockout not filled", (unsigned)c->reg, 'A' + g);
+        return 0;
+      }
+      four[n++] = w;
+      if (best < 0 || ccup_key_better(&s2, &four[3])) { four[3] = s2; best = g; }
+    }
+    ccup_key_sort(four, 4);
+    buf[0] = four[0].club; buf[1] = four[3].club; buf[2] = four[1].club; buf[3] = four[2].club;
+    logf("fl26swiss: cup %u -- League C finals: %08x v %08x, %08x v %08x (best runner-up %c)",
+         (unsigned)c->reg, buf[0], buf[1], buf[2], buf[3], 'A' + (best < 0 ? 0 : best));
+  } else if (c->qual == 6) {
+    /* League A's quarter-finals: the top two of each group (ranked) against the four
+       pre-seeded clubs (seeds 1..4: seed 4 v the best qualifier, seed 1 v the worst) */
+    if (c->groups != 2 || c->nseeds != 4) {
+      logf("fl26swiss: cup %u -- qual 6 wants two groups and four pre-seeded clubs (has %u/%u); knockout not filled",
+           (unsigned)c->reg, (unsigned)c->groups, (unsigned)c->nseeds);
+      return 0;
+    }
+    ccup_key_t q[4];
+    if (!ccup_row_key(c, 0, 0, &q[0]) || !ccup_row_key(c, 0, 1, &q[1]) ||
+        !ccup_row_key(c, 1, 0, &q[2]) || !ccup_row_key(c, 1, 1, &q[3])) {
+      logf("fl26swiss: cup %u -- a group has no two-row table; quarter-finals not filled", (unsigned)c->reg);
+      return 0;
+    }
+    ccup_key_sort(q, 4);
+    uint32_t sd[4];
+    for (int i = 0; i < 4; i++) {
+      sd[i] = canon_club(full_club(c->seeds[i]));
+      if (!(sd[i] >> 14)) {
+        logf("fl26swiss: cup %u -- pre-seeded club %u is not in this career; quarter-finals not filled",
+             (unsigned)c->reg, (unsigned)c->seeds[i]);
+        return 0;
+      }
+    }
+    buf[0] = sd[3]; buf[1] = q[0].club;
+    buf[2] = sd[2]; buf[3] = q[1].club;
+    buf[4] = sd[1]; buf[5] = q[2].club;
+    buf[6] = sd[0]; buf[7] = q[3].club;
+    logf("fl26swiss: cup %u -- quarter-finals: %08x v %08x, %08x v %08x, %08x v %08x, %08x v %08x",
+         (unsigned)c->reg, buf[0], buf[1], buf[2], buf[3], buf[4], buf[5], buf[6], buf[7]);
   } else
   for (int i = 0; i < nk; i++) {
     /* first half: group 2j's winner v group 2j+1's runner-up; second half the other way round */
@@ -19689,7 +19819,7 @@ static int zone_access(uint16_t reg, unsigned rank)
   if (!rank) return -1;
   for (int k = 0; k < g_nccup; k++) {
     const ccup_t* c = &g_ccup[k];
-    int z = zone_code((unsigned)ccup_zcomp(c->ko));
+    int z = c->ko ? zone_code((unsigned)ccup_zcomp(c->ko)) : -1;
     if (z < 0) continue;
     for (int e = 0; e < c->n && e < CCUP_MAX_ENTRY; e++)
       if (c->ereg[e] == reg && c->erank[e] == rank) return z;
