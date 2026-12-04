@@ -418,21 +418,41 @@ static int group_n_build(void* ctx, int n)
   if (have < (size_t)n || *padded < (uint32_t)n || *legs < 1) return 0;
   int rounds = n == 6 ? 4 : n == 3 ? 6 : (n % 2 ? n : n - 1) * (*legs > 1 ? 2 : 1);
   ((grid_fn)(uintptr_t)(g_base + GRID_RVA))(ctx);
-  int m = (n % 2) ? n + 1 : n, order[9], written = 0;
-  for (int i = 0; i < m; i++) order[i] = i;
-  for (int r = 0; r < rounds; r++) {
-    int arr[9];
-    arr[0] = order[0];
-    for (int i = 1; i < m; i++) arr[i] = order[1 + (i - 1 + r) % (m - 1)];
-    for (int i = 0; i < m / 2; i++) {
-      int a = arr[i], b = arr[m - 1 - i];
-      if (a >= n || b >= n) continue;
-      cell_t* h = cell_at(ctx, 0, (uint32_t)a, (uint32_t)b);
-      cell_t* w = cell_at(ctx, 0, (uint32_t)b, (uint32_t)a);
-      if (!h || !w) continue;
-      h->md = (uint32_t)r + 1; h->side = 0;
-      w->md = (uint32_t)r + 1; w->side = 1;
-      written++;
+  int written = 0;
+  /* six clubs: four rounds, each club two at home and two away (the first four rounds of the
+     circle, oriented for balance); three: the double round robin, the second cycle at home */
+  static const uint8_t S6[4][3][2] = {
+    {{0,5},{1,4},{2,3}}, {{0,1},{5,2},{3,4}}, {{2,0},{1,3},{4,5}}, {{3,0},{4,2},{5,1}}
+  };
+  if (n == 6) {
+    for (int r = 0; r < 4; r++)
+      for (int i = 0; i < 3; i++) {
+        int a = S6[r][i][0], b = S6[r][i][1];
+        cell_t* h = cell_at(ctx, 0, (uint32_t)a, (uint32_t)b);
+        cell_t* w = cell_at(ctx, 0, (uint32_t)b, (uint32_t)a);
+        if (!h || !w) continue;
+        h->md = (uint32_t)r + 1; h->side = 0;
+        w->md = (uint32_t)r + 1; w->side = 1;
+        written++;
+      }
+  } else {
+    int m = (n % 2) ? n + 1 : n, order[9];
+    for (int i = 0; i < m; i++) order[i] = i;
+    for (int r = 0; r < rounds; r++) {
+      int arr[9];
+      arr[0] = order[0];
+      for (int i = 1; i < m; i++) arr[i] = order[1 + (i - 1 + r) % (m - 1)];
+      for (int i = 0; i < m / 2; i++) {
+        int a = arr[i], b = arr[m - 1 - i];
+        if (a >= n || b >= n) continue;
+        if (n == 3 && r >= 3) { int t = a; a = b; b = t; }
+        cell_t* h = cell_at(ctx, 0, (uint32_t)a, (uint32_t)b);
+        cell_t* w = cell_at(ctx, 0, (uint32_t)b, (uint32_t)a);
+        if (!h || !w) continue;
+        h->md = (uint32_t)r + 1; h->side = 0;
+        w->md = (uint32_t)r + 1; w->side = 1;
+        written++;
+      }
     }
   }
   *(uint32_t*)((unsigned char*)ctx + OFF_MATCHDAYS) = (uint32_t)rounds;
