@@ -4850,7 +4850,7 @@ static uint64_t cwc_dates(uint16_t id, uint64_t reg, void* vec)
 #define MAX_CCUP 512     /* 8 until 0.2.0, 16 until the limits branch: a league cup per country next to
                             the continental, playoff and pre-season cups (leaguebuilder MAX_CCUP) */
 _Static_assert(MAX_CCUP == MAX_CCUP_FWD, "the Club World Cup sizes its list of champions by MAX_CCUP_FWD");
-#define CCUP_MAX_GROUPS 8
+#define CCUP_MAX_GROUPS 16
 #define CCUP_MAX_ENTRY 48     /* 32 until 0.2.0: a single-match league cup takes up to 44 */
 #define CCUP_LIKE_MAX 44      /* the FA Cup's field: the largest a shipped cup has (and the screen draws) */
 #define CCUP_MAX_DAYS 8
@@ -8019,10 +8019,11 @@ static int ccup_progress(int k, uint16_t r, void* started)
     }
   unsigned char* ko = get_rec(c->ko);
   if (!ko || rec_count(ko)) return 0;
-  static uint32_t buf[2 * CCUP_MAX_GROUPS];
+  static uint32_t buf[CCUP_MAX_ENTRY];
   int nk = c->groups * c->qual;
   if (c->qual == 5 || c->qual == 7) nk = 4;   /* three winners + best runner-up / four winners */
   if (c->qual == 6) nk = 8;                   /* top two of each group and the four pre-seeded clubs */
+  if (c->qual == 8) nk = 32;                  /* twelve groups: winners, runners-up and the eight best thirds */
   if (c->qual == 9) nk = 8;                   /* three groups of six: winners, runners-up and two best thirds */
   if (!c->qual || !c->ko) {
     logf("fl26swiss: cup %u -- its groups are over on day %d; no knockout in this cup", (unsigned)c->reg, today());
@@ -8075,6 +8076,35 @@ static int ccup_progress(int k, uint16_t r, void* started)
     buf[0] = four[0].club; buf[1] = four[3].club; buf[2] = four[1].club; buf[3] = four[2].club;
     logf("fl26swiss: cup %u -- League C finals: %08x v %08x, %08x v %08x (best runner-up %c)",
          (unsigned)c->reg, buf[0], buf[1], buf[2], buf[3], 'A' + (best < 0 ? 0 : best));
+  } else if (c->qual == 8) {
+    /* the World Cup shape: twelve groups of four; the twelve winners, twelve runners-up and
+       the eight best thirds to a round of 32.  The bracket pairs the best eight winners with
+       the eight thirds, the next four winners with the four best runners-up, and the other
+       eight runners-up in four ties. */
+    if (c->groups != 12) {
+      logf("fl26swiss: cup %u -- qual 8 wants twelve groups, not %u; knockout not filled",
+           (unsigned)c->reg, (unsigned)c->groups);
+      return 0;
+    }
+    ccup_key_t w[12], r[12], t[12];
+    for (int g = 0; g < 12; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g]) || !ccup_row_key(c, g, 2, &t[g])) {
+        logf("fl26swiss: cup %u -- group %c has no three-row table; knockout not filled",
+             (unsigned)c->reg, 'A' + g);
+        return 0;
+      }
+    ccup_key_sort(w, 12); ccup_key_sort(r, 12); ccup_key_sort(t, 12);
+    for (int j = 0; j < 8; j++) {
+      buf[2 * j] = w[j].club; buf[2 * j + 1] = t[j].club;
+    }
+    for (int j = 0; j < 4; j++) {
+      buf[16 + 2 * j] = w[8 + j].club; buf[16 + 2 * j + 1] = r[j].club;
+    }
+    for (int j = 0; j < 4; j++) {
+      buf[24 + 2 * j] = r[4 + 2 * j].club; buf[25 + 2 * j] = r[5 + 2 * j].club;
+    }
+    logf("fl26swiss: cup %u -- 12 groups: 8 winners v thirds, 4 winners v runners-up, 4 runner-up ties (32)",
+         (unsigned)c->reg);
   } else if (c->qual == 9) {
     /* the 2028-29 League A: three groups of six, the winners and runners-up plus the two best
        third-placed teams to the quarter-finals */
