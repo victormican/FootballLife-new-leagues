@@ -61,8 +61,8 @@ CUPS = [
         size=16,
         groups=4,
         name="AFC U20 Asian Cup",
-        feed=12,
-        rule=7,
+        feed=0,
+        rule=0,
         gdays=(170, 175, 180),
         fill=165,
         template=3230,
@@ -217,9 +217,10 @@ def main():
             order += 1
             eid += 1
             ents.extend(pesdb.entry_pack(team, eid, cid, order))
+        feedpart = " feed=%d:%d" % (cdef["feed"], cdef["rule"]) if cdef["feed"] else ""
         line = (
             "ccup %d ko=0 groups=%d group_size=4 qual=0 entry=%s clubs=%s national=1 "
-            "order=1 rounds=3 gdays=%s fill=%d from=2026 until=2026 feed=%d:%d name=%s"
+            "order=1 rounds=3 gdays=%s fill=%d from=2026 until=2026%s name=%s"
             % (
                 reg,
                 groups,
@@ -227,8 +228,7 @@ def main():
                 ",".join(map(str, teams[cid])),
                 ",".join(map(str, cdef["gdays"])),
                 cdef["fill"],
-                cdef["feed"],
-                cdef["rule"],
+                feedpart,
                 cdef["name"],
             )
         )

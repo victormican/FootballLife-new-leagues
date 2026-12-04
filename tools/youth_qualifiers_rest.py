@@ -73,8 +73,8 @@ CUPS = [
         4,
         3,
         "CAF U20 Africa Cup of Nations",
-        13,
-        7,
+        0,
+        0,
         (170, 175, 180),
         165,
         3230,
@@ -87,8 +87,8 @@ CUPS = [
         4,
         3,
         "Concacaf U20 Championship",
-        14,
-        7,
+        0,
+        0,
         (170, 175, 180),
         165,
         3230,
@@ -121,6 +121,11 @@ CUPS = [
         165,
         3230,
     ),
+]
+U20_KOS = [
+    (3312, 58173, "AFC U20 Asian Cup", [59185, 60209, 61233, 62257]),
+    (3317, 58174, "CAF U20 Africa Cup of Nations", [59190, 60214, 61238, 62262]),
+    (3318, 58175, "Concacaf U20 Championship", [59191, 60215, 61239, 62263]),
 ]
 U17_HOST = 80799
 U20_HOSTS = [81500, 81324]
@@ -304,9 +309,10 @@ def main():
             order += 1
             eid += 1
             ents.extend(pesdb.entry_pack(team, eid, cid, order))
+        feedpart = " feed=%d:%d" % (feed, rule) if feed else ""
         line = (
             "ccup %d ko=0 groups=%d group_size=%d qual=0 entry=%s clubs=%s national=1 "
-            "order=1 rounds=%d gdays=%s fill=%d from=2026 until=2026 feed=%d:%d name=%s"
+            "order=1 rounds=%d gdays=%s fill=%d from=2026 until=2026%s name=%s"
             % (
                 reg,
                 groups,
@@ -316,13 +322,49 @@ def main():
                 rounds,
                 ",".join(map(str, gdays)),
                 fill,
-                feed,
-                rule,
+                feedpart,
                 name,
             )
         )
         lines.append(line)
         print(line)
+
+    # U20 continental knockout: four quarter-finals from the group tables, then the semi-finals and final
+    for cid, ko_reg, name, groups in U20_KOS:
+        o = next(
+            (
+                o
+                for o in range(0, len(regs), M.REG)
+                if int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little") == ko_reg
+            ),
+            None,
+        )
+        if o is None:
+            regs.extend(tag(tpl4, cid, ko_reg, name, 8))
+        ties = [
+            (0, tab(groups[0], 1), tab(groups[1], 2)),
+            (0, tab(groups[1], 1), tab(groups[0], 2)),
+            (0, tab(groups[2], 1), tab(groups[3], 2)),
+            (0, tab(groups[3], 1), tab(groups[2], 2)),
+            (1, win(ko_reg, 0), win(ko_reg, 1)),
+            (1, win(ko_reg, 2), win(ko_reg, 3)),
+            (2, win(ko_reg, 4), win(ko_reg, 5)),
+        ]
+        v = [ko_reg, 182, 2049 | (2026 << 16), 3, 1 | (2026 << 16), 190, 190, 1, 194, 194, 1, 198, 198, len(ties)]
+        for r, a, b in ties:
+            v += [r, a, b]
+        v.append(0)
+        line = "sline fl26_swiss_tcup " + " ".join(str(x) for x in v)
+        lines = [
+            l for l in lines if not l.startswith("sline fl26_swiss_tcup %d " % ko_reg)
+        ]
+        lines.append(line)
+        print(line)
+
+    # the group cups no longer feed the World Cup directly: their quarter-final winners do
+    for i, l in enumerate(lines):
+        if l.startswith(("ccup 58161 ", "ccup 58166 ", "ccup 58167 ")):
+            lines[i] = re.sub(r" feed=\d+:\d+", "", l)
 
     # intercontinental U20 play-off: four group A runners-up -> one leg semi-finals and final
     inter_off = next(
@@ -352,9 +394,9 @@ def main():
     ofc_v = [
         OFC_FINAL_REG,
         183,
-        2049,
+        2049 | (2026 << 16),
         1,
-        1,
+        1 | (2026 << 16),
         185,
         185,
         1,
@@ -378,7 +420,7 @@ def main():
         (0, lose(OFC_FINAL_REG, 0), rank(2)),
         (1, win(INTER_REG, 0), win(INTER_REG, 1)),
     ]
-    v = [INTER_REG, 187, 2049, 2, 1, 190, 190, 1, 193, 193, len(ties)]
+    v = [INTER_REG, 187, 2049 | (2026 << 16), 2, 1 | (2026 << 16), 190, 190, 1, 193, 193, len(ties)]
     for r, a, b in ties:
         v += [r, a, b]
     groups = [
@@ -410,8 +452,10 @@ def main():
     for fid, n in ((1, 11), (2, 8), (3, 10), (4, 8), (5, 7), (6, 3)):
         u17_from += feed_from(fid, n)
     u20_from = []
-    for fid, n in ((11, 4), (12, 4), (13, 4), (14, 4), (15, 4)):
-        u20_from += feed_from(fid, n)
+    u20_from += feed_from(11, 4)
+    for _cid, ko, _name, _groups in U20_KOS:
+        u20_from += ["%d:51:%d:w" % (ko, p) for p in range(4)]
+    u20_from += feed_from(15, 4)
     u20_from.append("%d:53:0:w" % OFC_FINAL_REG)
     u20_from.append("%d:53:0:w" % INTER_REG)
     assert len(u17_from) == 47 and len(u20_from) == 22
