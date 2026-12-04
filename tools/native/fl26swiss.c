@@ -6581,6 +6581,15 @@ static void lpre_fill(int i)
       how = "cup runner-up";
       if (club) club = canon_club(club);
       if (club && has_club(l->club, n, club)) club = 0;
+      if (!club && l->ealt[j]) {
+        for (int rank = l->efrom[j] ? l->efrom[j] : 1; rank <= FINAL_MAX; rank++) {
+          club = cwc_club(l->ealt[j], rank, &how);
+          if (!club) break;
+          if (club >> 14) club = canon_club(club);
+          if (!(club >> 14) || has_club(l->club, n, club)) { club = 0; continue; }
+          break;
+        }
+      }
     } else if (!l->erank[j]) {
       int tk = -1;
       if (lpre_of(l->ereg[j], &tk) >= 0) {

@@ -135,6 +135,8 @@ def main():
     get = lambda k, d=None: a[a.index(k) + 1] if k in a else d
     base, out = get("--base"), get("--out")
     cups = [parse(v) for k, v in zip(a, a[1:]) if k == "--cup"]
+    if any(c["cid"] > 255 for c in cups):
+        M.CID_WIDE = True
     if not base or not cups or (not out and "--dry" not in a):
         print(__doc__)
         return 1
