@@ -388,10 +388,49 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
  * nothing and says so, and the caller (0x1413f389e: al == 0) falls through to the generic
  * builder 0x1413f3e00 -- which is gen_handler above, where the replica id is ours. A shipped
  * group of four never reaches the threshold and gets the original. */
+/* A group of N clubs that is not the shipped four: the game's own builder only knows four
+   clubs and six matchdays, so a group of six (League A) or three (League C) would get no
+   schedule. The circle method writes a round robin into the same grid the shipped builder
+   uses: six clubs get four matchdays (the four matches each the CONCACAF League A plays),
+   three clubs a double round robin (six matchdays, four matches each). */
+static int group_n_build(void* ctx, int n)
+{
+  if (!ctx || n < 2 || n > 8) return 0;
+  vec_t* clubs = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
+  uint32_t* legs = (uint32_t*)((unsigned char*)ctx + OFF_LEGS);
+  uint32_t* padded = (uint32_t*)((unsigned char*)ctx + OFF_PADDED);
+  size_t have = (clubs->b && clubs->e >= clubs->b) ? (size_t)(clubs->e - clubs->b) / 4 : 0;
+  if (have < (size_t)n || *padded < (uint32_t)n || *legs < 1) return 0;
+  int rounds = n == 6 ? 4 : n == 3 ? 6 : (n % 2 ? n : n - 1) * (*legs > 1 ? 2 : 1);
+  ((grid_fn)(uintptr_t)(g_base + GRID_RVA))(ctx);
+  int m = (n % 2) ? n + 1 : n, order[9], written = 0;
+  for (int i = 0; i < m; i++) order[i] = i;
+  for (int r = 0; r < rounds; r++) {
+    int arr[9];
+    arr[0] = order[0];
+    for (int i = 1; i < m; i++) arr[i] = order[1 + (i - 1 + r) % (m - 1)];
+    for (int i = 0; i < m / 2; i++) {
+      int a = arr[i], b = arr[m - 1 - i];
+      if (a >= n || b >= n) continue;
+      cell_t* h = cell_at(ctx, 0, (uint32_t)a, (uint32_t)b);
+      cell_t* w = cell_at(ctx, 0, (uint32_t)b, (uint32_t)a);
+      if (!h || !w) continue;
+      h->md = (uint32_t)r + 1; h->side = 0;
+      w->md = (uint32_t)r + 1; w->side = 1;
+      written++;
+    }
+  }
+  *(uint32_t*)((unsigned char*)ctx + OFF_MATCHDAYS) = (uint32_t)rounds;
+  logf("fl26swiss: a group of %d -- %d match(es), %d matchday(s)", n, written, rounds);
+  return 1;
+}
+
 char group_handler(void* ctx)
 {
   vec_t* clubs = ctx ? (vec_t*)((unsigned char*)ctx + OFF_CLUBS) : 0;
   size_t nclubs = (clubs && clubs->b && clubs->e >= clubs->b) ? (size_t)(clubs->e - clubs->b) / 4 : 0;
+  if (nclubs == 3 || (nclubs >= 5 && nclubs <= 8))
+    return group_n_build(ctx, (int)nclubs);
   if (nclubs < FL26_SWISS_MIN_CLUBS)
     return ((group_fn)(uintptr_t)g_tramp_group)(ctx);
   logf("fl26swiss: group builder asked for %u clubs -- passed on to the league-phase draw",
