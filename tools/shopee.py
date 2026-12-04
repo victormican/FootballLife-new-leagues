@@ -111,7 +111,7 @@ for n, blob in (
     )
 entry = ",".join("%d:%d" % x for x in pairs)
 lines.append(
-    "ccup %d ko=%d groups=2 group_size=6 qual=4 entry=%s name=Shopee Cup"
+    "ccup %d ko=%d groups=2 group_size=6 qual=4 entry=%s rounds=5 name=Shopee Cup"
     % (reg, ko, entry)
 )
 wf.write_text(ending.join(lines) + ending, encoding="utf-8")

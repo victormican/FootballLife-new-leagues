@@ -1,3 +1,5 @@
+# 2026 groups and rounds: run tools/asean_hyundai_fix.py after this script.
+# The first version used entry=41:1..41:10 (the EURO group stage) and no rounds.
 import shutil
 import sys
 import time
