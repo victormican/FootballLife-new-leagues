@@ -225,16 +225,23 @@ local function read_world(ctx)
       for t in (crest:match("guest=([%d,]+)") or ""):gmatch("%d+") do guests[#guests + 1] = tonumber(t) end
       for t in (crest:match("seeds=([%d,]+)") or ""):gmatch("%d+") do seeds[#seeds + 1] = tonumber(t) end
       for d in (crest:match("gdays=([%d,]+)") or ""):gmatch("%d+") do gdays[#gdays + 1] = tonumber(d) end
+      local fromlist = ""
+      for v in crest:gmatch("from=([%d:wl,]+)") do
+        if v:find(":") then fromlist = v; break end
+      end
       local froms = {}
-      for a in (crest:match("from=([%d:wl,]+)") or ""):gmatch("[^,]+") do
+      for a in fromlist:gmatch("[^,]+") do
         local fr, fk, fs, fw = a:match("^(%d+):(%d+):(%d+):([wl])$")
         if fr then froms[#froms + 1] = { tonumber(fr), tonumber(fk), tonumber(fs), fw == "w" and 1 or 0 } end
       end
       c.from = froms
       c.seeds = seeds
       c.gdays = gdays
-      local yfrom = tonumber(crest:match("from=(%d+)") or 0)
+      local yfrom = 0
       local yuntil = tonumber(crest:match("until=(%d+)") or 0)
+      for y, sep in crest:gmatch("from=(%d+)([^%d]?)") do
+        if sep ~= ":" then yfrom = tonumber(y); break end
+      end
       c.years = (yfrom > 0 or yuntil > 0) and { yfrom, yuntil } or nil
       if fill > 0 or nat > 0 or order > 0 or rounds > 0 or #days > 0 or #clubs > 0 or #guests > 0 then
         c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0) + rounds * 4 + (#guests > 0 and 64 or 0), days = days, clubs = (#guests > 0 and guests or clubs) }
