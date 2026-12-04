@@ -247,3 +247,10 @@ puesto. Todo Sub-20, con **Francia Sub-20** como invitada fija; el resto se sort
 - `ccup 63007 ko=63008 groups=2 entry=... national=1`.
 - `sider.log`: `cup 63007 (knockout 63008) ... 2 groups, 8 entries`.
 - Respaldo `D:/FL27-backups/toulon-20261203-231215`.
+
+
+### Toulon: sorteo por temporada
+
+Francia Sub-20 queda fija en ntry (siempre invitada). La fase de grupos la sortea el motor de
+copas en cada edicion; se anadio cupdraw 63007 random como refuerzo. No se fija a Francia en
+un grupo concreto. Respaldo del world: D:/FL27-backups/toulon-random-20261203-2320.txt.
