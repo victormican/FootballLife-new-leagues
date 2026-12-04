@@ -273,3 +273,15 @@ No se porto aun l26chain promotion play-off del PR #156; el cup se juega con kc
 - l26swiss: **cup 2059 (knockout 2060) ... 8 groups, 32 entries**. 
 - Regulacion de grupos 2059 (type 2) y knockout 2060 (type 3, 16 clubes). 
 - No se creo otra competicion: ya estaba en el mundo y el motor la carga. Solo queda validar en pantalla el formato de R16/QF/SF/final.
+
+
+### Estado CFU Club Shield: aproximacion real por grupos (2026-12-03, 23:28)
+
+No se puede 4x6 en un solo ccup. Se crearon **4 ligas de grupo** de 6 clubes
+(cids 3180-3183, rids 63040-63043, slots 2000-2003) con 24 clubes CFU (3 por liga de
+324/975/487/974/494/969/496/968), serveslot para cada slot. El **KO de 4** es un
+ccup 63071 (like=23, 4 entradas 63040:1..63043:1) con semifinal y final. Se retiro la
+linea vieja ccup 2069.
+
+l26swiss: cup 63071 ... a knockout of 4. Juego arranca. Respaldo
+D:/FL27-backups/cfu-shield-20261203-232832.
