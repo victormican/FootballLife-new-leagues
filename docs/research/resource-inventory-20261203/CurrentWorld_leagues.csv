@@ -1,0 +1,1806 @@
+cid,name,clubs,country,slot,tier
+522,A-League Men,12,162,28,1
+523,Bahraini Premier League,12,2,49,1
+524,Bangladesh Premier League,13,3,40,1
+25,Cambodian Premier League,11,6,41,1
+786,Syrian Premier League,14,34,42,1
+791,Uzbekistan Super League,16,240,74,1
+527,Hong Kong Premier League,11,8,80,1
+787,Tajikistan Higher League,12,41,61,1
+528,Indian Super League,14,9,62,1
+529,Super League Indonesia,18,10,64,1
+796,Botswana Premier League,16,47,66,1
+531,Persian Gulf Pro League,18,11,81,1
+770,Iraq Stars League,20,12,82,1
+775,Kyrgyz Premier League,16,40,83,1
+777,Liga de Elite,10,20,84,1
+797,Burkina Faso Premier League,16,48,85,1
+793,V.League 1,14,38,86,1
+772,Jordanian Pro League,10,14,87,1
+26,Kuwaiti Premier League,12,17,68,1
+38,Lebanese Premier League,12,19,107,1
+778,Malaysia Super League,12,21,108,1
+779,Myanmar National League,12,24,109,1
+794,Ligue Professionnelle 1 Algérie,16,44,110,1
+780,Oman Professional League,14,26,111,1
+788,Thai League 1,16,36,113,1
+798,Elite One,14,50,22,1
+789,Ýokary Liga,8,42,29,1
+782,K League 1,12,16,43,1
+802,Egyptian Second Division A,20,58,69,2
+875,Qatari Second Division,11,30,71,2
+790,UAE Pro League,14,37,72,1
+792,Uzbekistan Pro League,14,240,73,2
+773,DPR Korea Premier Football League,11,15,75,1
+785,Singapore Premier League,8,32,76,1
+795,Girabola,16,45,77,1
+781,Qatar Stars League,12,30,112,1
+799,Ligue 1 Côte d'Ivoire,16,56,181,1
+800,Linafoot,14,55,180,1
+59,Egyptian Premier League,20,58,179,1
+874,Premier League of Eswatini,15,89,178,1
+803,Ethiopian Premier League,18,61,177,1
+804,Ghana Premier League,18,64,176,1
+805,Kenyan Premier League,18,67,175,1
+806,Libyan Premier League,18,70,174,1
+807,Botola Pro,16,76,173,1
+809,Moçambola,14,77,172,1
+810,Nigeria Premier Football League,20,80,171,1
+812,Rwanda Premier League,16,81,170,1
+813,Ligue 1 Sénégal,16,83,169,1
+814,South African Premiership,16,87,168,1
+816,Tanzanian Premier League,16,90,167,1
+817,Ligue Professionnelle 1 Tunisie,16,92,166,1
+819,Uganda Premier League,16,93,165,1
+820,Zambia Super League,18,94,164,1
+821,Zimbabwe Premier Soccer League,18,95,163,1
+823,Canadian Premier League,8,110,162,1
+60,Liga FPD,10,112,161,1
+62,Liga Nacional de Guatemala,12,119,160,1
+63,Liga Nacional de Honduras,10,121,159,1
+829,Jamaica Premier League,14,122,158,1
+80,Liga MX,18,124,157,1
+834,Liga Panameña de Fútbol,12,128,156,1
+840,División Profesional,16,145,155,1
+845,LigaPro Serie A,16,149,154,1
+847,Primera División de Paraguay,12,150,153,1
+850,Liga 1 Perú,18,151,152,1
+852,Liga AUF Uruguaya,16,152,151,1
+854,Liga FUTVE,14,153,150,1
+579,Fiji Premier League,10,164,149,1
+332,NRFL Northern League,12,166,148,2
+325,Central League,10,166,147,2
+85,Österreichische Bundesliga,12,194,146,1
+290,Azerbaijan Premier League,12,195,145,1
+87,Parva Liga,14,199,144,1
+257,SuperSport HNL,10,200,143,1
+88,Cypriot First Division,14,201,142,1
+89,Czech First League,16,202,141,1
+284,NB I,12,212,140,1
+288,League of Ireland Premier Division,10,214,139,1
+96,Ligat ha'Al,14,189,138,1
+302,Super Liga Moldova,8,223,137,1
+308,Eliteserien,16,226,136,1
+311,Ekstraklasa,18,227,135,1
+104,SuperLiga României,16,229,134,1
+106,SuperLiga Srbije,14,303,133,1
+108,Niké liga,12,234,132,1
+326,PrvaLiga,10,235,131,1
+329,Allsvenskan,16,237,130,1
+109,Swiss Super League,12,238,129,1
+337,Ukrainian Premier League,16,239,128,1
+526,China League One,16,7,127,2
+530,Championship Indonesia Group 1,10,10,126,2
+532,Azadegan League,16,11,125,2
+771,J2 League,20,13,124,2
+808,Botola Pro 2,16,76,182,2
+811,Nigeria National League,16,80,183,2
+815,Motsepe Foundation Championship,16,87,184,2
+818,Ligue Professionnelle 2 Tunisie,16,92,185,2
+822,AFA Senior Male League,10,103,186,1
+872,Tercera División A,14,147,187,4
+825,Liga Dominicana de Fútbol,11,115,188,1
+61,Primera División de El Salvador,12,116,189,1
+830,JFF Championship,18,122,190,2
+81,Liga de Expansión MX,16,124,191,2
+83,Liga Primera de Nicaragua,10,127,192,1
+835,TT Premier League,11,133,193,1
+836,USL Championship,25,135,194,2
+841,Brasileirão Série C,20,146,198,3
+842,Primera B de Chile,16,147,200,2
+843,Segunda División Profesional,14,147,201,3
+844,Primera B de Colombia,16,148,202,2
+846,LigaPro Serie B,12,149,203,2
+848,División Intermedia,16,150,204,2
+849,Primera División B de Paraguay,17,150,205,3
+851,Liga 2 Perú,15,151,206,2
+853,Segunda División Uruguay,14,152,207,2
+339,Liga FUTVE 2,16,153,208,2
+324,Kategoria Superiore,10,191,209,1
+323,Kategoria e Parë,12,191,210,2
+317,Primera Divisió,10,192,211,1
+316,Armenian Premier League,12,193,212,1
+307,2. Liga,16,194,213,2
+301,Regionalliga Ost (AUT),16,194,214,3
+282,Vysheyshaya Liga,16,196,215,1
+264,Pershaya Liga,18,196,216,2
+263,Challenger Pro League,15,197,217,2
+261,Nationale 1 VV,14,197,218,3
+260,Premijer liga BiH,10,198,219,1
+769,Prva liga FBiH,16,198,220,2
+256,Vtora Liga,18,199,221,2
+258,Prva NL,16,200,222,2
+259,Druga NL,16,200,223,3
+262,Czech National Football League,16,202,224,2
+93,1. division,12,203,225,2
+94,2. division,12,203,226,3
+265,EFL League One,24,204,227,3
+266,EFL League Two,24,204,228,4
+267,National League,24,204,229,5
+268,National League North,24,204,230,6
+269,Meistriliiga,10,205,231,1
+270,Betri deildin,10,206,232,1
+271,Veikkausliiga,12,207,233,1
+298,TOPLYGA,10,219,234,1
+272,Ligue 3,18,208,235,3
+274,Erovnuli Liga,10,209,236,1
+275,2. Bundesliga,18,210,237,2
+276,3. Liga,20,210,238,3
+277,Regionalliga Nord,15,210,239,4
+278,Regionalliga Nordost,17,210,240,4
+279,Regionalliga West,16,210,241,4
+280,Regionalliga Südwest,17,210,242,4
+281,Regionalliga Bayern,19,210,243,4
+95,Gibraltar Football League,11,245,244,1
+283,Super League 2,16,211,245,2
+285,NB II,16,212,246,2
+286,Besta deild karla,12,213,247,1
+287,Lengjudeild karla,12,213,248,2
+289,League of Ireland First Division,10,214,249,2
+291,Liga Leumit,16,189,250,2
+292,Serie C Girone A,20,215,251,3
+293,Serie C Girone B,20,215,252,3
+294,Serie C Girone C,20,215,253,3
+295,Kazakhstan Premier League,16,216,254,1
+296,Superliga e Kosovës,10,311,255,1
+297,Virslīga,10,217,256,1
+299,Luxembourg National Division,16,220,258,1
+300,Promotion d'Honneur,16,220,259,2
+98,Maltese Premier League,12,222,260,1
+303,Prva crnogorska liga,10,304,261,1
+304,Eerste Divisie,20,224,262,2
+305,Tweede Divisie,18,224,263,3
+306,Prva Makedonska Liga,10,221,264,1
+99,NIFL Premiership,12,225,265,1
+309,1. divisjon,16,226,266,2
+310,2. divisjon,16,226,267,3
+312,I liga,18,227,268,2
+313,II liga,18,227,269,3
+314,Liga Portugal 2,18,228,270,2
+315,Liga 3,20,228,271,3
+105,Liga 2 România,22,229,272,2
+318,Russian First League,18,230,273,2
+319,Campionato Sammarinese,16,231,274,1
+320,Scottish Championship,10,232,275,2
+321,Scottish League One,10,232,276,3
+322,Scottish League Two,10,232,277,4
+107,Prva liga Srbije,16,303,278,2
+327,Primera Federación Grupo 1,20,236,279,3
+328,Primera Federación Grupo 2,20,236,280,3
+330,Superettan,16,237,281,2
+331,Ettan,16,237,282,3
+333,Challenge League,10,238,283,2
+334,Promotion League,18,238,284,3
+335,TFF 1. Lig,20,190,285,2
+336,TFF 2. Lig Beyaz Grup,18,190,286,3
+338,Ukrainian First League,16,239,287,2
+110,Cymru Premier,16,241,288,1
+542,Tercera División B,28,147,289,5
+543,Primera C Especial,30,148,290,3
+544,Copa Simón Bolívar,16,145,291,2
+545,J3 League,20,13,292,3
+546,Liga Premier de México,18,124,293,3
+547,2. SNL,16,235,294,2
+548,NB III Északkelet,12,212,295,3
+549,NB III Északnyugat,16,212,296,3
+550,NB III Délkelet,12,212,297,3
+551,NB III Délnyugat,16,212,298,3
+552,Srpska liga Beograd,14,303,299,3
+553,Srpska liga Istok,16,303,300,3
+554,Srpska liga Vojvodina,16,303,301,3
+555,Srpska liga Zapad,16,303,302,3
+556,Championnat National du Togo,14,91,303,1
+557,Ligue 1 Mali,13,73,304,1
+558,Sudan Premier League,17,88,305,1
+559,Ligue 1 Pro Guinée,14,65,306,1
+560,Ligue 1 du Bénin,17,46,307,1
+561,Super D1 Mauritanie,13,74,308,1
+562,GFA League First Division,16,63,309,1
+563,National Foot 1,13,62,310,1
+564,South Sudan Premier League,12,312,311,1
+565,Primus Ligue,15,49,312,1
+434,Somali National League,12,86,313,1
+567,Campeonato Nacional da Guiné-Bissau,13,66,314,1
+568,Seychelles Premier League,10,84,315,1
+569,Mauritian Premier League,10,75,316,1
+570,West Bank Premier League,12,28,317,1
+571,Philippines Football League,10,29,318,1
+572,Dhivehi Premier League,10,22,319,1
+573,Liga Futebol Timor-Leste,10,43,320,1
+574,Mongolian Premier League,10,23,321,1
+575,Lao League 1,10,18,322,1
+576,Bhutan Premier League,11,4,323,1
+577,Brunei Super League,12,5,324,1
+578,Ligue Haïtienne,14,120,325,1
+50,Liga Puerto Rico,10,129,326,1
+580,Super Ligue de Nouvelle-Calédonie,10,165,327,1
+581,Ligue 1 Tahiti,12,170,328,1
+582,Solomon Islands S-League,10,169,329,1
+583,Liga Nacional de Guinea Ecuatorial,17,59,330,1
+584,Namibia Premiership,13,78,331,1
+585,Lesotho Premier League,13,68,332,1
+586,Super League of Malawi,15,72,333,1
+587,Liberian First Division,12,69,334,1
+588,Sierra Leone Premier League,14,85,335,1
+589,Super Ligue du Niger,10,79,336,1
+590,Ligue 1 Congo,14,98,337,1
+591,Ligue 1 Centrafrique,10,52,338,1
+592,Pro League Madagascar,10,71,339,1
+593,Championnat du Tchad,10,53,340,1
+594,Campeonato Nacional de Cabo Verde,12,51,341,1
+595,Championnat des Comores,12,54,342,1
+596,Campeonato de São Tomé e Príncipe,12,82,343,1
+597,Taiwan Football Premier League,8,298,344,1
+598,Nepal National League,17,25,345,1
+599,Yemeni League,10,39,346,1
+600,Pakistan Premier League,10,27,347,1
+601,GFF Elite League,10,159,348,1
+602,Antigua and Barbuda Premier Division,10,104,349,1
+603,Suriname Major League,10,139,350,1
+604,Premier League of Belize,10,108,351,1
+605,Promé Divishon,10,140,352,1
+606,SKNFA Premier League,10,130,353,1
+607,Dominica Premier League,10,114,354,1
+608,GFA Premier Division,10,117,355,1
+609,Division di Honor,10,105,356,1
+610,SVGFF Premier Division,10,132,357,1
+611,Barbados Premier League,10,107,358,1
+612,SLFA First Division,10,131,359,1
+613,Samoa National League,10,168,360,1
+614,FFAS Senior League,11,161,361,1
+615,Vanuatu National Super League,10,172,362,1
+616,Cymru North,16,241,363,2
+617,NIFL Championship,16,225,364,2
+618,Cypriot Second Division,16,201,365,2
+619,Liga e Parë,18,311,366,2
+620,2. liga Slovakia,14,234,367,2
+621,Armenian First League,10,193,368,2
+622,Malta Challenge League,16,222,369,2
+623,I Lyga,10,219,370,2
+624,Kazakhstan First League,12,216,371,2
+625,Thai League 2,18,36,372,2
+626,V.League 2,15,38,373,2
+627,Iraqi Premier Division League,20,12,374,2
+628,I-League,11,9,375,2
+629,Malaysia A1 Semi-Pro League,10,21,376,2
+630,Lebanese Second Division,12,19,377,2
+631,3. NL Središte,16,200,378,4
+632,3. NL Jug,15,200,379,4
+633,3. NL Istok,16,200,380,4
+634,3. NL Zapad,16,200,381,4
+635,3. NL Sjever,16,200,382,4
+636,TFF 3. Lig 1. Grup,18,190,383,4
+637,TFF 3. Lig 2. Grup,18,190,384,4
+638,TFF 3. Lig 3. Grup,18,190,385,4
+639,Saudi Second Division,32,31,386,3
+720,TFF 2. Lig Kırmızı Grup,17,190,387,3
+712,Regionalliga Nord (AUT),13,194,388,3
+713,Regionalliga West (AUT),14,194,389,3
+714,Regionalliga Süd (AUT),14,194,390,3
+715,Nationale 1 ACFF,9,197,391,3
+716,Prva liga RS,14,198,392,2
+717,National League South,24,204,393,6
+718,National 1 Groupe B,15,208,394,4
+719,National 1 Groupe C,16,208,395,4
+721,Cymru South,16,241,396,2
+722,Championship Indonesia Group 2,10,10,397,2
+273,National 1 Groupe A,16,208,398,4
+783,K League 2,17,16,399,2
+784,Saudi First Division League,18,31,400,2
+876,UAE First Division League,15,37,401,2
+751,Baranya Megyei I. osztály,10,212,403,4
+752,Baranya Megyei II. osztály,13,212,404,5
+753,Baranya Megyei III. Osztály,11,212,405,6
+837,Primera Nacional Zona A,18,144,406,2
+838,Primera Nacional Zona B,18,144,407,2
+839,Primera B Metropolitana,22,144,408,3
+1219,New Zealand National League,12,166,409,1
+1204,Bahamas Premier League,12,106,410,1
+1205,Bermuda Premier Division,12,109,411,1
+877,Primera C (Argentina),14,144,412,4
+878,Primera C Zona B,14,144,413,4
+879,Torneo Federal A,10,144,414,3
+880,Torneo Federal A Zona 2,9,144,415,3
+1206,Cayman Islands Premier League,12,111,416,1
+1210,BVIFA National League,12,136,417,1
+1212,Cook Islands Round Cup,12,163,418,1
+881,Torneo Federal A Zona 3,9,144,419,3
+882,Torneo Federal A Zona 4,9,144,420,3
+883,Torneo Promocional Amateur,8,144,421,5
+884,Torneo Promocional Amateur Zona B,9,144,422,5
+1213,PNG National Soccer League,12,167,423,1
+1216,Palau Soccer League,12,184,424,1
+1322,Mustonen Construction Premiership,8,163,425,1
+885,Torneo Argentino del Interior,4,144,426,4
+886,Torneo Argentino del Interior Zona 2,4,144,427,4
+887,Torneo Argentino del Interior Zona 3,4,144,428,4
+888,Torneo Argentino del Interior Zona 4,4,144,429,4
+1327,Northern League,12,166,430,1
+1358,Papua New Guinea Premier Soccer League,12,167,431,1
+1360,Lliga Multisegur Assegurances,10,192,432,1
+889,Regional Norte,4,144,433,5
+890,Regional Norte Zona 2,3,144,434,5
+891,Regional Norte Zona 3,4,144,435,5
+892,Regional Norte Zona 4,4,144,436,5
+893,Regional Norte Zona 5,4,144,437,5
+894,Regional Norte Zona 6,4,144,438,5
+895,Regional Norte Zona 7,4,144,439,5
+896,Regional Norte Zona 8,4,144,440,5
+897,Regional Litoral Norte,2,144,441,5
+898,Regional Litoral Norte Zona 2,3,144,442,5
+899,Regional Litoral Norte Zona 3,3,144,443,5
+901,Regional Litoral Norte Zona 4,4,144,444,5
+902,Regional Litoral Norte Zona 5,4,144,445,5
+903,Regional Litoral Norte Zona 6,4,144,446,5
+904,Regional Litoral Norte Zona 7,4,144,447,5
+905,Regional Litoral Norte Zona 8,3,144,448,5
+906,Regional Litoral Sur,3,144,449,5
+907,Regional Litoral Sur Zona 2,3,144,450,5
+908,Regional Litoral Sur Zona 3,3,144,451,5
+909,Regional Litoral Sur Zona 4,3,144,452,5
+910,Regional Litoral Sur Zona 5,4,144,453,5
+911,Regional Litoral Sur Zona 6,4,144,454,5
+912,Regional Litoral Sur Zona 7,4,144,455,5
+913,Regional Centro,3,144,456,5
+914,Regional Centro Zona 2,3,144,457,5
+915,Regional Centro Zona 3,4,144,458,5
+916,Regional Centro Zona 4,3,144,459,5
+917,Regional Centro Zona 5,3,144,460,5
+918,Regional Centro Zona 6,4,144,461,5
+919,Regional Centro Zona 7,4,144,462,5
+920,Regional Centro Zona 8,3,144,463,5
+921,Regional Centro Zona 9,3,144,464,5
+922,Regional Centro Zona 10,3,144,465,5
+923,Regional Centro Zona 11,4,144,466,5
+924,Regional Cuyo,4,144,467,5
+925,Regional Cuyo Zona 2,4,144,468,5
+926,Regional Cuyo Zona 3,4,144,469,5
+927,Regional Cuyo Zona 4,4,144,470,5
+928,Regional Cuyo Zona 5,3,144,471,5
+929,Regional Cuyo Zona 6,3,144,472,5
+930,Regional Pampeana Norte,4,144,473,5
+931,Regional Pampeana Norte Zona 2,4,144,474,5
+932,Regional Pampeana Norte Zona 3,3,144,475,5
+933,Regional Pampeana Norte Zona 4,4,144,476,5
+934,Regional Pampeana Norte Zona 5,4,144,477,5
+935,Regional Pampeana Norte Zona 6,4,144,478,5
+936,Regional Pampeana Norte Zona 7,4,144,479,5
+937,Regional Pampeana Norte Zona 8,3,144,480,5
+938,Regional Pampeana Norte Zona 9,3,144,481,5
+939,Regional Pampeana Norte Zona 10,3,144,482,5
+940,Regional Pampeana Norte Zona 11,4,144,483,5
+941,Regional Pampeana Sur,4,144,484,5
+942,Regional Pampeana Sur Zona 2,3,144,485,5
+943,Regional Pampeana Sur Zona 3,3,144,486,5
+944,Regional Pampeana Sur Zona 4,3,144,487,5
+945,Regional Pampeana Sur Zona 5,3,144,488,5
+946,Regional Pampeana Sur Zona 6,3,144,489,5
+947,Regional Pampeana Sur Zona 7,4,144,490,5
+948,Regional Patagónica,3,144,491,5
+949,Regional Patagónica Zona 2,3,144,492,5
+950,Regional Patagónica Zona 3,4,144,493,5
+951,Regional Patagónica Zona 4,3,144,494,5
+952,Regional Patagónica Zona 5,4,144,495,5
+953,Regional Patagónica Zona 6,3,144,496,5
+954,Regional Patagónica Zona 7,4,144,497,5
+955,Regional Patagónica Zona 8,3,144,498,5
+956,Regional Patagónica Zona 9,3,144,499,5
+957,Regional Patagónica Zona 10,3,144,500,5
+958,Regional Patagónica Zona 11,4,144,501,5
+959,Regional Patagónica Zona 12,4,144,502,5
+960,Torneo Federal A 2ª fase,9,144,503,3
+961,Torneo Federal A 2ª fase Zona B,9,144,504,3
+962,Torneo Federal A Reválida,10,144,505,3
+963,Torneo Federal A Reválida Zona B,9,144,506,3
+964,Primera Divisional C,28,152,507,3
+965,Divisional D,12,152,508,4
+966,Copa Simon Bolivar B,19,145,509,2
+967,Torneo Nacional Interprovincial,9,145,510,3
+968,Primera A Beni,16,145,511,3
+969,Primera B Beni,4,145,512,4
+970,Primera A Chuquisaca,15,145,513,3
+971,Primera B Chuquisaca,4,145,514,4
+972,Primera A Cochabamba,9,145,515,3
+973,Primera B Cochabamba,4,145,516,4
+974,Primera A La Paz,10,145,517,3
+975,Primera B La Paz,4,145,518,4
+976,Primera A Oruro,12,145,519,3
+977,Primera B Oruro,4,145,520,4
+978,Primera A Pando,10,145,521,3
+979,Primera B Pando,4,145,522,4
+980,Primera A Potosí,12,145,523,3
+981,Primera B Potosí,4,145,524,4
+982,Primera A Santa Cruz,13,145,525,3
+983,Primera B Santa Cruz,4,145,526,4
+984,Primera A Tarija,15,145,527,3
+985,Primera B Tarija,4,145,528,4
+986,Primera C 01,8,148,529,4
+987,Primera C 02,8,148,530,4
+988,Primera C 03,8,148,531,4
+989,Primera C 04,7,148,532,4
+990,Primera C 05,7,148,533,4
+991,Primera C 06,8,148,534,4
+992,Primera C 07,9,148,535,4
+993,Primera C 08,8,148,536,4
+994,Primera C 09,10,148,537,4
+995,Primera C 10,10,148,538,4
+996,Primera C 11,10,148,539,4
+997,Primera C 12,10,148,540,4
+998,Primera C 13,8,148,541,4
+999,Primera C 14,10,148,542,4
+1000,Primera C 15,7,148,543,4
+1001,Primera C 16,10,148,544,4
+1002,Primera C 17,6,148,545,4
+1003,Primera C 18,6,148,546,4
+1004,Primera C 19,6,148,547,4
+1005,Primera C 20,9,148,548,4
+1006,Primera C 21,6,148,549,4
+1007,Primera C 22,10,148,550,4
+1008,Primera C 23,8,148,551,4
+1009,Primera C 24,7,148,552,4
+1010,Primera C 25,10,148,553,4
+1011,Primera C 26,8,148,554,4
+1012,Primera C 27,7,148,555,4
+1013,Brasileirao Serie D 01,6,146,556,4
+1014,Brasileirao Serie D 02,6,146,557,4
+1015,Brasileirao Serie D 03,6,146,558,4
+1016,Brasileirao Serie D 04,6,146,559,4
+1017,Brasileirao Serie D 05,6,146,560,4
+1018,Brasileirao Serie D 06,6,146,561,4
+1019,Brasileirao Serie D 07,6,146,562,4
+1020,Brasileirao Serie D 08,6,146,563,4
+1021,Brasileirao Serie D 09,6,146,564,4
+1022,Brasileirao Serie D 10,6,146,565,4
+1024,Brasileirao Serie D 11,6,146,566,4
+1025,Brasileirao Serie D 12,6,146,567,4
+1026,Brasileirao Serie D 13,6,146,568,4
+1027,Brasileirao Serie D 14,6,146,569,4
+1028,Brasileirao Serie D 15,6,146,570,4
+1029,Brasileirao Serie D 16,6,146,571,4
+1030,Campeonato Acreano,18,146,572,5
+1031,Campeonato Alagoano,24,146,573,5
+1032,Campeonato Amapaense,21,146,574,5
+1033,Campeonato Amazonense,4,146,575,5
+1034,Campeonato Baiano,9,146,576,5
+1035,Campeonato Cearense,9,146,577,5
+1036,Campeonato Candango,9,146,578,5
+1037,Campeonato Capixaba,9,146,579,5
+1038,Campeonato Goiano,26,146,580,5
+1039,Campeonato Maranhense,22,146,581,5
+1040,Campeonato Mato-Grossense,32,146,582,5
+1041,Campeonato Sul-Mato-Grossense,32,146,583,5
+1042,Campeonato Mineiro,9,146,584,5
+1043,Campeonato Paraense,10,146,585,5
+1044,Campeonato Paraibano,15,146,586,5
+1045,Campeonato Paranaense,6,146,587,5
+1046,Campeonato Pernambucano,29,146,588,5
+1047,Campeonato Piauiense,10,146,589,5
+1048,Campeonato Carioca,6,146,590,5
+1049,Campeonato Potiguar,18,146,591,5
+1050,Campeonato Rondoniense,6,146,592,5
+1051,Campeonato Roraimense,7,146,593,5
+1052,Campeonato Gaucho,32,146,594,5
+1053,Campeonato Catarinense,12,146,595,5
+1054,Campeonato Sergipano,10,146,596,5
+1055,Campeonato Paulista,11,146,597,5
+1056,Campeonato Tocantinense,22,146,598,5
+1057,Segunda Categoria A,6,149,599,3
+1058,Segunda Categoria B,6,149,600,3
+1059,Segunda Categoria C,6,149,601,3
+1060,Segunda Categoria D,6,149,602,3
+1061,Segunda Categoria E,6,149,603,3
+1062,Segunda Categoria F,6,149,604,3
+1063,Segunda Categoria G,6,149,605,3
+1064,Segunda Categoria H,6,149,606,3
+1065,Tercera A Chile,14,147,607,4
+1066,Tercera B Chile Norte,14,147,608,5
+1067,Tercera B Chile Sur,14,147,609,5
+1068,Primera B Nacional Paraguay,13,150,610,3
+1069,Primera C Paraguay,12,150,611,4
+1070,Interior UFI,4,150,612,4
+1071,Liga FUTVE 3,19,153,613,3
+1072,Liga 3 Peru A,18,151,614,3
+1073,Liga 3 Peru B,18,151,615,3
+1074,Copa Peru A,32,151,616,4
+1075,Copa Peru B,32,151,617,4
+1076,Liga Premier Serie B,24,124,618,4
+1077,MLS Next Pro,30,135,619,3
+1078,USL League One,17,135,620,4
+1079,United Premier Soccer League A,24,135,621,5
+1080,United Premier Soccer League B,23,135,622,5
+1081,NPSL East,9,135,623,6
+1082,NPSL South,4,135,624,6
+1083,NPSL West,4,135,625,6
+1084,USSL Championship,13,135,626,6
+1085,USSL D2 Great Plains Division,6,135,627,7
+1086,USSL D2 Heartland Mountain Division,8,135,628,7
+1087,USSL D2 Lone Star Division,6,135,629,7
+1088,USSL D2 Metropolitan Division,5,135,630,7
+1089,USSL D2 NorCal Division,4,135,631,7
+1090,USSL D2 Northwest Division,7,135,632,7
+1091,USSL D2 Valley Division,4,135,633,7
+1092,Isthmian League Premier,22,204,634,7
+1093,Southern League Premier Central,22,204,635,7
+1094,Southern League Premier South,22,204,636,7
+1095,Northern Premier League Premier,21,204,637,7
+1096,National 2 A,15,208,638,5
+1097,National 2 B,16,208,639,5
+1098,National 2 C,16,208,640,5
+1099,National 3 A,11,208,641,6
+1100,National 3 B,11,208,642,6
+1101,National 3 C,10,208,643,6
+1102,National 3 D,11,208,644,6
+1103,National 3 F,10,208,645,6
+1104,National 3 G,11,208,646,6
+1105,National 3 H,11,208,647,6
+1106,Regional 1 Auvergne Rhône Alpes A,12,208,648,7
+1107,Regional 1 Auvergne Rhône Alpes B,10,208,649,7
+1108,Regional 1 Bourgogne-Franche Comté A,8,208,650,7
+1109,Regional 1 Bourgogne-Franche Comté B,8,208,651,7
+1110,Regional 1 Bretagne A,12,208,652,7
+1111,Regional 1 Bretagne B,12,208,653,7
+1112,Regional 1 Centre Val de Loire,8,208,654,7
+1113,Regional 1 Corse,9,208,655,7
+1114,Regional 1 Grand Est A,10,208,656,7
+1115,Regional 1 Grand Est B,12,208,657,7
+1116,Regional 1 Grand Est C,11,208,658,7
+1117,Regional 1 Hauts de France A,10,208,659,7
+1118,Regional 1 Hauts de France B,10,208,660,7
+1119,Regional 1 Méditerranée,12,208,661,7
+1120,Regional 1 Normandie A,6,208,662,7
+1121,Regional 1 Normandie B,11,208,663,7
+1122,Regional 1 Nouvelle Aquitaine A,10,208,664,7
+1123,Regional 1 Nouvelle Aquitaine B,11,208,665,7
+1124,Regional 1 Occitanie A,12,208,666,7
+1125,Regional 1 Occitanie B,13,208,667,7
+1126,Regional 1 Paris Ile de France A,10,208,668,7
+1127,Regional 1 Paris Ile de France B,10,208,669,7
+1128,Regional 1 Pays de la Loire A,9,208,670,7
+1129,Regional 1 Pays de la Loire B,10,208,671,7
+1130,Oberliga Baden-Württemberg,17,210,672,5
+1131,Oberliga Bavaria North,16,210,673,5
+1132,Oberliga Bavaria South,15,210,674,5
+1133,Oberliga Hamburg,17,210,675,5
+1134,Oberliga Hessia,17,210,676,5
+1135,Oberliga Lower Rhine,17,210,677,5
+1136,Oberliga Lower Saxony,13,210,678,5
+1137,Oberliga Middle Rhine,14,210,679,5
+1138,Oberliga North East - North,14,210,680,5
+1139,Oberliga North East - South,15,210,681,5
+1140,Oberliga Rhineland-Palatinate/Saar,17,210,682,5
+1141,Oberliga Schleswig-Holstein,14,210,683,5
+1142,Oberliga Westphalia,15,210,684,5
+1143,Serie D A,18,215,685,4
+1144,Serie D B,18,215,686,4
+1145,Serie D C,18,215,687,4
+1146,Serie D D,18,215,688,4
+1147,Serie D E,18,215,689,4
+1148,Serie D F,18,215,690,4
+1149,Serie D G,18,215,691,4
+1150,Serie D H,18,215,692,4
+1151,Serie D I,18,215,693,4
+1152,Prima Categoria Campania H,6,215,694,5
+1153,Prima Categoria Molise A,5,215,695,5
+1154,Prima Categoria Sicilia A,5,215,696,5
+1155,Prima Categoria Sicilia B,4,215,697,5
+1156,Campeonato de Portugal A,12,228,698,3
+1157,Campeonato de Portugal B,14,228,699,3
+1158,Campeonato de Portugal C,13,228,700,3
+1159,Campeonato de Portugal D,13,228,701,3
+1160,Liga 3 South,10,228,702,4
+1161,Segunda Federación 1,17,236,703,4
+1162,Segunda Federación 2,16,236,704,4
+1163,Segunda Federación 3,17,236,705,4
+1164,Segunda Federación 4,15,236,706,4
+1165,Segunda Federación 5,16,236,707,4
+1166,Tercera Federación 1,16,236,708,5
+1167,Tercera Federación 2,17,236,709,5
+1168,Tercera Federación 3,17,236,710,5
+1169,Tercera Federación 4,14,236,711,5
+1170,Tercera Federación 5,16,236,712,5
+1171,Tercera Federación 6,13,236,713,5
+1172,Tercera Federación 7,15,236,714,5
+1173,Tercera Federación 8,12,236,715,5
+1174,Tercera Federación 9,14,236,716,5
+1175,Tercera Federación 10,14,236,717,5
+1176,Tercera Federación 11,17,236,718,5
+1177,Tercera Federación 12,15,236,719,5
+1178,Tercera Federación 13,12,236,720,5
+1179,Tercera Federación 14,15,236,721,5
+1180,Tercera Federación 15,14,236,722,5
+1181,Tercera Federación 16,12,236,723,5
+1182,Tercera Federación 17,15,236,724,5
+1183,Tercera Federación 18,16,236,725,5
+1184,Pref. Castilla-La Mancha G1,8,236,726,6
+1185,Pref. Castilla-La Mancha G2,9,236,727,6
+1186,Pref. D. Honor Andalucía 1,11,236,728,6
+1187,Pref. D. Honor Andalucía 2,13,236,729,6
+1188,Pref. D. Honor Vizcaya,10,236,730,6
+1189,Pref. Lliga Valenciana 2,9,236,731,6
+1190,Pref. Galicia Norte,11,236,732,6
+1191,Pref. Galicia Sur,13,236,733,6
+1192,Pref. Las Palmas,10,236,734,6
+1193,Pref. Madrid 1,10,236,735,6
+1194,Pref. Madrid 2,10,236,736,6
+1195,Pref. Tenerife,11,236,737,6
+1196,Pref. Navarra,9,236,738,6
+1197,Pref. Asturiana,15,236,739,6
+1198,Pref. Superlliga Catalana,11,236,740,6
+1199,Pref. Murcia,9,236,741,6
+1200,Afghanistan Premier League,12,1,742,1
+1201,Sri Lanka Super League,12,33,743,1
+1202,Djibouti Premier League,12,57,744,1
+1203,Eritrean Premier League,12,60,745,1
+1207,Cuban Premier League,12,113,746,1
+1208,Montserrat Championship,12,125,747,1
+1209,Turks and Caicos Premier League,12,134,748,1
+1211,US Virgin Islands Premier League,12,137,749,1
+1214,Tonga Major League,12,171,750,1
+1215,Guam Soccer League,12,176,751,1
+1217,Liechtenstein Super League,12,218,752,1
+1218,Monaco Premier League,12,250,753,1
+1220,Southern League,12,166,754,2
+1221,Belgian Division 2 VV A,16,197,755,4
+1222,Belgian Division 2 VV B,16,197,756,4
+1223,Belgian Division 2 ACFF,16,197,757,4
+1224,Belgian Division 3 VV A,16,197,758,5
+1225,Belgian Division 3 VV B,16,197,759,5
+1226,Belgian Division 3 ACFF A,16,197,760,5
+1227,Belgian Division 3 ACFF B,16,197,761,5
+1228,Derde Divisie A,18,224,762,4
+1229,Derde Divisie B,18,224,763,4
+1230,Vierde Divisie A,16,224,764,5
+1231,Vierde Divisie B,16,224,765,5
+1232,Vierde Divisie C,16,224,766,5
+1233,Vierde Divisie D,16,224,767,5
+1234,Campeonato Acreano A2,4,146,768,5
+1235,Campeonato Alagoano A2,5,146,769,5
+1236,Campeonato Amapaense A2,12,146,770,5
+1237,Campeonato Amazonense A2,7,146,771,5
+1238,Campeonato Baiano A2,10,146,772,5
+1239,Campeonato Candango A2,7,146,773,5
+1240,Campeonato Capixaba A2,9,146,774,5
+1241,Campeonato Carioca A2,9,146,775,5
+1242,Campeonato Carioca A3,10,146,776,5
+1243,Campeonato Catarinense A2,9,146,777,5
+1244,Campeonato Catarinense A3,5,146,778,5
+1245,Campeonato Cearense A2,9,146,779,5
+1246,Campeonato Cearense A3,6,146,780,5
+1247,Campeonato Gaucho A2,8,146,781,5
+1248,Campeonato Gaucho A3,7,146,782,5
+1249,Campeonato Goiano A2,6,146,783,5
+1250,Campeonato Goiano A3,6,146,784,5
+1251,Campeonato Maranhense A2,12,146,785,5
+1252,Campeonato Mato-Grossense A2,7,146,786,5
+1253,Campeonato Mineiro A2,11,146,787,5
+1254,Campeonato Paraense A2,10,146,788,5
+1255,Campeonato Paraibano A2,13,146,789,5
+1256,Campeonato Paranaense A2,9,146,790,5
+1257,Campeonato Paranaense A3,11,146,791,5
+1258,Campeonato Paulista A2,13,146,792,5
+1259,Campeonato Paulista A3,14,146,793,5
+1260,Campeonato Paulista A4,15,146,794,5
+1261,Campeonato Pernambucano A2,9,146,795,5
+1262,Campeonato Piauiense A2,6,146,796,5
+1263,Campeonato Potiguar A2,5,146,797,5
+1264,Campeonato Rondoniense A2,4,146,798,5
+1265,Campeonato Sergipano A2,12,146,799,5
+1266,Campeonato Sul-Mato-Grossense A2,7,146,800,5
+1267,Campeonato Tocantinense A2,7,146,801,5
+1268,OFC Pro League,12,166,802,1
+1269,Inglaterra Sub-17 (clubes),20,204,803,1
+1270,Alemania Sub-17 (clubes),18,210,804,1
+1271,España Sub-17 (clubes),20,236,805,1
+1272,Italia Sub-17 (clubes),20,215,806,1
+1273,Francia Sub-17 (clubes),18,208,807,1
+1274,Portugal Sub-17 (clubes),18,228,808,1
+1275,Holanda Sub-17 (clubes),18,224,809,1
+1276,Bélgica Sub-17 (clubes),18,197,810,1
+1277,Turquía Sub-17 (clubes),18,190,811,1
+1278,Grecia Sub-17 (clubes),14,211,812,1
+1280,Brasil Sub-17 (clubes),20,146,813,1
+1281,Argentina Sub-17 (clubes),20,144,814,1
+1282,Colombia Sub-17 (clubes),20,148,815,1
+1283,México Sub-17 (clubes),18,124,816,1
+1284,MLS NEXT U17 A,15,135,817,1
+1285,MLS NEXT U17 B,15,135,818,1
+1286,J.League U17 Championship,16,13,819,1
+1287,Campeonato Uruguayo Juvenil A Sub-17,16,152,820,1
+1288,Croacia Sub-17 (clubes),16,200,821,1
+1289,Austria Sub-17 (clubes),16,194,822,1
+1290,PSL U17 Development League,16,87,823,1
+1291,Premier League U19,20,204,824,1
+1292,Ligue 1 U19,18,208,825,1
+1293,DFB-Nachwuchsliga U19,18,210,826,1
+1294,Serie A U19,20,215,827,1
+1295,La Liga U19,20,236,828,1
+1296,ÖFB Jugendliga U19,16,194,829,1
+1297,Belgian Pro League U19,18,197,830,1
+1298,HNL U19,16,200,831,1
+1299,Super League Greece U19,14,211,832,1
+1300,Eredivisie U19,18,224,833,1
+1301,Liga Portugal U19,18,228,834,1
+1302,PAF Ligi U19,18,190,835,1
+1303,J.League U19 Championship,16,13,836,1
+1304,Liga Profesional de Fútbol U19,20,144,837,1
+1305,Campeonato Brasileiro Série A U19,20,146,838,1
+1306,Superliga BetPlay U19,20,148,839,1
+1307,Campeonato Uruguayo Juvenil A Sub-19,16,152,840,1
+1308,PSL U19 Development League,16,87,841,1
+1309,Liga MX U19,18,124,842,1
+1310,MLS NEXT U19 A,15,135,843,1
+1311,MLS NEXT U19 B,15,135,844,1
+1312,CAS U17 Elite League,12,232,845,1
+1313,CAS U19 Elite League,12,232,846,1
+1314,Egyptian U17 Premier League,20,58,847,1
+1315,Egyptian U19 Premier League,20,58,848,1
+51,Marruecos Sub-17 (clubes),16,76,849,1
+52,Championnat National U19,16,76,850,1
+1318,Canadian U17 Premier League,8,110,851,1
+1319,Canadian U19 Premier League,8,110,852,1
+1320,BFA Senior League,12,106,853,1
+1323,Fiji Senior League,10,164,854,2
+1324,Promotion d'Honneur - Grande Terre,10,165,855,2
+1325,Promotion d'Honneur - Groupe Nord,8,165,856,2
+1326,Promotion d'Honneur - Groupe Sud,12,165,857,2
+1328,NRFL Championship,12,166,858,2
+1330,Central League 2,10,166,860,3
+1331,Canterbury Premiership League,10,166,861,3
+1332,ODT Southern Men's Premier League,9,166,862,3
+1333,NRFL Conference,16,166,863,3
+1334,Western Premiership,10,166,864,4
+1335,Capital Premier League,8,166,865,4
+1336,Canterbury Championship League,10,166,866,4
+1337,League 2 LNFA Centre-West,16,44,867,2
+1338,League 2 LNFA Centre-East,16,44,868,2
+1339,Elite Two,12,50,869,2
+1340,Ethiopian Higher League,29,61,870,2
+1341,Kenyan National Super League,21,67,871,2
+1342,MLS Next Pro East,16,135,872,3
+1343,MLS Next Pro West,14,135,873,3
+1344,USVISF Premier League,8,137,874,1
+1345,Alberta Premier League,9,110,875,2
+1346,British Columbia Premier League,8,110,876,2
+1347,Ontario Premier League,12,110,877,2
+1348,Ontario Premier League 2,12,110,878,3
+1349,Ontario Premier League 3,28,110,879,4
+1350,Prairies Premier League,8,110,880,2
+1351,Ligue 1 Québec,12,110,881,2
+1352,Ligue 2 Québec,12,110,882,3
+1353,Ligue 3 Québec,25,110,883,4
+1354,Cingular Wireless Premier Division,10,109,884,1
+1355,LIASCE,16,112,885,2
+1356,Liga de Ascenso de El Salvador,24,116,886,2
+1357,NRF League One,8,166,887,4
+1359,NBC Championship League,16,90,888,2
+1361,Liga Primera Gana777,20,119,889,2
+1362,Liga Premier A,20,124,890,4
+1363,Upolu First Division,8,168,891,2
+1364,HFA Super League,15,169,892,2
+1365,Ligue 2 Tahiti,8,170,893,2
+1366,Tonga Division I,8,171,894,2
+1367,Tonga Division II,10,171,895,3
+1368,Liga Premier B,10,124,896,5
+1369,Liga de Ascenso de Nicaragua,14,127,897,2
+1370,Liga Prom,24,128,898,2
+1371,Liga de Fútbol Nacional,19,128,899,3
+1372,Provo Premier League,8,134,900,1
+1373,BVIFA National Football League,11,136,901,1
+1374,CIFA Premier League,11,111,902,1
+1375,Liga Nacional de Cuba,16,113,903,1
+1376,Ontario Premier League 1,12,110,904,1
+1377,Ligue1 Québec,12,110,905,1
+1378,LS Pro,12,110,906,1
+1379,Kiribati National Championship,30,291,907,1
+1380,NPF League,30,292,908,1
+1381,Liga FFB,30,102,909,1
+1382,French Guiana Régional 1,30,99,910,1
+1383,Guadeloupe Division of Honour,30,97,911,1
+1384,Martinique Championnat National,30,96,912,1
+1385,Saint-Martin Senior League,30,100,913,1
+1386,Sint Maarten Premier League,30,101,914,1
+1387,Marianas Soccer League 1,30,290,915,1
+1388,Marianas Soccer League 2,30,290,916,1
+1389,Superliga APSNY,30,160,917,1
+1390,Coca Cola GM,30,179,918,1
+1391,KTFF Süper Lig,30,175,919,1
+1392,Campionato della Città del Vaticano,30,300,920,1
+1393,Stanley Services Football League,30,305,921,1
+1394,Zanzibar Premier League,30,306,922,1
+1395,Championnat de La Réunion de football,30,302,923,1
+1672,Andalucía,1,414,924,0
+1673,Asturias,1,415,925,0
+1674,Cantabria,1,416,926,0
+1675,Islas Canarias,1,417,927,0
+1676,Islas Baleares,1,418,928,0
+1677,Aragón,1,419,929,0
+1678,Navarra,1,420,930,0
+1679,Comunidad Valenciana,1,421,931,0
+1680,Murcia,1,422,932,0
+1681,Extremadura,1,423,933,0
+1682,Castilla y León,1,424,934,0
+1683,Castilla-La Mancha,1,425,935,0
+1684,La Rioja,1,426,936,0
+1685,Madrid,1,427,937,0
+1686,Székelyföld,1,428,938,0
+1687,Kárpátalja,1,429,939,0
+1688,Armenia Occidental,1,430,940,0
+1689,Condado de Niza,1,431,941,0
+1690,Retia,1,432,942,0
+1691,Camería,1,433,943,0
+1692,República Popular de Donetsk,1,434,944,0
+1693,República Popular de Luhansk,1,435,945,0
+1694,Délvidék,1,436,946,0
+1695,Felvidék,1,437,947,0
+1696,Franconia,1,438,948,0
+1697,Skåneland,1,439,949,0
+1698,Isla de Elba,1,440,950,0
+1699,Heligolandia,1,441,951,0
+1700,Cantón del Tesino,1,442,952,0
+1701,Islas Marianas del Norte,1,443,953,0
+1702,Kiribati,1,444,954,0
+1703,Tuvalu,1,445,955,0
+1704,Palaos,1,446,956,0
+1705,Micronesia,1,447,957,0
+1706,Islas Marshall,1,448,958,0
+1707,Nauru,1,449,959,0
+1708,Tokelau,1,450,960,0
+1709,Islas Norfolk,1,451,961,0
+1710,Bougainville,1,452,962,0
+1711,Ciudad del Vaticano,1,453,963,0
+1712,Islas Åland,1,454,964,0
+1713,Afganistán Sub-15,1,1,965,0
+1714,Afganistán Sub-17,1,1,966,0
+1715,Afganistán Sub-20,1,1,967,0
+1716,Afganistán Sub-23,1,1,968,0
+1717,Bahréin Sub-15,1,2,969,0
+1718,Bahréin Sub-17,1,2,970,0
+1719,Bahréin Sub-20,1,2,971,0
+1720,Bahréin Sub-23,1,2,972,0
+1721,Bangladesh Sub-15,1,3,973,0
+1722,Bangladesh Sub-17,1,3,974,0
+1723,Bangladesh Sub-20,1,3,975,0
+1724,Bangladesh Sub-23,1,3,976,0
+1725,Bután Sub-15,1,4,977,0
+1726,Bután Sub-17,1,4,978,0
+1727,Bután Sub-20,1,4,979,0
+1728,Bután Sub-23,1,4,980,0
+1729,Brunéi Sub-15,1,5,981,0
+1730,Brunéi Sub-17,1,5,982,0
+1731,Brunéi Sub-20,1,5,983,0
+1732,Brunéi Sub-23,1,5,984,0
+1733,Camboya Sub-15,1,6,985,0
+1734,Camboya Sub-17,1,6,986,0
+1735,Camboya Sub-20,1,6,987,0
+1736,Camboya Sub-23,1,6,988,0
+1737,China Sub-15,1,7,989,0
+1738,China Sub-17,1,7,990,0
+1739,China Sub-20,1,7,991,0
+1740,China Sub-23,1,7,992,0
+1741,Hong Kong Sub-15,1,8,993,0
+1742,Hong Kong Sub-17,1,8,994,0
+1743,Hong Kong Sub-20,1,8,995,0
+1744,Hong Kong Sub-23,1,8,996,0
+1745,India Sub-15,1,9,997,0
+1746,India Sub-17,1,9,998,0
+1747,India Sub-20,1,9,999,0
+1748,India Sub-23,1,9,1000,0
+1749,Indonesia Sub-15,1,10,1001,0
+1750,Indonesia Sub-17,1,10,1002,0
+1751,Indonesia Sub-20,1,10,1003,0
+1752,Indonesia Sub-23,1,10,1004,0
+1753,Irán Sub-15,1,11,1005,0
+1754,Irán Sub-17,1,11,1006,0
+1755,Irán Sub-20,1,11,1007,0
+1756,Irán Sub-23,1,11,1008,0
+1757,Irak Sub-15,1,12,1009,0
+1758,Irak Sub-17,1,12,1010,0
+1759,Irak Sub-20,1,12,1011,0
+1760,Irak Sub-23,1,12,1012,0
+1761,Japón Sub-15,1,13,1013,0
+1762,Japón Sub-17,1,13,1014,0
+1763,Japón Sub-20,1,13,1015,0
+1764,Japón Sub-23,1,13,1016,0
+1765,Jordania Sub-15,1,14,1017,0
+1766,Jordania Sub-17,1,14,1018,0
+1767,Jordania Sub-20,1,14,1019,0
+1768,Jordania Sub-23,1,14,1020,0
+1769,Corea del Norte Sub-15,1,15,1021,0
+1770,Corea del Norte Sub-17,1,15,1022,0
+1771,Corea del Norte Sub-20,1,15,1023,0
+1772,Corea del Norte Sub-23,1,15,1024,0
+1773,Corea del Sur Sub-15,1,16,1025,0
+1774,Corea del Sur Sub-17,1,16,1026,0
+1775,Corea del Sur Sub-20,1,16,1027,0
+1776,Corea del Sur Sub-23,1,16,1028,0
+1777,Kuwait Sub-15,1,17,1029,0
+1778,Kuwait Sub-17,1,17,1030,0
+1779,Kuwait Sub-20,1,17,1031,0
+1780,Kuwait Sub-23,1,17,1032,0
+1781,Laos Sub-15,1,18,1033,0
+1782,Laos Sub-17,1,18,1034,0
+1783,Laos Sub-20,1,18,1035,0
+1784,Laos Sub-23,1,18,1036,0
+1785,Líbano Sub-15,1,19,1037,0
+1786,Líbano Sub-17,1,19,1038,0
+1787,Líbano Sub-20,1,19,1039,0
+1788,Líbano Sub-23,1,19,1040,0
+1789,Macao Sub-15,1,20,1041,0
+1790,Macao Sub-17,1,20,1042,0
+1791,Macao Sub-20,1,20,1043,0
+1792,Macao Sub-23,1,20,1044,0
+1793,Malasia Sub-15,1,21,1045,0
+1794,Malasia Sub-17,1,21,1046,0
+1795,Malasia Sub-20,1,21,1047,0
+1796,Malasia Sub-23,1,21,1048,0
+1797,Maldivas Sub-15,1,22,1049,0
+1798,Maldivas Sub-17,1,22,1050,0
+1799,Maldivas Sub-20,1,22,1051,0
+1800,Maldivas Sub-23,1,22,1052,0
+1801,Mongolia Sub-15,1,23,1053,0
+1802,Mongolia Sub-17,1,23,1054,0
+1803,Mongolia Sub-20,1,23,1055,0
+1804,Mongolia Sub-23,1,23,1056,0
+1805,Birmania Sub-15,1,24,1057,0
+1806,Birmania Sub-17,1,24,1058,0
+1807,Birmania Sub-20,1,24,1059,0
+1808,Birmania Sub-23,1,24,1060,0
+1809,Nepal Sub-15,1,25,1061,0
+1810,Nepal Sub-17,1,25,1062,0
+1811,Nepal Sub-20,1,25,1063,0
+1812,Nepal Sub-23,1,25,1064,0
+1813,Omán Sub-15,1,26,1065,0
+1814,Omán Sub-17,1,26,1066,0
+1815,Omán Sub-20,1,26,1067,0
+1816,Omán Sub-23,1,26,1068,0
+1817,Pakistán Sub-15,1,27,1069,0
+1818,Pakistán Sub-17,1,27,1070,0
+1819,Pakistán Sub-20,1,27,1071,0
+1820,Pakistán Sub-23,1,27,1072,0
+1821,Palestina Sub-15,1,28,1073,0
+1822,Palestina Sub-17,1,28,1074,0
+1823,Palestina Sub-20,1,28,1075,0
+1824,Palestina Sub-23,1,28,1076,0
+1825,Filipinas Sub-15,1,29,1077,0
+1826,Filipinas Sub-17,1,29,1078,0
+1827,Filipinas Sub-20,1,29,1079,0
+1828,Filipinas Sub-23,1,29,1080,0
+1829,Qatar Sub-15,1,30,1081,0
+1830,Qatar Sub-17,1,30,1082,0
+1831,Qatar Sub-20,1,30,1083,0
+1832,Qatar Sub-23,1,30,1084,0
+1833,Arabia Saudita Sub-15,1,31,1085,0
+1834,Arabia Saudita Sub-17,1,31,1086,0
+1835,Arabia Saudita Sub-20,1,31,1087,0
+1836,Arabia Saudita Sub-23,1,31,1088,0
+1837,Singapur Sub-15,1,32,1089,0
+1838,Singapur Sub-17,1,32,1090,0
+1839,Singapur Sub-20,1,32,1091,0
+1840,Singapur Sub-23,1,32,1092,0
+1841,Sri Lanka Sub-15,1,33,1093,0
+1842,Sri Lanka Sub-17,1,33,1094,0
+1843,Sri Lanka Sub-20,1,33,1095,0
+1844,Sri Lanka Sub-23,1,33,1096,0
+1845,Siria Sub-15,1,34,1097,0
+1846,Siria Sub-17,1,34,1098,0
+1847,Siria Sub-20,1,34,1099,0
+1848,Siria Sub-23,1,34,1100,0
+1849,Tailandia Sub-15,1,36,1101,0
+1850,Tailandia Sub-17,1,36,1102,0
+1851,Tailandia Sub-20,1,36,1103,0
+1852,Tailandia Sub-23,1,36,1104,0
+1853,Emiratos Árabes Unidos Sub-15,1,37,1105,0
+1854,Emiratos Árabes Unidos Sub-17,1,37,1106,0
+1855,Emiratos Árabes Unidos Sub-20,1,37,1107,0
+1856,Emiratos Árabes Unidos Sub-23,1,37,1108,0
+1857,Vietnam Sub-15,1,38,1109,0
+1858,Vietnam Sub-17,1,38,1110,0
+1859,Vietnam Sub-20,1,38,1111,0
+1860,Vietnam Sub-23,1,38,1112,0
+1861,Yemen Sub-15,1,39,1113,0
+1862,Yemen Sub-17,1,39,1114,0
+1863,Yemen Sub-20,1,39,1115,0
+1864,Yemen Sub-23,1,39,1116,0
+1865,Kirguistán Sub-15,1,40,1117,0
+1866,Kirguistán Sub-17,1,40,1118,0
+1867,Kirguistán Sub-20,1,40,1119,0
+1868,Kirguistán Sub-23,1,40,1120,0
+1869,Tayikistán Sub-15,1,41,1121,0
+1870,Tayikistán Sub-17,1,41,1122,0
+1871,Tayikistán Sub-20,1,41,1123,0
+1872,Tayikistán Sub-23,1,41,1124,0
+1873,Turkmenistán Sub-15,1,42,1125,0
+1874,Turkmenistán Sub-17,1,42,1126,0
+1875,Turkmenistán Sub-20,1,42,1127,0
+1876,Turkmenistán Sub-23,1,42,1128,0
+1877,Timor Oriental Sub-15,1,43,1129,0
+1878,Timor Oriental Sub-17,1,43,1130,0
+1879,Timor Oriental Sub-20,1,43,1131,0
+1880,Timor Oriental Sub-23,1,43,1132,0
+1881,Argelia Sub-15,1,44,1133,0
+1882,Argelia Sub-17,1,44,1134,0
+1883,Argelia Sub-20,1,44,1135,0
+1884,Argelia Sub-23,1,44,1136,0
+1885,Angola Sub-15,1,45,1137,0
+1886,Angola Sub-17,1,45,1138,0
+1887,Angola Sub-20,1,45,1139,0
+1888,Angola Sub-23,1,45,1140,0
+1889,Benín Sub-15,1,46,1141,0
+1890,Benín Sub-17,1,46,1142,0
+1891,Benín Sub-20,1,46,1143,0
+1892,Benín Sub-23,1,46,1144,0
+1893,Botsuana Sub-15,1,47,1145,0
+1894,Botsuana Sub-17,1,47,1146,0
+1895,Botsuana Sub-20,1,47,1147,0
+1896,Botsuana Sub-23,1,47,1148,0
+1897,Burkina Faso Sub-15,1,48,1149,0
+1898,Burkina Faso Sub-17,1,48,1150,0
+1899,Burkina Faso Sub-20,1,48,1151,0
+1900,Burkina Faso Sub-23,1,48,1152,0
+1901,Burundi Sub-15,1,49,1153,0
+1902,Burundi Sub-17,1,49,1154,0
+1903,Burundi Sub-20,1,49,1155,0
+1904,Burundi Sub-23,1,49,1156,0
+1905,Camerún Sub-15,1,50,1157,0
+1906,Camerún Sub-17,1,50,1158,0
+1907,Camerún Sub-20,1,50,1159,0
+1908,Camerún Sub-23,1,50,1160,0
+1909,Cabo Verde Sub-15,1,51,1161,0
+1910,Cabo Verde Sub-17,1,51,1162,0
+1911,Cabo Verde Sub-20,1,51,1163,0
+1912,Cabo Verde Sub-23,1,51,1164,0
+1913,Rep. Centroafricana Sub-15,1,52,1165,0
+1914,Rep. Centroafricana Sub-17,1,52,1166,0
+1915,Rep. Centroafricana Sub-20,1,52,1167,0
+1916,Rep. Centroafricana Sub-23,1,52,1168,0
+1917,Chad Sub-15,1,53,1169,0
+1918,Chad Sub-17,1,53,1170,0
+1919,Chad Sub-20,1,53,1171,0
+1920,Chad Sub-23,1,53,1172,0
+1921,Comoras Sub-15,1,54,1173,0
+1922,Comoras Sub-17,1,54,1174,0
+1923,Comoras Sub-20,1,54,1175,0
+1924,Comoras Sub-23,1,54,1176,0
+1925,Rep. Democ. de Congo Sub-15,1,55,1177,0
+1926,Rep. Democ. de Congo Sub-17,1,55,1178,0
+1927,Rep. Democ. de Congo Sub-20,1,55,1179,0
+1928,Rep. Democ. de Congo Sub-23,1,55,1180,0
+1929,Costa de Marfil Sub-15,1,56,1181,0
+1930,Costa de Marfil Sub-17,1,56,1182,0
+1931,Costa de Marfil Sub-20,1,56,1183,0
+1932,Costa de Marfil Sub-23,1,56,1184,0
+1933,Yibuti Sub-15,1,57,1185,0
+1934,Yibuti Sub-17,1,57,1186,0
+1935,Yibuti Sub-20,1,57,1187,0
+1936,Yibuti Sub-23,1,57,1188,0
+1937,Egipto Sub-15,1,58,1189,0
+1938,Egipto Sub-17,1,58,1190,0
+1939,Egipto Sub-20,1,58,1191,0
+1940,Egipto Sub-23,1,58,1192,0
+1941,Guinea Ecuatorial Sub-15,1,59,1193,0
+1942,Guinea Ecuatorial Sub-17,1,59,1194,0
+1943,Guinea Ecuatorial Sub-20,1,59,1195,0
+1944,Guinea Ecuatorial Sub-23,1,59,1196,0
+1945,Eritrea Sub-15,1,60,1197,0
+1946,Eritrea Sub-17,1,60,1198,0
+1947,Eritrea Sub-20,1,60,1199,0
+1948,Eritrea Sub-23,1,60,1200,0
+1949,Etiopía Sub-15,1,61,1201,0
+1950,Etiopía Sub-17,1,61,1202,0
+1951,Etiopía Sub-20,1,61,1203,0
+1952,Etiopía Sub-23,1,61,1204,0
+1953,Gabón Sub-15,1,62,1205,0
+1954,Gabón Sub-17,1,62,1206,0
+1955,Gabón Sub-20,1,62,1207,0
+1956,Gabón Sub-23,1,62,1208,0
+1957,Gambia Sub-15,1,63,1209,0
+1958,Gambia Sub-17,1,63,1210,0
+1959,Gambia Sub-20,1,63,1211,0
+1960,Gambia Sub-23,1,63,1212,0
+1961,Ghana Sub-15,1,64,1213,0
+1962,Ghana Sub-17,1,64,1214,0
+1963,Ghana Sub-20,1,64,1215,0
+1964,Ghana Sub-23,1,64,1216,0
+1965,Guinea Sub-15,1,65,1217,0
+1966,Guinea Sub-17,1,65,1218,0
+1967,Guinea Sub-20,1,65,1219,0
+1968,Guinea Sub-23,1,65,1220,0
+1969,Guinea-bissau Sub-15,1,66,1221,0
+1970,Guinea-bissau Sub-17,1,66,1222,0
+1971,Guinea-bissau Sub-20,1,66,1223,0
+1972,Guinea-bissau Sub-23,1,66,1224,0
+1973,Kenia Sub-15,1,67,1225,0
+1974,Kenia Sub-17,1,67,1226,0
+1975,Kenia Sub-20,1,67,1227,0
+1976,Kenia Sub-23,1,67,1228,0
+1977,Lesoto Sub-15,1,68,1229,0
+1978,Lesoto Sub-17,1,68,1230,0
+1979,Lesoto Sub-20,1,68,1231,0
+1980,Lesoto Sub-23,1,68,1232,0
+1981,Liberia Sub-15,1,69,1233,0
+1982,Liberia Sub-17,1,69,1234,0
+1983,Liberia Sub-20,1,69,1235,0
+1984,Liberia Sub-23,1,69,1236,0
+1985,Libia Sub-15,1,70,1237,0
+1986,Libia Sub-17,1,70,1238,0
+1987,Libia Sub-20,1,70,1239,0
+1988,Libia Sub-23,1,70,1240,0
+1989,Madagascar Sub-15,1,71,1241,0
+1990,Madagascar Sub-17,1,71,1242,0
+1991,Madagascar Sub-20,1,71,1243,0
+1992,Madagascar Sub-23,1,71,1244,0
+1993,Malaui Sub-15,1,72,1245,0
+1994,Malaui Sub-17,1,72,1246,0
+1995,Malaui Sub-20,1,72,1247,0
+1996,Malaui Sub-23,1,72,1248,0
+1997,Mali Sub-15,1,73,1249,0
+1998,Mali Sub-17,1,73,1250,0
+1999,Mali Sub-20,1,73,1251,0
+2000,Mali Sub-23,1,73,1252,0
+2001,Mauritania Sub-15,1,74,1253,0
+2002,Mauritania Sub-17,1,74,1254,0
+2003,Mauritania Sub-20,1,74,1255,0
+2004,Mauritania Sub-23,1,74,1256,0
+2005,Mauricio Sub-15,1,75,1257,0
+2006,Mauricio Sub-17,1,75,1258,0
+2007,Mauricio Sub-20,1,75,1259,0
+2008,Mauricio Sub-23,1,75,1260,0
+2009,Marruecos Sub-15,1,76,1261,0
+2010,Marruecos Sub-17,1,76,1262,0
+2011,Marruecos Sub-20,1,76,1263,0
+2012,Marruecos Sub-23,1,76,1264,0
+2013,Mozambique Sub-15,1,77,1265,0
+2014,Mozambique Sub-17,1,77,1266,0
+2015,Mozambique Sub-20,1,77,1267,0
+2016,Mozambique Sub-23,1,77,1268,0
+2017,Namibia Sub-15,1,78,1269,0
+2018,Namibia Sub-17,1,78,1270,0
+2019,Namibia Sub-20,1,78,1271,0
+2020,Namibia Sub-23,1,78,1272,0
+2021,Níger Sub-15,1,79,1273,0
+2022,Níger Sub-17,1,79,1274,0
+2023,Níger Sub-20,1,79,1275,0
+2024,Níger Sub-23,1,79,1276,0
+2025,Nigeria Sub-15,1,80,1277,0
+2026,Nigeria Sub-17,1,80,1278,0
+2027,Nigeria Sub-20,1,80,1279,0
+2028,Nigeria Sub-23,1,80,1280,0
+2029,Ruanda Sub-15,1,81,1281,0
+2030,Ruanda Sub-17,1,81,1282,0
+2031,Ruanda Sub-20,1,81,1283,0
+2032,Ruanda Sub-23,1,81,1284,0
+2033,Santo Tomé y Príncipe Sub-15,1,82,1285,0
+2034,Santo Tomé y Príncipe Sub-17,1,82,1286,0
+2035,Santo Tomé y Príncipe Sub-20,1,82,1287,0
+2036,Santo Tomé y Príncipe Sub-23,1,82,1288,0
+2037,Senegal Sub-15,1,83,1289,0
+2038,Senegal Sub-17,1,83,1290,0
+2039,Senegal Sub-20,1,83,1291,0
+2040,Senegal Sub-23,1,83,1292,0
+2041,Seychelles Sub-15,1,84,1293,0
+2042,Seychelles Sub-17,1,84,1294,0
+2043,Seychelles Sub-20,1,84,1295,0
+2044,Seychelles Sub-23,1,84,1296,0
+2045,Sierra Leona Sub-15,1,85,1297,0
+2046,Sierra Leona Sub-17,1,85,1298,0
+2047,Sierra Leona Sub-20,1,85,1299,0
+2048,Sierra Leona Sub-23,1,85,1300,0
+2049,Somalia Sub-15,1,86,1301,0
+2050,Somalia Sub-17,1,86,1302,0
+2051,Somalia Sub-20,1,86,1303,0
+2052,Somalia Sub-23,1,86,1304,0
+2053,Sudáfrica Sub-15,1,87,1305,0
+2054,Sudáfrica Sub-17,1,87,1306,0
+2055,Sudáfrica Sub-20,1,87,1307,0
+2056,Sudáfrica Sub-23,1,87,1308,0
+2057,Sudán Sub-15,1,88,1309,0
+2058,Sudán Sub-17,1,88,1310,0
+2059,Sudán Sub-20,1,88,1311,0
+2060,Sudán Sub-23,1,88,1312,0
+2061,Esuatini Sub-15,1,89,1313,0
+2062,Esuatini Sub-17,1,89,1314,0
+2063,Esuatini Sub-20,1,89,1315,0
+2064,Esuatini Sub-23,1,89,1316,0
+2065,Tanzania Sub-15,1,90,1317,0
+2066,Tanzania Sub-17,1,90,1318,0
+2067,Tanzania Sub-20,1,90,1319,0
+2068,Tanzania Sub-23,1,90,1320,0
+2069,Togo Sub-15,1,91,1321,0
+2070,Togo Sub-17,1,91,1322,0
+2071,Togo Sub-20,1,91,1323,0
+2072,Togo Sub-23,1,91,1324,0
+2073,Túnez Sub-15,1,92,1325,0
+2074,Túnez Sub-17,1,92,1326,0
+2075,Túnez Sub-20,1,92,1327,0
+2076,Túnez Sub-23,1,92,1328,0
+2077,Uganda Sub-15,1,93,1329,0
+2078,Uganda Sub-17,1,93,1330,0
+2079,Uganda Sub-20,1,93,1331,0
+2080,Uganda Sub-23,1,93,1332,0
+2081,Zambia Sub-15,1,94,1333,0
+2082,Zambia Sub-17,1,94,1334,0
+2083,Zambia Sub-20,1,94,1335,0
+2084,Zambia Sub-23,1,94,1336,0
+2085,Zimbabue Sub-15,1,95,1337,0
+2086,Zimbabue Sub-17,1,95,1338,0
+2087,Zimbabue Sub-20,1,95,1339,0
+2088,Zimbabue Sub-23,1,95,1340,0
+2089,Congo Sub-15,1,98,1341,0
+2090,Congo Sub-17,1,98,1342,0
+2091,Congo Sub-20,1,98,1343,0
+2092,Congo Sub-23,1,98,1344,0
+2093,Anguila Sub-15,1,103,1345,0
+2094,Anguila Sub-17,1,103,1346,0
+2095,Anguila Sub-20,1,103,1347,0
+2096,Anguila Sub-23,1,103,1348,0
+2097,Antigua y Barbuda Sub-15,1,104,1349,0
+2098,Antigua y Barbuda Sub-17,1,104,1350,0
+2099,Antigua y Barbuda Sub-20,1,104,1351,0
+2100,Antigua y Barbuda Sub-23,1,104,1352,0
+2101,Aruba Sub-15,1,105,1353,0
+2102,Aruba Sub-17,1,105,1354,0
+2103,Aruba Sub-20,1,105,1355,0
+2104,Aruba Sub-23,1,105,1356,0
+2105,Bahamas Sub-15,1,106,1357,0
+2106,Bahamas Sub-17,1,106,1358,0
+2107,Bahamas Sub-20,1,106,1359,0
+2108,Bahamas Sub-23,1,106,1360,0
+2109,Barbados Sub-15,1,107,1361,0
+2110,Barbados Sub-17,1,107,1362,0
+2111,Barbados Sub-20,1,107,1363,0
+2112,Barbados Sub-23,1,107,1364,0
+2113,Belice Sub-15,1,108,1365,0
+2114,Belice Sub-17,1,108,1366,0
+2115,Belice Sub-20,1,108,1367,0
+2116,Belice Sub-23,1,108,1368,0
+2117,Bermudas Sub-15,1,109,1369,0
+2118,Bermudas Sub-17,1,109,1370,0
+2119,Bermudas Sub-20,1,109,1371,0
+2120,Bermudas Sub-23,1,109,1372,0
+2121,Canadá Sub-15,1,110,1373,0
+2122,Canadá Sub-17,1,110,1374,0
+2123,Canadá Sub-20,1,110,1375,0
+2124,Canadá Sub-23,1,110,1376,0
+2125,Islas Caimán Sub-15,1,111,1377,0
+2126,Islas Caimán Sub-17,1,111,1378,0
+2127,Islas Caimán Sub-20,1,111,1379,0
+2128,Islas Caimán Sub-23,1,111,1380,0
+2129,Costa Rica Sub-15,1,112,1381,0
+2130,Costa Rica Sub-17,1,112,1382,0
+2131,Costa Rica Sub-20,1,112,1383,0
+2132,Costa Rica Sub-23,1,112,1384,0
+2133,Cuba Sub-15,1,113,1385,0
+2134,Cuba Sub-17,1,113,1386,0
+2135,Cuba Sub-20,1,113,1387,0
+2136,Cuba Sub-23,1,113,1388,0
+2137,Dominica Sub-15,1,114,1389,0
+2138,Dominica Sub-17,1,114,1390,0
+2139,Dominica Sub-20,1,114,1391,0
+2140,Dominica Sub-23,1,114,1392,0
+2141,República Dominicana Sub-15,1,115,1393,0
+2142,República Dominicana Sub-17,1,115,1394,0
+2143,República Dominicana Sub-20,1,115,1395,0
+2144,República Dominicana Sub-23,1,115,1396,0
+2145,El Salvador Sub-15,1,116,1397,0
+2146,El Salvador Sub-17,1,116,1398,0
+2147,El Salvador Sub-20,1,116,1399,0
+2148,El Salvador Sub-23,1,116,1400,0
+2149,Granada Sub-15,1,117,1401,0
+2150,Granada Sub-17,1,117,1402,0
+2151,Granada Sub-20,1,117,1403,0
+2152,Granada Sub-23,1,117,1404,0
+2153,Guatemala Sub-15,1,119,1405,0
+2154,Guatemala Sub-17,1,119,1406,0
+2155,Guatemala Sub-20,1,119,1407,0
+2156,Guatemala Sub-23,1,119,1408,0
+2157,Haití Sub-15,1,120,1409,0
+2158,Haití Sub-17,1,120,1410,0
+2159,Haití Sub-20,1,120,1411,0
+2160,Haití Sub-23,1,120,1412,0
+2161,Honduras Sub-15,1,121,1413,0
+2162,Honduras Sub-17,1,121,1414,0
+2163,Honduras Sub-20,1,121,1415,0
+2164,Honduras Sub-23,1,121,1416,0
+2165,Jamaica Sub-15,1,122,1417,0
+2166,Jamaica Sub-17,1,122,1418,0
+2167,Jamaica Sub-20,1,122,1419,0
+2168,Jamaica Sub-23,1,122,1420,0
+2169,México Sub-15,1,124,1421,0
+2170,México Sub-17,1,124,1422,0
+2171,México Sub-20,1,124,1423,0
+2172,México Sub-23,1,124,1424,0
+2173,Montserrat Sub-15,1,125,1425,0
+2174,Montserrat Sub-17,1,125,1426,0
+2175,Montserrat Sub-20,1,125,1427,0
+2176,Montserrat Sub-23,1,125,1428,0
+2177,Nicaragua Sub-15,1,127,1429,0
+2178,Nicaragua Sub-17,1,127,1430,0
+2179,Nicaragua Sub-20,1,127,1431,0
+2180,Nicaragua Sub-23,1,127,1432,0
+2181,Panamá Sub-15,1,128,1433,0
+2182,Panamá Sub-17,1,128,1434,0
+2183,Panamá Sub-20,1,128,1435,0
+2184,Panamá Sub-23,1,128,1436,0
+2185,Puerto Rico Sub-15,1,129,1437,0
+2186,Puerto Rico Sub-17,1,129,1438,0
+2187,Puerto Rico Sub-20,1,129,1439,0
+2188,Puerto Rico Sub-23,1,129,1440,0
+2189,San Cristóbal y Nieves Sub-15,1,130,1441,0
+2190,San Cristóbal y Nieves Sub-17,1,130,1442,0
+2191,San Cristóbal y Nieves Sub-20,1,130,1443,0
+2192,San Cristóbal y Nieves Sub-23,1,130,1444,0
+2193,Santa Lucía Sub-15,1,131,1445,0
+2194,Santa Lucía Sub-17,1,131,1446,0
+2195,Santa Lucía Sub-20,1,131,1447,0
+2196,Santa Lucía Sub-23,1,131,1448,0
+2197,S. Vicente y Granadinas Sub-15,1,132,1449,0
+2198,S. Vicente y Granadinas Sub-17,1,132,1450,0
+2199,S. Vicente y Granadinas Sub-20,1,132,1451,0
+2200,S. Vicente y Granadinas Sub-23,1,132,1452,0
+2201,Trinidad y Tobago Sub-15,1,133,1453,0
+2202,Trinidad y Tobago Sub-17,1,133,1454,0
+2203,Trinidad y Tobago Sub-20,1,133,1455,0
+2204,Trinidad y Tobago Sub-23,1,133,1456,0
+2205,Islas Turcas y Caicos Sub-15,1,134,1457,0
+2206,Islas Turcas y Caicos Sub-17,1,134,1458,0
+2207,Islas Turcas y Caicos Sub-20,1,134,1459,0
+2208,Islas Turcas y Caicos Sub-23,1,134,1460,0
+2209,Estados Unidos Sub-15,1,135,1461,0
+2210,Estados Unidos Sub-17,1,135,1462,0
+2211,Estados Unidos Sub-20,1,135,1463,0
+2212,Estados Unidos Sub-23,1,135,1464,0
+2213,Islas Vírgenes Brit. Sub-15,1,136,1465,0
+2214,Islas Vírgenes Brit. Sub-17,1,136,1466,0
+2215,Islas Vírgenes Brit. Sub-20,1,136,1467,0
+2216,Islas Vírgenes Brit. Sub-23,1,136,1468,0
+2217,Islas Vírgenes Ee. Uu. Sub-15,1,137,1469,0
+2218,Islas Vírgenes Ee. Uu. Sub-17,1,137,1470,0
+2219,Islas Vírgenes Ee. Uu. Sub-20,1,137,1471,0
+2220,Islas Vírgenes Ee. Uu. Sub-23,1,137,1472,0
+2221,Surinam Sub-15,1,139,1473,0
+2222,Surinam Sub-17,1,139,1474,0
+2223,Surinam Sub-20,1,139,1475,0
+2224,Surinam Sub-23,1,139,1476,0
+2225,Curazao Sub-15,1,140,1477,0
+2226,Curazao Sub-17,1,140,1478,0
+2227,Curazao Sub-20,1,140,1479,0
+2228,Curazao Sub-23,1,140,1480,0
+2229,Argentina Sub-15,1,144,1481,0
+2230,Argentina Sub-17,1,144,1482,0
+2231,Argentina Sub-20,1,144,1483,0
+2232,Argentina Sub-23,1,144,1484,0
+2233,Bolivia Sub-15,1,145,1485,0
+2234,Bolivia Sub-17,1,145,1486,0
+2235,Bolivia Sub-20,1,145,1487,0
+2236,Bolivia Sub-23,1,145,1488,0
+2237,Brasil Sub-15,1,146,1489,0
+2238,Brasil Sub-17,1,146,1490,0
+2239,Brasil Sub-20,1,146,1491,0
+2240,Brasil Sub-23,1,146,1492,0
+2241,Chile Sub-15,1,147,1493,0
+2242,Chile Sub-17,1,147,1494,0
+2243,Chile Sub-20,1,147,1495,0
+2244,Chile Sub-23,1,147,1496,0
+2245,Colombia Sub-15,1,148,1497,0
+2246,Colombia Sub-17,1,148,1498,0
+2247,Colombia Sub-20,1,148,1499,0
+2248,Colombia Sub-23,1,148,1500,0
+2249,Ecuador Sub-15,1,149,1501,0
+2250,Ecuador Sub-17,1,149,1502,0
+2251,Ecuador Sub-20,1,149,1503,0
+2252,Ecuador Sub-23,1,149,1504,0
+2253,Paraguay Sub-15,1,150,1505,0
+2254,Paraguay Sub-17,1,150,1506,0
+2255,Paraguay Sub-20,1,150,1507,0
+2256,Paraguay Sub-23,1,150,1508,0
+2257,Perú Sub-15,1,151,1509,0
+2258,Perú Sub-17,1,151,1510,0
+2259,Perú Sub-20,1,151,1511,0
+2260,Perú Sub-23,1,151,1512,0
+2261,Uruguay Sub-15,1,152,1513,0
+2262,Uruguay Sub-17,1,152,1514,0
+2263,Uruguay Sub-20,1,152,1515,0
+2264,Uruguay Sub-23,1,152,1516,0
+2265,Venezuela Sub-15,1,153,1517,0
+2266,Venezuela Sub-17,1,153,1518,0
+2267,Venezuela Sub-20,1,153,1519,0
+2268,Venezuela Sub-23,1,153,1520,0
+2269,Guyana Sub-15,1,159,1521,0
+2270,Guyana Sub-17,1,159,1522,0
+2271,Guyana Sub-20,1,159,1523,0
+2272,Guyana Sub-23,1,159,1524,0
+2273,Samoa Americana Sub-15,1,161,1525,0
+2274,Samoa Americana Sub-17,1,161,1526,0
+2275,Samoa Americana Sub-20,1,161,1527,0
+2276,Samoa Americana Sub-23,1,161,1528,0
+2277,Australia Sub-15,1,162,1529,0
+2278,Australia Sub-17,1,162,1530,0
+2279,Australia Sub-20,1,162,1531,0
+2280,Australia Sub-23,1,162,1532,0
+2281,Islas Cook Sub-15,1,163,1533,0
+2282,Islas Cook Sub-17,1,163,1534,0
+2283,Islas Cook Sub-20,1,163,1535,0
+2284,Islas Cook Sub-23,1,163,1536,0
+2285,Fiyi Sub-15,1,164,1537,0
+2286,Fiyi Sub-17,1,164,1538,0
+2287,Fiyi Sub-20,1,164,1539,0
+2288,Fiyi Sub-23,1,164,1540,0
+2289,Nueva Caledonia Sub-15,1,165,1541,0
+2290,Nueva Caledonia Sub-17,1,165,1542,0
+2291,Nueva Caledonia Sub-20,1,165,1543,0
+2292,Nueva Caledonia Sub-23,1,165,1544,0
+2293,Nueva Zelanda Sub-15,1,166,1545,0
+2294,Nueva Zelanda Sub-17,1,166,1546,0
+2295,Nueva Zelanda Sub-20,1,166,1547,0
+2296,Nueva Zelanda Sub-23,1,166,1548,0
+2297,Papúa Nueva Guinea Sub-15,1,167,1549,0
+2298,Papúa Nueva Guinea Sub-17,1,167,1550,0
+2299,Papúa Nueva Guinea Sub-20,1,167,1551,0
+2300,Papúa Nueva Guinea Sub-23,1,167,1552,0
+2301,Samoa Sub-15,1,168,1553,0
+2302,Samoa Sub-17,1,168,1554,0
+2303,Samoa Sub-20,1,168,1555,0
+2304,Samoa Sub-23,1,168,1556,0
+2305,Islas Salomón Sub-15,1,169,1557,0
+2306,Islas Salomón Sub-17,1,169,1558,0
+2307,Islas Salomón Sub-20,1,169,1559,0
+2308,Islas Salomón Sub-23,1,169,1560,0
+2309,Tahití Sub-15,1,170,1561,0
+2310,Tahití Sub-17,1,170,1562,0
+2311,Tahití Sub-20,1,170,1563,0
+2312,Tahití Sub-23,1,170,1564,0
+2313,Tonga Sub-15,1,171,1565,0
+2314,Tonga Sub-17,1,171,1566,0
+2315,Tonga Sub-20,1,171,1567,0
+2316,Tonga Sub-23,1,171,1568,0
+2317,Vanuatu Sub-15,1,172,1569,0
+2318,Vanuatu Sub-17,1,172,1570,0
+2319,Vanuatu Sub-20,1,172,1571,0
+2320,Vanuatu Sub-23,1,172,1572,0
+2321,Guam Sub-15,1,176,1573,0
+2322,Guam Sub-17,1,176,1574,0
+2323,Guam Sub-20,1,176,1575,0
+2324,Guam Sub-23,1,176,1576,0
+2325,Palaos Sub-15,1,184,1577,0
+2326,Palaos Sub-17,1,184,1578,0
+2327,Palaos Sub-20,1,184,1579,0
+2328,Palaos Sub-23,1,184,1580,0
+2329,Israel Sub-15,1,189,1581,0
+2330,Israel Sub-17,1,189,1582,0
+2331,Israel Sub-20,1,189,1583,0
+2332,Israel Sub-23,1,189,1584,0
+2333,Turquía Sub-15,1,190,1585,0
+2334,Turquía Sub-17,1,190,1586,0
+2335,Turquía Sub-20,1,190,1587,0
+2336,Turquía Sub-23,1,190,1588,0
+2337,Albania Sub-15,1,191,1589,0
+2338,Albania Sub-17,1,191,1590,0
+2339,Albania Sub-20,1,191,1591,0
+2340,Albania Sub-23,1,191,1592,0
+2341,Andorra Sub-15,1,192,1593,0
+2342,Andorra Sub-17,1,192,1594,0
+2343,Andorra Sub-20,1,192,1595,0
+2344,Andorra Sub-23,1,192,1596,0
+2345,Armenia Sub-15,1,193,1597,0
+2346,Armenia Sub-17,1,193,1598,0
+2347,Armenia Sub-20,1,193,1599,0
+2348,Armenia Sub-23,1,193,1600,0
+2349,Austria Sub-15,1,194,1601,0
+2350,Austria Sub-17,1,194,1602,0
+2351,Austria Sub-20,1,194,1603,0
+2352,Austria Sub-23,1,194,1604,0
+2353,Azerbaiyán Sub-15,1,195,1605,0
+2354,Azerbaiyán Sub-17,1,195,1606,0
+2355,Azerbaiyán Sub-20,1,195,1607,0
+2356,Azerbaiyán Sub-23,1,195,1608,0
+2357,Bielorrusia Sub-15,1,196,1609,0
+2358,Bielorrusia Sub-17,1,196,1610,0
+2359,Bielorrusia Sub-20,1,196,1611,0
+2360,Bielorrusia Sub-23,1,196,1612,0
+2361,Bélgica Sub-15,1,197,1613,0
+2362,Bélgica Sub-17,1,197,1614,0
+2363,Bélgica Sub-20,1,197,1615,0
+2364,Bélgica Sub-23,1,197,1616,0
+2365,Bosnia-herzegovina Sub-15,1,198,1617,0
+2366,Bosnia-herzegovina Sub-17,1,198,1618,0
+2367,Bosnia-herzegovina Sub-20,1,198,1619,0
+2368,Bosnia-herzegovina Sub-23,1,198,1620,0
+2369,Bulgaria Sub-15,1,199,1621,0
+2370,Bulgaria Sub-17,1,199,1622,0
+2371,Bulgaria Sub-20,1,199,1623,0
+2372,Bulgaria Sub-23,1,199,1624,0
+2373,Croacia Sub-15,1,200,1625,0
+2374,Croacia Sub-17,1,200,1626,0
+2375,Croacia Sub-20,1,200,1627,0
+2376,Croacia Sub-23,1,200,1628,0
+2377,Chipre Sub-15,1,201,1629,0
+2378,Chipre Sub-17,1,201,1630,0
+2379,Chipre Sub-20,1,201,1631,0
+2380,Chipre Sub-23,1,201,1632,0
+2381,República Checa Sub-15,1,202,1633,0
+2382,República Checa Sub-17,1,202,1634,0
+2383,República Checa Sub-20,1,202,1635,0
+2384,República Checa Sub-23,1,202,1636,0
+2385,Dinamarca Sub-15,1,203,1637,0
+2386,Dinamarca Sub-17,1,203,1638,0
+2387,Dinamarca Sub-20,1,203,1639,0
+2388,Dinamarca Sub-23,1,203,1640,0
+2389,Inglaterra Sub-15,1,204,1641,0
+2390,Inglaterra Sub-17,1,204,1642,0
+2391,Inglaterra Sub-20,1,204,1643,0
+2392,Inglaterra Sub-23,1,204,1644,0
+2393,Estonia Sub-15,1,205,1645,0
+2394,Estonia Sub-17,1,205,1646,0
+2395,Estonia Sub-20,1,205,1647,0
+2396,Estonia Sub-23,1,205,1648,0
+2397,Islas Feroe Sub-15,1,206,1649,0
+2398,Islas Feroe Sub-17,1,206,1650,0
+2399,Islas Feroe Sub-20,1,206,1651,0
+2400,Islas Feroe Sub-23,1,206,1652,0
+2401,Finlandia Sub-15,1,207,1653,0
+2402,Finlandia Sub-17,1,207,1654,0
+2403,Finlandia Sub-20,1,207,1655,0
+2404,Finlandia Sub-23,1,207,1656,0
+2405,Francia Sub-15,1,208,1657,0
+2406,Francia Sub-17,1,208,1658,0
+2407,Francia Sub-20,1,208,1659,0
+2408,Francia Sub-23,1,208,1660,0
+2409,Georgia Sub-15,1,209,1661,0
+2410,Georgia Sub-17,1,209,1662,0
+2411,Georgia Sub-20,1,209,1663,0
+2412,Georgia Sub-23,1,209,1664,0
+2413,Alemania Sub-15,1,210,1665,0
+2414,Alemania Sub-17,1,210,1666,0
+2415,Alemania Sub-20,1,210,1667,0
+2416,Alemania Sub-23,1,210,1668,0
+2417,Grecia Sub-15,1,211,1669,0
+2418,Grecia Sub-17,1,211,1670,0
+2419,Grecia Sub-20,1,211,1671,0
+2420,Grecia Sub-23,1,211,1672,0
+2421,Hungría Sub-15,1,212,1673,0
+2422,Hungría Sub-17,1,212,1674,0
+2423,Hungría Sub-20,1,212,1675,0
+2424,Hungría Sub-23,1,212,1676,0
+2425,Islandia Sub-15,1,213,1677,0
+2426,Islandia Sub-17,1,213,1678,0
+2427,Islandia Sub-20,1,213,1679,0
+2428,Islandia Sub-23,1,213,1680,0
+2429,Irlanda Sub-15,1,214,1681,0
+2430,Irlanda Sub-17,1,214,1682,0
+2431,Irlanda Sub-20,1,214,1683,0
+2432,Irlanda Sub-23,1,214,1684,0
+2433,Italia Sub-15,1,215,1685,0
+2434,Italia Sub-17,1,215,1686,0
+2435,Italia Sub-20,1,215,1687,0
+2436,Italia Sub-23,1,215,1688,0
+2437,Kazajistán Sub-15,1,216,1689,0
+2438,Kazajistán Sub-17,1,216,1690,0
+2439,Kazajistán Sub-20,1,216,1691,0
+2440,Kazajistán Sub-23,1,216,1692,0
+2441,Letonia Sub-15,1,217,1693,0
+2442,Letonia Sub-17,1,217,1694,0
+2443,Letonia Sub-20,1,217,1695,0
+2444,Letonia Sub-23,1,217,1696,0
+2445,Liechtenstein Sub-15,1,218,1697,0
+2446,Liechtenstein Sub-17,1,218,1698,0
+2447,Liechtenstein Sub-20,1,218,1699,0
+2448,Liechtenstein Sub-23,1,218,1700,0
+2449,Lituania Sub-15,1,219,1701,0
+2450,Lituania Sub-17,1,219,1702,0
+2451,Lituania Sub-20,1,219,1703,0
+2452,Lituania Sub-23,1,219,1704,0
+2453,Luxemburgo Sub-15,1,220,1705,0
+2454,Luxemburgo Sub-17,1,220,1706,0
+2455,Luxemburgo Sub-20,1,220,1707,0
+2456,Luxemburgo Sub-23,1,220,1708,0
+2457,Macedonia del Norte Sub-15,1,221,1709,0
+2458,Macedonia del Norte Sub-17,1,221,1710,0
+2459,Macedonia del Norte Sub-20,1,221,1711,0
+2460,Macedonia del Norte Sub-23,1,221,1712,0
+2461,Malta Sub-15,1,222,1713,0
+2462,Malta Sub-17,1,222,1714,0
+2463,Malta Sub-20,1,222,1715,0
+2464,Malta Sub-23,1,222,1716,0
+2465,Moldavia Sub-15,1,223,1717,0
+2466,Moldavia Sub-17,1,223,1718,0
+2467,Moldavia Sub-20,1,223,1719,0
+2468,Moldavia Sub-23,1,223,1720,0
+2469,Holanda Sub-15,1,224,1721,0
+2470,Holanda Sub-17,1,224,1722,0
+2471,Holanda Sub-20,1,224,1723,0
+2472,Holanda Sub-23,1,224,1724,0
+2473,Irlanda del Norte Sub-15,1,225,1725,0
+2474,Irlanda del Norte Sub-17,1,225,1726,0
+2475,Irlanda del Norte Sub-20,1,225,1727,0
+2476,Irlanda del Norte Sub-23,1,225,1728,0
+2477,Noruega Sub-15,1,226,1729,0
+2478,Noruega Sub-17,1,226,1730,0
+2479,Noruega Sub-20,1,226,1731,0
+2480,Noruega Sub-23,1,226,1732,0
+2481,Polonia Sub-15,1,227,1733,0
+2482,Polonia Sub-17,1,227,1734,0
+2483,Polonia Sub-20,1,227,1735,0
+2484,Polonia Sub-23,1,227,1736,0
+2485,Portugal Sub-15,1,228,1737,0
+2486,Portugal Sub-17,1,228,1738,0
+2487,Portugal Sub-20,1,228,1739,0
+2488,Portugal Sub-23,1,228,1740,0
+2489,Rumanía Sub-15,1,229,1741,0
+2490,Rumanía Sub-17,1,229,1742,0
+2491,Rumanía Sub-20,1,229,1743,0
+2492,Rumanía Sub-23,1,229,1744,0
+2493,Rusia Sub-15,1,230,1745,0
+2494,Rusia Sub-17,1,230,1746,0
+2495,Rusia Sub-20,1,230,1747,0
+2496,Rusia Sub-23,1,230,1748,0
+2497,San Marino Sub-15,1,231,1749,0
+2498,San Marino Sub-17,1,231,1750,0
+2499,San Marino Sub-20,1,231,1751,0
+2500,San Marino Sub-23,1,231,1752,0
+2501,Escocia Sub-15,1,232,1753,0
+2502,Escocia Sub-17,1,232,1754,0
+2503,Escocia Sub-20,1,232,1755,0
+2504,Escocia Sub-23,1,232,1756,0
+2505,Eslovaquia Sub-15,1,234,1757,0
+2506,Eslovaquia Sub-17,1,234,1758,0
+2507,Eslovaquia Sub-20,1,234,1759,0
+2508,Eslovaquia Sub-23,1,234,1760,0
+2509,Eslovenia Sub-15,1,235,1761,0
+2510,Eslovenia Sub-17,1,235,1762,0
+2511,Eslovenia Sub-20,1,235,1763,0
+2512,Eslovenia Sub-23,1,235,1764,0
+2513,España Sub-15,1,236,1765,0
+2514,España Sub-17,1,236,1766,0
+2515,España Sub-20,1,236,1767,0
+2516,España Sub-23,1,236,1768,0
+2517,Suecia Sub-15,1,237,1769,0
+2518,Suecia Sub-17,1,237,1770,0
+2519,Suecia Sub-20,1,237,1771,0
+2520,Suecia Sub-23,1,237,1772,0
+2521,Suiza Sub-15,1,238,1773,0
+2522,Suiza Sub-17,1,238,1774,0
+2523,Suiza Sub-20,1,238,1775,0
+2524,Suiza Sub-23,1,238,1776,0
+2525,Ucrania Sub-15,1,239,1777,0
+2526,Ucrania Sub-17,1,239,1778,0
+2527,Ucrania Sub-20,1,239,1779,0
+2528,Ucrania Sub-23,1,239,1780,0
+2529,Uzbekistán Sub-15,1,240,1781,0
+2530,Uzbekistán Sub-17,1,240,1782,0
+2531,Uzbekistán Sub-20,1,240,1783,0
+2532,Uzbekistán Sub-23,1,240,1784,0
+2533,Gales Sub-15,1,241,1785,0
+2534,Gales Sub-17,1,241,1786,0
+2535,Gales Sub-20,1,241,1787,0
+2536,Gales Sub-23,1,241,1788,0
+2537,Gibraltar Sub-15,1,245,1789,0
+2538,Gibraltar Sub-17,1,245,1790,0
+2539,Gibraltar Sub-20,1,245,1791,0
+2540,Gibraltar Sub-23,1,245,1792,0
+2541,Mónaco Sub-15,1,250,1793,0
+2542,Mónaco Sub-17,1,250,1794,0
+2543,Mónaco Sub-20,1,250,1795,0
+2544,Mónaco Sub-23,1,250,1796,0
+2545,China Taipéi Sub-15,1,298,1797,0
+2546,China Taipéi Sub-17,1,298,1798,0
+2547,China Taipéi Sub-20,1,298,1799,0
+2548,China Taipéi Sub-23,1,298,1800,0
+2549,Serbia Sub-15,1,303,1801,0
+2550,Serbia Sub-17,1,303,1802,0
+2551,Serbia Sub-20,1,303,1803,0
+2552,Serbia Sub-23,1,303,1804,0
+2553,Montenegro Sub-15,1,304,1805,0
+2554,Montenegro Sub-17,1,304,1806,0
+2555,Montenegro Sub-20,1,304,1807,0
+2556,Montenegro Sub-23,1,304,1808,0
+2557,Kosovo Sub-15,1,311,1809,0
+2558,Kosovo Sub-17,1,311,1810,0
+2559,Kosovo Sub-20,1,311,1811,0
+2560,Kosovo Sub-23,1,311,1812,0
+2561,Sudán del Sur Sub-15,1,312,1813,0
+2562,Sudán del Sur Sub-17,1,312,1814,0
+2563,Sudán del Sur Sub-20,1,312,1815,0
+2564,Sudán del Sur Sub-23,1,312,1816,0
+2600,Nueva Zelanda,1,455,1823,0
+2601,Samoa Americana,1,456,1824,0
+2602,Islas Cook,1,457,1825,0
+2603,Fiyi,1,458,1826,0
+2604,Nueva Caledonia,1,459,1827,0
+2605,Papúa Nueva Guinea,1,460,1828,0
+2606,Samoa,1,461,1829,0
+2607,Islas Salomón,1,462,1830,0
+2608,Tahití,1,463,1831,0
+2609,Tonga,1,464,1832,0
+2610,Vanuatu,1,465,1833,0
+3160,Classic Clubs 1/4,30,360,1842,0
+3000,Mónaco,1,466,1900,0
+3001,Wallis y Futuna,1,467,1901,0
+3100,Niue,1,249,402,0
+3101,Martinica,1,96,859,0
+3102,Guadalupe,1,97,1820,0
+3103,Guayana Francesa,1,99,1821,0
+3104,San Martín,1,100,1822,0
+3105,Sint Maarten,1,101,1834,0
+3106,Bonaire,1,102,1835,0
+3107,Reunión,1,302,1836,0
+3108,Islas Malvinas,1,305,1837,0
+3109,Zanzíbar,1,306,1838,0
+3110,Hawái,1,251,1839,0
+3111,Mayotte,1,185,1840,0
+3112,Cataluña,1,118,1841,0
+3113,Padania,1,123,1851,0
+3114,País Vasco,1,126,1852,0
+3115,Galicia,1,138,1853,0
+3116,Bretaña,1,141,1854,0
+3117,Córcega,1,142,1855,0
+3118,Sicilia,1,143,1856,0
+3119,Cerdeña,1,154,1857,0
+3120,Occitania,1,155,1858,0
+3121,Cornualles,1,156,1859,0
+3122,Provenza,1,157,1860,0
+3123,Dos Sicilias,1,158,1861,0
+3124,Abjasia,1,160,1862,0
+3125,Osetia del Sur,1,173,1863,0
+3126,Transnistria,1,174,1864,0
+3127,Chipre del Norte,1,175,1865,0
+3128,Sápmi,1,177,1866,0
+3129,Romani,1,178,1867,0
+3130,Groenlandia,1,179,1868,0
+3131,Ellan Vannin,1,180,1869,0
+3132,Guernsey,1,181,1870,0
+3133,Jersey,1,182,1871,0
+3134,Gozo,1,183,1872,0
+3135,Somaliland,1,186,1873,0
+3136,Sahara Occidental,1,187,1874,0
+3137,Kabylie,1,188,1875,0
+3138,Artsakh,1,233,1876,0
+3139,Kurdistan,1,242,1877,0
+3140,Tamil Eelam,1,243,1878,0
+3141,Tibet,1,244,1879,0
+3142,Mapuche,1,246,1880,0
+3143,Aymara,1,247,1881,0
+3144,Yorkshire,1,35,1882,0
+3145,Turkestán Oriental,1,252,1883,0
+3146,Islas Ryukyu,1,253,1884,0
+3147,Papúa Occidental,1,254,1885,0
+3148,Quebec,1,255,1886,0
+3149,Cascadia,1,256,1887,0
+3150,Rapa Nui,1,257,1888,0
+3151,Matabelelandia,1,258,1889,0
+3152,Barawa,1,259,1890,0
+3153,Islas Chagos,1,260,1891,0
+3154,San Bartolomé,1,316,1902,0
+3155,San Pedro y Miquelón,1,317,1903,0
+3156,Sint Eustatius,1,318,1904,0
+3157,Crimea,1,319,1905,0
+3158,Saba,1,320,1906,0
+3159,Santa Elena,1,321,1907,0
+3161,Classic Clubs 2/4,30,0,1843,0
+3162,Classic Clubs 3/4,30,0,1844,0
+3163,Classic Clubs 4/4,10,0,1849,0
+3164,Classic Country 1/4,30,0,1850,0
+3165,Classic Country 2/4,30,0,1892,0
+3166,Classic Country 3/4,30,0,1893,0
+3167,Classic Country 4/4,12,0,1894,0
+3168,Classic Brands 1/2,30,0,1845,0
+3169,Classic Brands 2/2,10,0,1846,0

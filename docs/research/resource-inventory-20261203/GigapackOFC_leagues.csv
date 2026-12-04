@@ -1,0 +1,378 @@
+cid,name,clubs,country,slot,tier
+130,A-League Men,12,162,28,1
+131,Bahraini Premier League,12,2,49,1
+132,Bangladesh Premier League,13,3,40,1
+133,Cambodian Premier League,11,6,41,1
+163,Syrian Premier League,14,34,42,1
+169,Uzbekistan Super League,16,240,74,1
+135,Hong Kong Premier League,11,8,80,1
+164,Tajikistan Higher League,12,41,61,1
+136,Indian Super League,14,9,62,1
+142,Super League Indonesia,18,10,64,1
+175,Botswana Premier League,16,47,66,1
+144,Persian Gulf Pro League,18,11,81,1
+146,Iraq Stars League,20,12,82,1
+151,Kyrgyz Premier League,16,40,83,1
+153,Liga de Elite,10,20,84,1
+176,Burkina Faso Premier League,16,48,85,1
+171,V.League 1,14,38,86,1
+148,Jordanian Pro League,10,14,87,1
+150,Kuwaiti Premier League,12,17,68,1
+152,Lebanese Premier League,12,19,107,1
+154,Malaysia Super League,12,21,108,1
+155,Myanmar National League,12,24,109,1
+172,Ligue Professionnelle 1 Algérie,16,44,110,1
+156,Oman Professional League,14,26,111,1
+165,Thai League 1,16,36,113,1
+177,Elite One,14,50,22,1
+166,Ýokary Liga,8,42,29,1
+159,K League 1,12,16,43,1
+181,Egyptian Second Division A,20,58,69,2
+158,Qatari Second Division,11,30,71,2
+167,UAE Pro League,14,37,72,1
+170,Uzbekistan Pro League,14,240,73,2
+149,DPR Korea Premier Football League,11,15,75,1
+162,Singapore Premier League,8,32,76,1
+173,Girabola,16,45,77,1
+829,Eritrean Premier League,12,60,123,1
+157,Qatar Stars League,12,30,112,1
+178,Ligue 1 Côte d'Ivoire,16,56,181,1
+179,Linafoot,14,55,180,1
+180,Egyptian Premier League,20,58,179,1
+182,Premier League of Eswatini,15,89,178,1
+183,Ethiopian Premier League,18,61,177,1
+184,Ghana Premier League,18,64,176,1
+185,Kenyan Premier League,18,67,175,1
+186,Libyan Premier League,18,70,174,1
+187,Botola Pro,16,76,173,1
+189,Moçambola,14,77,172,1
+190,Nigeria Premier Football League,20,80,171,1
+192,Rwanda Premier League,16,81,170,1
+193,Ligue 1 Sénégal,16,83,169,1
+194,South African Premiership,16,87,168,1
+196,Tanzanian Premier League,16,90,167,1
+197,Ligue Professionnelle 1 Tunisie,16,92,166,1
+199,Uganda Premier League,16,93,165,1
+200,Zambia Super League,18,94,164,1
+201,Zimbabwe Premier Soccer League,18,95,163,1
+203,Canadian Premier League,8,110,162,1
+204,Liga FPD,10,112,161,1
+208,Liga Nacional de Guatemala,12,119,160,1
+209,Liga Nacional de Honduras,10,121,159,1
+210,Jamaica Premier League,14,122,158,1
+212,Liga MX,18,124,157,1
+215,Liga Panameña de Fútbol,12,128,156,1
+221,División Profesional,16,145,155,1
+227,LigaPro Serie A,16,149,154,1
+229,Primera División de Paraguay,12,150,153,1
+232,Liga 1 Perú,18,151,152,1
+234,Liga AUF Uruguaya,16,152,151,1
+236,Liga FUTVE,14,153,150,1
+579,Fiji Premier League,10,164,149,1
+332,Northern League,12,166,148,1
+325,Central League,10,166,147,1
+245,Österreichische Bundesliga,12,194,146,1
+290,Azerbaijan Premier League,12,195,145,1
+254,Parva Liga,14,199,144,1
+257,SuperSport HNL,10,200,143,1
+253,Cypriot First Division,14,201,142,1
+252,Czech First League,16,202,141,1
+284,NB I,12,212,140,1
+288,League of Ireland Premier Division,10,214,139,1
+248,Ligat ha'Al,14,189,138,1
+302,Super Liga Moldova,8,223,137,1
+308,Eliteserien,16,226,136,1
+311,Ekstraklasa,18,227,135,1
+244,SuperLiga României,16,229,134,1
+242,SuperLiga Srbije,14,303,133,1
+240,Niké liga,12,234,132,1
+326,PrvaLiga,10,235,131,1
+329,Allsvenskan,16,237,130,1
+239,Swiss Super League,12,238,129,1
+337,Ukrainian Premier League,16,239,128,1
+134,China League One,16,7,127,2
+143,Championship Indonesia Group 1,10,10,126,2
+145,Azadegan League,16,11,125,2
+147,J2 League,20,13,124,2
+188,Botola Pro 2,16,76,182,2
+191,Nigeria National League,16,80,183,2
+195,Motsepe Foundation Championship,16,87,184,2
+198,Ligue Professionnelle 2 Tunisie,16,92,185,2
+202,AFA Senior Male League,10,103,186,1
+205,Tercera División A,14,147,187,4
+206,Liga Dominicana de Fútbol,11,115,188,1
+207,Primera División de El Salvador,12,116,189,1
+211,JFF Championship,18,122,190,2
+213,Liga de Expansión MX,16,124,191,2
+214,Liga Primera de Nicaragua,10,127,192,1
+216,TT Premier League,11,133,193,1
+217,USL Championship,25,135,194,2
+218,Primera Nacional Zona A,18,144,195,2
+219,Primera Nacional Zona B,18,144,196,2
+220,Primera B Metropolitana,22,144,197,3
+222,Brasileirão Série C,20,146,198,3
+223,Brasileirão Série D,20,146,199,4
+224,Primera B de Chile,16,147,200,2
+225,Segunda División Profesional,14,147,201,3
+226,Primera B de Colombia,16,148,202,2
+228,LigaPro Serie B,12,149,203,2
+230,División Intermedia,16,150,204,2
+231,Primera División B de Paraguay,17,150,205,3
+233,Liga 2 Perú,15,151,206,2
+235,Segunda División Uruguay,14,152,207,2
+339,Liga FUTVE 2,16,153,208,2
+324,Kategoria Superiore,10,191,209,1
+323,Kategoria e Parë,12,191,210,2
+317,Lliga Multisegur Assegurances,10,192,211,1
+316,Armenian Premier League,12,193,212,1
+307,2. Liga,16,194,213,2
+301,Regionalliga Ost (AUT),16,194,214,3
+282,Vysheyshaya Liga,16,196,215,1
+264,Pershaya Liga,18,196,216,2
+263,Challenger Pro League,15,197,217,2
+261,Nationale 1 VV,14,197,218,3
+260,Premijer liga BiH,10,198,219,1
+769,Prva liga FBiH,16,198,220,2
+256,Vtora Liga,18,199,221,2
+258,Prva NL,16,200,222,2
+259,Druga NL,16,200,223,3
+262,Czech National Football League,16,202,224,2
+251,1. division,12,203,225,2
+250,2. division,12,203,226,3
+265,EFL League One,24,204,227,3
+266,EFL League Two,24,204,228,4
+267,National League,24,204,229,5
+268,National League North,24,204,230,6
+269,Meistriliiga,10,205,231,1
+270,Betri deildin,10,206,232,1
+271,Veikkausliiga,12,207,233,1
+298,TOPLYGA,10,219,234,1
+272,Ligue 3,18,208,235,3
+274,Erovnuli Liga,10,209,236,1
+275,2. Bundesliga,18,210,237,2
+276,3. Liga,20,210,238,3
+277,Regionalliga Nord,15,210,239,4
+278,Regionalliga Nordost,17,210,240,4
+279,Regionalliga West,16,210,241,4
+280,Regionalliga Südwest,17,210,242,4
+281,Regionalliga Bayern,19,210,243,4
+249,Gibraltar Football League,11,245,244,1
+283,Super League 2,16,211,245,2
+285,NB II,16,212,246,2
+286,Besta deild karla,12,213,247,1
+287,Lengjudeild karla,12,213,248,2
+289,League of Ireland First Division,10,214,249,2
+291,Liga Leumit,16,189,250,2
+292,Serie C Girone A,20,215,251,3
+293,Serie C Girone B,20,215,252,3
+294,Serie C Girone C,20,215,253,3
+295,Kazakhstan Premier League,16,216,254,1
+296,Superliga e Kosovës,10,311,255,1
+297,Virslīga,10,217,256,1
+299,Luxembourg National Division,16,220,258,1
+300,Promotion d'Honneur,16,220,259,2
+247,Maltese Premier League,12,222,260,1
+303,Prva crnogorska liga,10,304,261,1
+304,Eerste Divisie,20,224,262,2
+305,Tweede Divisie,18,224,263,3
+306,Prva Makedonska Liga,10,221,264,1
+246,NIFL Premiership,12,225,265,1
+309,1. divisjon,16,226,266,2
+310,2. divisjon,16,226,267,3
+312,I liga,18,227,268,2
+313,II liga,18,227,269,3
+314,Liga Portugal 2,18,228,270,2
+315,Liga 3,20,228,271,3
+243,Liga 2 România,22,229,272,2
+318,Russian First League,18,230,273,2
+319,Campionato Sammarinese,16,231,274,1
+320,Scottish Championship,10,232,275,2
+321,Scottish League One,10,232,276,3
+322,Scottish League Two,10,232,277,4
+241,Prva liga Srbije,16,303,278,2
+327,Primera Federación Grupo 1,20,236,279,3
+328,Primera Federación Grupo 2,20,236,280,3
+330,Superettan,16,237,281,2
+331,Ettan,16,237,282,3
+333,Challenge League,10,238,283,2
+334,Promotion League,18,238,284,3
+335,TFF 1. Lig,20,190,285,2
+336,TFF 2. Lig Beyaz Grup,18,190,286,3
+338,Ukrainian First League,16,239,287,2
+237,Cymru Premier,16,241,288,1
+542,Tercera División B,28,147,289,5
+543,Primera C Especial,30,148,290,3
+544,Copa Simón Bolívar,16,145,291,2
+545,J3 League,20,13,292,3
+546,Liga Premier de México,18,124,293,3
+547,2. SNL,16,235,294,2
+548,NB III Északkelet,12,212,295,3
+549,NB III Északnyugat,16,212,296,3
+550,NB III Délkelet,12,212,297,3
+551,NB III Délnyugat,16,212,298,3
+552,Srpska liga Beograd,14,303,299,3
+553,Srpska liga Istok,16,303,300,3
+554,Srpska liga Vojvodina,16,303,301,3
+555,Srpska liga Zapad,16,303,302,3
+556,Championnat National du Togo,14,91,303,1
+557,Ligue 1 Mali,13,73,304,1
+558,Sudan Premier League,17,88,305,1
+559,Ligue 1 Pro Guinée,14,65,306,1
+560,Ligue 1 du Bénin,17,46,307,1
+561,Super D1 Mauritanie,13,74,308,1
+562,GFA League First Division,16,63,309,1
+563,National Foot 1,13,62,310,1
+564,South Sudan Premier League,12,312,311,1
+565,Primus Ligue,15,49,312,1
+434,Somali National League,12,86,313,1
+567,Campeonato Nacional da Guiné-Bissau,13,66,314,1
+568,Seychelles Premier League,10,84,315,1
+569,Mauritian Premier League,10,75,316,1
+570,West Bank Premier League,12,28,317,1
+571,Philippines Football League,10,29,318,1
+572,Dhivehi Premier League,10,22,319,1
+573,Liga Futebol Timor-Leste,10,43,320,1
+574,Mongolian Premier League,10,23,321,1
+575,Lao League 1,10,18,322,1
+576,Bhutan Premier League,11,4,323,1
+577,Brunei Super League,12,5,324,1
+578,Ligue Haïtienne,14,120,325,1
+238,Liga Puerto Rico,10,129,326,1
+580,Super Ligue de Nouvelle-Calédonie,10,165,327,1
+581,Ligue 1 Tahiti,12,170,328,1
+582,Solomon Islands S-League,10,169,329,1
+583,Liga Nacional de Guinea Ecuatorial,17,59,330,1
+584,Namibia Premiership,13,78,331,1
+585,Lesotho Premier League,13,68,332,1
+586,Super League of Malawi,15,72,333,1
+587,Liberian First Division,12,69,334,1
+588,Sierra Leone Premier League,14,85,335,1
+589,Super Ligue du Niger,10,79,336,1
+590,Ligue 1 Congo,14,98,337,1
+591,Ligue 1 Centrafrique,10,52,338,1
+592,Pro League Madagascar,10,71,339,1
+593,Championnat du Tchad,10,53,340,1
+594,Campeonato Nacional de Cabo Verde,12,51,341,1
+595,Championnat des Comores,12,54,342,1
+596,Campeonato de São Tomé e Príncipe,12,82,343,1
+597,Taiwan Football Premier League,8,298,344,1
+598,Nepal National League,17,25,345,1
+599,Yemeni League,10,39,346,1
+600,Pakistan Premier League,10,27,347,1
+601,GFF Elite League,10,159,348,1
+602,Antigua and Barbuda Premier Division,10,104,349,1
+603,Suriname Major League,10,139,350,1
+604,Premier League of Belize,10,108,351,1
+605,Promé Divishon,10,140,352,1
+606,SKNFA Premier League,10,130,353,1
+607,Dominica Premier League,10,114,354,1
+608,GFA Premier Division,10,117,355,1
+609,Division di Honor,10,105,356,1
+610,SVGFF Premier Division,10,132,357,1
+611,Barbados Premier League,10,107,358,1
+612,SLFA First Division,10,131,359,1
+613,Samoa National League,10,168,360,1
+614,FFAS Senior League,11,161,361,1
+615,Vanuatu National Super League,10,172,362,1
+616,Cymru North,16,241,363,2
+617,NIFL Championship,16,225,364,2
+618,Cypriot Second Division,16,201,365,2
+619,Liga e Parë,18,311,366,2
+620,2. liga Slovakia,14,234,367,2
+621,Armenian First League,10,193,368,2
+622,Malta Challenge League,16,222,369,2
+623,I Lyga,10,219,370,2
+624,Kazakhstan First League,12,216,371,2
+625,Thai League 2,18,36,372,2
+626,V.League 2,15,38,373,2
+627,Iraqi Premier Division League,20,12,374,2
+628,I-League,11,9,375,2
+629,Malaysia A1 Semi-Pro League,10,21,376,2
+630,Lebanese Second Division,12,19,377,2
+631,3. NL Središte,16,200,378,4
+632,3. NL Jug,15,200,379,4
+633,3. NL Istok,16,200,380,4
+634,3. NL Zapad,16,200,381,4
+635,3. NL Sjever,16,200,382,4
+636,TFF 3. Lig 1. Grup,18,190,383,4
+637,TFF 3. Lig 2. Grup,18,190,384,4
+638,TFF 3. Lig 3. Grup,18,190,385,4
+639,Saudi Second Division,32,31,386,3
+720,TFF 2. Lig Kırmızı Grup,17,190,387,3
+712,Regionalliga Nord (AUT),13,194,388,3
+713,Regionalliga West (AUT),14,194,389,3
+714,Regionalliga Süd (AUT),14,194,390,3
+715,Nationale 1 ACFF,9,197,391,3
+716,Prva liga RS,14,198,392,2
+717,National League South,24,204,393,6
+718,National 1 Groupe B,15,208,394,4
+719,National 1 Groupe C,16,208,395,4
+721,Cymru South,16,241,396,2
+722,Championship Indonesia Group 2,10,10,397,2
+273,National 1 Groupe A,16,208,398,4
+160,K League 2,17,16,399,2
+161,Saudi First Division League,18,31,400,2
+168,UAE First Division League,15,37,401,2
+703,Primera C,19,148,402,4
+751,Baranya Megyei I. osztály,10,212,403,4
+752,Baranya Megyei II. osztály,13,212,404,5
+753,Baranya Megyei III. Osztály,11,212,405,6
+770,BFA Senior League,12,106,406,1
+772,Fiji Senior League,10,164,407,2
+773,Promotion d'Honneur - Grande Terre,10,165,408,2
+771,Mustonen Construction Premiership,8,163,409,1
+776,Southern League,10,166,410,1
+809,Papua New Guinea Premier Soccer League,12,167,411,1
+774,Promotion d'Honneur - Groupe Nord,8,165,412,2
+775,Promotion d'Honneur - Groupe Sud,12,165,413,2
+777,NRFL Championship,12,166,414,2
+778,Primera C Metropolitana,28,144,415,4
+816,Tonga Major League,8,171,416,1
+779,Torneo Promocional Amateur,17,144,417,5
+780,Central League 2,10,166,418,2
+781,Canterbury Premiership League,10,166,419,2
+782,ODT Southern Men's Premier League,9,166,420,2
+783,NRFL Conference,16,166,421,3
+784,Western Premiership,10,166,422,3
+785,Capital Premier League,8,166,423,3
+786,Canterbury Championship League,10,166,424,3
+787,League 2 LNFA Centre-West,16,44,425,2
+788,League 2 LNFA Centre-East,16,44,426,2
+789,Elite Two,12,50,427,2
+790,Ethiopian Higher League,29,61,428,2
+791,Kenyan National Super League,21,67,429,2
+792,USL League One,17,135,430,3
+793,MLS Next Pro East,16,135,431,3
+794,MLS Next Pro West,14,135,432,3
+795,USVISF Premier League,8,137,433,1
+796,Alberta Premier League,9,110,434,2
+797,British Columbia Premier League,8,110,435,2
+798,Ontario Premier League,12,110,436,2
+799,Ontario Premier League 2,12,110,437,3
+800,Ontario Premier League 3,28,110,438,4
+801,Prairies Premier League,8,110,439,2
+802,Ligue 1 Québec,12,110,440,2
+803,Ligue 2 Québec,12,110,441,3
+804,Ligue 3 Québec,25,110,442,4
+805,Cingular Wireless Premier Division,10,109,443,1
+806,LIASCE,16,112,444,2
+807,Liga de Ascenso de El Salvador,24,116,445,2
+808,NRF League One,8,166,446,4
+810,NBC Championship League,16,90,447,2
+811,Liga Primera Gana777,20,119,448,2
+812,Liga Premier A,20,124,449,4
+813,Upolu First Division,8,168,450,2
+814,HFA Super League,15,169,451,2
+815,Ligue 2 Tahiti,8,170,452,2
+817,Tonga Division I,8,171,453,2
+818,Tonga Division II,10,171,454,3
+819,Liga Premier B,10,124,455,5
+820,Liga de Ascenso de Nicaragua,14,127,456,2
+821,Liga Prom,24,128,457,2
+822,Liga de Fútbol Nacional,19,128,458,3
+823,Provo Premier League,8,134,459,1
+824,BVIFA National Football League,11,136,460,1
+825,CIFA Premier League,11,111,461,1
+826,Liga Nacional de Cuba,16,113,462,1
+827,Montserrat Championship,11,125,463,1
+828,Djibouti Premier League,10,57,464,1

@@ -1,0 +1,853 @@
+cid,league,team_id,club
+10000,Premier League U17,,Arsenal U17
+10000,Premier League U17,,Aston Villa U17
+10000,Premier League U17,,AFC Bournemouth U17
+10000,Premier League U17,,Brentford U17
+10000,Premier League U17,,Brighton & Hove Albion U17
+10000,Premier League U17,,Chelsea U17
+10000,Premier League U17,,Coventry City U17
+10000,Premier League U17,,Crystal Palace U17
+10000,Premier League U17,,Everton U17
+10000,Premier League U17,,Fulham U17
+10000,Premier League U17,,Hull City U17
+10000,Premier League U17,,Ipswich Town U17
+10000,Premier League U17,,Leeds United U17
+10000,Premier League U17,,Liverpool U17
+10000,Premier League U17,,Manchester City U17
+10000,Premier League U17,,Manchester United U17
+10000,Premier League U17,,Newcastle United U17
+10000,Premier League U17,,Nottingham Forest U17
+10000,Premier League U17,,Sunderland U17
+10000,Premier League U17,,Tottenham Hotspur U17
+10001,DFB-Nachwuchsliga U17,,FC Bayern München U17
+10001,DFB-Nachwuchsliga U17,,Borussia Dortmund U17
+10001,DFB-Nachwuchsliga U17,,RB Leipzig U17
+10001,DFB-Nachwuchsliga U17,,VfB Stuttgart U17
+10001,DFB-Nachwuchsliga U17,,TSG Hoffenheim U17
+10001,DFB-Nachwuchsliga U17,,Bayer 04 Leverkusen U17
+10001,DFB-Nachwuchsliga U17,,SC Freiburg U17
+10001,DFB-Nachwuchsliga U17,,Eintracht Frankfurt U17
+10001,DFB-Nachwuchsliga U17,,FC Augsburg U17
+10001,DFB-Nachwuchsliga U17,,1. FSV Mainz 05 U17
+10001,DFB-Nachwuchsliga U17,,1. FC Union Berlin U17
+10001,DFB-Nachwuchsliga U17,,Borussia Mönchengladbach U17
+10001,DFB-Nachwuchsliga U17,,Hamburger SV U17
+10001,DFB-Nachwuchsliga U17,,1. FC Köln U17
+10001,DFB-Nachwuchsliga U17,,SV Werder Bremen U17
+10001,DFB-Nachwuchsliga U17,,FC Schalke 04 U17
+10001,DFB-Nachwuchsliga U17,,SV Elversberg U17
+10001,DFB-Nachwuchsliga U17,,SC Paderborn 07 U17
+10002,LaLiga U17,,Athletic Club U17
+10002,LaLiga U17,,Atlético de Madrid U17
+10002,LaLiga U17,,CA Osasuna U17
+10002,LaLiga U17,,RC Celta de Vigo U17
+10002,LaLiga U17,,Deportivo Alavés U17
+10002,LaLiga U17,,Elche CF U17
+10002,LaLiga U17,,FC Barcelona U17
+10002,LaLiga U17,,Getafe CF U17
+10002,LaLiga U17,,Levante UD U17
+10002,LaLiga U17,,Málaga CF U17
+10002,LaLiga U17,,Real Racing Club U17
+10002,LaLiga U17,,Rayo Vallecano U17
+10002,LaLiga U17,,RC Deportivo U17
+10002,LaLiga U17,,RCD Espanyol U17
+10002,LaLiga U17,,Real Betis U17
+10002,LaLiga U17,,Real Madrid U17
+10002,LaLiga U17,,Real Sociedad U17
+10002,LaLiga U17,,Sevilla FC U17
+10002,LaLiga U17,,Valencia CF U17
+10002,LaLiga U17,,Villarreal CF U17
+10003,Serie A U17,,Atalanta U17
+10003,Serie A U17,,Bologna FC U17
+10003,Serie A U17,,Cagliari Calcio U17
+10003,Serie A U17,,Como 1907 U17
+10003,Serie A U17,,ACF Fiorentina U17
+10003,Serie A U17,,Frosinone Calcio U17
+10003,Serie A U17,,Genoa CFC U17
+10003,Serie A U17,,FC Internazionale Milano U17
+10003,Serie A U17,,Juventus FC U17
+10003,Serie A U17,,SS Lazio U17
+10003,Serie A U17,,US Lecce U17
+10003,Serie A U17,,AC Milan U17
+10003,Serie A U17,,AC Monza U17
+10003,Serie A U17,,SSC Napoli U17
+10003,Serie A U17,,Parma Calcio 1913 U17
+10003,Serie A U17,,AS Roma U17
+10003,Serie A U17,,US Sassuolo Calcio U17
+10003,Serie A U17,,Torino FC U17
+10003,Serie A U17,,Udinese Calcio U17
+10003,Serie A U17,,Venezia FC U17
+10004,Ligue 1 U17,,Angers SCO U17
+10004,Ligue 1 U17,,AJ Auxerre U17
+10004,Ligue 1 U17,,Stade Brestois 29 U17
+10004,Ligue 1 U17,,Le Havre AC U17
+10004,Ligue 1 U17,,Le Mans FC U17
+10004,Ligue 1 U17,,RC Lens U17
+10004,Ligue 1 U17,,FC Lorient U17
+10004,Ligue 1 U17,,LOSC Lille U17
+10004,Ligue 1 U17,,Olympique Lyonnais U17
+10004,Ligue 1 U17,,Olympique de Marseille U17
+10004,Ligue 1 U17,,AS Monaco U17
+10004,Ligue 1 U17,,OGC Nice U17
+10004,Ligue 1 U17,,Paris FC U17
+10004,Ligue 1 U17,,Paris Saint-Germain U17
+10004,Ligue 1 U17,,Stade Rennais FC U17
+10004,Ligue 1 U17,,RC Strasbourg Alsace U17
+10004,Ligue 1 U17,,Toulouse FC U17
+10004,Ligue 1 U17,,ESTAC Troyes U17
+10005,Liga Portugal U17,,Académico de Viseu U17
+10005,Liga Portugal U17,,Casa Pia AC U17
+10005,Liga Portugal U17,,CD Nacional U17
+10005,Liga Portugal U17,,CD Santa Clara U17
+10005,Liga Portugal U17,,CS Marítimo U17
+10005,Liga Portugal U17,,Estrela da Amadora U17
+10005,Liga Portugal U17,,FC Alverca U17
+10005,Liga Portugal U17,,FC Arouca U17
+10005,Liga Portugal U17,,FC Famalicão U17
+10005,Liga Portugal U17,,FC Porto U17
+10005,Liga Portugal U17,,GD Estoril Praia U17
+10005,Liga Portugal U17,,Gil Vicente FC U17
+10005,Liga Portugal U17,,Moreirense FC U17
+10005,Liga Portugal U17,,Rio Ave FC U17
+10005,Liga Portugal U17,,SC Braga U17
+10005,Liga Portugal U17,,SL Benfica U17
+10005,Liga Portugal U17,,Sporting CP U17
+10005,Liga Portugal U17,,Vitória SC U17
+10006,Eredivisie U17,,ADO Den Haag U17
+10006,Eredivisie U17,,Ajax U17
+10006,Eredivisie U17,,AZ U17
+10006,Eredivisie U17,,Excelsior Rotterdam U17
+10006,Eredivisie U17,,FC Groningen U17
+10006,Eredivisie U17,,FC Twente U17
+10006,Eredivisie U17,,FC Utrecht U17
+10006,Eredivisie U17,,Feyenoord U17
+10006,Eredivisie U17,,Fortuna Sittard U17
+10006,Eredivisie U17,,Go Ahead Eagles U17
+10006,Eredivisie U17,,N.E.C. Nijmegen U17
+10006,Eredivisie U17,,PEC Zwolle U17
+10006,Eredivisie U17,,PSV U17
+10006,Eredivisie U17,,SC Cambuur U17
+10006,Eredivisie U17,,sc Heerenveen U17
+10006,Eredivisie U17,,Sparta Rotterdam U17
+10006,Eredivisie U17,,Telstar U17
+10006,Eredivisie U17,,Willem II U17
+10007,Belgian Pro League U17,,RSC Anderlecht U17
+10007,Belgian Pro League U17,,Royal Antwerp FC U17
+10007,Belgian Pro League U17,,SK Beveren U17
+10007,Belgian Pro League U17,,Cercle Brugge U17
+10007,Belgian Pro League U17,,Club Brugge U17
+10007,Belgian Pro League U17,,Sporting Charleroi U17
+10007,Belgian Pro League U17,,KRC Genk U17
+10007,Belgian Pro League U17,,KAA Gent U17
+10007,Belgian Pro League U17,,KV Kortrijk U17
+10007,Belgian Pro League U17,,RAAL La Louvière U17
+10007,Belgian Pro League U17,,Lommel SK U17
+10007,Belgian Pro League U17,,KV Mechelen U17
+10007,Belgian Pro League U17,,OH Leuven U17
+10007,Belgian Pro League U17,,Sint-Truidense VV U17
+10007,Belgian Pro League U17,,Standard Liège U17
+10007,Belgian Pro League U17,,Union Saint-Gilloise U17
+10007,Belgian Pro League U17,,KVC Westerlo U17
+10007,Belgian Pro League U17,,SV Zulte Waregem U17
+10008,PAF Ligi U17,,Amed Sportif Faaliyetler U17
+10008,PAF Ligi U17,,Beşiktaş U17
+10008,PAF Ligi U17,,Corendon Alanyaspor U17
+10008,PAF Ligi U17,,Çaykur Rizespor U17
+10008,PAF Ligi U17,,Çorum FK U17
+10008,PAF Ligi U17,,Erzurumspor FK U17
+10008,PAF Ligi U17,,Eyüpspor U17
+10008,PAF Ligi U17,,Fenerbahçe U17
+10008,PAF Ligi U17,,Galatasaray U17
+10008,PAF Ligi U17,,Gaziantep FK U17
+10008,PAF Ligi U17,,Gençlerbirliği U17
+10008,PAF Ligi U17,,Göztepe U17
+10008,PAF Ligi U17,,İstanbul Başakşehir U17
+10008,PAF Ligi U17,,Kasımpaşa U17
+10008,PAF Ligi U17,,Kocaelispor U17
+10008,PAF Ligi U17,,TÜMOSAN Konyaspor U17
+10008,PAF Ligi U17,,Samsunspor U17
+10008,PAF Ligi U17,,Trabzonspor U17
+10009,Super League Greece U17,,AEK Athens U17
+10009,Super League Greece U17,,AEL Kifisia U17
+10009,Super League Greece U17,,Aris Thessaloniki U17
+10009,Super League Greece U17,,Asteras Tripolis U17
+10009,Super League Greece U17,,Atromitos U17
+10009,Super League Greece U17,,Kalamata U17
+10009,Super League Greece U17,,Levadiakos U17
+10009,Super League Greece U17,,OFI Crete U17
+10009,Super League Greece U17,,Olympiacos U17
+10009,Super League Greece U17,,Panathinaikos U17
+10009,Super League Greece U17,,Panetolikos U17
+10009,Super League Greece U17,,PAOK U17
+10009,Super League Greece U17,,Volos NFC U17
+10009,Super League Greece U17,,Iraklis U17
+10010,Campeonato Brasileiro Série A U17,,Athletico Paranaense U17
+10010,Campeonato Brasileiro Série A U17,,Atlético Mineiro U17
+10010,Campeonato Brasileiro Série A U17,,Bahia U17
+10010,Campeonato Brasileiro Série A U17,,Botafogo U17
+10010,Campeonato Brasileiro Série A U17,,Chapecoense U17
+10010,Campeonato Brasileiro Série A U17,,Corinthians U17
+10010,Campeonato Brasileiro Série A U17,,Coritiba U17
+10010,Campeonato Brasileiro Série A U17,,Cruzeiro U17
+10010,Campeonato Brasileiro Série A U17,,Flamengo U17
+10010,Campeonato Brasileiro Série A U17,,Fluminense U17
+10010,Campeonato Brasileiro Série A U17,,Grêmio U17
+10010,Campeonato Brasileiro Série A U17,,Internacional U17
+10010,Campeonato Brasileiro Série A U17,,Mirassol U17
+10010,Campeonato Brasileiro Série A U17,,Palmeiras U17
+10010,Campeonato Brasileiro Série A U17,,Red Bull Bragantino U17
+10010,Campeonato Brasileiro Série A U17,,Remo U17
+10010,Campeonato Brasileiro Série A U17,,Santos U17
+10010,Campeonato Brasileiro Série A U17,,São Paulo U17
+10010,Campeonato Brasileiro Série A U17,,Vasco da Gama U17
+10010,Campeonato Brasileiro Série A U17,,Vitória U17
+10011,Liga Profesional de Fútbol U17,,Argentinos Juniors U17
+10011,Liga Profesional de Fútbol U17,,Atlético Tucumán U17
+10011,Liga Profesional de Fútbol U17,,Banfield U17
+10011,Liga Profesional de Fútbol U17,,Belgrano U17
+10011,Liga Profesional de Fútbol U17,,Boca Juniors U17
+10011,Liga Profesional de Fútbol U17,,Defensa y Justicia U17
+10011,Liga Profesional de Fútbol U17,,Estudiantes de La Plata U17
+10011,Liga Profesional de Fútbol U17,,Gimnasia y Esgrima La Plata U17
+10011,Liga Profesional de Fútbol U17,,Huracán U17
+10011,Liga Profesional de Fútbol U17,,Independiente U17
+10011,Liga Profesional de Fútbol U17,,Lanús U17
+10011,Liga Profesional de Fútbol U17,,Newell's Old Boys U17
+10011,Liga Profesional de Fútbol U17,,Racing Club U17
+10011,Liga Profesional de Fútbol U17,,River Plate U17
+10011,Liga Profesional de Fútbol U17,,Rosario Central U17
+10011,Liga Profesional de Fútbol U17,,San Lorenzo U17
+10011,Liga Profesional de Fútbol U17,,Talleres U17
+10011,Liga Profesional de Fútbol U17,,Unión de Santa Fe U17
+10011,Liga Profesional de Fútbol U17,,Vélez Sarsfield U17
+10011,Liga Profesional de Fútbol U17,,Tigre U17
+10012,Superliga BetPlay U17,,Águilas Doradas U17
+10012,Superliga BetPlay U17,,Alianza FC U17
+10012,Superliga BetPlay U17,,América de Cali U17
+10012,Superliga BetPlay U17,,Atlético Bucaramanga U17
+10012,Superliga BetPlay U17,,Atlético Nacional U17
+10012,Superliga BetPlay U17,,Boyacá Chicó U17
+10012,Superliga BetPlay U17,,Cúcuta Deportivo U17
+10012,Superliga BetPlay U17,,Deportivo Cali U17
+10012,Superliga BetPlay U17,,Deportivo Pasto U17
+10012,Superliga BetPlay U17,,Deportes Tolima U17
+10012,Superliga BetPlay U17,,Deportivo Independiente Medellín U17
+10012,Superliga BetPlay U17,,Deportivo Pereira U17
+10012,Superliga BetPlay U17,,Fortaleza CEIF U17
+10012,Superliga BetPlay U17,,Independiente Santa Fe U17
+10012,Superliga BetPlay U17,,Internacional de Bogotá U17
+10012,Superliga BetPlay U17,,Jaguares de Córdoba U17
+10012,Superliga BetPlay U17,,Junior FC U17
+10012,Superliga BetPlay U17,,Llaneros FC U17
+10012,Superliga BetPlay U17,,Millonarios FC U17
+10012,Superliga BetPlay U17,,Once Caldas U17
+10013,Liga MX U17,,Club América U17
+10013,Liga MX U17,,Atlante FC U17
+10013,Liga MX U17,,Atlas FC U17
+10013,Liga MX U17,,Atlético de San Luis U17
+10013,Liga MX U17,,Cruz Azul U17
+10013,Liga MX U17,,Club Deportivo Guadalajara U17
+10013,Liga MX U17,,FC Juárez U17
+10013,Liga MX U17,,Club León U17
+10013,Liga MX U17,,CF Monterrey U17
+10013,Liga MX U17,,Club Necaxa U17
+10013,Liga MX U17,,CF Pachuca U17
+10013,Liga MX U17,,Club Puebla U17
+10013,Liga MX U17,,Pumas UNAM U17
+10013,Liga MX U17,,Querétaro FC U17
+10013,Liga MX U17,,Santos Laguna U17
+10013,Liga MX U17,,Tigres UANL U17
+10013,Liga MX U17,,Club Tijuana U17
+10013,Liga MX U17,,Deportivo Toluca FC U17
+10014,MLS NEXT U17 A,,Atlanta United U17
+10014,MLS NEXT U17 A,,Charlotte FC U17
+10014,MLS NEXT U17 A,,Chicago Fire FC U17
+10014,MLS NEXT U17 A,,FC Cincinnati U17
+10014,MLS NEXT U17 A,,Columbus Crew U17
+10014,MLS NEXT U17 A,,Inter Miami CF U17
+10014,MLS NEXT U17 A,,Nashville SC U17
+10014,MLS NEXT U17 A,,New York City FC U17
+10014,MLS NEXT U17 A,,Orlando City SC U17
+10014,MLS NEXT U17 A,,Philadelphia Union U17
+10014,MLS NEXT U17 A,,Austin FC U17
+10014,MLS NEXT U17 A,,FC Dallas U17
+10014,MLS NEXT U17 A,,Houston Dynamo FC U17
+10014,MLS NEXT U17 A,,Los Angeles FC U17
+10014,MLS NEXT U17 A,,LA Galaxy U17
+10015,MLS NEXT U17 B,,D.C. United U17
+10015,MLS NEXT U17 B,,CF Montreal U17
+10015,MLS NEXT U17 B,,New England U17
+10015,MLS NEXT U17 B,,Red Bull New York U17
+10015,MLS NEXT U17 B,,Toronto FC U17
+10015,MLS NEXT U17 B,,Colorado Rapids U17
+10015,MLS NEXT U17 B,,Real Salt Lake U17
+10015,MLS NEXT U17 B,,St. Louis CITY U17
+10015,MLS NEXT U17 B,,San Jose Earthquakes U17
+10015,MLS NEXT U17 B,,Vancouver Whitecaps U17
+10015,MLS NEXT U17 B,,Minnesota United U17
+10015,MLS NEXT U17 B,,Portland Timbers U17
+10015,MLS NEXT U17 B,,San Diego FC U17
+10015,MLS NEXT U17 B,,Seattle Sounders U17
+10015,MLS NEXT U17 B,,Sporting Kansas City U17
+10016,J.League U17 Championship,,FC Tokyo U17
+10016,J.League U17 Championship,,Sanfrecce Hiroshima U17
+10016,J.League U17 Championship,,Kashiwa Reysol U17
+10016,J.League U17 Championship,,Machida Zelvia U17
+10016,J.League U17 Championship,,Vissel Kobe U17
+10016,J.League U17 Championship,,Kawasaki Frontale U17
+10016,J.League U17 Championship,,Kashima Antlers U17
+10016,J.League U17 Championship,,Yokohama F. Marinos U17
+10016,J.League U17 Championship,,Urawa Reds U17
+10016,J.League U17 Championship,,Fagiano Okayama U17
+10016,J.League U17 Championship,,Kyoto Sanga U17
+10016,J.League U17 Championship,,Cerezo Osaka U17
+10016,J.League U17 Championship,,JEF United Chiba U17
+10016,J.League U17 Championship,,Nagoya Grampus U17
+10016,J.League U17 Championship,,Tokyo Verdy U17
+10016,J.League U17 Championship,,Shimizu S-Pulse U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Penarol U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Deportivo Maldonado U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Montevideo City Torque U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Nacional U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Racing Club de Montevideo U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Liverpool Montevideo U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Montevideo Wanderers U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Albion FC U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Juventud de Las Piedras U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Central Espanol U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Defensor Sporting U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Cerro Largo U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Boston River U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Cerro U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Progreso U17
+10017,Campeonato Uruguayo Juvenil A Sub-17,,Danubio U17
+10018,HNL U17,,Hajduk Split U17
+10018,HNL U17,,Dinamo Zagreb U17
+10018,HNL U17,,Varazdin U17
+10018,HNL U17,,Osijek U17
+10018,HNL U17,,Istra 1961 U17
+10018,HNL U17,,Rijeka U17
+10018,HNL U17,,Slaven Belupo U17
+10018,HNL U17,,Rudes U17
+10018,HNL U17,,Lokomotiva Zagreb U17
+10018,HNL U17,,Gorica U17
+10018,HNL U17,,Mladost Zdralovi U17
+10018,HNL U17,,Croatia Zmijavci U17
+10018,HNL U17,,Jadran LP U17
+10018,HNL U17,,Cibalia U17
+10018,HNL U17,,Kustosija U17
+10018,HNL U17,,Sesvete U17
+10019,ÖFB Jugendliga U17,,Rapid Wien U17
+10019,ÖFB Jugendliga U17,,Red Bull Salzburg U17
+10019,ÖFB Jugendliga U17,,LASK U17
+10019,ÖFB Jugendliga U17,,Sturm Graz U17
+10019,ÖFB Jugendliga U17,,TSV Hartberg U17
+10019,ÖFB Jugendliga U17,,SV Ried U17
+10019,ÖFB Jugendliga U17,,Austria Lustenau U17
+10019,ÖFB Jugendliga U17,,WSG Tirol U17
+10019,ÖFB Jugendliga U17,,SCR Altach U17
+10019,ÖFB Jugendliga U17,,Grazer AK U17
+10019,ÖFB Jugendliga U17,,Austria Wien U17
+10019,ÖFB Jugendliga U17,,Wolfsberger AC U17
+10019,ÖFB Jugendliga U17,,FC Blau-Weiss Linz U17
+10019,ÖFB Jugendliga U17,,First Vienna U17
+10019,ÖFB Jugendliga U17,,Austria Wien II U17
+10019,ÖFB Jugendliga U17,,Admira Wacker U17
+10020,PSL U17 Development League,,Mamelodi Sundowns U17
+10020,PSL U17 Development League,,Orlando Pirates U17
+10020,PSL U17 Development League,,AmaZulu U17
+10020,PSL U17 Development League,,Milford FC U17
+10020,PSL U17 Development League,,Kaizer Chiefs U17
+10020,PSL U17 Development League,,Sekhukhune United U17
+10020,PSL U17 Development League,,Chippa United U17
+10020,PSL U17 Development League,,Stellenbosch FC U17
+10020,PSL U17 Development League,,Kruger United U17
+10020,PSL U17 Development League,,Golden Arrows U17
+10020,PSL U17 Development League,,Polokwane City U17
+10020,PSL U17 Development League,,TS Galaxy U17
+10020,PSL U17 Development League,,Durban City U17
+10020,PSL U17 Development League,,Siwelele FC U17
+10020,PSL U17 Development League,,Marumo Gallants U17
+10020,PSL U17 Development League,,Richards Bay FC U17
+10021,Premier League U19,,AFC Bournemouth U19
+10021,Premier League U19,,Arsenal U19
+10021,Premier League U19,,Aston Villa U19
+10021,Premier League U19,,Brentford U19
+10021,Premier League U19,,Brighton & Hove Albion U19
+10021,Premier League U19,,Chelsea U19
+10021,Premier League U19,,Coventry City U19
+10021,Premier League U19,,Crystal Palace U19
+10021,Premier League U19,,Everton U19
+10021,Premier League U19,,Fulham U19
+10021,Premier League U19,,Hull City U19
+10021,Premier League U19,,Ipswich Town U19
+10021,Premier League U19,,Leeds United U19
+10021,Premier League U19,,Liverpool U19
+10021,Premier League U19,,Manchester City U19
+10021,Premier League U19,,Manchester United U19
+10021,Premier League U19,,Newcastle United U19
+10021,Premier League U19,,Nottingham Forest U19
+10021,Premier League U19,,Sunderland U19
+10021,Premier League U19,,Tottenham Hotspur U19
+10022,Ligue 1 U19,,Angers SCO U19
+10022,Ligue 1 U19,,AJ Auxerre U19
+10022,Ligue 1 U19,,Stade Brestois 29 U19
+10022,Ligue 1 U19,,Le Havre AC U19
+10022,Ligue 1 U19,,Le Mans FC U19
+10022,Ligue 1 U19,,RC Lens U19
+10022,Ligue 1 U19,,LOSC Lille U19
+10022,Ligue 1 U19,,FC Lorient U19
+10022,Ligue 1 U19,,Olympique Lyonnais U19
+10022,Ligue 1 U19,,Olympique de Marseille U19
+10022,Ligue 1 U19,,AS Monaco U19
+10022,Ligue 1 U19,,OGC Nice U19
+10022,Ligue 1 U19,,Paris FC U19
+10022,Ligue 1 U19,,Paris Saint-Germain U19
+10022,Ligue 1 U19,,Stade Rennais FC U19
+10022,Ligue 1 U19,,RC Strasbourg U19
+10022,Ligue 1 U19,,Toulouse FC U19
+10022,Ligue 1 U19,,ESTAC Troyes U19
+10023,DFB-Nachwuchsliga U19,,FC Augsburg U19
+10023,DFB-Nachwuchsliga U19,,Bayer 04 Leverkusen U19
+10023,DFB-Nachwuchsliga U19,,FC Bayern München U19
+10023,DFB-Nachwuchsliga U19,,Borussia Dortmund U19
+10023,DFB-Nachwuchsliga U19,,Borussia Mönchengladbach U19
+10023,DFB-Nachwuchsliga U19,,Eintracht Frankfurt U19
+10023,DFB-Nachwuchsliga U19,,SC Freiburg U19
+10023,DFB-Nachwuchsliga U19,,Hamburger SV U19
+10023,DFB-Nachwuchsliga U19,,1. FC Köln U19
+10023,DFB-Nachwuchsliga U19,,RB Leipzig U19
+10023,DFB-Nachwuchsliga U19,,1. FSV Mainz 05 U19
+10023,DFB-Nachwuchsliga U19,,SC Paderborn 07 U19
+10023,DFB-Nachwuchsliga U19,,FC Schalke 04 U19
+10023,DFB-Nachwuchsliga U19,,SV Elversberg U19
+10023,DFB-Nachwuchsliga U19,,VfB Stuttgart U19
+10023,DFB-Nachwuchsliga U19,,TSG Hoffenheim U19
+10023,DFB-Nachwuchsliga U19,,1. FC Union Berlin U19
+10023,DFB-Nachwuchsliga U19,,SV Werder Bremen U19
+10024,Serie A U19,,Atalanta U19
+10024,Serie A U19,,Bologna U19
+10024,Serie A U19,,Cagliari U19
+10024,Serie A U19,,Udinese U19
+10024,Serie A U19,,Como 1907 U19
+10024,Serie A U19,,Frosinone U19
+10024,Serie A U19,,Fiorentina U19
+10024,Serie A U19,,Genoa U19
+10024,Serie A U19,,Napoli U19
+10024,Serie A U19,,Inter U19
+10024,Serie A U19,,Juventus U19
+10024,Serie A U19,,Lazio U19
+10024,Serie A U19,,Lecce U19
+10024,Serie A U19,,AC Milan U19
+10024,Serie A U19,,AC Monza U19
+10024,Serie A U19,,Parma U19
+10024,Serie A U19,,AS Roma U19
+10024,Serie A U19,,Sassuolo U19
+10024,Serie A U19,,Torino U19
+10024,Serie A U19,,Venezia U19
+10025,La Liga U19,,Athletic Club U19
+10025,La Liga U19,,Atletico Madrid U19
+10025,La Liga U19,,FC Barcelona U19
+10025,La Liga U19,,Real Betis U19
+10025,La Liga U19,,RC Celta de Vigo U19
+10025,La Liga U19,,Deportivo La Coruna U19
+10025,La Liga U19,,Getafe CF U19
+10025,La Liga U19,,Rayo Vallecano U19
+10025,La Liga U19,,Deportivo Alaves U19
+10025,La Liga U19,,Levante UD U19
+10025,La Liga U19,,Malaga CF U19
+10025,La Liga U19,,CA Osasuna U19
+10025,La Liga U19,,RCD Espanyol U19
+10025,La Liga U19,,Real Madrid U19
+10025,La Liga U19,,Real Sociedad U19
+10025,La Liga U19,,Sevilla FC U19
+10025,La Liga U19,,Valencia CF U19
+10025,La Liga U19,,Elche CF U19
+10025,La Liga U19,,Villarreal CF U19
+10025,La Liga U19,,Racing de Santander U19
+10026,ÖFB Jugendliga U19,,Rapid Wien U19
+10026,ÖFB Jugendliga U19,,Red Bull Salzburg U19
+10026,ÖFB Jugendliga U19,,LASK U19
+10026,ÖFB Jugendliga U19,,Sturm Graz U19
+10026,ÖFB Jugendliga U19,,TSV Hartberg U19
+10026,ÖFB Jugendliga U19,,SV Ried U19
+10026,ÖFB Jugendliga U19,,Austria Lustenau U19
+10026,ÖFB Jugendliga U19,,WSG Tirol U19
+10026,ÖFB Jugendliga U19,,SCR Altach U19
+10026,ÖFB Jugendliga U19,,Grazer AK U19
+10026,ÖFB Jugendliga U19,,Austria Wien U19
+10026,ÖFB Jugendliga U19,,Wolfsberger AC U19
+10026,ÖFB Jugendliga U19,,FC Blau-Weiss Linz U19
+10026,ÖFB Jugendliga U19,,First Vienna U19
+10026,ÖFB Jugendliga U19,,Austria Wien II U19
+10026,ÖFB Jugendliga U19,,Admira Wacker U19
+10027,Belgian Pro League U19,,RSC Anderlecht U19
+10027,Belgian Pro League U19,,Royal Antwerp FC U19
+10027,Belgian Pro League U19,,SK Beveren U19
+10027,Belgian Pro League U19,,Cercle Brugge U19
+10027,Belgian Pro League U19,,Club Brugge U19
+10027,Belgian Pro League U19,,Sporting Charleroi U19
+10027,Belgian Pro League U19,,KRC Genk U19
+10027,Belgian Pro League U19,,KAA Gent U19
+10027,Belgian Pro League U19,,KV Kortrijk U19
+10027,Belgian Pro League U19,,RAAL La Louvière U19
+10027,Belgian Pro League U19,,Lommel SK U19
+10027,Belgian Pro League U19,,KV Mechelen U19
+10027,Belgian Pro League U19,,OH Leuven U19
+10027,Belgian Pro League U19,,Sint-Truidense VV U19
+10027,Belgian Pro League U19,,Standard Liège U19
+10027,Belgian Pro League U19,,Union Saint-Gilloise U19
+10027,Belgian Pro League U19,,KVC Westerlo U19
+10027,Belgian Pro League U19,,SV Zulte Waregem U19
+10028,HNL U19,,Hajduk Split U19
+10028,HNL U19,,Dinamo Zagreb U19
+10028,HNL U19,,Varazdin U19
+10028,HNL U19,,Osijek U19
+10028,HNL U19,,Istra 1961 U19
+10028,HNL U19,,Rijeka U19
+10028,HNL U19,,Slaven Belupo U19
+10028,HNL U19,,Rudes U19
+10028,HNL U19,,Lokomotiva Zagreb U19
+10028,HNL U19,,Gorica U19
+10028,HNL U19,,Mladost Zdralovi U19
+10028,HNL U19,,Croatia Zmijavci U19
+10028,HNL U19,,Jadran LP U19
+10028,HNL U19,,Cibalia U19
+10028,HNL U19,,Kustosija U19
+10028,HNL U19,,Sesvete U19
+10029,Super League Greece U19,,AEK Athens U19
+10029,Super League Greece U19,,AEL Kifisia U19
+10029,Super League Greece U19,,Aris Thessaloniki U19
+10029,Super League Greece U19,,Asteras Tripolis U19
+10029,Super League Greece U19,,Atromitos U19
+10029,Super League Greece U19,,Kalamata U19
+10029,Super League Greece U19,,Levadiakos U19
+10029,Super League Greece U19,,OFI Crete U19
+10029,Super League Greece U19,,Olympiacos U19
+10029,Super League Greece U19,,Panathinaikos U19
+10029,Super League Greece U19,,Panetolikos U19
+10029,Super League Greece U19,,PAOK U19
+10029,Super League Greece U19,,Volos NFC U19
+10029,Super League Greece U19,,Iraklis U19
+10030,Eredivisie U19,,ADO Den Haag U19
+10030,Eredivisie U19,,Ajax U19
+10030,Eredivisie U19,,AZ U19
+10030,Eredivisie U19,,Excelsior Rotterdam U19
+10030,Eredivisie U19,,FC Groningen U19
+10030,Eredivisie U19,,FC Twente U19
+10030,Eredivisie U19,,FC Utrecht U19
+10030,Eredivisie U19,,Feyenoord U19
+10030,Eredivisie U19,,Fortuna Sittard U19
+10030,Eredivisie U19,,Go Ahead Eagles U19
+10030,Eredivisie U19,,N.E.C. Nijmegen U19
+10030,Eredivisie U19,,PEC Zwolle U19
+10030,Eredivisie U19,,PSV U19
+10030,Eredivisie U19,,SC Cambuur U19
+10030,Eredivisie U19,,sc Heerenveen U19
+10030,Eredivisie U19,,Sparta Rotterdam U19
+10030,Eredivisie U19,,Telstar U19
+10030,Eredivisie U19,,Willem II U19
+10031,Liga Portugal U19,,Académico de Viseu U19
+10031,Liga Portugal U19,,Casa Pia AC U19
+10031,Liga Portugal U19,,CD Nacional U19
+10031,Liga Portugal U19,,CD Santa Clara U19
+10031,Liga Portugal U19,,CS Marítimo U19
+10031,Liga Portugal U19,,Estrela da Amadora U19
+10031,Liga Portugal U19,,FC Alverca U19
+10031,Liga Portugal U19,,FC Arouca U19
+10031,Liga Portugal U19,,FC Famalicão U19
+10031,Liga Portugal U19,,FC Porto U19
+10031,Liga Portugal U19,,GD Estoril Praia U19
+10031,Liga Portugal U19,,Gil Vicente FC U19
+10031,Liga Portugal U19,,Moreirense FC U19
+10031,Liga Portugal U19,,Rio Ave FC U19
+10031,Liga Portugal U19,,SC Braga U19
+10031,Liga Portugal U19,,SL Benfica U19
+10031,Liga Portugal U19,,Sporting CP U19
+10031,Liga Portugal U19,,Vitória SC U19
+10032,PAF Ligi U19,,Amed Sportif Faaliyetler U19
+10032,PAF Ligi U19,,Beşiktaş U19
+10032,PAF Ligi U19,,Corendon Alanyaspor U19
+10032,PAF Ligi U19,,Çaykur Rizespor U19
+10032,PAF Ligi U19,,Çorum FK U19
+10032,PAF Ligi U19,,Erzurumspor FK U19
+10032,PAF Ligi U19,,Eyüpspor U19
+10032,PAF Ligi U19,,Fenerbahçe U19
+10032,PAF Ligi U19,,Galatasaray U19
+10032,PAF Ligi U19,,Gaziantep FK U19
+10032,PAF Ligi U19,,Gençlerbirliği U19
+10032,PAF Ligi U19,,Göztepe U19
+10032,PAF Ligi U19,,İstanbul Başakşehir U19
+10032,PAF Ligi U19,,Kasımpaşa U19
+10032,PAF Ligi U19,,Kocaelispor U19
+10032,PAF Ligi U19,,TÜMOSAN Konyaspor U19
+10032,PAF Ligi U19,,Samsunspor U19
+10032,PAF Ligi U19,,Trabzonspor U19
+10033,J.League U19 Championship,,FC Tokyo U19
+10033,J.League U19 Championship,,Sanfrecce Hiroshima U19
+10033,J.League U19 Championship,,Kashiwa Reysol U19
+10033,J.League U19 Championship,,Machida Zelvia U19
+10033,J.League U19 Championship,,Vissel Kobe U19
+10033,J.League U19 Championship,,Kawasaki Frontale U19
+10033,J.League U19 Championship,,Kashima Antlers U19
+10033,J.League U19 Championship,,Yokohama F. Marinos U19
+10033,J.League U19 Championship,,Urawa Reds U19
+10033,J.League U19 Championship,,Fagiano Okayama U19
+10033,J.League U19 Championship,,Kyoto Sanga U19
+10033,J.League U19 Championship,,Cerezo Osaka U19
+10033,J.League U19 Championship,,JEF United Chiba U19
+10033,J.League U19 Championship,,Nagoya Grampus U19
+10033,J.League U19 Championship,,Tokyo Verdy U19
+10033,J.League U19 Championship,,Shimizu S-Pulse U19
+10034,Liga Profesional de Fútbol U19,,Argentinos Juniors U19
+10034,Liga Profesional de Fútbol U19,,Atlético Tucumán U19
+10034,Liga Profesional de Fútbol U19,,Banfield U19
+10034,Liga Profesional de Fútbol U19,,Belgrano U19
+10034,Liga Profesional de Fútbol U19,,Boca Juniors U19
+10034,Liga Profesional de Fútbol U19,,Defensa y Justicia U19
+10034,Liga Profesional de Fútbol U19,,Estudiantes de La Plata U19
+10034,Liga Profesional de Fútbol U19,,Gimnasia y Esgrima La Plata U19
+10034,Liga Profesional de Fútbol U19,,Huracán U19
+10034,Liga Profesional de Fútbol U19,,Independiente U19
+10034,Liga Profesional de Fútbol U19,,Lanús U19
+10034,Liga Profesional de Fútbol U19,,Newell's Old Boys U19
+10034,Liga Profesional de Fútbol U19,,Racing Club U19
+10034,Liga Profesional de Fútbol U19,,River Plate U19
+10034,Liga Profesional de Fútbol U19,,Rosario Central U19
+10034,Liga Profesional de Fútbol U19,,San Lorenzo U19
+10034,Liga Profesional de Fútbol U19,,Talleres U19
+10034,Liga Profesional de Fútbol U19,,Unión de Santa Fe U19
+10034,Liga Profesional de Fútbol U19,,Vélez Sarsfield U19
+10034,Liga Profesional de Fútbol U19,,Tigre U19
+10035,Campeonato Brasileiro Série A U19,,Athletico Paranaense U19
+10035,Campeonato Brasileiro Série A U19,,Atlético Mineiro U19
+10035,Campeonato Brasileiro Série A U19,,Bahia U19
+10035,Campeonato Brasileiro Série A U19,,Botafogo U19
+10035,Campeonato Brasileiro Série A U19,,Chapecoense U19
+10035,Campeonato Brasileiro Série A U19,,Corinthians U19
+10035,Campeonato Brasileiro Série A U19,,Coritiba U19
+10035,Campeonato Brasileiro Série A U19,,Cruzeiro U19
+10035,Campeonato Brasileiro Série A U19,,Flamengo U19
+10035,Campeonato Brasileiro Série A U19,,Fluminense U19
+10035,Campeonato Brasileiro Série A U19,,Grêmio U19
+10035,Campeonato Brasileiro Série A U19,,Internacional U19
+10035,Campeonato Brasileiro Série A U19,,Mirassol U19
+10035,Campeonato Brasileiro Série A U19,,Palmeiras U19
+10035,Campeonato Brasileiro Série A U19,,Red Bull Bragantino U19
+10035,Campeonato Brasileiro Série A U19,,Remo U19
+10035,Campeonato Brasileiro Série A U19,,Santos U19
+10035,Campeonato Brasileiro Série A U19,,São Paulo U19
+10035,Campeonato Brasileiro Série A U19,,Vasco da Gama U19
+10035,Campeonato Brasileiro Série A U19,,Vitória U19
+10036,Superliga BetPlay U19,,Águilas Doradas U19
+10036,Superliga BetPlay U19,,Alianza FC U19
+10036,Superliga BetPlay U19,,América de Cali U19
+10036,Superliga BetPlay U19,,Atlético Bucaramanga U19
+10036,Superliga BetPlay U19,,Atlético Nacional U19
+10036,Superliga BetPlay U19,,Boyacá Chicó U19
+10036,Superliga BetPlay U19,,Cúcuta Deportivo U19
+10036,Superliga BetPlay U19,,Deportivo Cali U19
+10036,Superliga BetPlay U19,,Deportivo Pasto U19
+10036,Superliga BetPlay U19,,Deportes Tolima U19
+10036,Superliga BetPlay U19,,Deportivo Independiente Medellín U19
+10036,Superliga BetPlay U19,,Deportivo Pereira U19
+10036,Superliga BetPlay U19,,Fortaleza CEIF U19
+10036,Superliga BetPlay U19,,Independiente Santa Fe U19
+10036,Superliga BetPlay U19,,Internacional de Bogotá U19
+10036,Superliga BetPlay U19,,Jaguares de Córdoba U19
+10036,Superliga BetPlay U19,,Junior FC U19
+10036,Superliga BetPlay U19,,Llaneros FC U19
+10036,Superliga BetPlay U19,,Millonarios FC U19
+10036,Superliga BetPlay U19,,Once Caldas U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Penarol U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Deportivo Maldonado U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Montevideo City Torque U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Nacional U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Racing Club de Montevideo U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Liverpool Montevideo U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Montevideo Wanderers U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Albion FC U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Juventud de Las Piedras U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Central Espanol U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Defensor Sporting U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Cerro Largo U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Boston River U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Cerro U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Progreso U19
+10037,Campeonato Uruguayo Juvenil A Sub-19,,Danubio U19
+10038,PSL U19 Development League,,Mamelodi Sundowns U19
+10038,PSL U19 Development League,,Orlando Pirates U19
+10038,PSL U19 Development League,,AmaZulu U19
+10038,PSL U19 Development League,,Milford FC U19
+10038,PSL U19 Development League,,Kaizer Chiefs U19
+10038,PSL U19 Development League,,Sekhukhune United U19
+10038,PSL U19 Development League,,Chippa United U19
+10038,PSL U19 Development League,,Stellenbosch FC U19
+10038,PSL U19 Development League,,Kruger United U19
+10038,PSL U19 Development League,,Golden Arrows U19
+10038,PSL U19 Development League,,Polokwane City U19
+10038,PSL U19 Development League,,TS Galaxy U19
+10038,PSL U19 Development League,,Durban City U19
+10038,PSL U19 Development League,,Siwelele FC U19
+10038,PSL U19 Development League,,Marumo Gallants U19
+10038,PSL U19 Development League,,Richards Bay FC U19
+10039,Liga MX U19,,Club América U19
+10039,Liga MX U19,,Atlante FC U19
+10039,Liga MX U19,,Atlas FC U19
+10039,Liga MX U19,,Atlético de San Luis U19
+10039,Liga MX U19,,Cruz Azul U19
+10039,Liga MX U19,,Club Deportivo Guadalajara U19
+10039,Liga MX U19,,FC Juárez U19
+10039,Liga MX U19,,Club León U19
+10039,Liga MX U19,,CF Monterrey U19
+10039,Liga MX U19,,Club Necaxa U19
+10039,Liga MX U19,,CF Pachuca U19
+10039,Liga MX U19,,Club Puebla U19
+10039,Liga MX U19,,Pumas UNAM U19
+10039,Liga MX U19,,Querétaro FC U19
+10039,Liga MX U19,,Santos Laguna U19
+10039,Liga MX U19,,Tigres UANL U19
+10039,Liga MX U19,,Club Tijuana U19
+10039,Liga MX U19,,Deportivo Toluca FC U19
+10040,MLS NEXT U19 A,,Atlanta United U19
+10040,MLS NEXT U19 A,,Charlotte FC U19
+10040,MLS NEXT U19 A,,Chicago Fire FC U19
+10040,MLS NEXT U19 A,,FC Cincinnati U19
+10040,MLS NEXT U19 A,,Columbus Crew U19
+10040,MLS NEXT U19 A,,Inter Miami CF U19
+10040,MLS NEXT U19 A,,Nashville SC U19
+10040,MLS NEXT U19 A,,New York City FC U19
+10040,MLS NEXT U19 A,,Orlando City SC U19
+10040,MLS NEXT U19 A,,Philadelphia Union U19
+10040,MLS NEXT U19 A,,Austin FC U19
+10040,MLS NEXT U19 A,,FC Dallas U19
+10040,MLS NEXT U19 A,,Houston Dynamo FC U19
+10040,MLS NEXT U19 A,,Los Angeles FC U19
+10040,MLS NEXT U19 A,,LA Galaxy U19
+10041,MLS NEXT U19 B,,D.C. United U19
+10041,MLS NEXT U19 B,,CF Montreal U19
+10041,MLS NEXT U19 B,,New England U19
+10041,MLS NEXT U19 B,,Red Bull New York U19
+10041,MLS NEXT U19 B,,Toronto FC U19
+10041,MLS NEXT U19 B,,Colorado Rapids U19
+10041,MLS NEXT U19 B,,Real Salt Lake U19
+10041,MLS NEXT U19 B,,St. Louis CITY U19
+10041,MLS NEXT U19 B,,San Jose Earthquakes U19
+10041,MLS NEXT U19 B,,Vancouver Whitecaps U19
+10041,MLS NEXT U19 B,,Minnesota United U19
+10041,MLS NEXT U19 B,,Portland Timbers U19
+10041,MLS NEXT U19 B,,San Diego FC U19
+10041,MLS NEXT U19 B,,Seattle Sounders U19
+10041,MLS NEXT U19 B,,Sporting Kansas City U19
+10042,CAS U17 Elite League,,Celtic F.C. U17
+10042,CAS U17 Elite League,,Rangers F.C. U17
+10042,CAS U17 Elite League,,Falkirk F.C. U17
+10042,CAS U17 Elite League,,Heart of Midlothian F.C. U17
+10042,CAS U17 Elite League,,Dundee United F.C. U17
+10042,CAS U17 Elite League,,St Johnstone F.C. U17
+10042,CAS U17 Elite League,,Dundee F.C. U17
+10042,CAS U17 Elite League,,Aberdeen F.C. U17
+10042,CAS U17 Elite League,,Hibernian F.C. U17
+10042,CAS U17 Elite League,,St Mirren F.C. U17
+10042,CAS U17 Elite League,,Motherwell F.C. U17
+10042,CAS U17 Elite League,,Kilmarnock F.C. U17
+10043,CAS U19 Elite League,,Celtic F.C. U17
+10043,CAS U19 Elite League,,Rangers F.C. U17
+10043,CAS U19 Elite League,,Falkirk F.C. U17
+10043,CAS U19 Elite League,,Heart of Midlothian F.C. U17
+10043,CAS U19 Elite League,,Dundee United F.C. U17
+10043,CAS U19 Elite League,,St Johnstone F.C. U17
+10043,CAS U19 Elite League,,Dundee F.C. U17
+10043,CAS U19 Elite League,,Aberdeen F.C. U17
+10043,CAS U19 Elite League,,Hibernian F.C. U17
+10043,CAS U19 Elite League,,St Mirren F.C. U17
+10043,CAS U19 Elite League,,Motherwell F.C. U17
+10043,CAS U19 Elite League,,Kilmarnock F.C. U17
+10044,Egyptian U17 Premier League,,Pyramids FC U17
+10044,Egyptian U17 Premier League,,Zamalek SC U17
+10044,Egyptian U17 Premier League,,Al Ahly SC U17
+10044,Egyptian U17 Premier League,,Ceramica Cleopatra FC U17
+10044,Egyptian U17 Premier League,,Al Ittihad Alexandria Club U17
+10044,Egyptian U17 Premier League,,Modern Sport FC U17
+10044,Egyptian U17 Premier League,,Arab Contractors FC U17
+10044,Egyptian U17 Premier League,,Al Masry SC U17
+10044,Egyptian U17 Premier League,,National Bank of Egypt SC U17
+10044,Egyptian U17 Premier League,,Smouha SC U17
+10044,Egyptian U17 Premier League,,ZED FC U17
+10044,Egyptian U17 Premier League,,Suez Petrojet SC U17
+10044,Egyptian U17 Premier League,,El Qanah FC U17
+10044,Egyptian U17 Premier League,,Wadi Degla SC U17
+10044,Egyptian U17 Premier League,,Tala'ea El Gaish SC U17
+10044,Egyptian U17 Premier League,,Eastern Enppi SC U17
+10044,Egyptian U17 Premier League,,Ghazl El Mahalla SC U17
+10044,Egyptian U17 Premier League,,Asyut Petroleum SC U17
+10044,Egyptian U17 Premier League,,Abou Qir Fertilizers SC U17
+10044,Egyptian U17 Premier League,,El Gouna FC U17
+10045,Egyptian U19 Premier League,,Pyramids FC U17
+10045,Egyptian U19 Premier League,,Zamalek SC U17
+10045,Egyptian U19 Premier League,,Al Ahly SC U17
+10045,Egyptian U19 Premier League,,Ceramica Cleopatra FC U17
+10045,Egyptian U19 Premier League,,Al Ittihad Alexandria Club U17
+10045,Egyptian U19 Premier League,,Modern Sport FC U17
+10045,Egyptian U19 Premier League,,Arab Contractors FC U17
+10045,Egyptian U19 Premier League,,Al Masry SC U17
+10045,Egyptian U19 Premier League,,National Bank of Egypt SC U17
+10045,Egyptian U19 Premier League,,Smouha SC U17
+10045,Egyptian U19 Premier League,,ZED FC U17
+10045,Egyptian U19 Premier League,,Suez Petrojet SC U17
+10045,Egyptian U19 Premier League,,El Qanah FC U17
+10045,Egyptian U19 Premier League,,Wadi Degla SC U17
+10045,Egyptian U19 Premier League,,Tala'ea El Gaish SC U17
+10045,Egyptian U19 Premier League,,Eastern Enppi SC U17
+10045,Egyptian U19 Premier League,,Ghazl El Mahalla SC U17
+10045,Egyptian U19 Premier League,,Asyut Petroleum SC U17
+10045,Egyptian U19 Premier League,,Abou Qir Fertilizers SC U17
+10045,Egyptian U19 Premier League,,El Gouna FC U17
+10046,Championnat National U17,,Kawkab AC (KAC Marrakech) U17
+10046,Championnat National U17,,COD Meknès U17
+10046,Championnat National U17,,Raja Club Athletic U17
+10046,Championnat National U17,,AS FAR U17
+10046,Championnat National U17,,Wydad Athletic Club U17
+10046,Championnat National U17,,Maghreb AS de Fès (MAS Fès) U17
+10046,Championnat National U17,,Wydad Sportif Témara (WS Témara) U17
+10046,Championnat National U17,,IR Tanger U17
+10046,Championnat National U17,,HUS Agadir U17
+10046,Championnat National U17,,Union Touarga Sports (UTS Rabat) U17
+10046,Championnat National U17,,RS Berkane U17
+10046,Championnat National U17,,Difaâ Hassani El Jadida U17
+10046,Championnat National U17,,Fath Union Sport (FUS Rabat) U17
+10046,Championnat National U17,,US Amal Tiznit U17
+10046,Championnat National U17,,Moghreb Athletic Tétouan (MA Tétouan) U17
+10046,Championnat National U17,,RCA Zemamra U17
+10047,Championnat National U19,,Kawkab AC (KAC Marrakech) U17
+10047,Championnat National U19,,COD Meknès U17
+10047,Championnat National U19,,Raja Club Athletic U17
+10047,Championnat National U19,,AS FAR U17
+10047,Championnat National U19,,Wydad Athletic Club U17
+10047,Championnat National U19,,Maghreb AS de Fès (MAS Fès) U17
+10047,Championnat National U19,,Wydad Sportif Témara (WS Témara) U17
+10047,Championnat National U19,,IR Tanger U17
+10047,Championnat National U19,,HUS Agadir U17
+10047,Championnat National U19,,Union Touarga Sports (UTS Rabat) U17
+10047,Championnat National U19,,RS Berkane U17
+10047,Championnat National U19,,Difaâ Hassani El Jadida U17
+10047,Championnat National U19,,Fath Union Sport (FUS Rabat) U17
+10047,Championnat National U19,,US Amal Tiznit U17
+10047,Championnat National U19,,Moghreb Athletic Tétouan (MA Tétouan) U17
+10047,Championnat National U19,,RCA Zemamra U17
+10048,Canadian U17 Premier League,,Cavalry FC U17
+10048,Canadian U17 Premier League,,Forge FC U17
+10048,Canadian U17 Premier League,,Atlético Ottawa U17
+10048,Canadian U17 Premier League,,FC Supra du Québec U17
+10048,Canadian U17 Premier League,,Vancouver FC U17
+10048,Canadian U17 Premier League,,Inter Toronto FC U17
+10048,Canadian U17 Premier League,,HFX Wanderers FC U17
+10048,Canadian U17 Premier League,,Pacific FC U17
+10049,Canadian U19 Premier League,,Cavalry FC U17
+10049,Canadian U19 Premier League,,Forge FC U17
+10049,Canadian U19 Premier League,,Atlético Ottawa U17
+10049,Canadian U19 Premier League,,FC Supra du Québec U17
+10049,Canadian U19 Premier League,,Vancouver FC U17
+10049,Canadian U19 Premier League,,Inter Toronto FC U17
+10049,Canadian U19 Premier League,,HFX Wanderers FC U17
+10049,Canadian U19 Premier League,,Pacific FC U17

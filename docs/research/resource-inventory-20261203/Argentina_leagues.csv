@@ -1,0 +1,90 @@
+cid,name,clubs,country,slot,tier
+130,Primera Nacional,18,144,28,2
+131,Primera Nacional Zona B,18,144,49,2
+132,Primera B Metropolitana,22,144,40,3
+133,Primera C,14,144,41,4
+134,Primera C Zona B,14,144,42,4
+135,Torneo Federal A,10,144,74,3
+136,Torneo Federal A Zona 2,9,144,80,3
+142,Torneo Federal A Zona 3,9,144,61,3
+143,Torneo Federal A Zona 4,9,144,62,3
+144,Torneo Promocional Amateur,8,144,64,5
+145,Torneo Promocional Amateur Zona B,9,144,66,5
+146,Torneo Argentino del Interior,4,144,81,4
+147,Torneo Argentino del Interior Zona 2,4,144,82,4
+148,Torneo Argentino del Interior Zona 3,4,144,83,4
+149,Torneo Argentino del Interior Zona 4,4,144,84,4
+150,Regional Norte,4,144,85,5
+151,Regional Norte Zona 2,3,144,86,5
+152,Regional Norte Zona 3,4,144,87,5
+153,Regional Norte Zona 4,4,144,68,5
+154,Regional Norte Zona 5,4,144,107,5
+155,Regional Norte Zona 6,4,144,108,5
+156,Regional Norte Zona 7,4,144,109,5
+157,Regional Norte Zona 8,4,144,110,5
+158,Regional Litoral Norte,2,144,111,5
+160,Regional Litoral Norte Zona 3,3,144,113,5
+161,Regional Litoral Norte Zona 4,4,144,22,5
+162,Regional Litoral Norte Zona 5,4,144,29,5
+163,Regional Litoral Norte Zona 6,4,144,43,5
+164,Regional Litoral Norte Zona 7,4,144,72,5
+165,Regional Litoral Norte Zona 8,3,144,76,5
+166,Regional Litoral Sur,3,144,77,5
+159,Regional Litoral Norte Zona 2,3,144,112,5
+167,Regional Litoral Sur Zona 2,3,144,181,5
+168,Regional Litoral Sur Zona 3,3,144,180,5
+169,Regional Litoral Sur Zona 4,3,144,179,5
+170,Regional Litoral Sur Zona 5,4,144,178,5
+171,Regional Litoral Sur Zona 6,4,144,177,5
+172,Regional Litoral Sur Zona 7,4,144,176,5
+173,Regional Centro,3,144,175,5
+175,Regional Centro Zona 2,3,144,174,5
+176,Regional Centro Zona 3,4,144,173,5
+177,Regional Centro Zona 4,3,144,172,5
+178,Regional Centro Zona 5,3,144,171,5
+179,Regional Centro Zona 6,4,144,170,5
+180,Regional Centro Zona 7,4,144,169,5
+181,Regional Centro Zona 8,3,144,168,5
+182,Regional Centro Zona 9,3,144,167,5
+183,Regional Centro Zona 10,3,144,166,5
+184,Regional Centro Zona 11,4,144,165,5
+185,Regional Cuyo,4,144,164,5
+186,Regional Cuyo Zona 2,4,144,163,5
+187,Regional Cuyo Zona 3,4,144,162,5
+188,Regional Cuyo Zona 4,4,144,161,5
+189,Regional Cuyo Zona 5,3,144,160,5
+190,Regional Cuyo Zona 6,3,144,159,5
+191,Regional Pampeana Norte,4,144,158,5
+192,Regional Pampeana Norte Zona 2,4,144,157,5
+193,Regional Pampeana Norte Zona 3,3,144,156,5
+194,Regional Pampeana Norte Zona 4,4,144,155,5
+195,Regional Pampeana Norte Zona 5,4,144,154,5
+196,Regional Pampeana Norte Zona 6,4,144,153,5
+197,Regional Pampeana Norte Zona 7,4,144,152,5
+198,Regional Pampeana Norte Zona 8,3,144,151,5
+199,Regional Pampeana Norte Zona 9,3,144,150,5
+200,Regional Pampeana Norte Zona 10,3,144,149,5
+201,Regional Pampeana Norte Zona 11,4,144,148,5
+202,Regional Pampeana Sur,4,144,147,5
+203,Regional Pampeana Sur Zona 2,3,144,146,5
+204,Regional Pampeana Sur Zona 3,3,144,145,5
+205,Regional Pampeana Sur Zona 4,3,144,144,5
+206,Regional Pampeana Sur Zona 5,3,144,143,5
+207,Regional Pampeana Sur Zona 6,3,144,142,5
+208,Regional Pampeana Sur Zona 7,4,144,141,5
+209,Regional Patagónica,3,144,140,5
+210,Regional Patagónica Zona 2,3,144,139,5
+211,Regional Patagónica Zona 3,4,144,138,5
+212,Regional Patagónica Zona 4,3,144,137,5
+213,Regional Patagónica Zona 5,4,144,136,5
+214,Regional Patagónica Zona 6,3,144,135,5
+215,Regional Patagónica Zona 7,4,144,134,5
+216,Regional Patagónica Zona 8,3,144,133,5
+217,Regional Patagónica Zona 9,3,144,132,5
+218,Regional Patagónica Zona 10,3,144,131,5
+219,Regional Patagónica Zona 11,4,144,130,5
+220,Regional Patagónica Zona 12,4,144,129,5
+221,Torneo Federal A 2ª fase,9,144,128,3
+222,Torneo Federal A 2ª fase Zona B,9,144,127,3
+223,Torneo Federal A Reválida,10,144,126,3
+224,Torneo Federal A Reválida Zona B,9,144,125,3

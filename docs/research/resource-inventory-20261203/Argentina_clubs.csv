@@ -1,0 +1,439 @@
+cid,league,team_id,club
+130,Primera Nacional,71581,Godoy Cruz
+130,Primera Nacional,71664,Chaco For Ever
+130,Primera Nacional,71665,Almirante Brown
+130,Primera Nacional,71666,Acassuso
+130,Primera Nacional,71667,All Boys
+130,Primera Nacional,71668,Central Norte (S)
+130,Primera Nacional,71669,Estudiantes (BA)
+130,Primera Nacional,71670,Los Andes
+130,Primera Nacional,71671,Mitre (SdE)
+130,Primera Nacional,71672,Racing (C)
+130,Primera Nacional,71673,San Miguel
+130,Primera Nacional,71674,San Telmo
+130,Primera Nacional,71675,Ciudad de Bolívar
+130,Primera Nacional,71676,Deportivo Morón
+130,Primera Nacional,71677,Ferro Carril Oeste
+130,Primera Nacional,71678,Colón
+130,Primera Nacional,71679,Defensores de Belgrano
+130,Primera Nacional,71680,Deportivo Madryn
+131,Primera Nacional Zona B,71582,San Martín (SJ)
+131,Primera Nacional Zona B,71681,Agropecuario
+131,Primera Nacional Zona B,71682,Atlético de Rafaela
+131,Primera Nacional Zona B,71683,Chacarita Juniors
+131,Primera Nacional Zona B,71684,Almagro
+131,Primera Nacional Zona B,71685,Atlanta
+131,Primera Nacional Zona B,71686,Colegiales
+131,Primera Nacional Zona B,71687,Gimnasia y Esgrima (J)
+131,Primera Nacional Zona B,71688,Güemes (SdE)
+131,Primera Nacional Zona B,71689,San Martín (T)
+131,Primera Nacional Zona B,71690,Temperley
+131,Primera Nacional Zona B,71691,Deportivo Maipú
+131,Primera Nacional Zona B,71692,Gimnasia y Tiro (S)
+131,Primera Nacional Zona B,71693,Ferrocarril Midland
+131,Primera Nacional Zona B,71694,Nueva Chicago
+131,Primera Nacional Zona B,71695,Patronato
+131,Primera Nacional Zona B,71696,Quilmes
+131,Primera Nacional Zona B,71697,Tristán Suárez
+132,Primera B Metropolitana,71698,Arsenal Fútbol Club de Sarandí
+132,Primera B Metropolitana,71699,Camioneros
+132,Primera B Metropolitana,71700,Club Atlético Argentino de Mer
+132,Primera B Metropolitana,71701,Club Atlético Argentino de Qui
+132,Primera B Metropolitana,71702,Club Atlético Brown de Adrogué
+132,Primera B Metropolitana,71703,Club Atlético Ituzaingó
+132,Primera B Metropolitana,71704,Club Atlético Talleres de Reme
+132,Primera B Metropolitana,71705,Club Comunicaciones
+132,Primera B Metropolitana,71706,Club Deportivo Armenio
+132,Primera B Metropolitana,71707,San Martín de Burzaco
+132,Primera B Metropolitana,71708,Club Sportivo Dock Sud
+132,Primera B Metropolitana,71709,Club Sportivo Italiano
+132,Primera B Metropolitana,71710,Club Villa Dálmine
+132,Primera B Metropolitana,71711,Defensores Unidos
+132,Primera B Metropolitana,71712,Dep. Laferrere
+132,Primera B Metropolitana,71713,Dep. Merlo
+132,Primera B Metropolitana,71714,Excursionistas
+132,Primera B Metropolitana,71715,Flandria
+132,Primera B Metropolitana,71716,Liniers
+132,Primera B Metropolitana,71717,Real Pilar Fútbol Club
+132,Primera B Metropolitana,71718,UAI Urquiza
+132,Primera B Metropolitana,71719,Villa San Carlos
+133,Primera C,71720,Berazategui
+133,Primera C,71721,Centro Español
+133,Primera C,71722,Argentino de Rosario
+133,Primera C,71723,Lugano
+133,Primera C,71724,Estrella del Sur
+133,Primera C,71725,Mercedes
+133,Primera C,71726,Defensores de Cambaceres
+133,Primera C,71727,Deportivo Paraguayo
+133,Primera C,71728,J.J. Urquiza
+133,Primera C,71729,Juventud Unida
+133,Primera C,71730,L.N. Alem
+133,Primera C,71731,Puerto Nuevo
+133,Primera C,71732,Sacachispas
+133,Primera C,71733,Victoriano Arenas
+134,Primera C Zona B,71734,Cañuelas
+134,Primera C Zona B,71735,Atlas
+134,Primera C Zona B,71736,Central Córdoba (R)
+134,Primera C Zona B,71737,Claypole
+134,Primera C Zona B,71738,Fénix
+134,Primera C Zona B,71739,El Porvenir
+134,Primera C Zona B,71740,Leones
+134,Primera C Zona B,71741,Luján
+134,Primera C Zona B,71742,Sportivo Barracas
+134,Primera C Zona B,71743,Central Ballester
+134,Primera C Zona B,71744,Deportivo Español
+134,Primera C Zona B,71745,General Lamadrid
+134,Primera C Zona B,71746,Muñiz
+134,Primera C Zona B,71747,Yupanqui
+135,Torneo Federal A,71748,Atlético Escobar
+135,Torneo Federal A,71749,9 de Julio (R)
+135,Torneo Federal A,71750,Independiente (C)
+135,Torneo Federal A,71751,Defensores de Belgrano (VR)
+135,Torneo Federal A,71752,Gimnasia y Esgrima (CdU)
+135,Torneo Federal A,71753,Gimnasia y Esgrima (C)
+135,Torneo Federal A,71754,Douglas Haig
+135,Torneo Federal A,71755,El Linqueño
+135,Torneo Federal A,71756,Sportivo Belgrano
+135,Torneo Federal A,71757,Sportivo Las Parejas
+136,Torneo Federal A Zona 2,71758,Boca Unidos
+136,Torneo Federal A Zona 2,71759,Bartolomé Mitre (P)
+136,Torneo Federal A Zona 2,71760,Defensores de Vilelas
+136,Torneo Federal A Zona 2,71761,Sarmiento (LB)
+136,Torneo Federal A Zona 2,71762,Sarmiento (R)
+136,Torneo Federal A Zona 2,71763,Sol de América (F)
+136,Torneo Federal A Zona 2,71764,San Martín (F)
+136,Torneo Federal A Zona 2,71765,Juventud Antoniana
+136,Torneo Federal A Zona 2,71766,Tucumán Central
+142,Torneo Federal A Zona 3,71767,San Martín (SM)
+142,Torneo Federal A Zona 3,71768,Costa Brava
+142,Torneo Federal A Zona 3,71769,Huracán Las Heras
+142,Torneo Federal A Zona 3,71770,Cipolletti
+142,Torneo Federal A Zona 3,71771,Argentino (MM)
+142,Torneo Federal A Zona 3,71772,Deportivo Rincón
+142,Torneo Federal A Zona 3,71773,Atenas (RC)
+142,Torneo Federal A Zona 3,71774,FADEP
+142,Torneo Federal A Zona 3,71775,Juventud Unida Universitario
+143,Torneo Federal A Zona 4,71776,Alvarado
+143,Torneo Federal A Zona 4,71777,Germinal
+143,Torneo Federal A Zona 4,71778,Kimberley
+143,Torneo Federal A Zona 4,71779,Guillermo Brown
+143,Torneo Federal A Zona 4,71780,Sol de Mayo (V)
+143,Torneo Federal A Zona 4,71781,Círculo Deportivo
+143,Torneo Federal A Zona 4,71782,Olimpo
+143,Torneo Federal A Zona 4,71783,Ramón Santamarina
+143,Torneo Federal A Zona 4,71784,Villa Mitre
+144,Torneo Promocional Amateur,71785,Defensores de Glew
+144,Torneo Promocional Amateur,71786,Estrella de Berisso
+144,Torneo Promocional Amateur,71787,Atlético Pilar
+144,Torneo Promocional Amateur,71788,Náutico Hacoaj
+144,Torneo Promocional Amateur,71789,Juventud de Bernal
+144,Torneo Promocional Amateur,71790,Provincial (EL)
+144,Torneo Promocional Amateur,71791,Deportivo Metalúrgico
+144,Torneo Promocional Amateur,71792,SAT
+145,Torneo Promocional Amateur Zona B,71583,Buenos Aires City
+145,Torneo Promocional Amateur Zona B,71584,Control Orientado
+145,Torneo Promocional Amateur Zona B,71793,Barrancas FC
+145,Torneo Promocional Amateur Zona B,71794,Alumni (LH)
+145,Torneo Promocional Amateur Zona B,71795,Belgrano (Z)
+145,Torneo Promocional Amateur Zona B,71796,Las Mandarinas
+145,Torneo Promocional Amateur Zona B,71797,Everton (LP)
+145,Torneo Promocional Amateur Zona B,71798,FC Ezeiza
+145,Torneo Promocional Amateur Zona B,71799,Uribelarrea FC
+146,Torneo Argentino del Interior,71800,Club Atlético Acción Juvenil T
+146,Torneo Argentino del Interior,71801,Club Deportivo Colonial de Fer
+146,Torneo Argentino del Interior,71802,Club Sportivo San Martín de Ro
+146,Torneo Argentino del Interior,71803,Toro Club
+147,Torneo Argentino del Interior Zona 2,71804,Atl. Lambert
+147,Torneo Argentino del Interior Zona 2,71805,Club Atlético Colegiales de Vi
+147,Torneo Argentino del Interior Zona 2,71806,Club Defensores de Boca de Los
+147,Torneo Argentino del Interior Zona 2,71807,Dep. Llorens
+148,Torneo Argentino del Interior Zona 3,71808,Club Juventud Alsina de Los To
+148,Torneo Argentino del Interior Zona 3,71809,Club River de Chepes
+148,Torneo Argentino del Interior Zona 3,71810,Club Sportivo El Porvenir de S
+148,Torneo Argentino del Interior Zona 3,71811,Club Sportivo San Francisco de
+149,Torneo Argentino del Interior Zona 4,71812,Club Atlético Belgrano de Areq
+149,Torneo Argentino del Interior Zona 4,71813,Club Sportivo Unión del Norte
+149,Torneo Argentino del Interior Zona 4,71814,Unión Vecinal Ángel Etcheverry
+149,Torneo Argentino del Interior Zona 4,71815,Villa Sanguinetti
+150,Regional Norte,71585,Club Atlético Trancas
+150,Regional Norte,71816,Central Norte (San Miguel de T
+150,Regional Norte,71817,Club Atlético San Antonio
+150,Regional Norte,71818,Concepción Fútbol Club
+151,Regional Norte Zona 2,71819,Club Ateneo Parroquial Alderet
+151,Regional Norte Zona 2,71820,Club Atlético Estación Experim
+151,Regional Norte Zona 2,71821,Club Atlético San Pablo
+152,Regional Norte Zona 3,71586,Libertad (Campo Santo)
+152,Regional Norte Zona 3,71588,Club General Pizarro
+152,Regional Norte Zona 3,71822,Club Deportivo Villa San Anton
+152,Regional Norte Zona 3,71823,Club Sportivo Pocitos
+153,Regional Norte Zona 4,71589,Libertad (San José de Metán)
+153,Regional Norte Zona 4,71590,Club Atlético Vialidad
+153,Regional Norte Zona 4,71824,Club Los Cachorros
+153,Regional Norte Zona 4,71825,Club Deportivo El Galpón
+154,Regional Norte Zona 5,71591,Club Atlético La Florida
+154,Regional Norte Zona 5,71826,Ceferino Fútbol Club
+154,Regional Norte Zona 5,71827,Mitre (Salta)
+154,Regional Norte Zona 5,71828,Club Atlético Redes de la Patr
+155,Regional Norte Zona 6,71592,Club Gimnasia y Tiro de Yavi
+155,Regional Norte Zona 6,71593,Los Perales
+155,Regional Norte Zona 6,71594,Juventus Fútbol Club
+155,Regional Norte Zona 6,71829,Luján (San Salvador de Jujuy)
+156,Regional Norte Zona 7,71595,Club Defensores de Fraile Pint
+156,Regional Norte Zona 7,71830,Asociación Cultural y Deportiv
+156,Regional Norte Zona 7,71831,La Mona 44
+156,Regional Norte Zona 7,71832,Talleres (Perico)
+157,Regional Norte Zona 8,71596,Club Sportivo Alberdi
+157,Regional Norte Zona 8,71598,Central Norte (Libertador Gene
+157,Regional Norte Zona 8,71833,Club Atlético San Pedro
+157,Regional Norte Zona 8,71834,Club Sociedad de Tiro y Gimnas
+158,Regional Litoral Norte,71599,Club Municipal de Laishí
+158,Regional Litoral Norte,71835,Libertad
+160,Regional Litoral Norte Zona 3,71603,Club Atlético Central Norte Ar
+160,Regional Litoral Norte Zona 3,71836,Luján (Resistencia)
+160,Regional Litoral Norte Zona 3,71837,Club Atlético Resistencia Cent
+161,Regional Litoral Norte Zona 4,71604,Club Sportivo Cultural
+161,Regional Litoral Norte Zona 4,71838,Avenida Fútbol Club
+161,Regional Litoral Norte Zona 4,71839,Club Atlético Union y Fuerza
+161,Regional Litoral Norte Zona 4,71840,Club Deportivo Comercio
+162,Regional Litoral Norte Zona 5,71606,Club Sportivo Unión
+162,Regional Litoral Norte Zona 5,71841,Club Deportivo Mandiyú
+162,Regional Litoral Norte Zona 5,71842,Club Atlético Huracán Corrient
+162,Regional Litoral Norte Zona 5,71843,Huracán Football Club
+163,Regional Litoral Norte Zona 6,71607,Club Social y Sportivo Surubí
+163,Regional Litoral Norte Zona 6,71844,Club Atlético San Lorenzo
+163,Regional Litoral Norte Zona 6,71845,Lipton Football Club
+163,Regional Litoral Norte Zona 6,71846,Club Sportivo Santa Lucía
+164,Regional Litoral Norte Zona 7,71847,Club Atlético La Picada
+164,Regional Litoral Norte Zona 7,71848,Nacional
+164,Regional Litoral Norte Zona 7,71849,Club Deportivo Jorge Gibson Br
+164,Regional Litoral Norte Zona 7,71850,La Cantera Fútbol Club
+165,Regional Litoral Norte Zona 8,71608,Barrio Obrero
+165,Regional Litoral Norte Zona 8,71851,Club Mutual Crucero del Norte
+165,Regional Litoral Norte Zona 8,71852,Club Deportivo Guaraní Antonio
+166,Regional Litoral Sur,71853,Club Colón
+166,Regional Litoral Sur,71854,Club Sanjustino
+166,Regional Litoral Sur,71855,San Lorenzo Foot-Ball Club
+159,Regional Litoral Norte Zona 2,71600,Club Atlético Estrellas de Lai
+159,Regional Litoral Norte Zona 2,71601,Estudiantes (Pirané)
+159,Regional Litoral Norte Zona 2,71602,Club Deportivo Municipal
+167,Regional Litoral Sur Zona 2,71609,Club Atlético Ciclón Racing
+167,Regional Litoral Sur Zona 2,71856,Asociación Deportiva Juventud
+167,Regional Litoral Sur Zona 2,71857,Cosmos Fútbol Club
+168,Regional Litoral Sur Zona 3,71610,Puerto San Martín Fútbol
+168,Regional Litoral Sur Zona 3,71858,Club Atlético San Jorge Mutual
+168,Regional Litoral Sur Zona 3,71859,Club Sportivo Ben Hur
+169,Regional Litoral Sur Zona 4,71860,Club Sportivo Bernardino Rivad
+169,Regional Litoral Sur Zona 4,71861,Club Studebaker Mutual Social
+169,Regional Litoral Sur Zona 4,71862,Los Andes Foot Ball Club
+170,Regional Litoral Sur Zona 5,71611,Centro Paraná de Ex Alumnos de
+170,Regional Litoral Sur Zona 5,71863,Atlético Neuquén Club
+170,Regional Litoral Sur Zona 5,71864,Club Atlético Belgrano
+170,Regional Litoral Sur Zona 5,71865,Paraná (Paraná)
+171,Regional Litoral Sur Zona 6,71612,Club Comunicaciones Concordia
+171,Regional Litoral Sur Zona 6,71866,Libertad (Concordia)
+171,Regional Litoral Sur Zona 6,71867,Club Recreativo San Jorge
+171,Regional Litoral Sur Zona 6,71868,Club Defensores de Pronunciami
+172,Regional Litoral Sur Zona 7,71613,Club Atlético Sauce
+172,Regional Litoral Sur Zona 7,71869,Club Deportivo Juventud Unida
+172,Regional Litoral Sur Zona 7,71870,Club Parque Sur
+172,Regional Litoral Sur Zona 7,71871,Achirense
+173,Regional Centro,71614,Club Atlético Villa Nueva
+173,Regional Centro,71615,Club Juventud Unida Triángulo
+173,Regional Centro,71616,Club Atlético Campo Gallo
+175,Regional Centro Zona 2,71618,La Ensenada Club
+175,Regional Centro Zona 2,71619,Club Atlético Unión Lugones
+175,Regional Centro Zona 2,71872,Club Atlético Social Pinto
+176,Regional Centro Zona 3,71621,Club Atlético 25 de Mayo
+176,Regional Centro Zona 3,71622,Club Atlético San Jorge
+176,Regional Centro Zona 3,71873,Club Atlético Central Argentin
+176,Regional Centro Zona 3,71874,Talleres Fútbol Club
+177,Regional Centro Zona 4,71623,Club Deportivo Los Verdes
+177,Regional Centro Zona 4,71875,San Martín (El Ojito)
+177,Regional Centro Zona 4,71876,Escuela de Fútbol Infantil Die
+178,Regional Centro Zona 5,71624,Club Atlético Frías
+178,Regional Centro Zona 5,71625,Club Sportivo Loreto
+178,Regional Centro Zona 5,71877,Club Atlético Unión Santiago
+179,Regional Centro Zona 6,71878,San Martín (El Bañado)
+179,Regional Centro Zona 6,71879,Club Deportivo Defensores de E
+179,Regional Centro Zona 6,71880,Club Deportivo Américo Tesorie
+179,Regional Centro Zona 6,71881,Club Sportivo Villa Cubas
+180,Regional Centro Zona 7,71626,Progreso
+180,Regional Centro Zona 7,71627,Club Atlético San Luis
+180,Regional Centro Zona 7,71882,Club Atlético Defensores de La
+180,Regional Centro Zona 7,71883,Club Social y Cultural San Lor
+181,Regional Centro Zona 8,71628,Club Atlético Juventud Unida
+181,Regional Centro Zona 8,71629,Sarmiento
+181,Regional Centro Zona 8,71884,Obras Sanitarias
+182,Regional Centro Zona 9,71630,Club Atlético Canalense
+182,Regional Centro Zona 9,71631,Club Atlético y Biblioteca Sil
+182,Regional Centro Zona 9,71885,Club Atlético Alumni
+183,Regional Centro Zona 10,71886,Argentino (Marcos Juárez)
+183,Regional Centro Zona 10,71887,Club Atlético Camioneros
+183,Regional Centro Zona 10,71888,Club Sportivo Suardi
+184,Regional Centro Zona 11,71889,Club Atlético Escuela Presiden
+184,Regional Centro Zona 11,71890,Quilmes (Villa Allende)
+184,Regional Centro Zona 11,71891,Unión (Oncativo)
+184,Regional Centro Zona 11,71892,Club Atlético General Paz Juni
+185,Regional Cuyo,71632,Goudge
+185,Regional Cuyo,71893,Club Huracán de San Rafael
+185,Regional Cuyo,71894,Sport Club Quiroga
+185,Regional Cuyo,71895,Sport Club Pacífico
+186,Regional Cuyo Zona 2,71633,Club Sportivo La Consulta
+186,Regional Cuyo Zona 2,71634,Vialidad Nacional
+186,Regional Cuyo Zona 2,71896,Club Deportivo Malargüe
+186,Regional Cuyo Zona 2,71897,Sport Club San Carlos
+187,Regional Cuyo Zona 3,71898,Argentino (San José)
+187,Regional Cuyo Zona 3,71899,Club Atlético Palmira
+187,Regional Cuyo Zona 3,71900,Club Deportivo La Libertad
+187,Regional Cuyo Zona 3,71901,Montecaseros
+188,Regional Cuyo Zona 4,71635,Club Defensores de Belgrano
+188,Regional Cuyo Zona 4,71902,Club Alianza Futbolística
+188,Regional Cuyo Zona 4,71903,Club General San Martín
+188,Regional Cuyo Zona 4,71904,Club Deportivo Naschel Unidos
+189,Regional Cuyo Zona 5,71636,Estrella Roja
+189,Regional Cuyo Zona 5,71637,La Totora Fútbol Club
+189,Regional Cuyo Zona 5,71638,Club Social Colocasi
+190,Regional Cuyo Zona 6,71639,Club Atlético General Belgrano
+190,Regional Cuyo Zona 6,71905,Unión (Villa Krause)
+190,Regional Cuyo Zona 6,71906,Club Sportivo Desamparados
+191,Regional Pampeana Norte,71907,Club Fomento Los Hornos
+191,Regional Pampeana Norte,71908,Club Atlético Chascomús
+191,Regional Pampeana Norte,71909,Club Nápoli Argentino
+191,Regional Pampeana Norte,71910,Club Polideportivo Gonnet
+192,Regional Pampeana Norte Zona 2,71640,SETIA FC
+192,Regional Pampeana Norte Zona 2,71641,Club Estrella del Sur
+192,Regional Pampeana Norte Zona 2,71642,Club Unión y Fuerza
+192,Regional Pampeana Norte Zona 2,71911,Club Atlético San Lorenzo de V
+193,Regional Pampeana Norte Zona 3,71643,Centro de Formación y Aprendiz
+193,Regional Pampeana Norte Zona 3,71644,Martinez Moreno
+193,Regional Pampeana Norte Zona 3,71912,Monte Grande Football Club
+194,Regional Pampeana Norte Zona 4,71913,Club Atlético Baradero
+194,Regional Pampeana Norte Zona 4,71914,Mitre (San Pedro)
+194,Regional Pampeana Norte Zona 4,71915,Club Sportivo Baradero
+194,Regional Pampeana Norte Zona 4,71916,Paraná Fútbol Club
+195,Regional Pampeana Norte Zona 5,71917,Asociación Cristiana de Fútbol
+195,Regional Pampeana Norte Zona 5,71918,Club Recreativo Carmen de Arec
+195,Regional Pampeana Norte Zona 5,71919,Club Atlético Sportsman
+195,Regional Pampeana Norte Zona 5,71920,El Frontón
+196,Regional Pampeana Norte Zona 6,71645,Club San Martín
+196,Regional Pampeana Norte Zona 6,71921,Club Compañía General
+196,Regional Pampeana Norte Zona 6,71922,Club Defensores de Salto
+196,Regional Pampeana Norte Zona 6,71923,Club Atlético 9 de Julio
+197,Regional Pampeana Norte Zona 7,71924,Club Juventud
+197,Regional Pampeana Norte Zona 7,71925,Paraná (San Nicolás de los Arr
+197,Regional Pampeana Norte Zona 7,71926,Club Somisa
+197,Regional Pampeana Norte Zona 7,71927,Club Racing
+198,Regional Pampeana Norte Zona 8,71646,Club Deportivo Tricolor
+198,Regional Pampeana Norte Zona 8,71928,Club de Regatas San Nicolás
+198,Regional Pampeana Norte Zona 8,71929,Club Atlético Independencia
+199,Regional Pampeana Norte Zona 9,71930,Academia Javier Mascherano
+199,Regional Pampeana Norte Zona 9,71931,Club Atlético Rivadavia
+199,Regional Pampeana Norte Zona 9,71932,Club Social Ascensión
+200,Regional Pampeana Norte Zona 10,71933,Club Atlético Carlos Casares
+200,Regional Pampeana Norte Zona 10,71934,Club Villa Belgrano
+200,Regional Pampeana Norte Zona 10,71935,Viamonte Fútbol Club
+201,Regional Pampeana Norte Zona 11,71936,Club Atlético Bajo San Isidro
+201,Regional Pampeana Norte Zona 11,71937,Club Deportivo Malvinas
+201,Regional Pampeana Norte Zona 11,71938,Club Deportivo SOMRA
+201,Regional Pampeana Norte Zona 11,71939,La Fraternidad
+202,Regional Pampeana Sur,71940,All Boys (Santa Rosa)
+202,Regional Pampeana Sur,71941,All Boys (Trenel)
+202,Regional Pampeana Sur,71942,Club Ferro Carril Oeste
+202,Regional Pampeana Sur,71943,Club Atlético Santa Rosa
+203,Regional Pampeana Sur Zona 2,71647,Fútbol Club Trenque Lauquen
+203,Regional Pampeana Sur Zona 2,71944,Club Atlético Villegas
+203,Regional Pampeana Sur Zona 2,71945,Club Santa Rita
+204,Regional Pampeana Sur Zona 3,71946,Huracán (Ingeniero White)
+204,Regional Pampeana Sur Zona 3,71947,Club Sarmiento
+204,Regional Pampeana Sur Zona 3,71948,Ferro Carril Sud
+205,Regional Pampeana Sur Zona 4,71648,Club Atlético Defensores de Va
+205,Regional Pampeana Sur Zona 4,71949,Quilmes (Mar del Plata)
+205,Regional Pampeana Sur Zona 4,71950,Club Deportivo Norte
+206,Regional Pampeana Sur Zona 5,71649,Club Atlético Ministerio
+206,Regional Pampeana Sur Zona 5,71951,Independiente (San Cayetano)
+206,Regional Pampeana Sur Zona 5,71952,Club Atlético Villa Díaz Vélez
+207,Regional Pampeana Sur Zona 6,71953,Balonpié Fútbol Club
+207,Regional Pampeana Sur Zona 6,71954,Club Embajadores de Olavarría
+207,Regional Pampeana Sur Zona 6,71955,Racing Athletic Club
+208,Regional Pampeana Sur Zona 7,71956,Club Atlético Argentinos
+208,Regional Pampeana Sur Zona 7,71957,Estudiantes (Olavarría)
+208,Regional Pampeana Sur Zona 7,71958,El Fortín
+208,Regional Pampeana Sur Zona 7,71959,Loma Negra
+209,Regional Patagónica,71650,General San Martín
+209,Regional Patagónica,71651,Camioneros (Río Grande)
+209,Regional Patagónica,71652,Club Deportivo Estrella Austra
+210,Regional Patagónica Zona 2,71653,Deportiva Augusto Lasserre
+210,Regional Patagónica Zona 2,71654,Social y Deporti (Ushuaia)
+210,Regional Patagónica Zona 2,71655,Trabajadores de Entidades Depo
+211,Regional Patagónica Zona 3,71656,Santa Cruz Fútbol Club
+211,Regional Patagónica Zona 3,71960,Bancruz
+211,Regional Patagónica Zona 3,71961,Esperanza
+211,Regional Patagónica Zona 3,71962,Escorpión Fútbol Club
+212,Regional Patagónica Zona 4,71657,Club Atlético San Julián
+212,Regional Patagónica Zona 4,71658,Río Mayo
+212,Regional Patagónica Zona 4,71963,Asociación Atlético Boxing Clu
+213,Regional Patagónica Zona 5,71659,Club Atlético Rada Tilly
+213,Regional Patagónica Zona 5,71964,Huracán (Comodoro Rivadavia)
+213,Regional Patagónica Zona 5,71965,Club Atlético Jorge Newbery
+213,Regional Patagónica Zona 5,71966,Comisión de Actividades Infant
+214,Regional Patagónica Zona 6,71660,Roca
+214,Regional Patagónica Zona 6,71967,Club Empleados de Comercio
+214,Regional Patagónica Zona 6,71968,Juan José Moreno
+215,Regional Patagónica Zona 7,71969,Club Deportivo Estudiantes Uni
+215,Regional Patagónica Zona 7,71970,Cultural y Deportiva Puerto Mo
+215,Regional Patagónica Zona 7,71971,Club Deportivo Cruz del Sur
+215,Regional Patagónica Zona 7,71972,Coronel Fontana
+216,Regional Patagónica Zona 8,71973,Talleres (San Antonio Oeste)
+216,Regional Patagónica Zona 8,71974,Jorge Newbery
+216,Regional Patagónica Zona 8,71975,Villalonga
+217,Regional Patagónica Zona 9,71661,Club Atlético Chimpay
+217,Regional Patagónica Zona 9,71662,Luis Beltrán
+217,Regional Patagónica Zona 9,71976,Sportsman Club
+218,Regional Patagónica Zona 10,71663,Social y Deporti (Darwin)
+218,Regional Patagónica Zona 10,71977,Club Atlético Regina
+218,Regional Patagónica Zona 10,71978,Club Deportivo Independiente
+219,Regional Patagónica Zona 11,71979,Club Deportivo La Amistad
+219,Regional Patagónica Zona 11,71980,General Roca
+219,Regional Patagónica Zona 11,71981,Club Atlético San Patricio
+219,Regional Patagónica Zona 11,71982,Club Unión Alem Progresista
+220,Regional Patagónica Zona 12,71983,Independiente (Neuquén)
+220,Regional Patagónica Zona 12,71984,Club Atlético Maronese
+220,Regional Patagónica Zona 12,71985,Club Río Grande
+220,Regional Patagónica Zona 12,71986,Alianza
+221,Torneo Federal A 2ª fase,71987,Alas Argentinas
+221,Torneo Federal A 2ª fase,71988,Club Atlético Ferrocarril del Estado de Rafaela
+221,Torneo Federal A 2ª fase,71989,Club Atlético Vélez Sarsfield de Mercedes
+221,Torneo Federal A 2ª fase,71990,Club Sportivo Norte de Rafaela
+221,Torneo Federal A 2ª fase,71991,Club Unión Vecinal de Neuquén
+221,Torneo Federal A 2ª fase,71992,Def. de Martín Fierro
+221,Torneo Federal A 2ª fase,71993,Libertad Trinidad
+221,Torneo Federal A 2ª fase,71994,San Miguel de Albardón
+221,Torneo Federal A 2ª fase,71995,Tapso Fútbol Club
+222,Torneo Federal A 2ª fase Zona B,71996,Club Atlético Colón de San Lorenzo
+222,Torneo Federal A 2ª fase Zona B,71997,Club Atlético Tostado
+222,Torneo Federal A 2ª fase Zona B,71998,Club Deportivo Chascomús
+222,Torneo Federal A 2ª fase Zona B,71999,Club Deportivo Los Calamares de Chamical
+222,Torneo Federal A 2ª fase Zona B,72000,Club Real Sociedad de Florencio Varela
+222,Torneo Federal A 2ª fase Zona B,72001,Club Sportivo Olmos y Aguilera de Belén
+222,Torneo Federal A 2ª fase Zona B,72002,Club y Biblioteca Agustín Álvarez de 9 de Julio
+222,Torneo Federal A 2ª fase Zona B,72003,Def. de Villa Cassini
+222,Torneo Federal A 2ª fase Zona B,72004,Náutico Rumipal
+223,Torneo Federal A Reválida,72005,Atl. Roque Pérez
+223,Torneo Federal A Reválida,72006,Club Atlético Argentino de Tres Lomas
+223,Torneo Federal A Reválida,72007,Club Atlético Defensores del Norte de Catamarca
+223,Torneo Federal A Reválida,72008,Club Atlético Jorge Newbery de Maipú
+223,Torneo Federal A Reválida,72009,Club Atlético La Sonia de José C. Paz
+223,Torneo Federal A Reválida,72010,Club Atlético Minero Argentino de San Juan
+223,Torneo Federal A Reválida,72011,Club Atlético Sud América de Miramar
+223,Torneo Federal A Reválida,72012,Dep. Empedrado
+223,Torneo Federal A Reválida,72013,Escocia Fútbol Club de Tigre
+223,Torneo Federal A Reválida,72014,Huracán Foot Ball Club de Vera
+224,Torneo Federal A Reválida Zona B,72015,Asociación Civil Deportivo Victoria de Eldorado
+224,Torneo Federal A Reválida Zona B,72016,Asociación Mutual Universo del Fútbol de Mendoza
+224,Torneo Federal A Reválida Zona B,72017,Club Atlético Boca Juniors de Azul
+224,Torneo Federal A Reválida Zona B,72018,Club Atlético Huracán de Tres Arroyos
+224,Torneo Federal A Reválida Zona B,72019,Club Atlético Olimpia Oriental de Rosario de Lerma
+224,Torneo Federal A Reválida Zona B,72020,Club Juventud Unida de Tinogasta
+224,Torneo Federal A Reválida Zona B,72021,Club Social y Dep. Mercado San Miguel de Salta
+224,Torneo Federal A Reválida Zona B,72022,Club Sportivo San Isidro de San Juan
+224,Torneo Federal A Reválida Zona B,72023,Estudiantes El Tala

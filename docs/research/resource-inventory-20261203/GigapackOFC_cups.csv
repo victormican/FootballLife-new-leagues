@@ -1,0 +1,150 @@
+kind,name
+qround,qround 10 1 256
+qround,qround 10 2 257
+qround,qround 10 3 258
+qround,qround 11 1 259
+qround,qround 11 2 260
+qround,qround 11 3 261
+qround,qround 11 0 262
+qround,qround 12 2 263
+qround,qround 12 3 264
+qround,qround 12 0 265
+qround,qround 12 1 536
+ccup,CAF Champions League
+ccup,CAF Confederation Cup
+ccup,AFC Champions League Two
+ccup,Copa Sudamericana
+ccup,CONCACAF Champions Cup
+ccup,OFC Champions League
+ccup,AFC Challenge League
+ccup,CAF Super Cup
+ccup,Recopa Sudamericana
+ccup,Hong Kong Senior Challenge Shield
+ccup,Jordan Shield Cup
+ccup,Kuwait Crown Prince Cup
+ccup,Lebanese Elite Cup
+ccup,Malaysia Cup
+ccup,Egyptian League Cup
+ccup,Toto Cup
+ccup,Irish League Cup
+ccup,Carling Knockout
+ccup,QSL Cup
+ccup,Thai League Cup
+ccup,Welsh League Cup
+ccup,UAE League Cup
+ccup,Taça da Liga
+ccup,Scottish League Cup
+ccup,Liga FPD Apertura Playoffs
+ccup,Liga FPD Clausura Playoffs
+ccup,El Salvador Apertura Playoffs
+ccup,El Salvador Clausura Playoffs
+ccup,Guatemala Apertura Playoffs
+ccup,Guatemala Clausura Playoffs
+ccup,Honduras Apertura Playoffs
+ccup,Honduras Clausura Playoffs
+ccup,Liga MX Apertura Playoffs
+ccup,Liga MX Clausura Playoffs
+ccup,Liga de Expansión MX Apertura Playoffs
+ccup,Liga de Expansión MX Clausura Playoffs
+ccup,Nicaragua Apertura Playoffs
+ccup,Nicaragua Clausura Playoffs
+ccup,Liga Puerto Rico Apertura Playoffs
+ccup,Liga Puerto Rico Clausura Playoffs
+ccup,Championship Indonesia Prom. Play-off
+ccup,Azadegan League Relegation Play-off
+ccup,Copa Simón Bolívar Rel. Play-off
+ccup,Primera B de Chile Promotion Play-off
+ccup,Kategoria e Parë Promotion Play-off
+ccup,Regionalliga Ost (AUT) Play-off
+ccup,Regionalliga West (AUT) Play-off
+ccup,Challenger Pro League Prom. Play-off
+ccup,EFL League One Promotion Play-off
+ccup,EFL League Two Promotion Play-off
+ccup,National League Promotion Play-off
+ccup,National League North Prom. Play-off
+ccup,National League South Prom. Play-off
+ccup,Ligue 3 Relegation Play-off
+ccup,2. Bundesliga Relegation Play-off
+ccup,3. Liga Relegation Play-off
+ccup,Regionalliga Nord Promotion Play-off
+ccup,NB II Relegation Play-off
+ccup,NB III Északkelet Promotion Play-off
+ccup,NB III Északnyugat Promotion Play-off
+ccup,Lengjudeild karla Promotion Play-off
+ccup,LOI First Division Rel. Play-off
+ccup,Liga e Parë Relegation Play-off
+ccup,Eerste Divisie Relegation Play-off
+ccup,NIFL Championship Relegation Play-off
+ccup,1. divisjon Relegation Play-off
+ccup,I liga Promotion Play-off
+ccup,II liga Promotion Play-off
+ccup,Liga Portugal 2 Relegation Play-off
+ccup,Liga 3 Relegation Play-off
+ccup,Scottish Championship Rel. Play-off
+ccup,Scottish League One Rel. Play-off
+ccup,Scottish League Two Rel. Play-off
+ccup,2. liga Slovakia Relegation Play-off
+ccup,Primera Fed. Grupo 1 Prom. Play-off
+ccup,Primera Fed. Grupo 2 Prom. Play-off
+ccup,Botola Pro 2 Relegation Play-off
+ccup,Motsepe Championship Rel. Play-off
+ccup,Superettan Relegation Play-off
+ccup,Thai League 2 Promotion Play-off
+ccup,Ettan Relegation Play-off
+ccup,Challenge League Relegation Play-off
+ccup,TFF 1. Lig Promotion Play-off
+ccup,TFF 2. Lig Beyaz Prom. Play-off
+ccup,TFF 2. Lig Kırmızı Prom. Play-off
+ccup,TFF 3. Lig 1. Grup Promotion Play-off
+ccup,TFF 3. Lig 2. Grup Promotion Play-off
+ccup,TFF 3. Lig 3. Grup Promotion Play-off
+ccup,Ukrainian First League Rel. Play-off
+poff,"poff 756 up=96 low=252 hold=252:2 entry=252:2,955:2"
+poff,"poff 717 up=100 low=253 entry=100:16,253:3"
+poff,"poff 733 up=223 low=429 entry=223:15,429:2"
+poff,"poff 720 up=67 low=338 hold=338:2 entry=338:2,338:5,338:3,338:4"
+poff,"poff 719 up=347 low=348 hold=348:3 entry=348:3,348:6,348:4,348:5"
+poff,"poff 757 up=351 low=352 hold=352:1 entry=352:1,948:1"
+poff,"poff 766 up=351 low=947 hold=947:1 entry=947:1,946:1"
+poff,"poff 737 up=115 low=355 hold=355:2 entry=355:2,355:5,355:3,355:4"
+poff,"poff 721 up=79 low=365 hold=365:3 entry=365:3,365:6,365:4,365:5"
+poff,"poff 722 up=365 low=366 hold=366:4 entry=366:4,366:7,366:5,366:6"
+poff,"poff 768 up=366 low=367 hold=367:2 entry=367:2,367:5,367:3,367:4"
+poff,"poff 758 up=367 low=368 hold=368:2 entry=368:2,368:5,368:3,368:4"
+poff,"poff 767 up=367 low=951 hold=951:2 entry=951:2,951:5,951:3,951:4"
+poff,"poff 769 up=81 low=373 entry=81:16,373:3"
+poff,"poff 770 up=50 low=375 entry=50:16,375:3"
+poff,"poff 771 up=375 low=376 entry=375:16,376:3"
+poff,"poff 657 up=376 low=377 hold=377:1 entry=377:1,381:1"
+poff,"poff 772 up=238 low=384 entry=238:11,384:2"
+poff,"poff 760 up=384 low=433 hold=433:1 entry=433:1,435:1"
+poff,"poff 761 up=384 low=434 hold=434:1 entry=434:1,436:1"
+poff,"poff 729 up=385 low=386 hold=386:2 entry=386:2,386:5,386:3,386:4"
+poff,"poff 730 up=239 low=387 entry=239:9,387:2"
+poff,"poff 728 up=393 low=924 entry=393:8,924:3"
+poff,"poff 773 up=21 low=400 entry=21:16,400:3"
+poff,"poff 780 up=403 low=922 entry=897:5,922:2"
+poff,"poff 731 up=242 low=404 entry=242:14,404:3"
+poff,"poff 774 up=243 low=406 hold=406:3 entry=406:3,406:6,406:4,406:5"
+poff,"poff 775 up=406 low=407 hold=407:3 entry=407:3,407:6,407:4,407:5"
+poff,"poff 776 up=22 low=408 entry=22:16,408:3"
+poff,"poff 777 up=408 low=409 entry=408:16,409:3"
+poff,"poff 724 up=134 low=413 entry=134:11,413:2"
+poff,"poff 725 up=413 low=414 entry=413:9,414:2"
+poff,"poff 727 up=414 low=415 entry=414:9,415:2"
+poff,"poff 781 up=246 low=925 entry=913:5,925:2"
+poff,"poff 658 up=80 low=417 hold=417:2 entry=417:2,417:5,417:3,417:4"
+poff,"poff 659 up=80 low=418 hold=418:2 entry=418:2,418:5,418:3,418:4"
+poff,"poff 723 up=205 low=320 entry=205:14,320:3"
+poff,"poff 718 up=210 low=322 entry=210:15,322:2"
+poff,"poff 732 up=248 low=419 entry=248:14,419:3"
+poff,"poff 782 up=146 low=930 hold=930:3 entry=930:3,930:6,930:4,930:5"
+poff,"poff 738 up=419 low=420 entry=419:13,420:4"
+poff,"poff 778 up=249 low=421 entry=916:5,421:2"
+poff,"poff 779 up=118 low=423 hold=423:3 entry=423:3,423:6,423:4,423:5"
+poff,"poff 759 up=423 low=424 hold=424:2 entry=424:2,424:5,424:3,424:4"
+poff,"poff 762 up=423 low=945 hold=945:2 entry=945:2,945:5,945:3,945:4"
+poff,"poff 763 up=945 low=941 hold=941:2 entry=941:2,941:5,941:3,941:4"
+poff,"poff 764 up=424 low=942 hold=942:2 entry=942:2,942:5,942:3,942:4"
+poff,"poff 765 up=424 low=943 hold=943:2 entry=943:2,943:5,943:3,943:4"
+poff,"poff 726 up=250 low=425 entry=250:13,425:4"
