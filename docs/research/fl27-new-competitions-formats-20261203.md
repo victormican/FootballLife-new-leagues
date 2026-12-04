@@ -167,3 +167,28 @@ Formato real que implementa:
 Pendiente del PR: mundo con 9 clubes ingleses en Europa (preliminar), regla de tarjetas (3 amarillas vs 2), plaza Conference en el cambio de temporada, goles/asistencias por edición, lista acumulada de participantes, fechas un día tarde y hub strip. 
 
 **No se copia el PR a ciegas:** es draft, `mergeable=false`. Se porta el núcleo `kcup`/`stcup` y su formato, validando en nuestro mundo.
+
+
+## 13. FIFA World Cup (selecciones, formato 2026)
+
+- **48 selecciones**. 
+- **12 grupos de 4**, round-robin a una vuelta. 
+- Clasifican **1.º y 2.º de cada grupo + los 8 mejores terceros** → **ronda de 32**. 
+- Eliminación directa a **un partido**: R32, octavos, cuartos, semifinales, tercer puesto y final. 
+- Plazas 2026: **UEFA 16, CAF 9, AFC 8, CONMEBOL 6, CONCACAF 6, OFC 1**, anfitriones (3) y **2 plazas de play-off**. 
+- Clasificación por **eliminatorias continentales** ya existentes; repesca intercontinental para las 2 últimas. 
+- En el motor: el Mundial son las regulaciones **34 (grupos)** y **35 (KO)**; 48/12 grupos es edición de bits, no una competición nueva. 
+
+## 14. FIFA Intercontinental Cup (clubes, formato 2024)
+
+Torneo anual de **6 campeones continentales**, todo a **un partido**:
+1. **Play-off AFC–OFC**: campeón AFC Champions League vs campeón OFC Champions League. 
+2. **African–Asian–Pacific Cup**: campeón CAF Champions League vs ganador del play-off. 
+3. **Derby of the Americas**: campeón CONMEBOL Libertadores vs campeón CONCACAF Caribbean/Champions. 
+4. **Challenger Cup**: ganador African–Asian–Pacific vs ganador Derby of the Americas. 
+5. **Final**: ganador Challenger Cup vs campeón UEFA Champions League. 
+
+- 6 clubes, 5 partidos, sede neutral (Qatar 2024). 
+- No confundir con el **FIFA Club World Cup** de 32 clubes (`ccup 2224`, 8 grupos), que ya está en el mundo. 
+- Trofeos/segmentos: Intercontinental Cup, Challenger Cup, Derby of the Americas, African–Asian–Pacific Cup. 
+- Clasificación: campeones de UEFA CL, CONMEBOL Libertadores, AFC CL, CAF CL, CONCACAF Champions/Caribbean y OFC CL de la temporada anterior. 
