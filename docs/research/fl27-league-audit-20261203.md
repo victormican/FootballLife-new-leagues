@@ -12,7 +12,7 @@ equipo inexistente en `Team.bin`.
 - Entradas reales en las ligas del mundo: **11804**
 - `clubs=` != entradas reales: **0**
 - clubes>0 sin entradas: **0**
-- entradas a equipo inexistente: **1**
+- entradas a equipo inexistente: **0**
 - ligas con entrada a equipo inexistente: **0**
 
 
