@@ -4884,6 +4884,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
 static ccup_t g_ccup[MAX_CCUP]; static int g_nccup = 0;
 static int nl_new_field(const ccup_t* c, uint32_t* out, int cap);
 static uint32_t ccup_rnd_club(uint16_t reg, uint8_t kind, uint8_t slot, uint8_t win);
+__declspec(dllexport) int fl26_swiss_tcup_result(uint32_t reg, uint32_t tie, uint32_t* win, uint32_t* lose);
 static int keep_group_final(uint16_t reg, int ad);
 /* fl26_swiss_ccup_like's records, read by fl26_swiss_ccup (called after it): knockout -> shipped cup */
 static uint16_t g_clike[MAX_CCUP][2]; static int g_nclike = 0;
@@ -5176,9 +5177,9 @@ __declspec(dllexport) int fl26_swiss_ccup_opts(const uint32_t* v, int n)
     for (uint32_t j = 0; j < nd && j < CCUP_MAX_DAYS; j++) if (days[j] >= 1 && days[j] <= 365) c->days[c->nd++] = (uint16_t)days[j];
     c->nc = 0;
     for (uint32_t j = 0; j < nc && j < CCUP_MAX_ENTRY; j++) if (clubs[j] && !(clubs[j] >> 18)) c->clubs[c->nc++] = clubs[j];
-    if (c->nc && c->nc != c->n) {
-      logf("fl26swiss: cup %u -- %u invited clubs for a field of %u; the invitations are dropped",
-           (unsigned)ko, (unsigned)c->nc, (unsigned)c->n);
+    if (c->nc && c->nc + c->nfrom != c->n) {
+      logf("fl26swiss: cup %u -- %u invited clubs + %u from rounds for a field of %u; the invitations are dropped",
+           (unsigned)ko, (unsigned)c->nc, (unsigned)c->nfrom, (unsigned)c->n);
       c->nc = 0;
     }
     logf("fl26swiss: cup %u options -- fill %s%u, %s, %u day(s), %u invited club(s), %s groups, %u round(s)",
@@ -7181,9 +7182,11 @@ static int ccup_fill_one(int k, void* started)
   uint16_t unplayed_phase = 0;
   g_ccup_nf[k] = 0;
   if (!cn) return 0;
-  if (c->nfrom == c->n) {
+  if (c->nfrom && c->nc + c->nfrom == c->n) {
     for (unsigned i = 0; i < cn; i++) {
-      uint32_t club = ccup_rnd_club(c->freg[i], c->fkind[i], c->fslot[i], c->fwin[i]);
+      uint32_t club = i < c->nc
+                        ? canon_club(full_club(c->clubs[i]))
+                        : ccup_rnd_club(c->freg[i - c->nc], c->fkind[i - c->nc], c->fslot[i - c->nc], c->fwin[i - c->nc]);
       if (club && !has_club(g_ccup_field[k], n, club)) {
         g_ccup_field[k][n++] = club; g_ccup_nf[k] = n;
         logf("fl26swiss:   cup %u entry %2u: reg %u round %#x tie %u %s -> %08x", (unsigned)c->reg, n,
@@ -10462,6 +10465,7 @@ static lhalf_t g_lh[LH_MAX]; static int g_nlh = 0;
 /* lab 21/11/2026: a ranked group: 0x40000000 | group << 8 | n -- the n-th best (general table) of the group's candidates
    (`table` sources: the 2nds of the zones of four ...), the clubs already in the round passed over */
 #define TC_SRC_RANK 0x40000000u
+#define TC_SRC_CLOSE 0xC0000000u   /* 0xC | ccup ko reg << 8 | round kind << 4 | slot (loser) */
 #define TC_MAXG 8
 #define TC_MAXGM 24
 typedef struct { uint8_t round, slot; uint32_t a, b; } tc_tie_t;
@@ -10567,7 +10571,7 @@ __declspec(dllexport) int fl26_swiss_tcup(const uint32_t* v, int n)
        quarter-finals 0x2e, 2 the semi-finals 0x2f, 1 the final 0x35) */
     int nt = per[0];
     c->nch[0] = 1;
-    c->kind[0][0] = nt >= 8 ? 0x2e : nt >= 4 ? 0x33 : nt == 2 ? 0x34 : 0x35;
+    c->kind[0][0] = nt >= 7 ? 0x2e : nt >= 4 ? 0x33 : nt == 2 ? 0x34 : 0x35;
     q = 1;
   } else {
     for (int r = c->nr - 1; r >= 0; r--) {
@@ -10636,6 +10640,11 @@ static uint32_t tc_better_winner(const tcup_t* c, const tc_tie_t* t, const uint3
    placement brackets may be two-legged; rc_tie_winner reads both */
 static uint32_t ccup_rnd_club(uint16_t reg, uint8_t kind, uint8_t slot, uint8_t win)
 {
+  if (kind == 0xff) {
+    uint32_t w = 0, l = 0;
+    if (!fl26_swiss_tcup_result(reg, slot, &w, &l)) return 0;
+    return win ? w : l;
+  }
   unsigned char* rnd = ko_round(reg, kind);
   int ns = ko_slots(rnd);
   if (!rnd || slot >= ns) return 0;
@@ -10763,6 +10772,11 @@ static uint32_t tc_source(const tcup_t* c, uint32_t s, int year, const uint32_t*
     int m = lh_table((int)((s >> 8) & 0xff), cl, ky, 48), want = (int)(s & 0xff), seen = 0;
     for (int k = 0; k < m; k++) if (!has_club(used, (size_t)nused, cl[k]) && ++seen == want) return cl[k];
     return 0;
+  }
+  if ((s & 0xf0000000u) == TC_SRC_CLOSE) {       /* a ccup knockout round's loser */
+    uint16_t lg = (uint16_t)((s >> 8) & 0xffff); int kind = (int)((s >> 4) & 0x3f), slot = (int)(s & 0xf);
+    uint32_t x = ccup_rnd_club(lg, (uint8_t)kind, (uint8_t)slot, 0);
+    return x && !has_club(used, (size_t)nused, canon_club(x)) ? canon_club(x) : 0;
   }
   if ((s & 0xf0000000u) == 0x50000000u) {        /* lab 21/11/2026: a fixed club (team id): the interzonal pairs */
     uint32_t x = canon_club((s & 0xffffffu) << 14);
