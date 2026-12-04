@@ -1,0 +1,27 @@
+cid,name,clubs,type,dup_name,dup_set,fase,pool,orphan,cid_lt_256,category
+0,,0,0,,,"ccup,confsubnames,lpre,qround","fans,nationals",True,True,orphan
+1,FIFA Club World Cup,0,3,,,"ccup,confsub,confsubnames,lpre,poff,qround,xline","fans,nationals",True,True,orphan
+37,Cup,0,2,,,"confsub,confsubnames","fans,nationals",True,True,orphan
+45,국제 친선 경기,0,8,,,"confsub,confsubnames","fans,fansx,nationals",True,True,orphan
+46,연습 경기,0,8,,,"confsub,confsubnames","fans,fansx,nationals",True,True,orphan
+47,은퇴 경기,0,8,,,"confsub,confsubnames","fans,fansx,nationals",True,True,orphan
+70,English Promotion Play-off,0,3,,,"ccup,confsub,confsubnames",fansx,True,True,orphan
+71,Spanish 2nd Division Playoffs,0,3,,,"confsub,confsubnames","fans,fansx",True,True,orphan
+72,Italian Promotion Play-off,0,3,,,"confsub,confsubnames","fans,fansx",True,True,orphan
+86,League,0,4,,,"confsub,confsubnames",fansx,True,True,orphan
+97,은퇴 경기,0,8,,,,fansx,True,True,orphan
+103,World Selection Challenge,0,3,,,,"fansx,ghome",True,True,orphan
+512,Copa Sudamericana,0,1,,,,fansx,True,False,orphan
+520,CAF Super Cup,0,3,,,,fansx,True,False,orphan
+521,Recopa Sudamericana,0,3,,,,fansx,True,False,orphan
+540,Copa Sudamericana,0,1,,,confsub,fansx,True,False,orphan
+541,Pre-Libertadores,0,1,,,confsub,fansx,True,False,orphan
+763,CAF Champions League,0,1,,,confsub,fansx,True,False,orphan
+764,CAF Confederation Cup,0,1,,,confsub,fansx,True,False,orphan
+765,CONCACAF Champions Cup,0,1,,,confsub,fansx,True,False,orphan
+900,FIFA Club World Cup,0,2,,,qround,fansx,True,False,orphan
+2900,Classic Clubs 1/3,0,4,,,,fansx,True,False,orphan
+2903,Selecciones 1/3,0,4,,,,,True,False,orphan
+2904,Selecciones 2/3,0,4,,,,,True,False,orphan
+2905,Selecciones 3/3,0,4,,,,fansx,True,False,orphan
+2906,Brands,0,4,,,,,True,False,orphan

@@ -1,0 +1,60 @@
+cid,name,clubs,type,dup_name,dup_set,fase,pool,orphan,cid_lt_256,category
+101,Pre-season friendly Cup,11,4,,,,"fansx,ghome",False,True,runtime pool
+102,Pre-season friendly Cup,11,4,,,,"fansx,ghome",False,True,runtime pool
+117,Super League,14,4,,,,fansx,False,True,runtime pool
+122,Liga BetPlay DIMAYOR,20,5,,,,"fansx,ghome",False,True,runtime pool
+123,Copa BetPlay Dimayor,20,3,,,,"fansx,ghome",False,True,runtime pool
+124,Superliga BetPlay,2,3,,,,"fansx,ghome",False,True,runtime pool
+125,CFA Super League,16,4,,,,"fansx,ghome",False,True,runtime pool
+127,Chinese FA Super Cup,2,3,,,,"fansx,ghome",False,True,runtime pool
+128,3F Superliga,12,9,,,,"fansx,ghome",False,True,runtime pool
+129,Danish Cup,12,3,,,,"fans,fansx,ghome",False,True,runtime pool
+137,Scottish Premiership,12,9,,,,fansx,False,True,runtime pool
+141,Saudi Super  Cup,2,3,,,,"fansx,gsplit",False,True,runtime pool
+346,AIFF Super Cup,24,3,,,,fansx,False,False,runtime pool
+358,Kyrgyzstan Super Cup,2,3,,,,"fansx,ghome",False,False,runtime pool
+359,Lebanese FA Cup,24,3,,,,"fansx,ghome",False,False,runtime pool
+360,Lebanese Super Cup,2,3,,,,fansx,False,False,runtime pool
+362,Piala FA,20,3,,,,"fansx,ghome",False,False,runtime pool
+370,Singapore Community Shield,2,3,,,,"fansx,ghome",False,False,runtime pool
+374,Tajikistan Super Cup,2,3,,,,fansx,False,False,runtime pool
+378,Turkmenistan Super Cup,2,3,,,,"fansx,ghome",False,False,runtime pool
+379,UAE President's Cup,28,3,,,,"fansx,ghome",False,False,runtime pool
+380,UAE Super Cup,2,3,,,,"fansx,ghome",False,False,runtime pool
+382,Uzbekistan Super Cup,2,3,,,,"fansx,ghome",False,False,runtime pool
+391,Super Coupe du Faso,2,3,,,,"fansx,ghome",False,False,runtime pool
+430,JFF Champions Cup,32,3,,,,fansx,False,False,runtime pool
+431,Copa MX,32,3,,,,fansx,False,False,runtime pool
+432,Campeón de Campeones,2,3,,,,fansx,False,False,runtime pool
+507,Ukrainian Cup,32,3,,,,fansx,False,False,runtime pool
+508,Ukrainian Super Cup,2,3,,,,fansx,False,False,runtime pool
+509,Welsh Cup,32,3,,,,fansx,False,False,runtime pool
+510,Supercopa do Brasil,2,3,,,,fansx,False,False,runtime pool
+514,CAF Confederation Cup,4,2,,,,fansx,False,False,runtime pool
+515,AFC Champions League Two,21,2,,,,fansx,False,False,runtime pool
+516,Copa Sudamericana,16,2,,,,fansx,False,False,runtime pool
+517,CONCACAF Champions Cup,5,3,,,,fansx,False,False,runtime pool
+518,OFC Champions League,16,2,,,,fansx,False,False,runtime pool
+519,AFC Challenge League,20,2,,,,fansx,False,False,runtime pool
+695,National League Promotion Play-off,4,3,,,,fansx,False,False,runtime pool
+702,II liga Promotion Play-off,4,3,,,,fansx,False,False,runtime pool
+731,Liga MX Apertura Playoffs,8,3,,,,fansx,False,False,runtime pool
+734,Liga de Expansión MX Clausura Playoffs,8,3,,,,fansx,False,False,runtime pool
+739,Championship Indonesia Prom. Play-off,2,3,,,,fansx,False,False,runtime pool
+741,Liga Portugal 2 Relegation Play-off,2,3,,,,fansx,False,False,runtime pool
+745,TFF 2. Lig Kırmızı Prom. Play-off,4,3,,,,fansx,False,False,runtime pool
+746,TFF 3. Lig 1. Grup Promotion Play-off,4,3,,,,fansx,False,False,runtime pool
+747,TFF 3. Lig 2. Grup Promotion Play-off,4,3,,,,fansx,False,False,runtime pool
+750,National League South Prom. Play-off,4,3,,,,fansx,False,False,runtime pool
+824,Indian Super League Super Cup,2,3,,,,fansx,False,False,runtime pool
+828,Liga de Elite Super Cup,2,3,,,,fansx,False,False,runtime pool
+833,K League 1 Super Cup,2,3,,,,fansx,False,False,runtime pool
+855,Botswana Premier League Super Cup,2,3,,,,fansx,False,False,runtime pool
+858,Ghana Premier League Super Cup,2,3,,,,fansx,False,False,runtime pool
+860,Botola Pro Super Cup,2,3,,,,fansx,False,False,runtime pool
+862,South African Premiership Super Cup,2,3,,,,fansx,False,False,runtime pool
+864,Zimbabwe Premier Soccer League Super Cup,2,3,,,,fansx,False,False,runtime pool
+867,Liga Dominicana de Fútbol Super Cup,2,3,,,,fansx,False,False,runtime pool
+868,Primera División de El Salvador Super Cup,2,3,,,,fansx,False,False,runtime pool
+870,Liga Nacional de Honduras Super Cup,2,3,,,,fansx,False,False,runtime pool
+871,Jamaica Premier League Super Cup,2,3,,,,fansx,False,False,runtime pool

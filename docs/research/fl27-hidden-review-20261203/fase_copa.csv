@@ -1,0 +1,409 @@
+cid,name,clubs,type,dup_name,dup_set,fase,pool,orphan,cid_lt_256,category
+2,UEFA Champions League,36,1,,,"ccup,confsub,confsubnames,kcup,lpre,poff,qround","fans,nationals",False,True,fase/copa
+3,UEFA Europa League,34,2,,,"ccup,confsub,confsubnames,lphase,lpre,poff,qround","fans,nationals",False,True,fase/copa
+4,UEFA Super Cup,2,3,,,"ccup,confsub,confsubnames,lpre,poff","fans,nationals",False,True,fase/copa
+5,Copa Libertadores,17,1,,,"ccup,confsub,confsubnames,lpre,poff","fans,nationals",False,True,fase/copa
+8,AFC Champions League,32,2,,,"ccup,confsub,confsubnames,lpre,poff,serveslot","fans,nationals",False,True,fase/copa
+9,Premier League,20,4,,,"ccup,confsub,confsubnames,poff","fans,nationals",False,True,fase/copa
+10,Serie A TIM,20,4,,,"ccup,confsub,confsubnames,qround,serveslot","fans,nationals",False,True,fase/copa
+11,LaLiga,20,4,,,"ccup,confsub,confsubnames,poff,qround,serveslot","fans,nationals",False,True,fase/copa
+12,Ligue 1,18,4,,,"ccup,confsub,confsubnames,qround,serveslot","fans,nationals",False,True,fase/copa
+13,Eredivisie,18,4,,,"ccup,confsub,confsubnames,kcup,lpre,poff,serveslot","fans,nationals",False,True,fase/copa
+14,Liga Portugal Betclic,18,4,,,"ccup,confsub,confsubnames,lpre,poff","fans,nationals",False,True,fase/copa
+15,FA Cup,44,3,,,"ccup,confsub,confsubnames,poff,serveslot","fans,nationals",False,True,fase/copa
+16,Coppa Italia,40,3,,,"ccup,confsub,confsubnames,lpre,poff","fans,nationals",False,True,fase/copa
+17,Copa del Rey,42,3,,,"ccup,confsub,confsubnames,kcup,serveslot","fans,nationals",False,True,fase/copa
+18,Coupe de France,36,3,,,"ccup,confsub,confsubnames,lpre","fans,nationals",False,True,fase/copa
+19,KNVB Cup,18,3,,,"ccup,confsub,confsubnames,poff,serveslot","fans,nationals",False,True,fase/copa
+20,Taça de Portugal,18,3,,,"ccup,confsub,confsubnames,lpre,serveslot","fans,nationals",False,True,fase/copa
+21,Brasileirão Série A,20,4,,,"ccup,confsub,confsubnames,poff,serveslot","fans,nationals",False,True,fase/copa
+22,Liga Profesional de Fútbol,30,4,,,"ccup,confsub,confsubnames,lpre,poff,serveslot","fans,nationals",False,True,fase/copa
+23,Liga de Primera,16,4,,,"ccup,confsub,confsubnames","fans,nationals",False,True,fase/copa
+24,Copa do Brasil,40,3,,,"ccup,confsub,confsubnames,lpre","fans,nationals",False,True,fase/copa
+27,FIFA World Cup,48,2,,,"ccup,confsub,confsubnames,kcup,xline","fans,nationals",False,True,fase/copa
+28,유럽 지역 예선,44,2,,,"ccup,confsub,confsubnames,lpre","fans,nationals",False,True,fase/copa
+29,북중미 지역 예선,6,2,,,"ccup,confsub,confsubnames,lpre,serveslot","fans,nationals",False,True,fase/copa
+30,남미 지역 예선,10,2,,,"ccup,confsub,confsubnames,lpre,serveslot","fans,nationals",False,True,fase/copa
+31,아시아-오세아니아 지역 예선,10,2,,,"ccup,confsub,confsubnames","fans,nationals",False,True,fase/copa
+32,아프리카 지역 예선,10,2,,,"confsub,confsubnames,kcup,lpre","fans,nationals",False,True,fase/copa
+33,UEFA EURO,24,2,,,"confsub,confsubnames,lpre","fans,nationals",False,True,fase/copa
+34,Copa America,16,3,,,"confsub,confsubnames","fans,nationals",False,True,fase/copa
+35,AFC Asian Cup,16,2,,,"confsub,confsubnames","fans,nationals",False,True,fase/copa
+36,Africa Cup of Nations,16,3,,,"confsub,confsubnames,lpre","fans,nationals",False,True,fase/copa
+39,Bundesliga,18,4,,,"ccup,confsub,confsubnames","fans,nationals",False,True,fase/copa
+40,Major League Soccer,30,5,,,"ccup,confsub,confsubnames,lpre","fans,fansx,nationals",False,True,fase/copa
+41,J1 League,20,4,,,"ccup,confsub,confsubnames,serveslot","fans,fansx,nationals",False,True,fase/copa
+42,DFB Pokal,18,3,,,"ccup,confsub,confsubnames","fans,fansx,nationals",False,True,fase/copa
+43,US Open Cup,20,3,,,"ccup,confsub,confsubnames","fans,fansx,nationals",False,True,fase/copa
+44,The Emperor's Cup,17,3,,,"confsub,confsubnames","fans,fansx,nationals",False,True,fase/copa
+49,Copa Argentina AXION,30,3,,,"ccup,confsub,confsubnames","fans,fansx,nationals",False,True,fase/copa
+56,Copa Chile,16,3,,,"confsub,confsubnames","fans,fansx,nationals",False,True,fase/copa
+66,EFL Championship,24,4,,,"ccup,confsub,confsubnames,kcup","fans,fansx",False,True,fase/copa
+67,LaLiga 2,22,4,,,"ccup,confsub,confsubnames,lpre,poff","fans,fansx",False,True,fase/copa
+68,Ligue 2 BKT,18,4,,,"confsub,confsubnames,lpre,serveslot","fans,fansx",False,True,fase/copa
+69,Serie BKT,20,4,,,"confsub,confsubnames","fans,fansx",False,True,fase/copa
+73,FA Community Shield,2,3,,,"ccup,confsub,confsubnames,kcup",fansx,False,True,fase/copa
+74,Supercopa de España,4,3,,,"ccup,confsub,confsubnames","fans,fansx",False,True,fase/copa
+75,Trophée des Champions,2,3,,,"confsub,confsubnames","fans,fansx",False,True,fase/copa
+76,Supercoppa Italiana,2,3,,,"ccup,confsub,confsubnames","fans,fansx",False,True,fase/copa
+77,Johan Cruyff Shield,2,3,,,"ccup,confsub,confsubnames",fansx,False,True,fase/copa
+78,Supertaça Cândido de Oliveira,2,3,,,"confsub,confsubnames","fans,fansx",False,True,fase/copa
+79,Supercopa Argentina,2,3,,,"confsub,confsubnames,kcup,poff","fans,fansx",False,True,fase/copa
+82,DFL Supercup,2,3,,,"confsub,confsubnames","fans,fansx",False,True,fase/copa
+84,Fuji Xerox Super Cup,2,3,,,"ccup,confsub,confsubnames","fans,fansx",False,True,fase/copa
+90,Brasileirão Série B,20,4,,,"confsub,confsubnames","fans,fansx",False,True,fase/copa
+100,Pre-season friendly Cup,11,4,,,"ccup,poff","fans,fansx,ghome",False,True,fase/copa
+111,Jupiler Pro League,18,4,,,ccup,"fans,fansx,ghome",False,True,fase/copa
+112,Belgian Croky Cup,16,3,,,lpre,"fansx,ghome",False,True,fase/copa
+113,Pro League Supercup,2,3,,,ccup,"fansx,ghome",False,True,fase/copa
+114,Mir Russian Premier Liga,16,4,,,ccup,"fansx,ghome",False,True,fase/copa
+115,Russian Cup,16,3,,,serveslot,"fansx,gsplit",False,True,fase/copa
+116,Russian Supercup,2,3,,,serveslot,fansx,False,True,fase/copa
+118,Kypello Elladas,14,3,,,"poff,serveslot",fansx,False,True,fase/copa
+119,Trendyol Süper Lig,18,4,,,"lpre,serveslot","fansx,ghome",False,True,fase/copa
+120,Turkish Cup,18,3,,,ccup,"fansx,ghome",False,True,fase/copa
+121,TFF Süper Kupa,2,3,,,"ccup,serveslot","fansx,ghome",False,True,fase/copa
+126,Chinese FA Cup,16,3,,,"confsub,lpre","fansx,ghome",False,True,fase/copa
+138,Scottish Cup,12,3,,,ccup,fansx,False,True,fase/copa
+139,Saudi Pro League,18,4,,,ccup,fansx,False,True,fase/copa
+140,King's Cup,18,3,,,"ccup,lpre",fansx,False,True,fase/copa
+174,UEFA Conference League,36,2,,,ccup,"fansx,ghome",False,True,fase/copa
+223,Brasileirão Série D,20,4,,,"ccup,kcup,lpre,poff",fansx,False,True,fase/copa
+255,Regionalliga Ost (AUT) Play-off,2,3,,,"ccup,xline",fansx,False,True,fase/copa
+342,Bahraini Super Cup,2,3,,,ccup,,False,False,fase/copa
+347,Piala Indonesia,28,3,,,"ccup,poff",fansx,False,False,fase/copa
+348,Hazfi Cup,32,3,,,"ccup,poff",fansx,False,False,fase/copa
+349,Iranian Super Cup,2,3,,,kcup,fansx,False,False,fase/copa
+350,Iraq FA Cup,40,3,,,ccup,fansx,False,False,fase/copa
+351,Iraqi Super Cup,2,3,,,"ccup,poff","fans,fansx",False,False,fase/copa
+353,Jordan Super Cup,2,3,,,ccup,fansx,False,False,fase/copa
+356,Kuwait Super Cup,2,3,,,"ccup,kcup","fansx,ghome",False,False,fase/copa
+363,Piala Sumbangsih,2,3,,,confsub,"fansx,ghome",False,False,fase/copa
+366,Oman Super Cup,2,3,,,"ccup,kcup,poff","fansx,ghome",False,False,fase/copa
+367,Emir of Qatar Cup,20,3,,,"ccup,poff",fansx,False,False,fase/copa
+368,Korea Cup,28,3,,,"ccup,poff","fansx,ghome",False,False,fase/copa
+375,Thai FA Cup,32,3,,,"ccup,poff",fansx,False,False,fase/copa
+376,Thailand Champions Cup,2,3,,,"ccup,poff",fansx,False,False,fase/copa
+381,Uzbekistan Cup,30,3,,,"ccup,poff","fansx,ghome",False,False,fase/copa
+383,Vietnamese Cup,28,3,,,confsub,"fansx,ghome",False,False,fase/copa
+384,Vietnamese Super Cup,2,3,,,"ccup,confsub,poff",fansx,False,False,fase/copa
+385,Coupe d'Algérie,32,3,,,"confsub,poff",fansx,False,False,fase/copa
+386,Supercoupe d'Algérie,2,3,,,"ccup,poff","fansx,ghome",False,False,fase/copa
+388,Supertaça de Angola,2,3,,,ccup,ghome,False,False,fase/copa
+394,Super Coupe Félix Houphouët-Boigny,2,3,,,confsub,fansx,False,False,fase/copa
+396,Super Coupe du Congo,2,3,,,confsub,"fans,fansx,ghome",False,False,fase/copa
+397,Egypt Cup,40,3,,,confsub,fansx,False,False,fase/copa
+398,Egyptian Super Cup,2,3,,,confsub,"fansx,ghome",False,False,fase/copa
+402,FKF Cup,36,3,,,"confsub,confsubnames",fansx,False,False,fase/copa
+404,Libyan Super Cup,2,3,,,"ccup,confsub,confsubnames,poff",fansx,False,False,fase/copa
+405,Coupe du Trône,32,3,,,"confsub,confsubnames",fansx,False,False,fase/copa
+407,Supertaça de Moçambique,2,3,,,"ccup,confsub,confsubnames,poff","fans,fansx,ghome",False,False,fase/copa
+408,President Federation Cup,36,3,,,"ccup,confsub,confsubnames,poff",fansx,False,False,fase/copa
+410,Rwanda Super Cup,2,3,,,"confsub,confsubnames",fansx,False,False,fase/copa
+412,Trophée des Champions du Sénégal,2,3,,,"confsub,confsubnames","fans,fansx,ghome",False,False,fase/copa
+413,Nedbank Cup,32,3,,,"ccup,confsub,confsubnames,poff",ghome,False,False,fase/copa
+414,CRDB Bank Federation Cup,32,3,,,"ccup,confsub,confsubnames,poff","fansx,ghome",False,False,fase/copa
+415,Community Shield Tanzania,2,3,,,"ccup,confsub,confsubnames,poff","fansx,ghome",False,False,fase/copa
+416,Coupe de Tunisie,32,3,,,"confsub,confsubnames",fansx,False,False,fase/copa
+417,Supercoupe de Tunisie,2,3,,,"ccup,confsub,confsubnames,poff","fansx,ghome",False,False,fase/copa
+420,Zambian Charity Shield,2,3,,,"ccup,confsub,confsubnames,poff","fansx,ghome",False,False,fase/copa
+423,Canadian Championship,16,3,,,"ccup,confsub,confsubnames,poff",fansx,False,False,fase/copa
+424,Copa de Costa Rica,24,3,,,"ccup,poff","fansx,ghome",False,False,fase/copa
+425,Supercopa de Costa Rica,2,3,,,"ccup,poff",fansx,False,False,fase/copa
+427,Copa Presidente,36,3,,,confsub,"fansx,ghome",False,False,fase/copa
+428,Copa de Guatemala,32,3,,,confsub,fansx,False,False,fase/copa
+433,Copa de Nicaragua,24,3,,,"ccup,confsub,poff","fansx,ghome",False,False,fase/copa
+436,Copa Bolivia,32,3,,,"ccup,confsub,poff","fans,fansx,ghome",False,False,fase/copa
+437,Copa Ecuador,28,3,,,confsub,"fansx,ghome",False,False,fase/copa
+438,Supercopa Ecuador,2,3,,,confsub,"fansx,ghome",False,False,fase/copa
+439,Copa Paraguay,44,3,,,confsub,"fansx,ghome",False,False,fase/copa
+440,Supercopa Paraguay,2,3,,,confsub,"fansx,ghome",False,False,fase/copa
+441,Copa de la Liga Perú,32,3,,,"confsub,lpre",fansx,False,False,fase/copa
+442,Copa AUF Uruguay,30,3,,,"ccup,confsub,lpre",fansx,False,False,fase/copa
+443,Supercopa Uruguaya,2,3,,,"ccup,confsub,lpre",fansx,False,False,fase/copa
+444,Copa Venezuela,30,3,,,"confsub,lpre",fansx,False,False,fase/copa
+445,Fiji FA Cup,20,3,,,"ccup,confsub,lpre",fansx,False,False,fase/copa
+446,Concacaf Gold Cup,16,2,,,"confsub,lpre",fansx,False,False,fase/copa
+447,Kupa e Shqipërisë,20,3,,,"confsub,lpre",fansx,False,False,fase/copa
+448,Superkupa e Shqipërisë,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+450,Supercopa d'Andorra,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+451,Armenian Cup,20,3,,,"confsub,lpre",fansx,False,False,fase/copa
+452,Armenian Supercup,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+453,ÖFB-Cup,28,3,,,"confsub,lpre",fansx,False,False,fase/copa
+455,Belarusian Cup,32,3,,,"ccup,confsub",fansx,False,False,fase/copa
+456,Belarusian Super Cup,2,3,,,"ccup,confsub",fansx,False,False,fase/copa
+457,Kup Bosne i Hercegovine,24,3,,,"ccup,confsub",fansx,False,False,fase/copa
+458,Kupa na Bulgaria,32,3,,,"ccup,confsub",,False,False,fase/copa
+459,Superkupa na Bulgaria,2,3,,,"ccup,confsub",fansx,False,False,fase/copa
+460,Hrvatski nogometni kup,40,3,,,"ccup,confsub",,False,False,fase/copa
+461,Kypello Kyprou,30,3,,,"ccup,confsub",,False,False,fase/copa
+462,Cypriot Super Cup,2,3,,,"ccup,confsub",fansx,False,False,fase/copa
+463,MOL Cup,32,3,,,"confsub,lpre",fansx,False,False,fase/copa
+465,Estonian Supercup,2,3,,,"ccup,confsub",fansx,False,False,fase/copa
+467,Faroe Islands Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+470,Georgian Super Cup,2,3,,,"confsub,lpre",,False,False,fase/copa
+472,Pepe Reyes Cup,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+473,Magyar Kupa,28,3,,,"confsub,lpre",fansx,False,False,fase/copa
+474,Icelandic Cup,24,3,,,"confsub,lpre",fansx,False,False,fase/copa
+475,Icelandic Super Cup,2,3,,,"confsub,lpre",,False,False,fase/copa
+476,FAI Cup,20,3,,,"confsub,lpre",fansx,False,False,fase/copa
+477,President of Ireland's Cup,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+478,Israel State Cup,30,3,,,"confsub,lpre",fansx,False,False,fase/copa
+479,Israel Super Cup,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+480,Kazakhstan Cup,28,3,,,"confsub,lpre",fansx,False,False,fase/copa
+481,Kazakhstan Super Cup,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+482,Kupa e Kosovës,28,3,,,"ccup,confsub",fansx,False,False,fase/copa
+483,Superkupa e Kosovës,2,3,,,"ccup,confsub",,False,False,fase/copa
+485,LFF Cup,20,3,,,"ccup,confsub",fansx,False,False,fase/copa
+486,LFF Supercup,2,3,,,"confsub,lpre",,False,False,fase/copa
+487,Coupe de Luxembourg,32,3,,,"ccup,confsub,lpre",,False,False,fase/copa
+488,FA Trophy,28,3,,,"confsub,lpre",,False,False,fase/copa
+489,Maltese Super Cup,2,3,,,"ccup,confsub,lpre",fansx,False,False,fase/copa
+491,Moldovan Super Cup,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+494,Irish Cup,28,3,,,"ccup,confsub,lpre",,False,False,fase/copa
+495,Norwegian Cup,44,3,,,"confsub,lpre",fansx,False,False,fase/copa
+496,Puchar Polski,44,3,,,"ccup,confsub,lpre",,False,False,fase/copa
+497,Superpuchar Polski,2,3,,,"confsub,lpre",fansx,False,False,fase/copa
+498,Cupa României,36,3,,,"ccup,confsub",,False,False,fase/copa
+499,Supercupa României,2,3,,,"ccup,confsub",fansx,False,False,fase/copa
+501,Supercoppa Sammarinese,2,3,,,confsub,fansx,False,False,fase/copa
+502,Kup Srbije,30,3,,,confsub,fansx,False,False,fase/copa
+503,Slovnaft Cup,24,3,,,confsub,,False,False,fase/copa
+504,Pokal Slovenije,24,3,,,confsub,fansx,False,False,fase/copa
+505,Svenska Cupen,44,3,,,confsub,fansx,False,False,fase/copa
+506,Schweizer Cup,40,3,,,confsub,fansx,False,False,fase/copa
+533,Irish League Cup,28,3,,,confsub,fansx,False,False,fase/copa
+534,Welsh League Cup,32,3,,,confsub,fansx,False,False,fase/copa
+535,Taça da Liga,32,3,,,confsub,fansx,False,False,fase/copa
+536,Scottish League Cup,12,3,,,confsub,,False,False,fase/copa
+537,Regionalliga Nord Promotion Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+538,Primera Fed. Grupo 1 Prom. Play-off,4,3,,,confsub,,False,False,fase/copa
+539,Primera Fed. Grupo 2 Prom. Play-off,4,3,,,confsub,,False,False,fase/copa
+642,Sudan Cup,16,3,,,confsub,,False,False,fase/copa
+644,Coupe du Bénin,16,3,,,confsub,fansx,False,False,fase/copa
+650,Azadegan League Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+662,Coupe de Tahiti,20,3,,,confsub,fansx,False,False,fase/copa
+663,Copa de Guinea Ecuatorial,16,3,,,confsub,,False,False,fase/copa
+687,Samoa Cup,18,3,,,confsub,fansx,False,False,fase/copa
+690,Motsepe Championship Rel. Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+691,Kategoria e Parë Promotion Play-off,4,3,,,confsub,fansx,False,False,fase/copa
+692,Primera B de Chile Promotion Play-off,4,3,,,confsub,fansx,False,False,fase/copa
+693,EFL League One Promotion Play-off,4,3,,,confsub,,False,False,fase/copa
+696,Ligue 3 Relegation Play-off,2,3,,,confsub,,False,False,fase/copa
+697,2. Bundesliga Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+698,3. Liga Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+699,NB II Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+700,Eerste Divisie Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+701,I liga Promotion Play-off,4,3,,,confsub,fansx,False,False,fase/copa
+704,Liga 3 Relegation Play-off,2,3,,,confsub,,False,False,fase/copa
+705,Challenge League Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+706,TFF 1. Lig Promotion Play-off,4,3,,,confsub,,False,False,fase/copa
+707,NIFL Championship Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+708,2. liga Slovakia Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+709,Thai League 2 Promotion Play-off,4,3,,,confsub,fansx,False,False,fase/copa
+710,Lengjudeild karla Promotion Play-off,4,3,,,confsub,,False,False,fase/copa
+711,LOI First Division Rel. Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+723,Liga FPD Apertura Playoffs,4,3,,,confsub,fansx,False,False,fase/copa
+724,Liga FPD Clausura Playoffs,4,3,,,confsub,fansx,False,False,fase/copa
+725,El Salvador Apertura Playoffs,8,3,,,confsub,,False,False,fase/copa
+728,Guatemala Clausura Playoffs,8,3,,,confsub,fansx,False,False,fase/copa
+729,Honduras Apertura Playoffs,4,3,,,confsub,fansx,False,False,fase/copa
+735,Nicaragua Apertura Playoffs,4,3,,,confsub,fansx,False,False,fase/copa
+736,Nicaragua Clausura Playoffs,4,3,,,confsub,fansx,False,False,fase/copa
+755,Scottish Championship Rel. Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+756,Scottish League One Rel. Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+758,Scottish League Two Rel. Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+759,Liga e Parë Relegation Play-off,2,3,,,confsub,,False,False,fase/copa
+760,1. divisjon Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+761,Superettan Relegation Play-off,2,3,,,confsub,fansx,False,False,fase/copa
+762,Copa Simón Bolívar Rel. Play-off,2,3,,,confsub,,False,False,fase/copa
+766,Challenger Pro League Prom. Play-off,4,3,,,confsub,fansx,False,False,fase/copa
+767,Ettan Relegation Play-off,2,3,,,confsub,,False,False,fase/copa
+768,UEFA Nations League,16,2,,,confsub,fansx,False,False,fase/copa
+774,Bangladesh Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+776,Cambodian Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+801,Hong Kong Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+856,Elite One Super Cup,2,3,,,confsub,,False,False,fase/copa
+857,Ethiopian Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+873,Liga Primera de Nicaragua Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1023,Liga Panameña de Fútbol Cup,36,3,,,confsub,"fansx,nationals",False,False,fase/copa
+1279,Liga Panameña de Fútbol Super Cup,2,3,,,confsub,,False,False,fase/copa
+1316,TT Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1317,División Profesional Super Cup,2,3,,,confsub,,False,False,fase/copa
+1396,Liga 1 Perú Super Cup,2,3,,,confsub,,False,False,fase/copa
+1397,Liga FUTVE Super Cup,2,3,,,"ccup,confsub",,False,False,fase/copa
+1398,Fiji Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1399,Österreichische Bundesliga Super Cup,2,3,,,confsub,,False,False,fase/copa
+1400,Azerbaijan Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1401,Premijer liga BiH Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1402,SuperSport HNL Super Cup,2,3,,,confsub,,False,False,fase/copa
+1403,Czech First League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1404,Veikkausliiga Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1405,NB I Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1406,Virslīga Super Cup,2,3,,,confsub,,False,False,fase/copa
+1407,Luxembourg National Division Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1408,Prva crnogorska liga Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1409,Prva Makedonska Liga Super Cup,2,3,,,confsub,,False,False,fase/copa
+1410,NIFL Premiership Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1411,Eliteserien Super Cup,2,3,,,confsub,,False,False,fase/copa
+1412,SuperLiga Srbije Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1413,Niké liga Super Cup,2,3,,,confsub,,False,False,fase/copa
+1414,PrvaLiga Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1415,Allsvenskan Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1416,Swiss Super League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1417,Cymru Premier Super Cup,2,3,,,confsub,,False,False,fase/copa
+1418,Championnat National du Togo Super Cup,2,3,,,confsub,,False,False,fase/copa
+1419,Ligue 1 Mali Super Cup,2,3,,,confsub,,False,False,fase/copa
+1420,Sudan Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1421,Ligue 1 Pro Guinée Super Cup,2,3,,,confsub,,False,False,fase/copa
+1422,Ligue 1 du Bénin Super Cup,2,3,,,confsub,,False,False,fase/copa
+1423,Super D1 Mauritanie Super Cup,2,3,,,confsub,,False,False,fase/copa
+1424,GFA League First Division Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1425,National Foot 1 Super Cup,2,3,,,confsub,,False,False,fase/copa
+1426,South Sudan Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1427,Primus Ligue Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1428,Somali National League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1429,Campeonato Nacional da Guiné-Bissau Super Cup,2,3,,,confsub,,False,False,fase/copa
+1430,Seychelles Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1431,Mauritian Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1432,West Bank Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1433,Philippines Football League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1434,Dhivehi Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1435,Liga Futebol Timor-Leste Super Cup,2,3,,,confsub,,False,False,fase/copa
+1436,Mongolian Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1437,Lao League 1 Super Cup,2,3,,,confsub,,False,False,fase/copa
+1439,Bhutan Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1440,Brunei Super League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1442,Ligue Haïtienne Super Cup,2,3,,,confsub,,False,False,fase/copa
+1444,Liga Puerto Rico Super Cup,2,3,,,confsub,,False,False,fase/copa
+1445,Super Ligue de Nouvelle-Calédonie Super Cup,2,3,,,confsub,,False,False,fase/copa
+1446,Ligue 1 Tahiti Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1447,Solomon Islands S-League Cup,24,3,,,confsub,,False,False,fase/copa
+1448,Solomon Islands S-League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1449,Liga Nacional de Guinea Ecuatorial Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1450,Namibia Premiership Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1451,Lesotho Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1452,Super League of Malawi Super Cup,2,3,,,confsub,,False,False,fase/copa
+1453,Liberian First Division Super Cup,2,3,,,confsub,,False,False,fase/copa
+1454,Sierra Leone Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1455,Super Ligue du Niger Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1456,Ligue 1 Congo Super Cup,2,3,,,confsub,,False,False,fase/copa
+1457,Ligue 1 Centrafrique Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1458,Pro League Madagascar Super Cup,2,3,,,confsub,,False,False,fase/copa
+1459,Championnat du Tchad Super Cup,2,3,,,confsub,,False,False,fase/copa
+1460,Campeonato Nacional de Cabo Verde Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1461,Championnat des Comores Super Cup,2,3,,,confsub,,False,False,fase/copa
+1462,Campeonato de São Tomé e Príncipe Super Cup,2,3,,,confsub,,False,False,fase/copa
+1463,Taiwan Football Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1464,Nepal National League Cup,16,3,,,confsub,fansx,False,False,fase/copa
+1465,Nepal National League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1466,Yemeni League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1467,Pakistan Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1469,GFF Elite League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1470,Antigua and Barbuda Premier Division Super Cup,2,3,,,confsub,,False,False,fase/copa
+1471,Suriname Major League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1473,Premier League of Belize Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1475,Promé Divishon Super Cup,2,3,,,confsub,,False,False,fase/copa
+1476,SKNFA Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1477,Dominica Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1479,GFA Premier Division Super Cup,2,3,,,confsub,,False,False,fase/copa
+1480,Division di Honor Super Cup,2,3,,,confsub,,False,False,fase/copa
+1481,SVGFF Premier Division Super Cup,2,3,,,confsub,,False,False,fase/copa
+1483,Barbados Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1484,SLFA First Division Super Cup,2,3,,,confsub,,False,False,fase/copa
+1485,Samoa National League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1486,FFAS Senior League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1487,Vanuatu National Super League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1488,Premier League of Eswatini Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1490,Afghanistan Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1492,Sri Lanka Super League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1494,Djibouti Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1496,Eritrean Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1498,Bahamas Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1500,Bermuda Premier Division Super Cup,2,3,,,confsub,,False,False,fase/copa
+1502,Cayman Islands Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1504,Cuban Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1506,Montserrat Championship Super Cup,2,3,,,confsub,,False,False,fase/copa
+1508,Turks and Caicos Premier League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1510,BVIFA National League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1512,US Virgin Islands Premier League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1514,Cook Islands Round Cup Super Cup,2,3,,,confsub,,False,False,fase/copa
+1516,PNG National Soccer League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1517,Tonga Major League Cup,20,3,,,confsub,,False,False,fase/copa
+1518,Tonga Major League Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1520,Guam Soccer League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1522,Palau Soccer League Super Cup,2,3,,,confsub,,False,False,fase/copa
+1524,Liechtenstein Super League Super Cup,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1526,Monaco Premier League Super Cup,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1528,U18 Community Shield,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1530,DFL-Supercup U18,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1532,Supercopa de España U18,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1534,Supercoppa Primavera U18,2,3,,,"ccup,confsub,lphase,xline","fansx,ghome",False,False,fase/copa
+1536,Trophée des Champions U18,2,3,,,"ccup,confsub,lphase,xline",ghome,False,False,fase/copa
+1538,Supertaça Cândido de Oliveira U17,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1540,Johan Cruijff Schaal U18,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1542,Belgische Supercup U18,2,3,,,"confsub,lphase,xline","fansx,ghome",False,False,fase/copa
+1544,Turkcell Süper Kupa U17,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1547,Supercopa do Brasil U17,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1549,Supercopa Argentina U17,2,3,,,"confsub,lphase,xline",ghome,False,False,fase/copa
+1551,Superliga BetPlay U17,2,3,,,"confsub,lphase","fansx,ghome,nationals",False,False,fase/copa
+1553,Campeón de Campeones U17,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1557,J Youth Super Cup,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1559,Supercopa Juvenil AUF,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1564,Premier League U19 Super Cup,2,3,,,"confsub,lphase","fansx,ghome",False,False,fase/copa
+1566,Trophée des Champions U19,2,3,,,"confsub,lphase","fansx,ghome",False,False,fase/copa
+1568,Deutscher U19 Supercup,2,3,,,confsub,,False,False,fase/copa
+1570,Supercoppa Primavera,2,3,,,confsub,,False,False,fase/copa
+1572,Supercopa Juvenil,2,3,,,confsub,fansx,False,False,fase/copa
+1575,Belgische Supercup U19,2,3,,,confsub,,False,False,fase/copa
+1579,Johan Cruijff Schaal U19,2,3,,,confsub,fansx,False,False,fase/copa
+1581,Supertaça Cândido de Oliveira U19,2,3,,,confsub,fansx,False,False,fase/copa
+1583,Turkcell Süper Kupa U19,2,3,,,confsub,,False,False,fase/copa
+1585,J Youth Super Cup,2,3,,,confsub,fansx,False,False,fase/copa
+1587,Supercopa Argentina U19,2,3,,,confsub,fansx,False,False,fase/copa
+1589,Supercopa do Brasil U19,2,3,,,confsub,ghome,False,False,fase/copa
+1593,Supercopa Juvenil AUF,2,3,,,confsub,fansx,False,False,fase/copa
+1596,Campeón de Campeones U19,2,3,,,confsub,ghome,False,False,fase/copa
+1600,Scottish Youth Super Cup,2,3,,,confsub,ghome,False,False,fase/copa
+1602,Scottish Youth Super Cup,2,3,,,confsub,ghome,False,False,fase/copa
+1604,Egyptian Youth Super Cup,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1606,Egyptian Youth League Cup,2,3,,,confsub,"fansx,ghome",False,False,fase/copa
+1608,Supercoupe des Jeunes,2,3,,,confsub,,False,False,fase/copa
+1610,Supercoupe des Jeunes,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1612,Canada Soccer Cup,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1614,Canadian Youth Super Cup,2,3,,,confsub,ghome,False,False,fase/copa
+1615,Chatham Cup,24,3,,,confsub,,False,False,fase/copa
+1617,Supercopa d'Andorra,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1618,Scotland Super Cup,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1619,Usa Super Cup,2,3,,,"confsub,lphase","fansx,ghome",False,False,fase/copa
+1620,Greece Super Cup,2,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1621,CFU Club Shield,8,3,,,confsub,"fansx,ghome",False,False,fase/copa
+1622,Leagues Cup,32,2,,,"confsub,lphase",ghome,False,False,fase/copa
+1623,Caribbean Cup,16,2,,,"confsub,lphase",ghome,False,False,fase/copa
+1624,Central American Cup,16,2,,,"confsub,lphase",ghome,False,False,fase/copa
+1628,Lebanese Elite Cup,24,3,,,"confsub,lphase",ghome,False,False,fase/copa
+1629,Malaysia Cup,20,3,,,confsub,ghome,False,False,fase/copa
+1630,QSL Cup,20,3,,,confsub,ghome,False,False,fase/copa
+1631,Thai League Cup,32,3,,,confsub,ghome,False,False,fase/copa
+1632,UAE League Cup,28,3,,,confsub,"fansx,ghome",False,False,fase/copa
+1633,Egyptian League Cup,32,3,,,confsub,ghome,False,False,fase/copa
+1634,Carling Knockout,32,3,,,confsub,"fansx,ghome",False,False,fase/copa
+1635,Toto Cup,30,3,,,confsub,"fansx,ghome",False,False,fase/copa
+1654,National U17 Apertura Playoffs,8,3,,,confsub,"fansx,ghome",False,False,fase/copa
+1655,National U17 Clausura Playoffs,8,3,,,confsub,ghome,False,False,fase/copa
+1656,National U19 Apertura Playoffs,8,3,,,confsub,"fansx,ghome",False,False,fase/copa
+1657,National U19 Clausura Playoffs,8,3,,,confsub,ghome,False,False,fase/copa
+1658,Regionalliga Ost (AUT) Play-off,2,3,,,confsub,ghome,False,False,fase/copa
+1659,Concacaf Nations League,8,2,,,confsub,ghome,False,False,fase/copa
+1660,ASEAN Cup,8,2,,,confsub,ghome,False,False,fase/copa
+1661,OFC Nations Cup,8,2,,,confsub,ghome,False,False,fase/copa
+1662,Finalissima,2,3,,,confsub,ghome,False,False,fase/copa
+1663,Copa do Nordeste,16,2,,,confsub,"fansx,ghome",False,False,fase/copa
+1664,Copa Paulista,8,2,,,confsub,ghome,False,False,fase/copa
+1665,Copa Rio,8,2,,,confsub,ghome,False,False,fase/copa
+1666,Copa Mineiro,8,2,,,confsub,"fansx,ghome",False,False,fase/copa
+1667,Copa Paraná,8,2,,,confsub,ghome,False,False,fase/copa
+1668,Copa Santa Catarina,8,2,,,confsub,"fansx,ghome",False,False,fase/copa
+1669,Copa do Rio Grande do Sul,8,2,,,confsub,ghome,False,False,fase/copa
+1670,Copa Pernambuco,8,2,,,confsub,ghome,False,False,fase/copa
+1671,Copa Fares Lopes,8,2,,,"ccup,confsub",ghome,False,False,fase/copa
