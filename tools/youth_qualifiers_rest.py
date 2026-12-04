@@ -126,7 +126,12 @@ U17_HOST = 80799
 U20_HOSTS = [81500, 81324]
 INTER_REG = 58171
 INTER_CID = 3230
-INTER_SOURCES = [59185, 59190, 59192, 59193]  # U20 AFC/CAF/CONMEBOL/OFC group A
+OFC_FINAL_REG = 58172
+RANK, LOSE = 0x40000000, 0x30000000
+AFC_U20_GROUPS = [59185, 60209, 61233, 62257]  # 4 groups of 4
+CONMEBOL_U20_GROUPS = [59192, 60216]  # 2 groups of 5
+UEFA_U19_GROUPS = [59184, 60208]  # 2 groups of 4
+OFC_U19_GROUPS = [59193, 60217]  # 2 groups of 4
 
 
 def find_reg(regs, rid):
@@ -164,6 +169,14 @@ def tab(reg, pos):
 
 def win(reg, tie):
     return WIN | (reg << 8) | tie
+
+
+def lose(reg, tie):
+    return LOSE | (reg << 8) | tie
+
+
+def rank(g, n=1):
+    return RANK | (g << 8) | n
 
 
 def main():
@@ -324,22 +337,70 @@ def main():
         regs.extend(
             tag(tpl4, INTER_CID, INTER_REG, "Repechaje intercontinental Sub-20", 4)
         )
-    srcs = [tab(r, 2) for r in INTER_SOURCES]
+    # OFC U19 final: the two group winners; the winner goes to the World Cup, the loser to the play-off
+    ofc_off = next(
+        (
+            o
+            for o in range(0, len(regs), M.REG)
+            if int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little")
+            == OFC_FINAL_REG
+        ),
+        None,
+    )
+    if ofc_off is None:
+        regs.extend(tag(tpl4, 3320, OFC_FINAL_REG, "OFC U19 Championship", 2))
+    ofc_v = [
+        OFC_FINAL_REG,
+        183,
+        2049,
+        1,
+        1,
+        185,
+        185,
+        1,
+        0,
+        tab(OFC_U19_GROUPS[0], 1),
+        tab(OFC_U19_GROUPS[1], 1),
+        0,
+    ]
+    ofc_line = "sline fl26_swiss_tcup " + " ".join(str(x) for x in ofc_v)
+    lines = [
+        l
+        for l in lines
+        if not l.startswith("sline fl26_swiss_tcup %d " % OFC_FINAL_REG)
+    ]
+    lines.append(ofc_line)
+    print(ofc_line)
+
+    # intercontinental U20 play-off: the best non-qualified of AFC/CONMEBOL/UEFA and the OFC final loser
     ties = [
-        (0, srcs[0], srcs[1]),
-        (0, srcs[2], srcs[3]),
+        (0, rank(0), rank(1)),
+        (0, lose(OFC_FINAL_REG, 0), rank(2)),
         (1, win(INTER_REG, 0), win(INTER_REG, 1)),
     ]
-    v = [INTER_REG, 185, 2049, 2, 1, 190, 190, 1, 193, 193, len(ties)]
+    v = [INTER_REG, 187, 2049, 2, 1, 190, 190, 1, 193, 193, len(ties)]
     for r, a, b in ties:
         v += [r, a, b]
-    v.append(0)
+    groups = [
+        [tab(r, 2) for r in AFC_U20_GROUPS],
+        [tab(r, 3) for r in CONMEBOL_U20_GROUPS],
+        [tab(r, 3) for r in UEFA_U19_GROUPS],
+    ]
+    v.append(len(groups))
+    for g in groups:
+        v.append(len(g))
+        v += g
     inter_line = "sline fl26_swiss_tcup " + " ".join(str(x) for x in v)
     lines = [
         l for l in lines if not l.startswith("sline fl26_swiss_tcup %d " % INTER_REG)
     ]
     lines.append(inter_line)
     print(inter_line)
+
+    # the OFC champion now comes from the final, not from the group feed
+    for i, l in enumerate(lines):
+        if l.startswith("ccup 58169 "):
+            lines[i] = re.sub(r" feed=\d+:\d+", "", l)
 
     # World Cups from the feeds
     def feed_from(fid, n):
@@ -349,8 +410,9 @@ def main():
     for fid, n in ((1, 11), (2, 8), (3, 10), (4, 8), (5, 7), (6, 3)):
         u17_from += feed_from(fid, n)
     u20_from = []
-    for fid, n in ((11, 4), (12, 4), (13, 4), (14, 4), (15, 4), (16, 1)):
+    for fid, n in ((11, 4), (12, 4), (13, 4), (14, 4), (15, 4)):
         u20_from += feed_from(fid, n)
+    u20_from.append("%d:53:0:w" % OFC_FINAL_REG)
     u20_from.append("%d:53:0:w" % INTER_REG)
     assert len(u17_from) == 47 and len(u20_from) == 22
 
