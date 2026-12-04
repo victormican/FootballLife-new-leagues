@@ -149,7 +149,7 @@ local function read_world(ctx)
   local path = ctx.sider_dir:gsub("[/" .. sep .. "]+$", "") .. sep .. "modules" .. sep .. "fl26world.txt"
   local f = io.open(path, "r")
   if not f then return nil end
-  local leagues, splits, uefa, ccups, dlike, qrounds, lpres, nls = {}, {}, {}, {}, {}, {}, {}, {}
+  local leagues, splits, uefa, ccups, dlike, qrounds, lpres, nls, nls2028 = {}, {}, {}, {}, {}, {}, {}, {}, {}
   confed = {}
   seasonsum = {}
   gsplits = {}
@@ -289,6 +289,11 @@ local function read_world(ctx)
       local ngn = tonumber(nrest:match("gnum=(%d+)") or 0)
       nls[#nls + 1] = { tonumber(nr), nup, ndown, npro, ndem, npos, ngn }
     end
+    -- nl2028 a=<A> b=<B> c=<C> ab=<A/B tcup> bc=<B/C tcup>: the 2026-27 -> 2028-29 transition
+    local n28a, n28b, n28c, n28ab, n28bc = line:match("^%s*nl2028%s+a=(%d+)%s+b=(%d+)%s+c=(%d+)%s+ab=(%d+)%s+bc=(%d+)")
+    if n28a then
+      nls2028[#nls2028 + 1] = { tonumber(n28a), tonumber(n28b), tonumber(n28c), tonumber(n28ab), tonumber(n28bc) }
+    end
     -- confed <flag>:<code>,...: each country's confederation, so a continental champion of
     -- ours replaces a club of its own confederation in the game's Club World Cup (0.2.0)
     local cf = line:match("^%s*confed%s+([%d:,]+)")
@@ -337,7 +342,7 @@ local function read_world(ctx)
     end
   end
   f:close()
-  return leagues, splits, uefa, ccups, dlike, qrounds, lpres, nls
+  return leagues, splits, uefa, ccups, dlike, qrounds, lpres, nls, nls2028
 end
 
 -- lab (17/11/2026): `lpname <reg> <name>` (fl26_swiss_lphase_name)
@@ -757,7 +762,7 @@ function m.init(ctx)
       ffi.cast("fl26_swiss_uecl_t", pu)(ubuf, #UECL)
     end
     -- the leagues whose calendar follows their own size: the world file's, when there is one
-    local world, splits, uefa, ccups, dlike, qrounds, lpres, nls = read_world(ctx)
+    local world, splits, uefa, ccups, dlike, qrounds, lpres, nls, nls2028 = read_world(ctx)
     if world then
       local cwc = world_cwc(ctx)
       if cwc then
@@ -1047,6 +1052,20 @@ function m.init(ctx)
               end
               local m = tonumber(ffi.cast("fl26_swiss_access_t", pn)(nbuf, 7 * #nls))
               log(string.format("fl26swiss: world file -- %d promotion ladder(s), %d taken", #nls, m))
+            end
+          end
+          -- the 2026-27 -> 2028-29 Nations League transition (play-off winners/losers)
+          if #nls2028 > 0 then
+            local p28 = ffi.C.GetProcAddress(h, "fl26_swiss_nl2028")
+            if p28 == nil then
+              log("fl26swiss: this fl26swiss.dll has no 2028-29 Nations League transition (fl26_swiss_nl2028)")
+            else
+              local b28 = ffi.new("uint16_t[?]", 5 * #nls2028)
+              for i, n in ipairs(nls2028) do
+                for j = 0, 4 do b28[5 * (i - 1) + j] = n[j + 1] end
+              end
+              local m28 = tonumber(ffi.cast("fl26_swiss_access_t", p28)(b28, 5 * #nls2028))
+              log(string.format("fl26swiss: world file -- %d 2028-29 transition(s), %d taken", #nls2028, m28))
             end
           end
           -- each continental cup's competition, for the standings' zone strip

@@ -7148,9 +7148,92 @@ static int pot_draw(const uint32_t* field, const int* key, unsigned n, int group
 
 static int ko_sync(uint16_t reg, const char* why);
 static int rc_cal_year(void);
+/* ---- UEFA Nations League 2026-27 -> 2028-29 ------------------------------------------
+ * The 2028-29 edition is 18/18/18.  The non-play-off places follow the real 2026-27 final
+ * ranking; these four A/B and four B/C ties are the only places the career's March 2027
+ * play-offs decide.  The 2028-29 cups are filled with the seeded sides in A/B and the
+ * unseeded sides in B/C; when the cups are filled, the kept play-off winners and losers
+ * swap the two sides so League A gets the four A/B winners, League B the four losers and
+ * the four B/C winners, and League C the four B/C losers. */
+static uint16_t g_nl28[5]; static int g_nl28_on, g_nl28_year = -1;
+__declspec(dllexport) int fl26_swiss_nl2028(const uint16_t* v, int n)
+{
+  if (!v || n < 5) return 0;
+  for (int i = 0; i < 5; i++) g_nl28[i] = v[i];
+  g_nl28_on = 1;
+  logf("fl26swiss: nl2028 -- A %u, B %u, C %u; A/B play-offs %u, B/C play-offs %u",
+       (unsigned)g_nl28[0], (unsigned)g_nl28[1], (unsigned)g_nl28[2],
+       (unsigned)g_nl28[3], (unsigned)g_nl28[4]);
+  return 1;
+}
+static ccup_t* ccup_by_reg(uint16_t reg)
+{
+  for (int k = 0; k < g_nccup; k++) if (g_ccup[k].reg == reg) return &g_ccup[k];
+  return 0;
+}
+static int nl28_pos(const ccup_t* c, uint32_t club)
+{
+  for (unsigned i = 0; i < c->nc; i++)
+    if (same_club(canon_club(full_club(c->clubs[i])), club)) return (int)i;
+  return -1;
+}
+static void nl2028_swap(void)
+{
+  if (!g_nl28_on) return;
+  int year = rc_cal_year();
+  if (g_nl28_year == year) return;
+  ccup_t* a = ccup_by_reg(g_nl28[0]);
+  ccup_t* b = ccup_by_reg(g_nl28[1]);
+  ccup_t* c = ccup_by_reg(g_nl28[2]);
+  if (!a || !b || !c) {
+    logf("fl26swiss: nl2028 -- a 2028-29 cup is not in the world (%u/%u/%u); no swap",
+         (unsigned)g_nl28[0], (unsigned)g_nl28[1], (unsigned)g_nl28[2]);
+    g_nl28_year = year;
+    return;
+  }
+  int swaps = 0;
+  for (int t = 0; t < 4; t++) {
+    uint32_t w = 0, l = 0;
+    if (!fl26_swiss_tcup_result(g_nl28[3], t, &w, &l) || !(w >> 14) || !(l >> 14)) {
+      logf("fl26swiss: nl2028 -- A/B tie %d has no kept result; its seeded side stays", t);
+      continue;
+    }
+    int ia = nl28_pos(a, l), ib = nl28_pos(b, w);
+    if (ia >= 0 && ib >= 0) {
+      uint32_t x = a->clubs[ia]; a->clubs[ia] = b->clubs[ib]; b->clubs[ib] = x;
+      swaps++;
+      logf("fl26swiss: nl2028 -- A/B tie %d: %08x to A in place of %08x (B gets %08x)", t, w, l, l);
+    } else if (nl28_pos(a, w) >= 0 && nl28_pos(b, l) >= 0) {
+      logf("fl26swiss: nl2028 -- A/B tie %d: %08x already in A, %08x already in B", t, w, l);
+    } else {
+      logf("fl26swiss: nl2028 -- A/B tie %d: winner %08x / loser %08x not in the 2028 lists", t, w, l);
+    }
+  }
+  for (int t = 0; t < 4; t++) {
+    uint32_t w = 0, l = 0;
+    if (!fl26_swiss_tcup_result(g_nl28[4], t, &w, &l) || !(w >> 14) || !(l >> 14)) {
+      logf("fl26swiss: nl2028 -- B/C tie %d has no kept result; its seeded side stays", t);
+      continue;
+    }
+    int ib = nl28_pos(b, l), ic = nl28_pos(c, w);
+    if (ib >= 0 && ic >= 0) {
+      uint32_t x = b->clubs[ib]; b->clubs[ib] = c->clubs[ic]; c->clubs[ic] = x;
+      swaps++;
+      logf("fl26swiss: nl2028 -- B/C tie %d: %08x to B in place of %08x (C gets %08x)", t, w, l, l);
+    } else if (nl28_pos(b, w) >= 0 && nl28_pos(c, l) >= 0) {
+      logf("fl26swiss: nl2028 -- B/C tie %d: %08x already in B, %08x already in C", t, w, l);
+    } else {
+      logf("fl26swiss: nl2028 -- B/C tie %d: winner %08x / loser %08x not in the 2028 lists", t, w, l);
+    }
+  }
+  g_nl28_year = year;
+  logf("fl26swiss: nl2028 -- %d swap(s) from the 2026-27 play-offs", swaps);
+}
+
 static int ccup_fill_one(int k, void* started)
 {
   const ccup_t* c = &g_ccup[k];
+  if (c->reg == g_nl28[0] || c->reg == g_nl28[1] || c->reg == g_nl28[2]) nl2028_swap();
   unsigned char* rec = get_rec(c->reg);
   if (!ccup_world(c)) {
     if (!ccup_due(c))
