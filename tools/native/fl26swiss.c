@@ -7878,6 +7878,7 @@ static int ccup_progress(int k, uint16_t r, void* started)
   }
   logf("fl26swiss: cup %u -- progression for reg %u on day %d (groups reported %02x)", (unsigned)c->reg,
        (unsigned)r, today(), g_ccup_done[k]);
+  if (g_ccup_done[k] == all) state_store();   /* the group tables survive a save and load */
   if (g_ccup_done[k] != all) return 0;
   for (int i = 0; i < g_nlpre; i++)
     if (g_lpre[i].poko && g_lpre[i].ko == c->ko) {
