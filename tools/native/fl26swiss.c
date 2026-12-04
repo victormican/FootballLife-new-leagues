@@ -4462,6 +4462,7 @@ static final_t* phase_table(uint16_t reg)
    this summer's, else the live table (in June it is the season just finished) once a match has
    been played, else -- a phase of our splits -- the table counted from its matches, else the
    league ordered by squad strength, else list order */
+static int g_cwc_keep;   /* TC_F_KEEP: the sources may read a final table older than 120 days */
 static uint32_t cwc_club(uint16_t reg, int rank, const char** how)
 {
   if (assoc_source(reg)) {
@@ -4478,7 +4479,7 @@ static uint32_t cwc_club(uint16_t reg, int rank, const char** how)
     if (f && rank <= f->n && d >= f->day && d - f->day < CONT_KEEP) { *how = "whole-season table"; return f->club[rank - 1]; }
     return ss->part[0] != reg ? cwc_club(ss->part[0], rank, how) : 0;
   }
-  if (f && rank <= f->n && d >= f->day && d - f->day < 120) { *how = "kept table"; return f->club[rank - 1]; }
+  if (f && rank <= f->n && d >= f->day && d - f->day < (g_cwc_keep ? CONT_KEEP : 120)) { *how = "kept table"; return f->club[rank - 1]; }
   unsigned char* rec = get_rec(reg);
   if (!rec) return 0;
   unsigned char* t = ((table_fn)(uintptr_t)(g_base + TABLE_RVA))(reg);
@@ -10331,6 +10332,7 @@ static int icc_dates(uint64_t reg, void* vec, uint64_t* rv)
      up to 400 days -- the Copa Argentina's: its new edition (January) empties last year's ties before the Supercopa
      Argentina (November) and the Recopa (February) ask. */
 #define TC_F_TRI 4
+#define TC_F_KEEP 8   /* its table sources may come from a final table up to CONT_KEEP days old */
 #define TC_SRC_ALT 0x04000000u
 /* lab 21/11/2026 (the LPF 2027: Apertura = rounds 1-15, Clausura = 16-30, each with its own table and play-offs): a
    half of a league -- `sline fl26_swiss_lhalf <id> <reg> <round from> <round to> <extra reg> <extra day from> <extra
@@ -10455,10 +10457,19 @@ __declspec(dllexport) int fl26_swiss_tcup(const uint32_t* v, int n)
   static const uint8_t TCK[TC_MAXK] = { 0x35, 0x34, 0x33, 0x2e, 0x30, 0x2d, 0x2c, 0x2b, 0x2a, 0x29, 0x28, 0x27, 0x26, 0x25,
                                          0x24, 0x23, 0x22, 0x21, 0x20 };
   int q = 0;
-  for (int r = c->nr - 1; r >= 0; r--) {
-    c->nch[r] = (uint8_t)(per[r] ? (per[r] + 15) / 16 : 1);
-    if (c->nch[r] > 4 || q + c->nch[r] > TC_MAXK) { logf("fl26swiss: tcup -- reg %u: too many ties for its kinds", (unsigned)c->reg); return g_ntc; }
-    for (int ch = 0; ch < c->nch[r]; ch++) c->kind[r][ch] = TCK[q++];
+  if (c->nr == 1) {
+    /* a play-off of one round: the ties are the round its count asks for (4 ties the
+       quarter-finals 0x2e, 2 the semi-finals 0x2f, 1 the final 0x35) */
+    int nt = per[0];
+    c->nch[0] = 1;
+    c->kind[0][0] = nt >= 8 ? 0x33 : nt >= 4 ? 0x2e : nt == 2 ? 0x2f : 0x35;
+    q = 1;
+  } else {
+    for (int r = c->nr - 1; r >= 0; r--) {
+      c->nch[r] = (uint8_t)(per[r] ? (per[r] + 15) / 16 : 1);
+      if (c->nch[r] > 4 || q + c->nch[r] > TC_MAXK) { logf("fl26swiss: tcup -- reg %u: too many ties for its kinds", (unsigned)c->reg); return g_ntc; }
+      for (int ch = 0; ch < c->nch[r]; ch++) c->kind[r][ch] = TCK[q++];
+    }
   }
   for (int r = 0; r < TC_MAXR; r++) c->made[r] = -1000;
   c->reg_year = -1000; c->champ_year = -1000;
@@ -10959,7 +10970,12 @@ static void tcup_tick(void)
           }
       }
       if (!ready) continue;
-      tc_make(c, r, year);
+      {
+        int old = g_cwc_keep;
+        g_cwc_keep = (c->flags & TC_F_KEEP) != 0;
+        tc_make(c, r, year);
+        g_cwc_keep = old;
+      }
     }
     if (c->champ_year != year && (c->flags & TC_F_TRI) && c->nt == 3 && tc_fresh(c, c->nr - 1, year)) {   /* lab 23/11/2026 */
       uint32_t cl[3] = { 0, 0, 0 }; int pts[3] = { 0 }, gf[3] = { 0 }, ga[3] = { 0 }, nc = 0, ok = 1;
