@@ -223,6 +223,12 @@ local function read_world(ctx)
       for t in (crest:match("clubs=([%d,]+)") or ""):gmatch("%d+") do clubs[#clubs + 1] = tonumber(t) end
       for t in (crest:match("seeds=([%d,]+)") or ""):gmatch("%d+") do seeds[#seeds + 1] = tonumber(t) end
       for d in (crest:match("gdays=([%d,]+)") or ""):gmatch("%d+") do gdays[#gdays + 1] = tonumber(d) end
+      local froms = {}
+      for a in (crest:match("from=([%d:wl,]+)") or ""):gmatch("[^,]+") do
+        local fr, fk, fs, fw = a:match("^(%d+):(%d+):(%d+):([wl])$")
+        if fr then froms[#froms + 1] = { tonumber(fr), tonumber(fk), tonumber(fs), fw == "w" and 1 or 0 } end
+      end
+      c.from = froms
       c.seeds = seeds
       c.gdays = gdays
       if fill > 0 or nat > 0 or order > 0 or rounds > 0 or #days > 0 or #clubs > 0 then
@@ -938,6 +944,27 @@ function m.init(ctx)
           end
           local k = tonumber(ffi.cast("fl26_swiss_access_t", pc)(cbuf, #ccups))
           log(string.format("fl26swiss: world file -- %d continental cup(s), %d accepted", #ccups, k))
+          -- placement cups: entries as a round's winner or loser of another cup
+          local nf = 0
+          for _, c in ipairs(ccups) do if c.from and #c.from > 0 then nf = nf + 2 + 4 * #c.from end end
+          if nf > 0 then
+            local pf = ffi.C.GetProcAddress(h, "fl26_swiss_ccup_from")
+            if pf == nil then
+              log("fl26swiss: this fl26swiss.dll has no from= entries (fl26_swiss_ccup_from); the placement cups are not played")
+            else
+              local fbuf, q = ffi.new("uint16_t[?]", nf), 0
+              for _, c in ipairs(ccups) do
+                if c.from and #c.from > 0 then
+                  fbuf[q], fbuf[q + 1] = c[2], #c.from; q = q + 2
+                  for _, x in ipairs(c.from) do
+                    fbuf[q], fbuf[q + 1], fbuf[q + 2], fbuf[q + 3] = x[1], x[2], x[3], x[4]; q = q + 4
+                  end
+                end
+              end
+              local m = tonumber(ffi.cast("fl26_swiss_access_t", pf)(fbuf, nf))
+              log(string.format("fl26swiss: world file -- %d placement list(s), %d taken", (nf > 0 and 1 or 0), m))
+            end
+          end
           -- the group stage's own days (UEFA NL: September-November)
           local ng = 0
           for _, c in ipairs(ccups) do if #c.gdays > 0 then ng = ng + 2 + #c.gdays end end

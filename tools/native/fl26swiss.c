@@ -4852,6 +4852,8 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                  uint16_t nl_up, nl_down;              /* the cups above and below in a promotion ladder */
                  uint8_t nl_on, nl_promote, nl_demote, nl_gpos, nl_gnum; /* and its counts */
                  uint8_t grounds;                      /* a group stage's rounds (0: by its size) */
+                 uint16_t freg[CCUP_MAX_ENTRY];       /* from=: a round's winner/loser as an entry */
+                 uint8_t fkind[CCUP_MAX_ENTRY], fslot[CCUP_MAX_ENTRY], fwin[CCUP_MAX_ENTRY], nfrom;
                  int filled_year;
                  int why_year;       /* the season ccup_fill_days last said why it could not fill it */
                  uint16_t like;      /* 0.2.0: the shipped domestic cup whose shape and dates it takes, 0 = none */
@@ -4863,6 +4865,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint16_t ere
                } ccup_t;
 static ccup_t g_ccup[MAX_CCUP]; static int g_nccup = 0;
 static int nl_new_field(const ccup_t* c, uint32_t* out, int cap);
+static uint32_t ccup_rnd_club(uint16_t reg, uint8_t kind, uint8_t slot, uint8_t win);
 static int keep_group_final(uint16_t reg, int ad);
 /* fl26_swiss_ccup_like's records, read by fl26_swiss_ccup (called after it): knockout -> shipped cup */
 static uint16_t g_clike[MAX_CCUP][2]; static int g_nclike = 0;
@@ -5064,6 +5067,7 @@ __declspec(dllexport) int fl26_swiss_ccup(const uint16_t* v, int n)
     unsigned ne = v[p + 3] & 0xffu; p += 4;
     c->n = 0; c->fill = c->national = c->nd = c->nc = c->ngd = 0; c->filled_year = -1; c->why_year = -1; c->like = 0; c->cal = 0;
     c->nl_on = c->nl_promote = c->nl_demote = c->nl_gpos = c->nl_gnum = 0; c->nl_up = c->nl_down = 0;
+    c->nfrom = 0;
     c->cycle = 0xffff;
     memset(c->ealt, 0, sizeof c->ealt);
     memset(c->efrom, 0, sizeof c->efrom);
@@ -5246,6 +5250,34 @@ __declspec(dllexport) int fl26_swiss_nl(const uint16_t* v, int n)
          (unsigned)c->nl_demote, c->nl_gpos ? " by group positions " : " from the bottom ",
          (unsigned)c->nl_gpos, c->nl_gpos ? (unsigned)c->nl_gnum : 0);
     got++;
+  }
+  return got;
+}
+
+/* A placement cup's entries as the winners or losers of a round of another cup: n u16,
+   cup id, count, then (regulation, round kind, slot, win 0/1) per entry. The cup id is the
+   knockout id of fl26_swiss_ccup's list (the cup is a straight knockout). Called after it. */
+__declspec(dllexport) int fl26_swiss_ccup_from(const uint16_t* v, int n)
+{
+  int got = 0;
+  size_t p = 0;
+  while (v && p + 2 <= (size_t)n) {
+    uint16_t id = v[p++]; uint16_t cnt = v[p++];
+    if (cnt > CCUP_MAX_ENTRY || p + 4u * cnt > (size_t)n) break;
+    ccup_t* c = 0;
+    for (int k = 0; k < g_nccup; k++) if (g_ccup[k].ko == id) c = &g_ccup[k];
+    if (!c) {
+      logf("fl26swiss: from= for %u -- no such cup; left out", (unsigned)id);
+    } else {
+      c->nfrom = 0;
+      for (uint16_t j = 0; j < cnt; j++, p += 4) {
+        c->freg[c->nfrom] = v[p]; c->fkind[c->nfrom] = (uint8_t)v[p + 1];
+        c->fslot[c->nfrom] = (uint8_t)v[p + 2]; c->fwin[c->nfrom] = (uint8_t)(v[p + 3] != 0);
+        c->nfrom++;
+      }
+      logf("fl26swiss: cup %u -- %u entrie(s) from rounds", (unsigned)id, (unsigned)c->nfrom);
+      got++;
+    }
   }
   return got;
 }
@@ -7112,6 +7144,22 @@ static int ccup_fill_one(int k, void* started)
   uint16_t unplayed_phase = 0;
   g_ccup_nf[k] = 0;
   if (!cn) return 0;
+  if (c->nfrom == c->n) {
+    for (unsigned i = 0; i < cn; i++) {
+      uint32_t club = ccup_rnd_club(c->freg[i], c->fkind[i], c->fslot[i], c->fwin[i]);
+      if (club && !has_club(g_ccup_field[k], n, club)) {
+        g_ccup_field[k][n++] = club; g_ccup_nf[k] = n;
+        logf("fl26swiss:   cup %u entry %2u: reg %u round %#x tie %u %s -> %08x", (unsigned)c->reg, n,
+             (unsigned)c->freg[i], (unsigned)c->fkind[i], (unsigned)c->fslot[i], c->fwin[i] ? "winner" : "loser", club);
+      } else {
+        logf("fl26swiss:   cup %u entry: reg %u round %#x tie %u has no %s yet", (unsigned)c->reg,
+             (unsigned)c->freg[i], (unsigned)c->fkind[i], (unsigned)c->fslot[i], c->fwin[i] ? "winner" : "loser");
+        gaps++;
+      }
+    }
+    if (n != cn) { logf("fl26swiss: cup %u -- only %u of %u clubs from rounds; not started", (unsigned)c->reg, n, cn); g_ccup_nf[k] = 0; return 0; }
+    goto field_done;
+  }
   if (!c->national) cont_build();                 /* this season's Libertadores / AFC places, for ccup_club */
   int suda = modern_suda_ccup() == k;
   int single = ccup_like_ok(c);
@@ -7252,6 +7300,7 @@ static int ccup_fill_one(int k, void* started)
       }
     }
   }
+field_done:
   if (n != cn) {
     logf("fl26swiss: cup %u -- only %u of %u clubs found; not started", (unsigned)c->reg, n, cn);
     g_ccup_nf[k] = 0;
@@ -10462,7 +10511,7 @@ __declspec(dllexport) int fl26_swiss_tcup(const uint32_t* v, int n)
        quarter-finals 0x2e, 2 the semi-finals 0x2f, 1 the final 0x35) */
     int nt = per[0];
     c->nch[0] = 1;
-    c->kind[0][0] = nt >= 8 ? 0x33 : nt >= 4 ? 0x2e : nt == 2 ? 0x2f : 0x35;
+    c->kind[0][0] = nt >= 8 ? 0x2e : nt >= 4 ? 0x33 : nt == 2 ? 0x34 : 0x35;
     q = 1;
   } else {
     for (int r = c->nr - 1; r >= 0; r--) {
@@ -10527,6 +10576,20 @@ static uint32_t tc_better_winner(const tcup_t* c, const tc_tie_t* t, const uint3
   if (last[0x1e] != last[0x21]) return last[0x1e] > last[0x21] ? A : B;
   return A;
 }
+/* a cup's round tie's winner or loser: the main category brackets are single-leg, the
+   placement brackets may be two-legged; rc_tie_winner reads both */
+static uint32_t ccup_rnd_club(uint16_t reg, uint8_t kind, uint8_t slot, uint8_t win)
+{
+  unsigned char* rnd = ko_round(reg, kind);
+  int ns = ko_slots(rnd);
+  if (!rnd || slot >= ns) return 0;
+  uint32_t* sl = ko_slot(rnd, slot);
+  uint32_t w = rc_tie_winner(sl, reg);
+  if (!w) return 0;
+  uint32_t h = canon_club(sl[0]), a = canon_club(sl[1]);
+  return win ? w : (same_club(w, h) ? a : h);
+}
+
 static int tc_result(const tcup_t* c, int k, int year, uint32_t* win, uint32_t* lose)
 {
   uint32_t* sl;
