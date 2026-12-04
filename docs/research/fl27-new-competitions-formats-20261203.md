@@ -285,3 +285,11 @@ linea vieja ccup 2069.
 
 l26swiss: cup 63071 ... a knockout of 4. Juego arranca. Respaldo
 D:/FL27-backups/cfu-shield-20261203-232832.
+
+
+### CFU y Caribbean Cup (2026-12-04)
+
+CFU Club Shield **no** alimenta la Copa Centroamericana; alimenta la **CONCACAF Caribbean Cup**.
+Se modifico ccup 2072 para que sus 16 entradas incluyan 58001:0 (campeon CFU) y
+58001:254 (subcampeon CFU, CUP_RUNNER), reemplazando las dos ultimas plazas de liga.
+cup 2072 ... 16 entries carga correctamente. No se toco la Copa Centroamericana (ccup 2074).
