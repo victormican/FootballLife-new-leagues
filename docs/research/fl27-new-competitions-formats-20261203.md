@@ -192,3 +192,34 @@ Torneo anual de **6 campeones continentales**, todo a **un partido**:
 - No confundir con el **FIFA Club World Cup** de 32 clubes (`ccup 2224`, 8 grupos), que ya está en el mundo. 
 - Trofeos/segmentos: Intercontinental Cup, Challenger Cup, Derby of the Americas, African–Asian–Pacific Cup. 
 - Clasificación: campeones de UEFA CL, CONMEBOL Libertadores, AFC CL, CAF CL, CONCACAF Champions/Caribbean y OFC CL de la temporada anterior. 
+
+
+## 15. CAF U-23 Africa Cup of Nations (selecciones Sub-23)
+
+Formato real:
+- **8 selecciones** clasificadas por las eliminatorias de la CAF. 
+- **2 grupos de 4**, round-robin a una vuelta. 
+- **1.º y 2.º de cada grupo → semifinales**; final y tercer puesto. 
+- **Los 3 primeros clasifican a los Juegos Olímpicos** (el cuarto juega repesca si aplica). 
+- Se juega cada **4 años**, en año preolímpico. 
+- En nuestro mundo: usar las **selecciones Sub-23 de la CAF** (`Selecciones Sub` → CAF → Sub-23), 8 finalistas por ranking/eliminatorias. 
+
+## Prioridad de creación (de más lista a más compleja)
+
+| # | Competición | Por qué | Complejidad |
+|---:|---|---|---|
+| 1 | **CAF U-23 AFCON** | 8 equipos, 2×4 + semis; selecciones Sub-23 ya existen | Baja |
+| 2 | **Carabao Cup (Nissin #156)** | `kcup`/`stcup` ya probados; 92 clubes | Baja-media |
+| 3 | **AFC Champions League Two** | `ccup 2059` ya existe; corregir KO real | Baja |
+| 4 | **AFC Challenge League** | `ccup 2067` existe; pasar a 20/5×4 | Baja-media |
+| 5 | **CFU Club Shield** | 24/4×6, campeones a semis | Media |
+| 6 | **Shopee Cup** | 12/2×6, top 4, QF/SF/final | Media |
+| 7 | **ASEAN Hyundai Cup** | 10/2×5, semis/final ida/vuelta | Media |
+| 8 | **FIFA ASEAN Cup** | dos divisiones, 2×4 | Media |
+| 9 | **FIFA Intercontinental Cup** | 6 campeones, 5 partidos | Media |
+| 10 | **Mundial Sub-20** | 24/6×4, octavos | Media |
+| 11 | **Mundial Sub-17** | 48/12×4, 32avos | Media-alta |
+| 12 | **Mundial Sub-15** | 48/12×4, 32avos | Media-alta |
+| 13 | **UEFA Nations League** | Ligas A/B/C/D, ascensos, fase final | Alta |
+| 14 | **Concacaf Nations League** | Ligas A/B/C, ascensos, fase final | Alta |
+| 15 | **FIFA World Cup 2026** | 48/12×4 + 8 mejores terceros; bits de reg 34/35 | Alta |
