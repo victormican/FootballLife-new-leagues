@@ -304,3 +304,34 @@ They work. A league on an id above 175 generates, schedules and plays a full Mas
 season. It is invisible in the **Select Team** list only, because that menu is built from a
 shorter table. This is worth knowing because it looks exactly like a data error and is not
 one.
+
+
+## Estado medido 2026-12-03 (mundo estable, tras serveslot global)
+
+`_FL26SouthAmerica`, caps `teams17300.coaches18000.regulations4096.players3922257` +
+`fl26slots250`/`fl26slot7` (2048 slots) + `fl26cidwide`/`fl26regions`/`fl26hdr255` + `pk32`.
+
+| qué | usado | cap | libre |
+|---|---:|---:|---:|
+| Equipos `Team.bin` | **15.341** | **17.300** | **1.959** |
+| Jugadores `Player.bin` | **3.613.638** | **3.922.257** | **308.619** |
+| Asignaciones | **486.547** | — | — |
+| Agentes libres | **3.127.091** | = jugadores sin fila | — |
+| `Competition` filas | **2.824** | 4.096 ids | **1.272** |
+| `CompetitionRegulation` filas | **3.525** | **4.096** | **571** |
+| `CompetitionEntry` filas | **21.417** (reales **20.776**) | — | — |
+| Líneas `league` | **1.806** | slots 2.048 | — |
+| Slots usados | **1.811**, máx **1.908** | **2.048** | **237** |
+| `serveslot` | **1.553** | `MAX_CFG` **2.048** | **495** |
+| `Country.bin` | **315** | **400** | **85** |
+| Pool Classic (nibble alto 1) | **265** (11 nativos + 254 `CLASSIC EXTRA`) | slot5 **750** | **485** |
+
+- `clubs=` == entradas reales: **0 desajustes**; **0** entradas a equipo inexistente.
+- `fl26clubs`: **1.566 slots served** (incluye slots `SERVED` sin línea), sin `install FAILED`.
+- `MAX_CFG` se subió de **128 a 2.048** en `tools/native/fl26clubs.c`; DLL recompilado.
+- Liga 4..28 clubes (29-32 una vez), rondas 54; knockout 32 (64 documentado, **no aplicado**);
+  match records 65.000; calendario 4.140/día; 255 competiciones por temporada; Classic 750;
+  `leaguebuilder.OTHERS_MAX=24`.
+
+Pendiente de fusión A/B/C sin empezar hasta cerrar la causa Classic (ya identificada como
+slot/serveslot, no datos de clubes).
