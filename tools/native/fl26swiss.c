@@ -8205,6 +8205,18 @@ static void ccup_feed_write(ccup_t* c, int year)
     if (c->groups != 1) { logf("fl26swiss: cup %u -- feed rule 9 wants one group", (unsigned)c->reg); return; }
     if (!ccup_row_key(c, 0, 0, &w[0])) { logf("fl26swiss: cup %u -- feed rule 9: no table", (unsigned)c->reg); return; }
     out[n++] = w[0].club;
+  } else if (c->feed_rule == 10) {
+    /* two groups, the top three of each: the CONMEBOL qualifier's six places */
+    if (c->groups != 2) { logf("fl26swiss: cup %u -- feed rule 10 wants two groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 2; g++)
+      for (int p = 0; p < 3; p++) {
+        ccup_key_t k;
+        if (!ccup_row_key(c, g, p, &k)) {
+          logf("fl26swiss: cup %u -- feed rule 10: group %c has no %d rows", (unsigned)c->reg, 'A' + g, p + 1);
+          return;
+        }
+        out[n++] = k.club;
+      }
   } else {
     logf("fl26swiss: cup %u -- feed rule %u is not one this module knows", (unsigned)c->reg, (unsigned)c->feed_rule);
     return;
