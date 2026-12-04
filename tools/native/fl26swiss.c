@@ -7532,6 +7532,18 @@ static int ccup_progress(int k, uint16_t r, void* started)
       }
       buf[g] = *(uint32_t*)(t);
     }
+  } else if (c->qual == 4 && c->groups == 2) {
+    unsigned char* a = ccup_group_table(c, 0);
+    unsigned char* b = ccup_group_table(c, 1);
+    uint32_t ra = a ? *(uint32_t*)(a + 0x3c0) : 0, rb = b ? *(uint32_t*)(b + 0x3c0) : 0;
+    if (ra < 4 || rb < 4 || ra > 8 || rb > 8) {
+      logf("fl26swiss: cup %u -- groups A/B need 4 rows (%u/%u); knockout not filled", (unsigned)c->reg, ra, rb);
+      return 0;
+    }
+    for (int j = 0; j < 4; j++) {
+      buf[2 * j] = *(uint32_t*)(a + j * 20);
+      buf[2 * j + 1] = *(uint32_t*)(b + (3 - j) * 20);
+    }
   } else
   for (int i = 0; i < nk; i++) {
     /* first half: group 2j's winner v group 2j+1's runner-up; second half the other way round */
