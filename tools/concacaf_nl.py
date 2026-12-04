@@ -213,7 +213,7 @@ text = WF.read_text(encoding="utf-8-sig")
 ending = "\r\n" if "\r\n" in text else "\n"
 lines = text.splitlines()
 lines = [l for l in lines if not l.startswith("ccup 2101 ")]
-for league, qual in ((LEAGUE_A, 6), (LEAGUE_B, 1), (LEAGUE_C, 5)):
+for league, qual in ((LEAGUE_A, 6), (LEAGUE_B, 7), (LEAGUE_C, 5)):
     n = league["groups"] * league["gsize"]
     line = (
         "ccup %d ko=%d groups=%d group_size=%d qual=%d entry=%s clubs=%s national=1 order=1"

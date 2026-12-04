@@ -7647,8 +7647,8 @@ static int ccup_progress(int k, uint16_t r, void* started)
   if (!ko || rec_count(ko)) return 0;
   static uint32_t buf[2 * CCUP_MAX_GROUPS];
   int nk = c->groups * c->qual;
-  if (c->qual == 5) nk = 4;              /* the three group winners and the best runner-up */
-  if (c->qual == 6) nk = 8;              /* top two of each group and the four pre-seeded clubs */
+  if (c->qual == 5 || c->qual == 7) nk = 4;   /* three winners + best runner-up / four winners */
+  if (c->qual == 6) nk = 8;                   /* top two of each group and the four pre-seeded clubs */
   if (!c->qual || !c->ko) {
     logf("fl26swiss: cup %u -- its groups are over on day %d; no knockout in this cup", (unsigned)c->reg, today());
     g_ccup_done[k] = 0;
@@ -7700,6 +7700,21 @@ static int ccup_progress(int k, uint16_t r, void* started)
     buf[0] = four[0].club; buf[1] = four[3].club; buf[2] = four[1].club; buf[3] = four[2].club;
     logf("fl26swiss: cup %u -- League C finals: %08x v %08x, %08x v %08x (best runner-up %c)",
          (unsigned)c->reg, buf[0], buf[1], buf[2], buf[3], 'A' + (best < 0 ? 0 : best));
+  } else if (c->qual == 7) {
+    /* League B's finals: the four group winners ranked 1..4, the bracket 1 v 4 and 2 v 3 */
+    if (c->groups != 4) {
+      logf("fl26swiss: cup %u -- qual 7 wants four groups, not %u; knockout not filled",
+           (unsigned)c->reg, (unsigned)c->groups);
+      return 0;
+    }
+    ccup_key_t q[4];
+    for (int g = 0; g < 4; g++)
+      if (!ccup_row_key(c, g, 0, &q[g])) {
+        logf("fl26swiss: cup %u -- group %c has no table; finals not filled", (unsigned)c->reg, 'A' + g);
+        return 0;
+      }
+    ccup_key_sort(q, 4);
+    buf[0] = q[0].club; buf[1] = q[3].club; buf[2] = q[1].club; buf[3] = q[2].club;
   } else if (c->qual == 6) {
     /* League A's quarter-finals: the top two of each group (ranked) against the four
        pre-seeded clubs (seeds 1..4: seed 4 v the best qualifier, seed 1 v the worst) */
