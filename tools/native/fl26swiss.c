@@ -8293,6 +8293,25 @@ static void ccup_feed_write(ccup_t* c, int year)
         }
         out[n++] = k.club;
       }
+  } else if (c->feed_rule == 12) {
+    /* AFCON 2027 qualifying: twelve groups of four.  The nine groups without a host send their
+       top two; groups D, H and L send the best club that is not the host (the host is already
+       qualified).  21 clubs; the final adds Kenya, Uganda and Tanzania. */
+    if (c->groups != 12) { logf("fl26swiss: cup %u -- feed rule 12 wants twelve groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 12; g++) {
+      ccup_key_t row[4];
+      for (int p = 0; p < 4; p++)
+        if (!ccup_row_key(c, g, p, &row[p])) {
+          logf("fl26swiss: cup %u -- feed rule 12: group %c has no four-row table", (unsigned)c->reg, 'A' + g);
+          return;
+        }
+      if (g == 3 || g == 7 || g == 11) {
+        uint32_t host = g == 3 ? 1061 : g == 7 ? 1082 : 1080;
+        for (int p = 0; p < 4; p++) if (row[p].club != host) { out[n++] = row[p].club; break; }
+      } else {
+        out[n++] = row[0].club; out[n++] = row[1].club;
+      }
+    }
   } else if (c->feed_rule == 11) {
     /* Euro 2028 qualifying: twelve groups.  The twelve winners, the eight best runners-up,
        the four remaining runners-up and the four best third-placed teams: 28 clubs.  Positions
