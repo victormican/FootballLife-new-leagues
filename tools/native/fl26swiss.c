@@ -8293,6 +8293,15 @@ static void ccup_feed_write(ccup_t* c, int year)
         }
         out[n++] = k.club;
       }
+  } else if (c->feed_rule == 19) {
+    /* OFC World Cup 2026: the champion and the runner-up of the knockout. */
+    uint32_t cw = winner_now((uint16_t)c->ko);
+    uint32_t cr = knockout_runner_now((uint16_t)c->ko);
+    if (!(cw >> 14) || !(cr >> 14)) {
+      logf("fl26swiss: cup %u -- feed rule 19: the knockout %u is not decided", (unsigned)c->reg, (unsigned)c->ko);
+      return;
+    }
+    out[n++] = cw; out[n++] = cr;
   } else if (c->feed_rule == 16) {
     /* AFC World Cup 2026 fourth round: two groups of three; the winners are direct, the
        runners-up go to the fifth round. */
