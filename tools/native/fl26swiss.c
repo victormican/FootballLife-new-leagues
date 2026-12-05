@@ -11376,6 +11376,11 @@ static uint32_t tc_source(const tcup_t* c, uint32_t s, int year, const uint32_t*
     uint32_t x = ccup_rnd_club(lg, (uint8_t)kind, (uint8_t)slot, 0);
     return x && !has_club(used, (size_t)nused, canon_club(x)) ? canon_club(x) : 0;
   }
+  if ((s & 0xf0000000u) == 0xD0000000u) {        /* lab 05/12/2026: a native cup's champion, kept or live */
+    uint16_t r2 = (uint16_t)((s >> 8) & 0xffff);
+    uint32_t x = canon_club(cup_winner_within(r2, 330));
+    return (x >> 14) && !has_club(used, (size_t)nused, x) ? x : 0;
+  }
   if ((s & 0xf0000000u) == 0xE0000000u) {        /* lab 05/12/2026: a feed list's slot (0xE000 + feed) */
     uint16_t r2 = (uint16_t)((s >> 8) & 0xffff); int slot = (int)(s & 0xff);
     final_t* f = final_of(r2);
