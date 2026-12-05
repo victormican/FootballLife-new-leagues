@@ -8293,6 +8293,28 @@ static void ccup_feed_write(ccup_t* c, int year)
         }
         out[n++] = k.club;
       }
+  } else if (c->feed_rule == 22) {
+    /* CONCACAF World Cup 2026 third round: three groups of four; the winners and the
+       two best runners-up. */
+    if (c->groups != 3) { logf("fl26swiss: cup %u -- feed rule 22 wants three groups", (unsigned)c->reg); return; }
+    ccup_key_t w3[3], r3[3];
+    for (int g = 0; g < 3; g++)
+      if (!ccup_row_key(c, g, 0, &w3[g]) || !ccup_row_key(c, g, 1, &r3[g])) {
+        logf("fl26swiss: cup %u -- feed rule 22: group %c has no two-row table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 3; g++) out[n++] = w3[g].club;
+    ccup_key_sort(r3, 3);
+    out[n++] = r3[0].club; out[n++] = r3[1].club;
+  } else if (c->feed_rule == 21) {
+    /* CONCACAF World Cup 2026 second round: a group of five sends its top two. */
+    if (c->groups != 1) { logf("fl26swiss: cup %u -- feed rule 21 wants one group", (unsigned)c->reg); return; }
+    ccup_key_t w1, r1;
+    if (!ccup_row_key(c, 0, 0, &w1) || !ccup_row_key(c, 0, 1, &r1)) {
+      logf("fl26swiss: cup %u -- feed rule 21: group A has no two-row table", (unsigned)c->reg);
+      return;
+    }
+    out[n++] = w1.club; out[n++] = r1.club;
   } else if (c->feed_rule == 19) {
     /* OFC World Cup 2026: the champion and the runner-up of the knockout. */
     uint32_t cw = winner_now((uint16_t)c->ko);
