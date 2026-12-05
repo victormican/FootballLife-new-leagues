@@ -8293,6 +8293,21 @@ static void ccup_feed_write(ccup_t* c, int year)
         }
         out[n++] = k.club;
       }
+  } else if (c->feed_rule == 13) {
+    /* UEFA World Cup 2026 qualifying: twelve groups.  The twelve winners are direct; the twelve
+       runners-up and the four best third-placed teams are the 16 play-off clubs.  Positions
+       0..11 are the direct teams, 12..27 the play-off field. */
+    if (c->groups != 12) { logf("fl26swiss: cup %u -- feed rule 13 wants twelve groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 12; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g]) || !ccup_row_key(c, g, 2, &t[g])) {
+        logf("fl26swiss: cup %u -- feed rule 13: group %c has no three-row table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 12; g++) out[n++] = w[g].club;
+    ccup_key_sort(r, 12);
+    for (int j = 0; j < 12; j++) out[n++] = r[j].club;
+    ccup_key_sort(t, 12);
+    for (int j = 0; j < 4; j++) out[n++] = t[j].club;
   } else if (c->feed_rule == 12) {
     /* AFCON 2027 qualifying: twelve groups of four.  The nine groups without a host send their
        top two; groups D, H and L send the best club that is not the host (the host is already
