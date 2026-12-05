@@ -19,10 +19,10 @@ M.CID_WIDE = True
 SRC_CID, SRC_REG = 3184, 63071
 FINAL_REG = 34
 PATHS = [
-    ("UEFA World Cup 2026 Play-off A", 3015, 2004, [12, 15, 13, 14]),
-    ("UEFA World Cup 2026 Play-off B", 3016, 2005, [16, 19, 17, 18]),
-    ("UEFA World Cup 2026 Play-off C", 3017, 2006, [20, 23, 21, 22]),
-    ("UEFA World Cup 2026 Play-off D", 3018, 2007, [24, 27, 25, 26]),
+    ("UEFA World Cup 2026 Play-off A", 3015, 2004, [12, 4, 1170, 2]),
+    ("UEFA World Cup 2026 Play-off B", 3016, 2005, [30, 19, 1165, 17]),
+    ("UEFA World Cup 2026 Play-off C", 3017, 2006, [29, 20, 5440, 26]),
+    ("UEFA World Cup 2026 Play-off D", 3018, 2007, [15, 13, 1, 1180]),
 ]
 FIXED = [
     40,
@@ -75,12 +75,12 @@ def edit_world(path, dry):
                 n += 1
             dst.write(s + ("\r\n" if l.endswith("\r\n") else "\n"))
             if s.startswith("ccup %d " % FINAL_REG):
-                for name, cid, reg, pos in PATHS:
-                    frm = ",".join("57347:254:%d:l" % p for p in pos)
+                for name, cid, reg, clubs in PATHS:
+                    club_list = ",".join(str(c) for c in clubs)
                     dst.write(
-                        "ccup %d ko=%d groups=0 entry=0:0,0:0,0:0,0:0 from=%s like=23 draw=byes "
+                        "ccup %d ko=%d groups=0 entry=0:0,0:0,0:0,0:0 clubs=%s like=23 draw=seeded "
                         "fill=120 days=130,134 from=2026 until=2026 name=%s\n"
-                        % (reg, reg, frm, name)
+                        % (reg, reg, club_list, name)
                     )
     if dry:
         tmp.unlink()
