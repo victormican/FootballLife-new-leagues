@@ -249,7 +249,9 @@ local function read_world(ctx)
       for y, sep in crest:gmatch("from=(%d+)([^%d]?)") do
         if sep ~= ":" then yfrom = tonumber(y); break end
       end
-      c.years = (yfrom > 0 or yuntil > 0) and { yfrom, yuntil } or nil
+      local every = tonumber(crest:match("every=(%d+)") or 0)
+      c.years = (yfrom > 0 or yuntil > 0 or every > 0) and { yfrom, yuntil } or nil
+      c.every = every
       if fill > 0 or nat > 0 or order > 0 or rounds > 0 or #days > 0 or #clubs > 0 or #guests > 0 or guestyear > 0 or guestfixed > 0 then
         c.opts = { fill = fill, national = nat + (order > 0 and 2 or 0) + rounds * 4 + (#guests > 0 and 64 or 0), days = days, clubs = (#guests > 0 and guests or clubs), guestyear = guestyear, guestfixed = guestfixed }
       end
@@ -970,7 +972,7 @@ function m.init(ctx)
           log(string.format("fl26swiss: world file -- %d continental cup(s), %d accepted", #ccups, k))
           -- the seasons a cup is played (2026-27 and 2028-29 coexist)
           local ny = 0
-          for _, c in ipairs(ccups) do if c.years then ny = ny + 3 end end
+          for _, c in ipairs(ccups) do if c.years then ny = ny + 4 end end
           if ny > 0 then
             local py = ffi.C.GetProcAddress(h, "fl26_swiss_ccup_years")
             if py == nil then
@@ -979,11 +981,11 @@ function m.init(ctx)
               local ybuf, q = ffi.new("uint16_t[?]", ny), 0
               for _, c in ipairs(ccups) do
                 if c.years then
-                  ybuf[q], ybuf[q + 1], ybuf[q + 2] = c[2] > 0 and c[2] or c[1], c.years[1], c.years[2]; q = q + 3
+                  ybuf[q], ybuf[q + 1], ybuf[q + 2], ybuf[q + 3] = c[2] > 0 and c[2] or c[1], c.years[1], c.years[2], c.every or 0; q = q + 4
                 end
               end
               local m = tonumber(ffi.cast("fl26_swiss_access_t", py)(ybuf, ny))
-              log(string.format("fl26swiss: world file -- %d cup-year record(s), %d taken", ny / 3, m))
+              log(string.format("fl26swiss: world file -- %d cup-year record(s), %d taken", ny / 4, m))
             end
           end
           -- placement cups: entries as a round's winner or loser of another cup

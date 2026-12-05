@@ -4885,6 +4885,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint8_t gsiz
                  uint16_t freg[CCUP_MAX_ENTRY];       /* from=: a round's winner/loser as an entry */
                  uint8_t fkind[CCUP_MAX_ENTRY], fslot[CCUP_MAX_ENTRY], fwin[CCUP_MAX_ENTRY], nfrom;
                  uint16_t from, until;                 /* the seasons a cup is played (0: no bound) */
+                 uint16_t every;                       /* 0: each season in the range; 2/4: every N years from from */
                  int filled_year;
                  int why_year;       /* the season ccup_fill_days last said why it could not fill it */
                  uint16_t like;      /* 0.2.0: the shipped domestic cup whose shape and dates it takes, 0 = none */
@@ -5022,6 +5023,7 @@ static int ccup_due(const ccup_t* c)
   int y = (abs_day() + 183) / 365;
   if (c->from && y < c->from) return 0;
   if (c->until && y > c->until) return 0;
+  if (c->every && c->from && ((y - c->from) % c->every + c->every) % c->every) return 0;
   if (c->cycle == 0xffff) return 1;
   return ((y - c->cycle) % 4 + 4) % 4 == 0;
 }
@@ -5378,18 +5380,19 @@ __declspec(dllexport) int fl26_swiss_ccup_from(const uint16_t* v, int n)
   return got;
 }
 
-/* The seasons a cup is played, n records of three u16: cup id, from, until (0 no bound). */
+/* The seasons a cup is played, n records of four u16: cup id, from, until, every
+   (0 no bound; every 0 = each season in the range, 2/4 = every N years from the from year). */
 __declspec(dllexport) int fl26_swiss_ccup_years(const uint16_t* v, int n)
 {
   int got = 0;
-  for (int i = 0; v && i + 3 <= n; i += 3) {
-    uint16_t id = v[i], from = v[i + 1], until = v[i + 2];
+  for (int i = 0; v && i + 4 <= n; i += 4) {
+    uint16_t id = v[i], from = v[i + 1], until = v[i + 2], every = v[i + 3];
     ccup_t* c = 0;
     for (int k = 0; k < g_nccup; k++)
       if (g_ccup[k].ko ? g_ccup[k].ko == id : g_ccup[k].reg == id) c = &g_ccup[k];
     if (!c) { logf("fl26swiss: years for %u -- no such cup; left out", (unsigned)id); continue; }
-    c->from = from; c->until = until;
-    logf("fl26swiss: cup %u -- seasons %u..%u", (unsigned)id, (unsigned)from, (unsigned)until);
+    c->from = from; c->until = until; c->every = every;
+    logf("fl26swiss: cup %u -- seasons %u..%u every %u", (unsigned)id, (unsigned)from, (unsigned)until, (unsigned)every);
     got++;
   }
   return got;
