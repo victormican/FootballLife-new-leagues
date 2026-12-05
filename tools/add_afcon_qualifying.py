@@ -5,9 +5,8 @@ nine groups without a host send their top two; groups D, H and L send the best
 non-host club (the host is already in the finals).  The feed (0xE000 + 2)
 writes 21 clubs; the final adds Kenya, Uganda and Tanzania.
 
-The host groups are fixed in the list: Kenya at 12 (group D), Uganda at 28
-(group H), Tanzania at 44 (group L).  The rest of the draw is a fixed list, not
-the real Cairo draw.
+The twelve groups are the real Cairo draw, in group order A..L.  The host
+groups are D (Kenya), H (Uganda) and L (Tanzania).
 """
 
 import argparse, os, re, shutil, sys
@@ -24,54 +23,20 @@ CID = 3013
 REG = 2723
 GROUPS = 12
 FINAL_REG = 2220
-BASE = [
-    32,
-    33,
-    34,
-    35,
-    36,
-    37,
-    38,
-    1040,
-    1041,
-    1042,
-    1044,
-    1046,
-    1050,
-    1051,
-    1056,
-    1058,
-    1059,
-    1065,
-    1067,
-    1081,
-    1083,
-    1084,
-    1087,
-    6070,
-    6071,
-    6072,
-    6073,
-    6075,
-    6077,
-    6078,
-    6079,
-    6080,
-    6082,
-    6083,
-    6085,
-    6086,
-    6087,
-    6088,
-    6089,
-    6090,
-    6091,
-    6094,
-    6095,
-    6096,
-    6134,
+TEAMS = [
+    32, 1056, 6090, 6080,      # A: Morocco, Gabon, Niger, Lesotho
+    34, 1041, 6085, 6134,      # B: Egypt, Angola, Malawi, South Sudan
+    1051, 1058, 6078, 5987,    # C: Côte d'Ivoire, Ghana, Gambia, Somalia
+    37, 1059, 1061, 6076,      # D: South Africa, Guinea, Kenya, Eritrea
+    1050, 6075, 6094, 1084,    # E: DR Congo, Eq. Guinea, Sierra Leone, Zimbabwe
+    1044, 1042, 6086, 6071,    # F: Burkina Faso, Benin, Mauritania, CAR
+    36, 6073, 6089, 1087,      # G: Cameroon, Comoros, Namibia, Congo
+    33, 1082, 6083, 6061,      # H: Tunisia, Uganda, Libya, Botswana
+    1040, 1083, 1081, 6070,    # I: Algeria, Zambia, Togo, Burundi
+    38, 6088, 6095, 6077,      # J: Senegal, Mozambique, Sudan, Ethiopia
+    1067, 1046, 6091, 6082,    # K: Mali, Cape Verde, Rwanda, Liberia
+    35, 1065, 1080, 6079,      # L: Nigeria, Madagascar, Tanzania, Guinea-Bissau
 ]
-TEAMS = BASE[:12] + [1061] + BASE[12:27] + [1082] + BASE[27:42] + [1080] + BASE[42:]
 
 
 def edit_world(path, dry):
