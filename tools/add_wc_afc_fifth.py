@@ -41,7 +41,10 @@ def edit_world(path, dry):
         l
         for l in lines
         if not l.startswith(
-            ("sline fl26_swiss_tcup %d " % REG, "sline fl26_swiss_tcup %d " % OLD)
+            tuple(
+                "sline fl26_swiss_tcup %d " % r
+                for r in (SEMI, FINAL_A, FINAL_B, OLD, REG)
+            )
         )
     ]
     idx = max(i for i, l in enumerate(keep) if l.startswith("sline fl26_swiss_tcup "))
