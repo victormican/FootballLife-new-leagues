@@ -17,7 +17,7 @@ import mkeuropo as E
 
 M.CID_WIDE = True
 REG = 2725
-SIZES = [6, 6, 6, 6, 5, 6, 6, 6, 6]
+SIZES = [6, 6, 6, 6, 6, 6, 6, 6, 6]
 TEAMS = [
     34,
     1044,
@@ -47,7 +47,8 @@ TEAMS = [
     6090,
     1080,
     1083,
-    1087,  # E (Eritrea withdrew)
+    1087,
+    6076,  # E
     1051,
     1056,
     6078,
@@ -88,7 +89,7 @@ def edit_world(path, dry):
             s = l.rstrip("\r\n")
             if s.startswith("ccup %d " % REG):
                 s = re.sub(
-                    r"groups=\d+ group_size=\d+ entry=[0-9:,]+ clubs=[0-9,]+",
+                    r"groups=\d+ (?:group_size=\d+|sizes=[0-9,]+) entry=[0-9:,]+ clubs=[0-9,]+",
                     "groups=9 sizes=%s entry=%s clubs=%s"
                     % (",".join(map(str, SIZES)), entry, clubs),
                     s,
