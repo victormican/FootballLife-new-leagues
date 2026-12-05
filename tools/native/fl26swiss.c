@@ -6929,8 +6929,28 @@ static int cont_league(uint16_t reg)
     if (g_access[i].comp >= LIB && g_access[i].comp <= AFCL && (g_access[i].reg == reg || g_access[i].alt == reg)) return 1;
   return 0;
 }
+/* OFC Pro League (1797): South Melbourne (69650) plays in the AFC and cannot take an
+   OFC place, so the next placed club does. */
+#define OFC_PRO_LEAGUE 1797
+#define OFC_SOUTH_MELBOURNE 69650
+static uint32_t ofc_eligible_club(uint16_t reg, int rank, const char** how)
+{
+  uint32_t x = cwc_club(reg, rank, how);
+  if (!(x >> 14) || !same_club(canon_club(x), full_club(OFC_SOUTH_MELBOURNE))) return x;
+  for (int r = rank + 1; r <= FINAL_MAX; r++) {
+    const char* h = "";
+    uint32_t y = cwc_club(reg, r, &h);
+    if ((y >> 14) && !same_club(canon_club(y), full_club(OFC_SOUTH_MELBOURNE))) {
+      if (how) *how = h;
+      logf("fl26swiss: OFC -- %08x is South Melbourne (AFC); position %d %08x takes the OFC place", x, r, y);
+      return y;
+    }
+  }
+  return x;
+}
 static uint32_t ccup_club(const ccup_t* c, uint16_t reg, int rank, const char** how)
 {
+  if (reg == OFC_PRO_LEAGUE) return ofc_eligible_club(reg, rank, how);
   if (c->national) {                     /* B425: a place of the game's own split season is its final table's */
     const gsplit_t* g = gsplit_regular(reg);
     uint32_t x = g ? gsplit_club(g, rank, how) : 0;
@@ -10916,6 +10936,18 @@ static uint32_t icc_winner(int r)
   }
   return 0;
 }
+static uint32_t icc_ofc_champion(void)
+{
+  uint32_t c = ic_cup_champion(g_icc.src[1]);
+  if (!(c >> 14) || !same_club(c, full_club(OFC_SOUTH_MELBOURNE))) return c;
+  const char* how = "";
+  uint32_t y = ofc_eligible_club(g_icc.src[1], 2, &how);
+  if (y >> 14) {
+    logf("fl26swiss: icc -- OFC champion %08x is South Melbourne (AFC); %08x takes the OFC place (%s)", c, y, how);
+    return canon_club(y);
+  }
+  return c;
+}
 static int icc_field(int r, int year, uint32_t* out)
 {
   int even = ((year - (int)g_icc.rot) & 1) == 0;
@@ -10923,7 +10955,7 @@ static int icc_field(int r, int year, uint32_t* out)
   uint16_t second = even ? g_icc.src[2] : g_icc.src[0];  /* the other one joins the AAC */
   uint32_t c[6];
   switch (r) {
-    case 0: c[0] = ic_cup_champion(first); c[1] = ic_cup_champion(g_icc.src[1]); break;
+    case 0: c[0] = ic_cup_champion(first); c[1] = icc_ofc_champion(); break;
     case 1: c[0] = icc_winner(0); c[1] = ic_cup_champion(second); break;
     case 2: c[0] = ic_cup_champion(g_icc.src[3]); c[1] = ic_cup_champion(g_icc.src[4]); break;
     case 3: c[0] = icc_winner(1); c[1] = icc_winner(2); break;

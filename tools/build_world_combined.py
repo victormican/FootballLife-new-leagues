@@ -1367,7 +1367,7 @@ CWC_ACCESS = (
     (166, 1),
     (1562, 6),
     (1563, 5),
-    (1671, 1),
+    (1797, 1),
 )
 CWC_CYCLE = 1
 # The second, home-grown Club World Cup: its own competition and regulation ids, added beside
@@ -2233,10 +2233,6 @@ def add_ofc_pro_league(merged):
         "Tahiti United",
         "Vanuatu United",
         "South Melbourne FC",
-        "Suva FC",
-        "AS Magenta",
-        "Auckland City FC",
-        "Wellington Olympic AFC",
     ]
     merged["leagues"].append(
         {
