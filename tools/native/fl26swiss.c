@@ -8293,6 +8293,15 @@ static void ccup_feed_write(ccup_t* c, int year)
         }
         out[n++] = k.club;
       }
+  } else if (c->feed_rule == 14) {
+    /* CAF World Cup 2026 qualifying: nine groups of six; the nine winners are direct. */
+    if (c->groups != 9) { logf("fl26swiss: cup %u -- feed rule 14 wants nine groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 9; g++)
+      if (!ccup_row_key(c, g, 0, &w[g])) {
+        logf("fl26swiss: cup %u -- feed rule 14: group %c has no table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 9; g++) out[n++] = w[g].club;
   } else if (c->feed_rule == 13) {
     /* UEFA World Cup 2026 qualifying: twelve groups.  The twelve winners are direct; the twelve
        runners-up and the four best third-placed teams are the 16 play-off clubs.  Positions
