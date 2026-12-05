@@ -8327,6 +8327,16 @@ static void ccup_feed_write(ccup_t* c, int year)
         }
         out[n++] = k.club;
       }
+  } else if (c->feed_rule == 23) {
+    /* six groups of four: their winners (AFC Asian Cup qualifying). */
+    if (c->groups != 6) { logf("fl26swiss: cup %u -- feed rule 23 wants six groups", (unsigned)c->reg); return; }
+    ccup_key_t w6[6];
+    for (int g = 0; g < 6; g++)
+      if (!ccup_row_key(c, g, 0, &w6[g])) {
+        logf("fl26swiss: cup %u -- feed rule 23: group %c has no table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 6; g++) out[n++] = w6[g].club;
   } else if (c->feed_rule == 22) {
     /* CONCACAF World Cup 2026 third round: three groups of four; the winners and the
        two best runners-up. */
