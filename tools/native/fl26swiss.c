@@ -423,6 +423,7 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
 static int group_n_build(void* ctx, int n, int rounds)
 {
   if (!ctx || n < 2 || n > 8) return 0;
+  if (!rounds) rounds = n == 5 ? 10 : n == 3 ? 6 : 2 * (n - 1);
   vec_t* clubs = (vec_t*)((unsigned char*)ctx + OFF_CLUBS);
   uint32_t* legs = (uint32_t*)((unsigned char*)ctx + OFF_LEGS);
   uint32_t* padded = (uint32_t*)((unsigned char*)ctx + OFF_PADDED);
@@ -8165,7 +8166,7 @@ static void ccup_feed_write(ccup_t* c, int year)
 {
   if (!c->feed || c->feed >= MAX_FEED) return;
   uint32_t out[FEED_MAX]; int n = 0;
-  ccup_key_t w[8], r[8], t[8];
+  ccup_key_t w[12], r[12], t[12];
   if (c->feed_rule == 1) {
     if (c->groups != 4) { logf("fl26swiss: cup %u -- feed rule 1 wants four groups", (unsigned)c->reg); return; }
     for (int g = 0; g < 4; g++)
@@ -8252,6 +8253,22 @@ static void ccup_feed_write(ccup_t* c, int year)
         }
         out[n++] = k.club;
       }
+  } else if (c->feed_rule == 11) {
+    /* Euro 2028 qualifying: twelve groups.  The twelve winners, the eight best runners-up,
+       the four remaining runners-up and the four best third-placed teams: 28 clubs.  Positions
+       0..19 are the direct qualifiers, 20..27 the eight play-off clubs. */
+    if (c->groups != 12) { logf("fl26swiss: cup %u -- feed rule 11 wants twelve groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 12; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g]) || !ccup_row_key(c, g, 2, &t[g])) {
+        logf("fl26swiss: cup %u -- feed rule 11: group %c has no three-row table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 12; g++) out[n++] = w[g].club;
+    ccup_key_sort(r, 12);
+    for (int j = 0; j < 8; j++) out[n++] = r[j].club;
+    for (int j = 8; j < 12; j++) out[n++] = r[j].club;
+    ccup_key_sort(t, 12);
+    for (int j = 0; j < 4; j++) out[n++] = t[j].club;
   } else {
     logf("fl26swiss: cup %u -- feed rule %u is not one this module knows", (unsigned)c->reg, (unsigned)c->feed_rule);
     return;
