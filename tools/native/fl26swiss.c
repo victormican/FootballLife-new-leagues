@@ -4878,7 +4878,7 @@ typedef struct { uint16_t reg, ko, groups, n; uint16_t gsize, qual; uint8_t gsiz
                  int feed_year;
                  uint8_t pick;         /* clubs= is a guest pool: one club drawn from it at each fill */
                  uint16_t guest_year, guest_fixed; /* the calendar year that keeps one fixed guest (2027) */
-                 uint16_t gdays[6]; uint8_t ngd;       /* the group stage's own days (UEFA NL: September-November) */
+                 uint16_t gdays[10]; uint8_t ngd;      /* the group stage's own days (UEFA NL, Euro qualifying: 10) */
                  uint16_t nl_up, nl_down;              /* the cups above and below in a promotion ladder */
                  uint8_t nl_on, nl_promote, nl_demote, nl_gpos, nl_gnum; /* and its counts */
                  uint8_t grounds;                      /* a group stage's rounds (0: by its size) */
@@ -5303,7 +5303,7 @@ __declspec(dllexport) int fl26_swiss_ccup_gdays(const uint32_t* v, int n)
   while (v && p + 2 <= (size_t)n) {
     uint32_t id = v[p], cnt = v[p + 1];
     p += 2;
-    if (cnt > 6 || p + cnt > (size_t)n) break;
+    if (cnt > 10 || p + cnt > (size_t)n) break;
     ccup_t* c = 0;
     for (int k = 0; k < g_nccup; k++)
       if (g_ccup[k].ko ? g_ccup[k].ko == id : g_ccup[k].reg == id) c = &g_ccup[k];
