@@ -8293,6 +8293,17 @@ static void ccup_feed_write(ccup_t* c, int year)
         }
         out[n++] = k.club;
       }
+  } else if (c->feed_rule == 16) {
+    /* AFC World Cup 2026 fourth round: two groups of three; the winners are direct, the
+       runners-up go to the fifth round. */
+    if (c->groups != 2) { logf("fl26swiss: cup %u -- feed rule 16 wants two groups", (unsigned)c->reg); return; }
+    for (int g = 0; g < 2; g++)
+      if (!ccup_row_key(c, g, 0, &w[g]) || !ccup_row_key(c, g, 1, &r[g])) {
+        logf("fl26swiss: cup %u -- feed rule 16: group %c has no two-row table", (unsigned)c->reg, 'A' + g);
+        return;
+      }
+    for (int g = 0; g < 2; g++) out[n++] = w[g].club;
+    for (int g = 0; g < 2; g++) out[n++] = r[g].club;
   } else if (c->feed_rule == 15) {
     /* AFC World Cup 2026 third round: three groups of six; the top two of each are direct. */
     if (c->groups != 3) { logf("fl26swiss: cup %u -- feed rule 15 wants three groups", (unsigned)c->reg); return; }
