@@ -39,9 +39,10 @@ def edit_world(path, dry):
         for l in src:
             s = l.rstrip("\r\n")
             if s.startswith("ccup %d " % FINAL_REG):
-                frm = ",".join("57345:254:%d:l" % i for i in range(20))
-                frm += "," + ",".join("%d:53:0:w" % r for _n, _c, r, _a, _b in TIES)
-                s = re.sub(r"clubs=[0-9,]+", "from=" + frm, s, count=1)
+                # the final is built by euro_final_field in fl26swiss: 20 direct + host
+                # places + the play-off winners.  It keeps 24 empty entries.
+                s = re.sub(r" clubs=[0-9,]+", "", s, count=1)
+                s = re.sub(r" from=[0-9]+:[0-9:wl,]+", "", s, count=1)
                 n += 1
             dst.write(s + ("\r\n" if l.endswith("\r\n") else "\n"))
             if s.startswith("ccup %d " % FINAL_REG):

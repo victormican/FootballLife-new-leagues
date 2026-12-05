@@ -7314,6 +7314,41 @@ static void nl2028_swap(void)
   logf("fl26swiss: nl2028 -- %d swap(s) from the 2026-27 play-offs", swaps);
 }
 
+/* The UEFA EURO 2028 final: 20 direct qualifiers from feed 1, up to two host places for
+   Ireland, Scotland, Wales and England when they did not qualify directly, and the play-off
+   winners until the field is 24.  The play-off ties are 2000..2003; the first 4/3/2 winners
+   are used according to how many host places were taken. */
+static int euro_final_field(int k)
+{
+  final_t* f = final_of((uint16_t)(0xE000 + 1));
+  if (!f || f->n < 20) {
+    logf("fl26swiss: Euro final -- feed 1 has %u clubs; not filled", f ? (unsigned)f->n : 0);
+    return 0;
+  }
+  uint32_t out[24]; int n = 0;
+  for (int i = 0; i < 20 && i < f->n; i++)
+    if (!has_club(out, n, f->club[i])) out[n++] = f->club[i];
+  if (n != 20) { logf("fl26swiss: Euro final -- %d of the 20 direct places; not filled", n); return 0; }
+  static const uint32_t hosts[4] = { 1, 3, 4, 5 };   /* Ireland, Scotland, Wales, England */
+  int direct = 0;
+  for (int i = 0; i < 4; i++) if (has_club(out, n, hosts[i])) direct++;
+  int places = 4 - direct; if (places > 2) places = 2;
+  int host_places = places;
+  for (int i = 0; i < 4 && places > 0; i++)
+    if (!has_club(out, n, hosts[i])) { out[n++] = hosts[i]; places--; }
+  int need = 24 - n;
+  for (uint16_t reg = 2000; reg <= 2003 && need > 0; reg++) {
+    uint32_t w = cup_winner(reg);
+    if (!w) { logf("fl26swiss: Euro final -- play-off %u has no winner yet; not filled", (unsigned)reg); return 0; }
+    if (!has_club(out, n, w)) { out[n++] = w; need--; }
+  }
+  if (n != 24) { logf("fl26swiss: Euro final -- %d of 24 clubs; not filled", n); return 0; }
+  memcpy(g_ccup_field[k], out, sizeof(uint32_t) * 24);
+  g_ccup_nf[k] = 24;
+  logf("fl26swiss: Euro final -- 20 direct, %d host place(s), %d play-off winner(s)", host_places, n - 20 - host_places);
+  return 1;
+}
+
 static int ccup_fill_one(int k, void* started)
 {
   const ccup_t* c = &g_ccup[k];
@@ -7356,6 +7391,11 @@ static int ccup_fill_one(int k, void* started)
   uint16_t unplayed_phase = 0;
   g_ccup_nf[k] = 0;
   if (!cn) return 0;
+  if (c->reg == 41 && c->ko == 42) {
+    if (!euro_final_field(k)) return 0;
+    n = cn;
+    goto field_done;
+  }
   unsigned nfix = c->pick && c->nc ? 1 : c->nc;
   if (c->nfrom && nfix + c->nfrom == c->n) {
     uint32_t guest = 0;
