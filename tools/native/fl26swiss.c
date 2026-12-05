@@ -7425,6 +7425,17 @@ static int ccup_fill_one(int k, void* started)
       uint32_t club = !isfrom
                         ? (c->pick ? guest : canon_club(full_club(c->clubs[i])))
                         : ccup_rnd_club(c->freg[i - nfix], c->fkind[i - nfix], c->fslot[i - nfix], c->fwin[i - nfix]);
+      if (isfrom && club && has_club(g_ccup_field[k], n, club) &&
+          c->fkind[i - nfix] == 0x35 && c->fwin[i - nfix]) {
+        /* lab 05/12/2026: a play-off winner that is already in the field (it won its group too)
+           gives the place to the final's loser, so the World Cup keeps its 48 clubs. */
+        uint32_t alt = ccup_rnd_club(c->freg[i - nfix], 0x35, c->fslot[i - nfix], 0);
+        if (alt && !has_club(g_ccup_field[k], n, alt)) {
+          logf("fl26swiss:   cup %u entry %2u: %08x already in the field; the final's loser %08x takes the place",
+               (unsigned)c->reg, n + 1, club, alt);
+          club = alt;
+        }
+      }
       if (club && !has_club(g_ccup_field[k], n, club)) {
         g_ccup_field[k][n++] = club; g_ccup_nf[k] = n;
         if (!isfrom)
