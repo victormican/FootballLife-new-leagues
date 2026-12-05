@@ -1,0 +1,15 @@
+{
+  "source": "UEFA play-off draw, 20 November 2025 (Nations League ranking)",
+  "pots": {
+    "1": [{"id": 12, "name": "Italy"}, {"id": 15, "name": "Denmark"}, {"id": 29, "name": "Türkiye"}, {"id": 30, "name": "Ukraine"}],
+    "2": [{"id": 19, "name": "Poland"}, {"id": 4, "name": "Wales"}, {"id": 13, "name": "Czechia"}, {"id": 20, "name": "Slovakia"}],
+    "3": [{"id": 1, "name": "Republic of Ireland"}, {"id": 1165, "name": "Albania"}, {"id": 1170, "name": "Bosnia and Herzegovina"}, {"id": 5440, "name": "Kosovo"}],
+    "4": [{"id": 17, "name": "Sweden"}, {"id": 26, "name": "Romania"}, {"id": 1180, "name": "North Macedonia"}, {"id": 2, "name": "Northern Ireland"}]
+  },
+  "paths": {
+    "A": [12, 4, 1170, 2],
+    "B": [30, 19, 1165, 17],
+    "C": [29, 20, 5440, 26],
+    "D": [15, 13, 1, 1180]
+  }
+}

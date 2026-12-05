@@ -18,11 +18,13 @@ import mkeuropo as E
 M.CID_WIDE = True
 SRC_CID, SRC_REG = 3184, 63071
 FINAL_REG = 34
+import json
+_POTS = json.loads((HERE.parent / "data" / "wc2026_uefa_playoff_pots.json").read_text(encoding="utf-8"))
 PATHS = [
-    ("UEFA World Cup 2026 Play-off A", 3015, 2004, [12, 4, 1170, 2]),
-    ("UEFA World Cup 2026 Play-off B", 3016, 2005, [30, 19, 1165, 17]),
-    ("UEFA World Cup 2026 Play-off C", 3017, 2006, [29, 20, 5440, 26]),
-    ("UEFA World Cup 2026 Play-off D", 3018, 2007, [15, 13, 1, 1180]),
+    ("UEFA World Cup 2026 Play-off A", 3015, 2004, _POTS["paths"]["A"]),
+    ("UEFA World Cup 2026 Play-off B", 3016, 2005, _POTS["paths"]["B"]),
+    ("UEFA World Cup 2026 Play-off C", 3017, 2006, _POTS["paths"]["C"]),
+    ("UEFA World Cup 2026 Play-off D", 3018, 2007, _POTS["paths"]["D"]),
 ]
 FIXED = [
     40,
