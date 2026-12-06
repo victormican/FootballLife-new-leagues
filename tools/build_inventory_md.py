@@ -1,7 +1,7 @@
 r"""python build_inventory_md.py
 
 Build docs/research/fl27-inventory-20261205.md from the 2026-12-03 cup CSV
-(131 lines) and the current world's ccup CSV (296 lines).  The current
+(131 lines) and the current world's ccup CSV (298 lines).  The current
 cups_inventory.py output is docs/research/fl27-cups-inventory-20261203/ccups.csv.
 """
 
@@ -74,18 +74,18 @@ A = lines.append
 A("# FL27 - inventario de copas (2026-12-05)")
 A("")
 A("Fuente: `fl26world.txt` lineas `ccup` + `Competition`/`CompetitionRegulation`. ")
-A("CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (296 lineas).")
+A("CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (298 lineas).")
 A("")
 A("## Resumen")
 A("")
-A("- **296 copas `ccup`** en el mundo actual.")
+A("- **298 copas `ccup`** en el mundo actual.")
 A("- **131 nativas** en el inventario del 2026-12-03.")
-A("- **167 lineas nuevas/creadas** desde entonces.")
+A("- **169 lineas nuevas/creadas** desde entonces.")
 A(
     f"- **{len(removed)} lineas antiguas sustituidas**: {', '.join(r['name'] for r in removed) or 'ninguna'}."
 )
 A(
-    "- **7 copas `tcup` creadas**: repechaje 58180-58182, AFC quinta 58184, CONCACAF primera 58187, Intercontinental 58188, Campeones Cup 58189."
+    "- **8 copas `tcup` creadas**: repechaje 58180-58182, AFC quinta 58184, CONCACAF primera 58187, Intercontinental 58188, Campeones Cup 58189 y finales de la Pro League 58195."
 )
 A("- **1 `tcup` nativa**: Finalissima 2115.")
 A("")
@@ -110,7 +110,7 @@ A("")
 A("- Copas domesticas, copas de liga, play-offs de ascenso/descenso y copas U17/U18/U19 (Premier League U19, Bundesliga U19, Primavera, PSL Development, etc.).")
 A("- Lista completa en `docs/research/fl27-inventory-20261205/ccups.csv`.")
 A("")
-A("## Creado (`ccup`, 167)")
+A("## Creado (`ccup`, 169)")
 A("")
 for name in sorted(groups):
     rows = groups[name]
@@ -129,6 +129,7 @@ for rid, name in [
     (58187, "CONCACAF World Cup 2026 First Round"),
     (58188, "FIFA Intercontinental Cup"),
     (58189, "Campeones Cup"),
+    (58195, "OFC Pro League Finals"),
 ]:
     A(f"- {name} (`{rid}`)")
 A("")
@@ -155,14 +156,20 @@ A("- AFC Challenge League y ACL2: formatos reales.")
 A(
     "- AFCON 2027, Euro 2028, Asian Cup 2027, Gold Cup 2027, Copa America 2027, OFC Nations 2028, FIFA Arab Cup."
 )
+A("- AFCON 2027: clasificatorio 48/12 en una edicion 2026, cada 2 anos; final 2027/2029.")
+A("- Asian Cup 2027: 18 directos + 6 del clasificatorio 24/6 (feed 9, regla 23); cada 4 anos.")
+A("- OFC Nations 2028: 7 directos + ganador del clasificatorio 4/1 (2745/3769); cada 4 anos.")
+A("- OFC Champions League 2026: 8 clubes, 2 grupos, KO de 4; sin plaza FIFA.")
+A("- OFC Pro League 2027: 8 franquicias, split/finales, plaza ICC/CWC; 4 copias borradas.")
 A("- Mundial 2026: 48 equipos, clasificatorios, repechaje y deduplicacion de paths.")
 A("")
 A("## Pendientes de este inventario")
 A("")
 A("- Youth League, Libertadores Sub-20, U20 Intercontinental y las 48 ligas U19.")
 A("- UEFA U21, AFC U23, CONMEBOL Pre-Olympic y OFC U23.")
-A("- Periodicidad de los clasificatorios para 2030+.")
+A("- Periodicidad de los clasificatorios del Mundial, la Euro y la Copa Oro para 2030+.")
 A("- Rankings: hook nativo, Liga Master y base completa de clubes.")
+A("- Validar el split y la final de la Pro League, y los nuevos clasificatorios en carrera.")
 OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(
     "written",

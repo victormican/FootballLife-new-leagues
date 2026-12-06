@@ -1,15 +1,15 @@
 # FL27 - inventario de copas (2026-12-05)
 
 Fuente: `fl26world.txt` lineas `ccup` + `Competition`/`CompetitionRegulation`. 
-CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (296 lineas).
+CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (298 lineas).
 
 ## Resumen
 
-- **296 copas `ccup`** en el mundo actual.
+- **298 copas `ccup`** en el mundo actual.
 - **131 nativas** en el inventario del 2026-12-03.
-- **167 lineas nuevas/creadas** desde entonces.
+- **169 lineas nuevas/creadas** desde entonces.
 - **2 lineas antiguas sustituidas**: CFU Club Shield, ASEAN Cup.
-- **7 copas `tcup` creadas**: repechaje 58180-58182, AFC quinta 58184, CONCACAF primera 58187, Intercontinental 58188, Campeones Cup 58189.
+- **8 copas `tcup` creadas**: repechaje 58180-58182, AFC quinta 58184, CONCACAF primera 58187, Intercontinental 58188, Campeones Cup 58189 y finales de la Pro League 58195.
 - **1 `tcup` nativa**: Finalissima 2115.
 
 ## Nativo (`ccup`, 131)
@@ -42,7 +42,7 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (296 lineas).
 - Copas domesticas, copas de liga, play-offs de ascenso/descenso y copas U17/U18/U19 (Premier League U19, Bundesliga U19, Primavera, PSL Development, etc.).
 - Lista completa en `docs/research/fl27-inventory-20261205/ccups.csv`.
 
-## Creado (`ccup`, 167)
+## Creado (`ccup`, 169)
 
 ### AFC / ASEAN (4)
 
@@ -56,9 +56,10 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (296 lineas).
 - AFCON 2027 Qualifying (`2723`)
 - Africa Cup of Nations 2027 (`2220`)
 
-### Asian Cup 2027 (1)
+### Asian Cup 2027 (2)
 
 - AFC Asian Cup (`44`)
+- AFC Asian Cup 2027 Qualifying (`2744`)
 
 ### CONCACAF (clubes) (7)
 
@@ -243,6 +244,10 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (296 lineas).
 - UEFA Nations League C (`58017`)
 - UEFA Nations League D (`58018`)
 
+### OFC (1)
+
+- OFC Nations Cup 2028 Qualifying (`2745`)
+
 ### Otros / domesticas (1)
 
 - Supercopa de España (`58005`)
@@ -256,6 +261,7 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (296 lineas).
 - CONCACAF World Cup 2026 First Round (`58187`)
 - FIFA Intercontinental Cup (`58188`)
 - Campeones Cup (`58189`)
+- OFC Pro League Finals (`58195`)
 
 ## `tcup` nativa
 
@@ -276,11 +282,17 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (296 lineas).
 - CONCACAF Champions, Leagues Cup, Caribbean, Central American, MLS Cup y placement cups.
 - AFC Challenge League y ACL2: formatos reales.
 - AFCON 2027, Euro 2028, Asian Cup 2027, Gold Cup 2027, Copa America 2027, OFC Nations 2028, FIFA Arab Cup.
+- AFCON 2027: clasificatorio 48/12 en una edicion 2026, cada 2 anos; final 2027/2029.
+- Asian Cup 2027: 18 directos + 6 del clasificatorio 24/6 (feed 9, regla 23); cada 4 anos.
+- OFC Nations 2028: 7 directos + ganador del clasificatorio 4/1 (2745/3769); cada 4 anos.
+- OFC Champions League 2026: 8 clubes, 2 grupos, KO de 4; sin plaza FIFA.
+- OFC Pro League 2027: 8 franquicias, split/finales, plaza ICC/CWC; 4 copias borradas.
 - Mundial 2026: 48 equipos, clasificatorios, repechaje y deduplicacion de paths.
 
 ## Pendientes de este inventario
 
 - Youth League, Libertadores Sub-20, U20 Intercontinental y las 48 ligas U19.
 - UEFA U21, AFC U23, CONMEBOL Pre-Olympic y OFC U23.
-- Periodicidad de los clasificatorios para 2030+.
+- Periodicidad de los clasificatorios del Mundial, la Euro y la Copa Oro para 2030+.
 - Rankings: hook nativo, Liga Master y base completa de clubes.
+- Validar el split y la final de la Pro League, y los nuevos clasificatorios en carrera.
