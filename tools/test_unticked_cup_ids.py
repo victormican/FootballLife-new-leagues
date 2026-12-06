@@ -30,6 +30,8 @@ def league(name, cup, supercup=False, league_cup=False):
 
 
 def main(base):
+    if B.CID_FROM > B.W.CID_MAX:
+        B.W.set_cid_wide(True)  # the free pool starts past 255
     ids = {"cup:A": {"cid": 1}, "super:A": {"cid": 2}, "ccup:FL_007_LCUP": {"cid": 3},
            "cup:B": {"cid": 4}, "super:B": {"cid": 5}, "ccup:FL_008_LCUP": {"cid": 6},
            "gsuper:X": {"cid": 7}, "ccup:FL_UCL": {"cid": 8}}
@@ -62,4 +64,4 @@ def main(base):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "D:/dev/fl26-modding-research/out/base-pesdb")
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pesdb", "_base"))

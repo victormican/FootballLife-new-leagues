@@ -10,7 +10,7 @@ tools/native/test_savedir.c) and Mod Studio (modstudio/game.py save_root) find t
 same way: Documents with any letters, sys.ini's SteamID, else the numbered folder whose
 SYSTEM00000000 was written last. Every case is checked on both, and they must agree.
 
-Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe); without it the C half is skipped. Everything
+Needs zig (ZIG, PATH, or the workspace tools/zig-*/zig.exe); without it the C half is skipped. Everything
 happens in a temp folder, never in the real Documents.
 """
 import glob, os, shutil, subprocess, sys, tempfile, time
@@ -38,7 +38,7 @@ def find_zig():
     z = shutil.which("zig")
     if z:
         return z
-    found = sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
+    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "zig-*", "zig.exe"))) + sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
     return found[-1] if found else None
 
 

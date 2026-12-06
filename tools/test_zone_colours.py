@@ -29,8 +29,8 @@ place of every list is asked for its colour (zone_access), plus the rows around 
     14, 15) -- their ccup lines carry comp=; the same file with comp= taken out (a world of
     before) by the default names, and a renamed cup without comp= gets no colour.
 
-Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe) and lupa; without either the test says so
-and is skipped. Without <folder> (default D:/dev/fl26-modding-research/out/base-pesdb) the
+Needs zig (ZIG, PATH, or the workspace tools/zig-*/zig.exe) and lupa; without either the test says so
+and is skipped. Without <folder> (default the workspace pesdb/_base) the
 offline worlds are skipped.
 """
 import glob, os, re, shutil, subprocess, sys, tempfile
@@ -66,7 +66,7 @@ def find_zig():
     z = shutil.which("zig")
     if z:
         return z
-    found = sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
+    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "zig-*", "zig.exe"))) + sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
     return found[-1] if found else None
 
 
@@ -319,5 +319,5 @@ def main(base, keep=False):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    base = next((x for x in a if not x.startswith("-")), "D:/dev/fl26-modding-research/out/base-pesdb")
+    base = next((x for x in a if not x.startswith("-")), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pesdb", "_base"))
     main(base, "--keep" in a)

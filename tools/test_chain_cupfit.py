@@ -5,7 +5,7 @@ game: every field of 32 or fewer is one of #74's bracket sizes.
 
     python tools/test_chain_cupfit.py
 
-Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe); without it the test says so and is skipped.
+Needs zig (ZIG, PATH, or the workspace tools/zig-*/zig.exe); without it the test says so and is skipped.
 """
 import glob, os, shutil, subprocess, sys, tempfile
 
@@ -20,7 +20,7 @@ def find_zig():
     z = shutil.which("zig")
     if z:
         return z
-    found = sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
+    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "zig-*", "zig.exe"))) + sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
     return found[-1] if found else None
 
 

@@ -10,7 +10,7 @@ before Prijedlog C (commit BASE, from git; skipped without git).
 
     python tools/test_uefa_c_native.py
 
-Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe); without it the test says so and is skipped.
+Needs zig (ZIG, PATH, or the workspace tools/zig-*/zig.exe); without it the test says so and is skipped.
 """
 import glob, os, shutil, subprocess, sys, tarfile, tempfile, io
 
@@ -26,7 +26,7 @@ def find_zig():
     z = shutil.which("zig")
     if z:
         return z
-    found = sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
+    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "zig-*", "zig.exe"))) + sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
     return found[-1] if found else None
 
 

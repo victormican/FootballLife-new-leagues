@@ -23,7 +23,7 @@ Checked here, with the loader's own Lua (LuaJIT through lupa) and fl26swiss.c bu
   - the _FL26Megapack world under E:/FL/FL27/game when it is there (read only): Serie C Girone
     A, B and C (389, 390, 391) each show their promotion place.
 
-Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe) and lupa; without either it says so and is
+Needs zig (ZIG, PATH, or the workspace tools/zig-*/zig.exe) and lupa; without either it says so and is
 skipped.
 """
 import os, re, shutil, subprocess, sys, tempfile

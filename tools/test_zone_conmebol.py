@@ -63,7 +63,7 @@ def world_header(path):
 
 zig = os.environ.get('ZIG') or shutil.which('zig')
 if not zig:
-    found = sorted(glob.glob('D:/dev/tools/zig-*/zig.exe'))
+    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "zig-*", "zig.exe"))) + sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
     zig = found[-1] if found else None
 gcc = shutil.which('gcc')
 compiler = [zig, 'cc'] if zig else [gcc] if gcc else None

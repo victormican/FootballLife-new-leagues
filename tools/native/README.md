@@ -76,7 +76,7 @@ SDK install. Download Zig 0.16.0 for Windows x86_64 from https://ziglang.org/dow
 unpack it anywhere, then from a Git Bash or MSYS shell:
 
 ```sh
-ZIG=/c/tools/zig-x86_64-windows-0.16.0/zig.exe sh tools/native/build-join.sh
+ZIG=../tools/zig-x86_64-windows-0.16.0/zig.exe sh tools/native/build-join.sh
 ```
 
 or the same command by hand, from any shell:

@@ -3,7 +3,7 @@ the worst of its eight losers (tie points, tie GD, tie GF, campaign rate, stable
 
     python tools/test_col_octavos.py
 
-Needs zig (ZIG, PATH, the workspace copy, or D:/dev/tools/zig-*/zig.exe).
+Needs zig (ZIG, PATH, the workspace copy, or the workspace tools/zig-*/zig.exe).
 """
 
 import glob

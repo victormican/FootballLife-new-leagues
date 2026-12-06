@@ -165,7 +165,7 @@ LB.country_ids, LB.slot_countries = real_ids, real_slots
 
 # ---- 2. the game's tables ----
 base = (sys.argv[1] if len(sys.argv) > 1 else None) or os.environ.get("FL26_PESDB") \
-    or "D:/dev/fl26-modding-research/out/base-pesdb"
+    or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pesdb", "_base")
 if os.path.exists(os.path.join(base, "Country.bin")) and os.path.exists(os.path.join(base, "CompetitionRegulation.bin")):
     confed = LB.confederations(base)
     fids = dict(LB.country_ids(base))

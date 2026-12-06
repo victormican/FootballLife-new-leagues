@@ -21,7 +21,7 @@ Database and Trophies. Editing is not blocked. Checked here:
 
 The whole window in this process (QT_QPA_PLATFORM=offscreen with a 1920 x 1032 screen), a fake
 game folder and APPDATA in a temp folder, the game's tables copied from the folder given, else
-FL26_PESDB, else D:/dev/fl26-modding-research/out/base-pesdb. No game, nothing on E: is written.
+FL26_PESDB, else the workspace pesdb/_base. No game, nothing on E: is written.
 """
 import json, os, shutil, sys, tempfile, time
 
@@ -37,7 +37,7 @@ os.environ.pop("FL26_DIR", None)
 os.environ["APPDATA"] = os.path.join(T, "appdata")
 os.environ["FL26_SAVE_ROOT"] = os.path.join(T, "konami")
 PESDB = (sys.argv[1] if len(sys.argv) > 1 else None) or os.environ.get("FL26_PESDB") \
-    or "D:/dev/fl26-modding-research/out/base-pesdb"
+    or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pesdb", "_base")
 
 from test_world_manage import make_game, put
 

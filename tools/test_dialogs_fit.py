@@ -7,7 +7,7 @@ its OK / Add / Cancel / Close buttons on the screen without scrolling the window
 
 The whole window in this process (QT_QPA_PLATFORM=offscreen with a 1920 x 1032 screen from a config
 file), a fake game folder and APPDATA in a temp folder, the game's tables copied from
-D:/dev/fl26-modding-research/out/base-pesdb (FL26_PESDB overrides). No game, nothing on E:.
+the workspace pesdb/_base (FL26_PESDB overrides). No game, nothing on E:.
 
 Every dialog is opened the way the program opens it (its page method, or its class with the same
 arguments), and exec() is caught: the window is shown non-modally, measured and closed with Cancel,
@@ -60,7 +60,7 @@ os.environ["QT_QPA_PLATFORM"] = "offscreen:configfile=screen.json"
 os.environ.pop("FL26_DIR", None)
 os.environ["APPDATA"] = os.path.join(T, "appdata")
 os.environ["FL26_SAVE_ROOT"] = os.path.join(T, "konami")
-PESDB = os.environ.get("FL26_PESDB") or "D:/dev/fl26-modding-research/out/base-pesdb"
+PESDB = os.environ.get("FL26_PESDB") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pesdb", "_base")
 
 from test_world_manage import make_game, put
 

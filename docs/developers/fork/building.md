@@ -32,7 +32,7 @@ Each script runs `$ZIG cc -shared -target x86_64-windows-gnu -O2 -s -o <out> <so
 argument is the output path. Without one, the DLL lands next to the source.
 
 ```sh
-ZIG=/c/tools/zig-x86_64-windows-0.16.0/zig.exe sh tools/native/build-join.sh out/fl26join.dll
+ZIG=../tools/zig-x86_64-windows-0.16.0/zig.exe sh tools/native/build-join.sh out/fl26join.dll
 ```
 
 - **Other compilers.** Any compiler for x86-64 Windows that understands GCC-style inline

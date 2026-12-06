@@ -217,7 +217,18 @@ def find_game(part=None):
         if any(n in title.lower() for n in needles)
         and not any(
             n in title.lower()
-            for n in ("sider", "explorador", "explorer", "launcher", "update")
+            for n in (
+                "sider",
+                "explorador",
+                "explorer",
+                "launcher",
+                "update",
+                "microsoft",
+                "personal:",
+                "edge",
+                "chrome",
+                "firefox",
+            )
         )
     ]
     return hits[0] if hits else None

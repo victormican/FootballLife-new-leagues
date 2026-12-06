@@ -6,7 +6,7 @@ the whole-season table or (none kept yet) from its first half, the table kept ac
 
     python tools/test_season_sum.py
 
-Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe); without it the test says so and is skipped.
+Needs zig (ZIG, PATH, or the workspace tools/zig-*/zig.exe); without it the test says so and is skipped.
 The file is written in the temp folder, never in the game's save folder.
 """
 import glob, os, shutil, subprocess, sys, tempfile
@@ -22,7 +22,7 @@ def find_zig():
     z = shutil.which("zig")
     if z:
         return z
-    found = sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
+    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "zig-*", "zig.exe"))) + sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
     return found[-1] if found else None
 
 

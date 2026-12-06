@@ -14,7 +14,7 @@ candidate. fl26match's stub there gives such a player his own index, found by hi
 
     python tools/test_match_totm.py [exe ...]
 
-Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe); without it the native part is skipped.
+Needs zig (ZIG, PATH, or the workspace tools/zig-*/zig.exe); without it the native part is skipped.
 Exes: the arguments, else FL 2027's of the test rigs; none found = the exe part skipped.
 """
 import glob, os, re, shutil, struct, subprocess, sys, tempfile
@@ -41,7 +41,7 @@ def find_zig():
     z = shutil.which("zig")
     if z:
         return z
-    found = sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
+    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "zig-*", "zig.exe"))) + sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
     return found[-1] if found else None
 
 

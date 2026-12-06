@@ -19,7 +19,7 @@
 
     python tools/test_confgroups_dll.py
 
-Needs zig (ZIG, PATH, or D:/dev/tools/zig-*/zig.exe); without it part 1 says so and is skipped.
+Needs zig (ZIG, PATH, or the workspace tools/zig-*/zig.exe); without it part 1 says so and is skipped.
 Part 4 needs lupa (pip install lupa); without it, it says so and is skipped.
 No game is started.
 """
@@ -38,7 +38,7 @@ def find_zig():
     z = shutil.which("zig")
     if z:
         return z
-    found = sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
+    found = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "zig-*", "zig.exe"))) + sorted(glob.glob("D:/dev/tools/zig-*/zig.exe"))
     return found[-1] if found else None
 
 
