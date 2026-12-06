@@ -273,6 +273,9 @@ static int patch_destructor(void)
 #define DRAW_RVA       0xb31840
 #define ENTRANTS_RVA   0xb2ecc0
 #define ROWINFO_RVA    0xb1cda0
+#define POST_RVA       0xb31330
+#define DECIDE_RVA     0xb302b0
+#define CONFIRM_RVA    0xb30610
 
 typedef uint16_t (*phkind_fn2)(int*, int);
 typedef void (*probe_fn)(void*, uint64_t);
@@ -300,16 +303,54 @@ static void probe_state(const char* where, void* self, uint64_t flag)
       k3 = pk((int*)&comp, 3);
     }
   }
-  uint32_t e0 = 0, e4 = 0;
-  if (readable((char*)self + 0xe0, 8)) {
+  uint32_t e0 = 0, e4 = 0, cid = 0xffffffff, g2b = 0xffff, k3b = 0xffff;
+  uint64_t gb = 0, ge = 0, pb = 0, pe = 0;
+  if (readable((char*)self + 0xe0, 0x0c)) {
     e0 = *(uint32_t*)((char*)self + 0xe0);
     e4 = *(uint32_t*)((char*)self + 0xe4);
   }
-  log_line("probe %s: self=%p flag=%llu owner=%p block=%p count=%u comp=%u g2=%u k3=%u e0=%u e4=%u d8=%02x d9=%02x",
+  if (readable((char*)self + 0xc4, 4)) {
+    cid = *(uint32_t*)((char*)self + 0xc4);
+    uint32_t key = cid;
+    if (block && readable((void*)(block + 0xc12e9c), 0x314)) {
+      phkind_fn2 pk = (phkind_fn2)(g_base + PHKIND_RVA);
+      g2b = pk((int*)&key, 2);
+      k3b = pk((int*)&key, 3);
+    }
+  }
+  if (readable((char*)self + 0x90, 0x10)) {
+    gb = *(uint64_t*)((char*)self + 0x90);
+    ge = *(uint64_t*)((char*)self + 0x98);
+  }
+  if (readable((char*)self + 0xa8, 0x10)) {
+    pb = *(uint64_t*)((char*)self + 0xa8);
+    pe = *(uint64_t*)((char*)self + 0xb0);
+  }
+  log_line("probe %s: self=%p flag=%llu owner=%p block=%p count=%u comp=%u g2=%u k3=%u cid=%u g2b=%u k3b=%u groups=%lld phases=%lld e0=%u e4=%u c0=%02x d8=%02x d9=%02x",
            where, self, (unsigned long long)flag, (void*)owner, (void*)block, count, comp,
-           (unsigned)g2, (unsigned)k3, e0, e4,
+           (unsigned)g2, (unsigned)k3, cid, (unsigned)g2b, (unsigned)k3b,
+           (long long)((ge - gb) / 0x20), (long long)((pe - pb) / 0x18), e0, e4,
+           readable((char*)self + 0xc0, 1) ? *(unsigned char*)((char*)self + 0xc0) : 0xff,
            readable((char*)self + 0xd8, 1) ? *(unsigned char*)((char*)self + 0xd8) : 0xff,
            readable((char*)self + 0xd9, 1) ? *(unsigned char*)((char*)self + 0xd9) : 0xff);
+  if (block && readable((void*)(block + 0xc12e9c), 0x314)) {
+    phkind_fn2 pk = (phkind_fn2)(g_base + PHKIND_RVA);
+    typedef uint16_t* (*reg_fn)(uint64_t, uint16_t);
+    reg_fn rf = (reg_fn)(g_base + 0x14bb000);
+    uint32_t key = cid;
+    uint16_t kinds[2];
+    kinds[0] = pk((int*)&key, 2);
+    kinds[1] = pk((int*)&key, 3);
+    for (int i = 0; i < 2; i++) {
+      if (kinds[i] == 0xffff) continue;
+      uint16_t* rec = rf(block, kinds[i]);
+      if (readable(rec, 0x310))
+        log_line("probe reg %u: teams=%u flags=%08x type=%u parent=%u",
+                 (unsigned)kinds[i], (unsigned)(rec[0x186] & 0x7f),
+                 *(uint32_t*)((char*)rec + 0x184), *(uint32_t*)((char*)rec + 0x84),
+                 (unsigned)rec[0x3b]);
+    }
+  }
 }
 
 static void probe_draw(void* self, uint64_t flag)
@@ -320,6 +361,27 @@ static void probe_draw(void* self, uint64_t flag)
 static void probe_entrants(void* self, uint64_t flag)
 {
   probe_state("entrants", self, flag);
+}
+
+static void probe_post(void* self, uint64_t flag)
+{
+  probe_state("post", self, flag);
+}
+
+static void probe_decide(void* self, uint64_t flag)
+{
+  probe_state("decide", self, flag);
+}
+
+static void probe_confirm(void* self, uint64_t flag)
+{
+  probe_state("confirm", self, flag);
+  uint64_t g = *(uint64_t*)(g_base + 0x36f9de0);
+  if (readable((void*)g, 0x10)) {
+    char r = ((char (*)(void*))(g_base + 0xe9f930))((void*)g);
+    log_line("probe confirm: early=%d busy_flag=%02x", (int)(unsigned char)r,
+             readable((char*)self + 0x88, 1) ? *(unsigned char*)((char*)self + 0xc0) : 0xff);
+  }
 }
 
 /* Enter a probe function with the hook's two arguments, keep every register the original
@@ -407,6 +469,12 @@ __declspec(dllexport) int fl26_cup_install(void)
   static const unsigned char entrants_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x60 };
   probe_hook(DRAW_RVA, 6, draw_head, probe_draw, "draw");
   probe_hook(ENTRANTS_RVA, 6, entrants_head, probe_entrants, "entrants");
+  static const unsigned char post_head[8] = { 0x40,0x57,0x41,0x56,0x48,0x83,0xec,0x38 };
+  probe_hook(POST_RVA, 8, post_head, probe_post, "post");
+  static const unsigned char decide_head[6] = { 0x48,0x89,0x5c,0x24,0x08,0x48 };
+  probe_hook(DECIDE_RVA, 6, decide_head, probe_decide, "decide");
+  static const unsigned char confirm_head[6] = { 0x40,0x53,0x48,0x83,0xec,0x30 };
+  probe_hook(CONFIRM_RVA, 6, confirm_head, probe_confirm, "confirm");
   return 0;
 }
 
