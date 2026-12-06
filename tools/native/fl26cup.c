@@ -532,13 +532,21 @@ static void probe_confirm(void* self, uint64_t flag)
 static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, probe_fn fn, const char* name)
 {
   unsigned char* site = (unsigned char*)(g_base + rva);
+  uintptr_t chain_target = 0;
   if (!readable(site, copy)) return -1;
   if (memcmp(site, expected, (size_t)copy)) {
-    char seen[64]; size_t q = 0;
-    for (int i = 0; i < copy && q + 3 < sizeof seen; i++)
-      q += (size_t)snprintf(seen + q, sizeof seen - q, "%02x", site[i]);
-    log_line("probe: %s refused -- site has %s", name, seen);
-    return -4;
+    if (site[0] == 0xe9) {
+      int32_t rel = 0;
+      memcpy(&rel, site + 1, sizeof rel);
+      chain_target = (uintptr_t)(site + 5 + rel);
+      log_line("probe: %s chaining after %p", name, (void*)chain_target);
+    } else {
+      char seen[64]; size_t q = 0;
+      for (int i = 0; i < copy && q + 3 < sizeof seen; i++)
+        q += (size_t)snprintf(seen + q, sizeof seen - q, "%02x", site[i]);
+      log_line("probe: %s refused -- site has %s", name, seen);
+      return -4;
+    }
   }
   unsigned char* cave = NULL;
   for (uintptr_t off = 0x20000000; off < 0x70000000; off += 0x04000000) {
@@ -571,9 +579,15 @@ static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, pr
   cave[n++] = 0x74; cave[n++] = 0x03;
   cave[n++] = 0x31; cave[n++] = 0xc0;
   cave[n++] = 0xc3;
-  memcpy(cave + n, site, (size_t)copy); n += (size_t)copy;
-  cave[n++] = 0xe9;
-  *(int32_t*)(cave + n) = (int32_t)((site + copy) - (cave + n + 4)); n += 4;
+  if (chain_target) {
+    cave[n++] = 0x48; cave[n++] = 0xb8;
+    *(uint64_t*)(cave + n) = (uint64_t)chain_target; n += 8;
+    cave[n++] = 0xff; cave[n++] = 0xe0;
+  } else {
+    memcpy(cave + n, site, (size_t)copy); n += (size_t)copy;
+    cave[n++] = 0xe9;
+    *(int32_t*)(cave + n) = (int32_t)((site + copy) - (cave + n + 4)); n += 4;
+  }
   DWORD old;
   if (!VirtualProtect(site, (SIZE_T)copy, PAGE_EXECUTE_READWRITE, &old)) return -3;
   site[0] = 0xe9;
