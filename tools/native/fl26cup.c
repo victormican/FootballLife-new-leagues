@@ -447,6 +447,14 @@ static void probe_team_row(void* self, uint64_t row_arg)
   unsigned char* end = *(unsigned char**)(row + 0x10);
   if (!begin || !end || end < begin || (size_t)(end - begin) % 0x50) return;
   size_t n = (size_t)(end - begin) / 0x50, kept = 0;
+  static int logged = 0;
+  if (logged < 6 && n) {
+    logged++;
+    log_line("teams: row %u club(s), first ids %u/%u %u/%u %u/%u",
+             (unsigned)n, *(uint32_t*)begin, *(uint32_t*)(begin + 4),
+             n > 1 ? *(uint32_t*)(begin + 0x50) : 0, n > 1 ? *(uint32_t*)(begin + 0x54) : 0,
+             n > 2 ? *(uint32_t*)(begin + 0xa0) : 0, n > 2 ? *(uint32_t*)(begin + 0xa4) : 0);
+  }
   for (size_t i = 0; i < n; i++) {
     unsigned char* entry = begin + i * 0x50;
     uint32_t id = *(uint32_t*)entry;
@@ -458,10 +466,6 @@ static void probe_team_row(void* self, uint64_t row_arg)
   }
   if (kept == n) return;
   *(unsigned char**)(row + 0x10) = begin + kept * 0x50;
-  if (n && !kept) {
-    /* the whole league is outside the list: drop the row itself */
-    g_skip_original = 1;
-  }
   log_line("teams: row keeps %u of %u club(s)", (unsigned)kept, (unsigned)n);
 }
 
