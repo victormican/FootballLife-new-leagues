@@ -1,13 +1,13 @@
 # FL27 - inventario de copas (2026-12-05)
 
 Fuente: `fl26world.txt` lineas `ccup` + `Competition`/`CompetitionRegulation`. 
-CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (298 lineas).
+CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (323 lineas).
 
 ## Resumen
 
-- **298 copas `ccup`** en el mundo actual.
+- **323 copas `ccup`** en el mundo actual.
 - **131 nativas** en el inventario del 2026-12-03.
-- **169 lineas nuevas/creadas** desde entonces.
+- **194 lineas nuevas/creadas** desde entonces.
 - **2 lineas antiguas sustituidas**: CFU Club Shield, ASEAN Cup.
 - **8 copas `tcup` creadas**: repechaje 58180-58182, AFC quinta 58184, CONCACAF primera 58187, Intercontinental 58188, Campeones Cup 58189 y finales de la Pro League 58195.
 - **1 `tcup` nativa**: Finalissima 2115.
@@ -42,7 +42,7 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (298 lineas).
 - Copas domesticas, copas de liga, play-offs de ascenso/descenso y copas U17/U18/U19 (Premier League U19, Bundesliga U19, Primavera, PSL Development, etc.).
 - Lista completa en `docs/research/fl27-inventory-20261205/ccups.csv`.
 
-## Creado (`ccup`, 169)
+## Creado (`ccup`, 194)
 
 ### AFC / ASEAN (4)
 
@@ -74,6 +74,34 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (298 lineas).
 ### Copa America 2027 (1)
 
 - Copa America 2027 (`104`)
+
+### Copas estatales/regionales Brasil (25)
+
+- Copa Acre (`2750`)
+- Copa Alagoas (`2754`)
+- Copa Amapá (`2758`)
+- Copa Amazonas (`2762`)
+- Copa Bahia (`2766`)
+- Copa Brasília (`2770`)
+- Copa Espírito Santo (`2774`)
+- Copa FGF (`2830`)
+- Copa Goiás (`2778`)
+- Copa Maranhão (`2782`)
+- Copa Mato Grosso (`2786`)
+- Copa Mato Grosso do Sul (`2790`)
+- Copa Minas Gerais (`2794`)
+- Copa Paraná (`2806`)
+- Copa Paraíba (`2802`)
+- Copa Pará (`2798`)
+- Copa Pernambuco (`2810`)
+- Copa Piauí (`2814`)
+- Copa Rio Grande do Norte (`2818`)
+- Copa Rondônia (`2822`)
+- Copa Roraima (`2826`)
+- Copa Santa Catarina (`2834`)
+- Copa Sergipe (`2838`)
+- Copa Tocantins (`2842`)
+- Copa Verde (`2900`)
 
 ### Euro 2028 (6)
 
@@ -287,6 +315,7 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (298 lineas).
 - OFC Nations 2028: 7 directos + ganador del clasificatorio 4/1 (2745/3769); cada 4 anos.
 - OFC Champions League 2026: 8 clubes, 2 grupos, KO de 4; sin plaza FIFA.
 - OFC Pro League 2027: 8 franquicias, split/finales, plaza ICC/CWC; 4 copias borradas.
+- Copas estatales/regionales de Brasil: 25 (24 estatales de 8 clubes, 2 grupos y KO de 4; Copa Verde de 16 clubes, 4 grupos).
 - Mundial 2026: 48 equipos, clasificatorios, repechaje y deduplicacion de paths.
 
 ## Pendientes de este inventario

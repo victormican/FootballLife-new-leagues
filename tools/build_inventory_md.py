@@ -1,7 +1,7 @@
 r"""python build_inventory_md.py
 
 Build docs/research/fl27-inventory-20261205.md from the 2026-12-03 cup CSV
-(131 lines) and the current world's ccup CSV (298 lines).  The current
+(131 lines) and the current world's ccup CSV (323 lines).  The current
 cups_inventory.py output is docs/research/fl27-cups-inventory-20261203/ccups.csv.
 """
 
@@ -59,6 +59,8 @@ def cat(n):
         return "AFC / ASEAN"
     if "uefa" in s:
         return "UEFA"
+    if s.startswith("copa "):
+        return "Copas estatales/regionales Brasil"
     return "Otros / domesticas"
 
 
@@ -74,13 +76,13 @@ A = lines.append
 A("# FL27 - inventario de copas (2026-12-05)")
 A("")
 A("Fuente: `fl26world.txt` lineas `ccup` + `Competition`/`CompetitionRegulation`. ")
-A("CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (298 lineas).")
+A("CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (323 lineas).")
 A("")
 A("## Resumen")
 A("")
-A("- **298 copas `ccup`** en el mundo actual.")
+A("- **323 copas `ccup`** en el mundo actual.")
 A("- **131 nativas** en el inventario del 2026-12-03.")
-A("- **169 lineas nuevas/creadas** desde entonces.")
+A("- **194 lineas nuevas/creadas** desde entonces.")
 A(
     f"- **{len(removed)} lineas antiguas sustituidas**: {', '.join(r['name'] for r in removed) or 'ninguna'}."
 )
@@ -110,7 +112,7 @@ A("")
 A("- Copas domesticas, copas de liga, play-offs de ascenso/descenso y copas U17/U18/U19 (Premier League U19, Bundesliga U19, Primavera, PSL Development, etc.).")
 A("- Lista completa en `docs/research/fl27-inventory-20261205/ccups.csv`.")
 A("")
-A("## Creado (`ccup`, 169)")
+A("## Creado (`ccup`, 194)")
 A("")
 for name in sorted(groups):
     rows = groups[name]
@@ -161,6 +163,7 @@ A("- Asian Cup 2027: 18 directos + 6 del clasificatorio 24/6 (feed 9, regla 23);
 A("- OFC Nations 2028: 7 directos + ganador del clasificatorio 4/1 (2745/3769); cada 4 anos.")
 A("- OFC Champions League 2026: 8 clubes, 2 grupos, KO de 4; sin plaza FIFA.")
 A("- OFC Pro League 2027: 8 franquicias, split/finales, plaza ICC/CWC; 4 copias borradas.")
+A("- Copas estatales/regionales de Brasil: 25 (24 estatales de 8 clubes, 2 grupos y KO de 4; Copa Verde de 16 clubes, 4 grupos).")
 A("- Mundial 2026: 48 equipos, clasificatorios, repechaje y deduplicacion de paths.")
 A("")
 A("## Pendientes de este inventario")
