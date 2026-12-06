@@ -1,29 +1,37 @@
+/* fl26cup -- the Cup mode list, with the world's own competitions appended.
+ *
+ * MenuModeCupSelect keeps its rows in a 12-byte-item vector at this+0x90/0x98/0xa0.
+ * The handler appends every cid of fl26cups.txt (12 bytes: cid, regulation id, rest),
+ * grows the vector with a VirtualAlloc buffer and calls the native init.  The vector's
+ * destructor is redirected to forget the vector before the game's pool frees it, so the
+ * buffer is never handed to a pool that does not own it.
+ *
+ * Build: sh tools/native/build-cup.sh (or zig cc -shared -target x86_64-windows-gnu).
+ */
 #include <windows.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
+#include <stdlib.h>
 
 #define MAX_CUPS 4096
 #define CUPSEL_VT_RVA 0x2692d18
 #define CUPSEL_INIT_RVA 0xb1c990
-#define POOL_ALLOC_RVA 0x3fb330
-#define POOL_FREE_RVA 0x3fb5b0
 
 typedef struct { uint32_t cid; uint16_t reg; unsigned char rest[6]; } cup_item;
 typedef struct { cup_item *begin, *end, *cap; } cup_vector;
 typedef char (*cup_init_fn)(void*, uint64_t, uint64_t, uint64_t);
-typedef void* (*pool_alloc_fn)(int*, size_t, size_t, size_t);
-typedef void (*pool_free_fn)(int*, void*);
 
 static uintptr_t g_base;
 static cup_init_fn g_init;
-static pool_alloc_fn g_alloc;
-static pool_free_fn g_free;
+static cup_item* g_grown;
+static size_t g_grown_cap;
 static uint16_t g_cids[MAX_CUPS];
 static uint16_t g_regs[MAX_CUPS];
 static size_t g_count;
 static char g_log_path[MAX_PATH];
+static char g_catalog_path[MAX_PATH];
 static char g_log[65536];
 static size_t g_log_len;
 static int g_installed;
@@ -87,17 +95,21 @@ static int append_cups(cup_vector* v)
   if (!missing) return 0;
   cup_item first = size ? v->begin[0] : (cup_item){0};
   if (capacity < size + missing) {
-    int pool = 2;
-    size_t wanted = size + missing;
-    cup_item* bigger = g_alloc(&pool, wanted * sizeof(cup_item), 0x10, 0x10);
-    if (!bigger) return -3;
-    if (size) memcpy(bigger, v->begin, size * sizeof(cup_item));
-    cup_item* old = v->begin;
-    v->begin = bigger;
-    v->end = bigger + size;
-    v->cap = bigger + wanted;
-    if (old) g_free(&pool, old);
-    log_line("grow: %u -> %u slots, pool=2", (unsigned)capacity, (unsigned)wanted);
+    size_t wanted = size + missing + 16;
+    if (wanted > g_grown_cap) {
+      cup_item* bigger = VirtualAlloc(NULL, wanted * sizeof(cup_item),
+                                      MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+      if (!bigger) return -3;
+      g_grown = bigger;
+      g_grown_cap = wanted;
+    }
+    if (size) memcpy(g_grown, v->begin, size * sizeof(cup_item));
+    v->begin = g_grown;
+    v->end = g_grown + size;
+    v->cap = g_grown + g_grown_cap;
+    /* The old array may be inside the object or belong to the game's pool; the destructor
+       is patched to forget the vector, so neither it nor this buffer is handed back. */
+    log_line("grow: %u -> %u slots, VirtualAlloc (old array kept)", (unsigned)capacity, (unsigned)g_grown_cap);
   }
   for (size_t i = 0; i < g_count; i++) {
     uint16_t cid = g_cids[i];
@@ -111,9 +123,56 @@ static int append_cups(cup_vector* v)
   return (int)missing;
 }
 
+static int load_catalog(void)
+{
+  HANDLE file = CreateFileA(g_catalog_path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                            NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+  if (file == INVALID_HANDLE_VALUE) return -1;
+  DWORD size = GetFileSize(file, NULL);
+  if (size == INVALID_FILE_SIZE || size > 4u * 1024u * 1024u) {
+    CloseHandle(file);
+    return -2;
+  }
+  char* text = malloc((size_t)size + 1);
+  if (!text) {
+    CloseHandle(file);
+    return -3;
+  }
+  DWORD got = 0;
+  BOOL ok = ReadFile(file, text, size, &got, NULL);
+  CloseHandle(file);
+  if (!ok) {
+    free(text);
+    return -4;
+  }
+  text[got] = 0;
+  size_t count = 0;
+  char* p = text;
+  while (*p) {
+    while (*p == ' ' || *p == '\t' || *p == '\r') p++;
+    if (!strncmp(p, "cup", 3) && (p[3] == ' ' || p[3] == '\t')) {
+      char* q = p + 4;
+      unsigned long cid = strtoul(q, &q, 10);
+      while (*q == ' ' || *q == '\t') q++;
+      unsigned long reg = strtoul(q, &q, 10);
+      if (cid > 0 && cid < 4096 && reg <= 65534 && count < MAX_CUPS) {
+        g_cids[count] = (uint16_t)cid;
+        g_regs[count] = (uint16_t)reg;
+        count++;
+      }
+    }
+    while (*p && *p != '\n') p++;
+    if (*p) p++;
+  }
+  free(text);
+  if (count) g_count = count;
+  return (int)count;
+}
+
 static char cup_handler(void* self, uint64_t a, uint64_t b, uint64_t c)
 {
-  log_line("enter: self=%p", self);
+  int catalog = load_catalog();
+  log_line("enter: self=%p catalog=%d", self, catalog);
   if (!readable(self, 0xa8)) return g_init(self, a, b, c);
   cup_vector* v = (cup_vector*)((unsigned char*)self + 0x90);
   size_t before = 0, capacity = 0;
@@ -172,25 +231,50 @@ static int matches(uintptr_t rva, const unsigned char* bytes, size_t count)
   return readable(address, count) && !memcmp(address, bytes, count);
 }
 
+/* The CupSelect destructor frees this+0x90 through the game's pool.  Our grown vector is a
+   VirtualAlloc buffer, so the destructor is redirected to forget the vector first. */
+static int patch_destructor(void)
+{
+  static const unsigned char original[12] = {
+    0x48,0x8b,0x91,0x90,0x00,0x00,0x00,0x48,0x85,0xd2,0x74,0x2a };
+  unsigned char* site = (unsigned char*)(g_base + 0xc6b207);
+  if (!matches(0xc6b207, original, sizeof original)) return 2;
+  unsigned char* cave = NULL;
+  for (uintptr_t off = 0x20000000; off < 0x70000000; off += 0x04000000) {
+    cave = VirtualAlloc((void*)(g_base + off), 128, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (cave) break;
+  }
+  if (!cave) return 3;
+  size_t n = 0;
+  const uint32_t offsets[3] = { 0x90, 0x98, 0xa0 };
+  for (int i = 0; i < 3; i++) {
+    cave[n++] = 0x48; cave[n++] = 0xc7; cave[n++] = 0x81;
+    *(uint32_t*)(cave + n) = offsets[i]; n += 4;
+    *(uint32_t*)(cave + n) = 0; n += 4;
+  }
+  cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x91;
+  *(uint32_t*)(cave + n) = 0x90; n += 4;
+  cave[n++] = 0xe9;
+  *(int32_t*)(cave + n) = (int32_t)((site + 7) - (cave + n + 4)); n += 4;
+  DWORD old;
+  if (!VirtualProtect(site, 7, PAGE_EXECUTE_READWRITE, &old)) return 4;
+  site[0] = 0xe9;
+  *(int32_t*)(site + 1) = (int32_t)(cave - (site + 5));
+  site[5] = 0x90; site[6] = 0x90;
+  VirtualProtect(site, 7, old, &old);
+  FlushInstructionCache(GetCurrentProcess(), site, 7);
+  log_line("destructor: forgets the vector at %p (cave %p)", (void*)site, (void*)cave);
+  return 0;
+}
+
 __declspec(dllexport) int fl26_cup_install(void)
 {
   if (g_installed) return 0;
   if (!g_count) return 1;
   static const unsigned char init[] = {
     0x40,0x53,0x48,0x83,0xec,0x20,0x48,0x8b,0xd9,0xe8,0xb2,0xf1,0x14,0x00 };
-  static const unsigned char alloc[] = {
-    0x48,0x89,0x5c,0x24,0x10,0x48,0x89,0x6c,0x24,0x18,0x57,0x41,0x56,0x41,0x57 };
-  static const unsigned char release[] = {
-    0x44,0x8b,0x01,0x33,0xc0,0x45,0x85,0xc0,0x74,0x17 };
-  static const unsigned char destructor[] = {
-    0x48,0x8b,0x91,0x90,0x00,0x00,0x00,0x48,0x85,0xd2,0x74,0x2a,
-    0xc7,0x44,0x24,0x40,0x02,0x00,0x00,0x00,0x48,0x8d,0x4c,0x24,0x40,
-    0xe8,0x8b,0x03,0x79,0xff };
   g_base = (uintptr_t)GetModuleHandleW(NULL);
-  if (!matches(CUPSEL_INIT_RVA, init, sizeof init) ||
-      !matches(POOL_ALLOC_RVA, alloc, sizeof alloc) ||
-      !matches(POOL_FREE_RVA, release, sizeof release) ||
-      !matches(0xc6b207, destructor, sizeof destructor)) {
+  if (!matches(CUPSEL_INIT_RVA, init, sizeof init)) {
     log_line("install: signature mismatch");
     return 2;
   }
@@ -207,8 +291,11 @@ __declspec(dllexport) int fl26_cup_install(void)
     }
   }
   g_init = (cup_init_fn)(g_base + CUPSEL_INIT_RVA);
-  g_alloc = (pool_alloc_fn)(g_base + POOL_ALLOC_RVA);
-  g_free = (pool_free_fn)(g_base + POOL_FREE_RVA);
+  int dtor = patch_destructor();
+  if (dtor) {
+    log_line("install: destructor patch refused (%d)", dtor);
+    return 6;
+  }
   DWORD old;
   if (!VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old)) return 5;
   *slot = (uintptr_t)cup_handler;
@@ -219,12 +306,22 @@ __declspec(dllexport) int fl26_cup_install(void)
   return 0;
 }
 
+__declspec(dllexport) int fl26_cup_boot(void)
+{
+  int count = load_catalog();
+  if (count <= 0) return count ? count : -10;
+  return fl26_cup_install();
+}
+
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID reserved)
 {
   (void)reserved;
   if (reason == DLL_PROCESS_ATTACH) {
     DisableThreadLibraryCalls(module);
     if (GetModuleFileNameA(module, g_log_path, MAX_PATH)) {
+      strcpy(g_catalog_path, g_log_path);
+      char* slash = strrchr(g_catalog_path, '\\');
+      if (slash) strcpy(slash + 1, "fl26cups.txt");
       char* dot = strrchr(g_log_path, '.');
       if (dot) strcpy(dot, ".log");
     }
