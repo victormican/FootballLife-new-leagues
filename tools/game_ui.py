@@ -452,15 +452,15 @@ def delegate_admin(argv):
     ).returncode
 
 
-def line_luma(path, line):
-    """Mean colour of an OCR line's box in a screenshot: (luma, r, g, b)."""
+def line_luma(path, line, pad=10):
+    """Mean colour of an OCR line's box (padded) in a screenshot: (luma, r, g, b)."""
     from PIL import Image
 
     img = Image.open(path).convert("RGB")
-    x0 = max(0, int(line["x"]))
-    y0 = max(0, int(line["y"]))
-    x1 = min(img.width, int(line["x"] + line["w"]))
-    y1 = min(img.height, int(line["y"] + line["h"]))
+    x0 = max(0, int(line["x"]) - pad)
+    y0 = max(0, int(line["y"]) - pad)
+    x1 = min(img.width, int(line["x"] + line["w"]) + pad)
+    y1 = min(img.height, int(line["y"] + line["h"]) + pad)
     if x1 <= x0 or y1 <= y0:
         return None
     data = img.crop((x0, y0, x1, y1)).tobytes()
