@@ -44,6 +44,10 @@ static char g_catalog_path[MAX_PATH];
 static char g_log[65536];
 static size_t g_log_len;
 static int g_installed;
+static void* g_selected_menu;
+static uint32_t g_selected_index = UINT32_MAX;
+static uint32_t g_selected_cid = UINT32_MAX;
+static uint32_t g_pending_cid = UINT32_MAX;
 
 static void log_line(const char* fmt, ...)
 {
@@ -217,6 +221,8 @@ static int load_catalog(void)
 
 static char cup_handler(void* self, uint64_t a, uint64_t b, uint64_t c)
 {
+  g_selected_menu = NULL;
+  g_selected_index = g_selected_cid = g_pending_cid = UINT32_MAX;
   int catalog = load_catalog();
   log_line("enter: self=%p catalog=%d", self, catalog);
   if (!readable(self, 0xa8)) return g_init(self, a, b, c);
@@ -336,18 +342,17 @@ static int patch_destructor(void)
 #define TSC_INIT_RVA   0xc95420
 #define TSC_INSERT_RVA 0xc934f0
 #define CUPSEL_DECIDE_RVA 0xc6bdd0
+#define CUPSEL_RULES_RVA 0xb1cf00
 
 typedef uint16_t (*phkind_fn2)(int*, int);
 typedef void (*probe_fn)(void*, uint64_t);
 
-static volatile unsigned char g_skip_original;
-static volatile unsigned char g_skip_value;
 static volatile uint64_t g_hook_ret;
 static volatile uint64_t g_hook_stack;
+static cup_init_fn g_group_init;
 
 static void probe_state(const char* where, void* self, uint64_t flag)
 {
-  g_skip_original = 0;
   uint64_t owner = *(uint64_t*)(g_base + OWNER_RVA);
   uint64_t block = 0;
   uint32_t count = 0, comp = 0;
@@ -491,20 +496,52 @@ static void probe_tsc_init(void* self, uint64_t flag)
            self, (unsigned long long)(ret ? ret - g_base : 0), chain);
 }
 
+static void probe_cupsel_rules(void* self, uint64_t index)
+{
+  g_selected_menu = NULL;
+  g_selected_index = g_selected_cid = UINT32_MAX;
+  if (!readable(self, 0xd0)) return;
+  const cup_vector* rows = (const cup_vector*)((char*)self + 0x90);
+  const cup_vector* rules = (const cup_vector*)((char*)self + 0xb8);
+  size_t count, capacity, rule_count;
+  if (!vector_size(rows, &count, &capacity) ||
+      !vector_size(rules, &rule_count, &capacity) || index >= count || index >= rule_count)
+    return;
+  uint32_t cid = rows->begin[index].cid;
+  uint32_t rule_cid = rules->begin[index].cid;
+  if (cid != rule_cid) {
+    static int logged = 0;
+    if (logged < 6) {
+      logged++;
+      log_line("rules: misaligned index=%u cid=%u rule_cid=%u", (unsigned)index, cid, rule_cid);
+    }
+    return;
+  }
+  g_selected_menu = self;
+  g_selected_index = (uint32_t)index;
+  g_selected_cid = cid;
+  log_line("rules: self=%p index=%u cid=%u reg=%u", self, g_selected_index, cid,
+           (unsigned)rows->begin[index].reg);
+}
+
 static void probe_cupsel_decide(void* self, uint64_t flag)
 {
   (void)flag;
-  if (readable((char*)self + 0xc4, 4)) {
-    uint32_t cid = *(uint32_t*)((char*)self + 0xc4);
-    log_line("probe cupsel-decide: self=%p cid=%u", self, cid);
-    if (cid >= 1000) {
-      ((void (*)(void*))(g_base + 0xb2eee0))(self);
-      ((void (*)(void*))(g_base + 0xb309b0))(self);
-      g_skip_value = 1;
-      g_skip_original = 1;
-      log_line("probe cupsel-decide: forced group screen for cid=%u", cid);
-    }
+  g_pending_cid = UINT32_MAX;
+  if (self != g_selected_menu || !readable(self, 0xa8)) return;
+  const cup_vector* rows = (const cup_vector*)((char*)self + 0x90);
+  size_t count, capacity;
+  if (!vector_size(rows, &count, &capacity) || g_selected_index >= count ||
+      rows->begin[g_selected_index].cid != g_selected_cid) return;
+  int index = ((int (*)(void*))(g_base + 0xe3d140))(self);
+  if (index < 0 || (uint32_t)index != g_selected_index) {
+    log_line("cupsel-decide: stale rules index=%u native=%d", g_selected_index, index);
+    return;
   }
+  if (g_selected_cid >= 1000 && g_selected_cid < MAX_CUPS)
+    g_pending_cid = g_selected_cid;
+  log_line("cupsel-decide: index=%u cid=%u pending=%u", g_selected_index,
+           g_selected_cid, g_pending_cid);
 }
 
 static void probe_tsc(void* self, uint64_t flag)
@@ -527,27 +564,25 @@ static void probe_tsc(void* self, uint64_t flag)
            (void*)stack, chain);
 }
 
-static void probe_confirm(void* self, uint64_t flag)
+static char group_init_handler(void* self, uint64_t a, uint64_t b, uint64_t c)
 {
-  probe_state("confirm", self, flag);
-  uint64_t g = *(uint64_t*)(g_base + 0x36f9de0);
-  if (readable((void*)g, 0x10)) {
-    char r = ((char (*)(void*))(g_base + 0xe9f930))((void*)g);
-    log_line("probe confirm: early=%d c0=%02x", (int)(unsigned char)r,
-             readable((char*)self + 0xc0, 1) ? *(unsigned char*)((char*)self + 0xc0) : 0xff);
-  }
-  if (readable((char*)self + 0xc4, 4)) {
+  char result = g_group_init(self, a, b, c);
+  if (result && readable(self, 0xc8)) {
     uint32_t cid = *(uint32_t*)((char*)self + 0xc4);
-    if (cid >= 1000) {
-      /* Break the Cup menu for our competitions: run the menu's own phase and draw steps and
-         let the group page open, instead of falling through to the team hub. */
-      ((void (*)(void*))(g_base + 0xb2eee0))(self);
-      ((void (*)(void*))(g_base + 0xb309b0))(self);
-      log_line("probe confirm: forced group screen for cid=%u", cid);
-      g_skip_value = 0;
-      g_skip_original = 1;
+    if (cid == g_pending_cid) {
+      g_pending_cid = UINT32_MAX;
+      uintptr_t gb = *(uintptr_t*)((char*)self + 0x90);
+      uintptr_t ge = *(uintptr_t*)((char*)self + 0x98);
+      uintptr_t pb = *(uintptr_t*)((char*)self + 0xa8);
+      uintptr_t pe = *(uintptr_t*)((char*)self + 0xb0);
+      if (gb == ge) {
+        if (pb == pe) ((void (*)(void*))(g_base + 0xb2eee0))(self);
+        ((void (*)(void*))(g_base + 0xb309b0))(self);
+      }
+      probe_state("requested-draw", self, 0);
     }
   }
+  return result;
 }
 
 /* Enter a probe function with the hook's two arguments, keep every register the original
@@ -573,41 +608,42 @@ static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, pr
   }
   unsigned char* cave = NULL;
   for (uintptr_t off = 0x20000000; off < 0x70000000; off += 0x04000000) {
-    cave = VirtualAlloc((void*)(g_base + off), 128, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    cave = VirtualAlloc((void*)(g_base + off), 512, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
     if (cave) break;
   }
   if (!cave) return -2;
   size_t n = 0;
-  static const unsigned char pushes[11] = { 0x50,0x51,0x52,0x41,0x50,0x41,0x51,0x41,0x52,0x41,0x53 };
+  static const unsigned char pushes[] = { 0x9c,0x50,0x51,0x52,0x41,0x50,0x41,0x51,0x41,0x52,0x41,0x53 };
   memcpy(cave + n, pushes, sizeof pushes); n += sizeof pushes;
-  cave[n++] = 0x48; cave[n++] = 0x8d; cave[n++] = 0x44; cave[n++] = 0x24; cave[n++] = 0x38;
+  cave[n++] = 0x48; cave[n++] = 0x8d; cave[n++] = 0x44; cave[n++] = 0x24; cave[n++] = 0x40;
   cave[n++] = 0x48; cave[n++] = 0xa3;
   *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_hook_stack; n += 8;
-  cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x44; cave[n++] = 0x24; cave[n++] = 0x38;
+  cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x44; cave[n++] = 0x24; cave[n++] = 0x40;
   cave[n++] = 0x48; cave[n++] = 0xa3;
   *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_hook_ret; n += 8;
-  cave[n++] = 0x48; cave[n++] = 0x83; cave[n++] = 0xec; cave[n++] = 0x20;
-  cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x4c; cave[n++] = 0x24; cave[n++] = 0x48;
-  cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x54; cave[n++] = 0x24; cave[n++] = 0x40;
+  cave[n++] = 0x48; cave[n++] = 0x81; cave[n++] = 0xec;
+  *(uint32_t*)(cave + n) = 0x88; n += 4;
+  for (int i = 0; i < 6; i++) {
+    cave[n++] = 0xf3; cave[n++] = 0x0f; cave[n++] = 0x7f;
+    cave[n++] = (unsigned char)(0x44 + i * 8); cave[n++] = 0x24;
+    cave[n++] = (unsigned char)(0x20 + i * 16);
+  }
   cave[n++] = 0x48; cave[n++] = 0xb8;
   *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)fn; n += 8;
   cave[n++] = 0xff; cave[n++] = 0xd0;
-  cave[n++] = 0x48; cave[n++] = 0x83; cave[n++] = 0xc4; cave[n++] = 0x20;
-  static const unsigned char pops[11] = { 0x41,0x5b,0x41,0x5a,0x41,0x59,0x41,0x58,0x5a,0x59,0x58 };
+  for (int i = 0; i < 6; i++) {
+    cave[n++] = 0xf3; cave[n++] = 0x0f; cave[n++] = 0x6f;
+    cave[n++] = (unsigned char)(0x44 + i * 8); cave[n++] = 0x24;
+    cave[n++] = (unsigned char)(0x20 + i * 16);
+  }
+  cave[n++] = 0x48; cave[n++] = 0x81; cave[n++] = 0xc4;
+  *(uint32_t*)(cave + n) = 0x88; n += 4;
+  static const unsigned char pops[] = { 0x41,0x5b,0x41,0x5a,0x41,0x59,0x41,0x58,0x5a,0x59,0x58,0x9d };
   memcpy(cave + n, pops, sizeof pops); n += sizeof pops;
-  /* A probe may ask to skip the original body: then the hook returns zero at once. */
-  cave[n++] = 0x48; cave[n++] = 0xb8;
-  *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_skip_original; n += 8;
-  cave[n++] = 0x80; cave[n++] = 0x38; cave[n++] = 0x00;
-  cave[n++] = 0x74; cave[n++] = 0x0a;
-  cave[n++] = 0x48; cave[n++] = 0xb8;
-  *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_skip_value; n += 8;
-  cave[n++] = 0x0f; cave[n++] = 0xb6; cave[n++] = 0x00;
-  cave[n++] = 0xc3;
   if (chain_target) {
-    cave[n++] = 0x48; cave[n++] = 0xb8;
+    cave[n++] = 0xff; cave[n++] = 0x25;
+    *(uint32_t*)(cave + n) = 0; n += 4;
     *(uint64_t*)(cave + n) = (uint64_t)chain_target; n += 8;
-    cave[n++] = 0xff; cave[n++] = 0xe0;
   } else {
     memcpy(cave + n, site, (size_t)copy); n += (size_t)copy;
     cave[n++] = 0xe9;
@@ -619,8 +655,28 @@ static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, pr
   *(int32_t*)(site + 1) = (int32_t)(cave - (site + 5));
   for (int i = 5; i < copy; i++) site[i] = 0x90;
   VirtualProtect(site, (SIZE_T)copy, old, &old);
+  FlushInstructionCache(GetCurrentProcess(), cave, n);
   FlushInstructionCache(GetCurrentProcess(), site, (SIZE_T)copy);
   log_line("probe: %s at %p (cave %p, %d bytes)", name, (void*)site, (void*)cave, copy);
+  return 0;
+}
+
+static int hook_group_init(void)
+{
+  const uintptr_t slots[] = { 0x269a620, 0x27226f8, 0x2722988, 0x27298e0 };
+  g_group_init = (cup_init_fn)(g_base + CONFIRM_RVA);
+  for (size_t i = 0; i < sizeof slots / sizeof slots[0]; i++) {
+    uintptr_t* slot = (uintptr_t*)(g_base + slots[i]);
+    if (!readable(slot, sizeof *slot) || *slot != (uintptr_t)g_group_init) return 1;
+  }
+  for (size_t i = 0; i < sizeof slots / sizeof slots[0]; i++) {
+    uintptr_t* slot = (uintptr_t*)(g_base + slots[i]);
+    DWORD old;
+    if (!VirtualProtect(slot, sizeof *slot, PAGE_READWRITE, &old)) return 2;
+    *slot = (uintptr_t)group_init_handler;
+    VirtualProtect(slot, sizeof *slot, old, &old);
+  }
+  log_line("groups: init wrapper installed on 4 native vtables");
   return 0;
 }
 
@@ -666,10 +722,9 @@ __declspec(dllexport) int fl26_cup_install(void)
   probe_hook(ENTRANTS_RVA, 6, entrants_head, probe_entrants, "entrants");
   static const unsigned char post_head[8] = { 0x40,0x57,0x41,0x56,0x48,0x83,0xec,0x38 };
   probe_hook(POST_RVA, 8, post_head, probe_post, "post");
-  static const unsigned char decide_head[6] = { 0x48,0x89,0x5c,0x24,0x08,0x48 };
-  probe_hook(DECIDE_RVA, 6, decide_head, probe_decide, "decide");
-  static const unsigned char confirm_head[6] = { 0x40,0x53,0x48,0x83,0xec,0x30 };
-  probe_hook(CONFIRM_RVA, 6, confirm_head, probe_confirm, "confirm");
+  static const unsigned char decide_head[5] = { 0x48,0x89,0x5c,0x24,0x08 };
+  probe_hook(DECIDE_RVA, 5, decide_head, probe_decide, "decide");
+  if (hook_group_init()) return 7;
   static const unsigned char tsc_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x40 };
   probe_hook(TSC_DECIDE_RVA, 6, tsc_head, probe_tsc, "tsc");
   static const unsigned char tscinit_head[10] = { 0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c,0x24,0x10 };
@@ -678,6 +733,8 @@ __declspec(dllexport) int fl26_cup_install(void)
   probe_hook(TSC_INSERT_RVA, 6, insert_head, probe_team_row, "insert");
   static const unsigned char cupsel_decide_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x20 };
   probe_hook(CUPSEL_DECIDE_RVA, 6, cupsel_decide_head, probe_cupsel_decide, "cupsel-decide");
+  static const unsigned char rules_head[6] = { 0x40,0x55,0x56,0x57,0x41,0x56 };
+  probe_hook(CUPSEL_RULES_RVA, 6, rules_head, probe_cupsel_rules, "rules");
   return 0;
 }
 
