@@ -335,11 +335,13 @@ static int patch_destructor(void)
 #define TSC_DECIDE_RVA 0xc95a10
 #define TSC_INIT_RVA   0xc95420
 #define TSC_INSERT_RVA 0xc934f0
+#define CUPSEL_DECIDE_RVA 0xc6bdd0
 
 typedef uint16_t (*phkind_fn2)(int*, int);
 typedef void (*probe_fn)(void*, uint64_t);
 
 static volatile unsigned char g_skip_original;
+static volatile unsigned char g_skip_value;
 static volatile uint64_t g_hook_ret;
 static volatile uint64_t g_hook_stack;
 
@@ -489,6 +491,22 @@ static void probe_tsc_init(void* self, uint64_t flag)
            self, (unsigned long long)(ret ? ret - g_base : 0), chain);
 }
 
+static void probe_cupsel_decide(void* self, uint64_t flag)
+{
+  (void)flag;
+  if (readable((char*)self + 0xc4, 4)) {
+    uint32_t cid = *(uint32_t*)((char*)self + 0xc4);
+    log_line("probe cupsel-decide: self=%p cid=%u", self, cid);
+    if (cid >= 1000) {
+      ((void (*)(void*))(g_base + 0xb2eee0))(self);
+      ((void (*)(void*))(g_base + 0xb309b0))(self);
+      g_skip_value = 1;
+      g_skip_original = 1;
+      log_line("probe cupsel-decide: forced group screen for cid=%u", cid);
+    }
+  }
+}
+
 static void probe_tsc(void* self, uint64_t flag)
 {
   uint64_t ret = g_hook_ret;
@@ -526,6 +544,7 @@ static void probe_confirm(void* self, uint64_t flag)
       ((void (*)(void*))(g_base + 0xb2eee0))(self);
       ((void (*)(void*))(g_base + 0xb309b0))(self);
       log_line("probe confirm: forced group screen for cid=%u", cid);
+      g_skip_value = 0;
       g_skip_original = 1;
     }
   }
@@ -580,8 +599,10 @@ static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, pr
   cave[n++] = 0x48; cave[n++] = 0xb8;
   *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_skip_original; n += 8;
   cave[n++] = 0x80; cave[n++] = 0x38; cave[n++] = 0x00;
-  cave[n++] = 0x74; cave[n++] = 0x03;
-  cave[n++] = 0x31; cave[n++] = 0xc0;
+  cave[n++] = 0x74; cave[n++] = 0x0a;
+  cave[n++] = 0x48; cave[n++] = 0xb8;
+  *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_skip_value; n += 8;
+  cave[n++] = 0x0f; cave[n++] = 0xb6; cave[n++] = 0x00;
   cave[n++] = 0xc3;
   if (chain_target) {
     cave[n++] = 0x48; cave[n++] = 0xb8;
@@ -655,6 +676,8 @@ __declspec(dllexport) int fl26_cup_install(void)
   probe_hook(TSC_INIT_RVA, 10, tscinit_head, probe_tsc_init, "tscinit");
   static const unsigned char insert_head[6] = { 0x40,0x55,0x56,0x57,0x41,0x54 };
   probe_hook(TSC_INSERT_RVA, 6, insert_head, probe_team_row, "insert");
+  static const unsigned char cupsel_decide_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x20 };
+  probe_hook(CUPSEL_DECIDE_RVA, 6, cupsel_decide_head, probe_cupsel_decide, "cupsel-decide");
   return 0;
 }
 
