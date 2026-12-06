@@ -280,8 +280,11 @@ static int patch_destructor(void)
 typedef uint16_t (*phkind_fn2)(int*, int);
 typedef void (*probe_fn)(void*, uint64_t);
 
+static volatile unsigned char g_skip_original;
+
 static void probe_state(const char* where, void* self, uint64_t flag)
 {
+  g_skip_original = 0;
   uint64_t owner = *(uint64_t*)(g_base + OWNER_RVA);
   uint64_t block = 0;
   uint32_t count = 0, comp = 0;
@@ -379,8 +382,19 @@ static void probe_confirm(void* self, uint64_t flag)
   uint64_t g = *(uint64_t*)(g_base + 0x36f9de0);
   if (readable((void*)g, 0x10)) {
     char r = ((char (*)(void*))(g_base + 0xe9f930))((void*)g);
-    log_line("probe confirm: early=%d busy_flag=%02x", (int)(unsigned char)r,
-             readable((char*)self + 0x88, 1) ? *(unsigned char*)((char*)self + 0xc0) : 0xff);
+    log_line("probe confirm: early=%d c0=%02x", (int)(unsigned char)r,
+             readable((char*)self + 0xc0, 1) ? *(unsigned char*)((char*)self + 0xc0) : 0xff);
+  }
+  if (readable((char*)self + 0xc4, 4)) {
+    uint32_t cid = *(uint32_t*)((char*)self + 0xc4);
+    if (cid >= 1000) {
+      /* Break the Cup menu for our competitions: run the menu's own phase and draw steps and
+         let the group page open, instead of falling through to the team hub. */
+      ((void (*)(void*))(g_base + 0xb2eee0))(self);
+      ((void (*)(void*))(g_base + 0xb309b0))(self);
+      log_line("probe confirm: forced group screen for cid=%u", cid);
+      g_skip_original = 1;
+    }
   }
 }
 
@@ -415,6 +429,13 @@ static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, pr
   cave[n++] = 0x48; cave[n++] = 0x83; cave[n++] = 0xc4; cave[n++] = 0x20;
   static const unsigned char pops[11] = { 0x41,0x5b,0x41,0x5a,0x41,0x59,0x41,0x58,0x5a,0x59,0x58 };
   memcpy(cave + n, pops, sizeof pops); n += sizeof pops;
+  /* A probe may ask to skip the original body: then the hook returns zero at once. */
+  cave[n++] = 0x48; cave[n++] = 0xb8;
+  *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_skip_original; n += 8;
+  cave[n++] = 0x80; cave[n++] = 0x38; cave[n++] = 0x00;
+  cave[n++] = 0x74; cave[n++] = 0x03;
+  cave[n++] = 0x31; cave[n++] = 0xc0;
+  cave[n++] = 0xc3;
   memcpy(cave + n, site, (size_t)copy); n += (size_t)copy;
   cave[n++] = 0xe9;
   *(int32_t*)(cave + n) = (int32_t)((site + copy) - (cave + n + 4)); n += 4;
