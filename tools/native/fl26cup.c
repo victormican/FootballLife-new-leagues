@@ -30,6 +30,15 @@ static size_t g_grown_cap;
 static uint16_t g_cids[MAX_CUPS];
 static uint16_t g_regs[MAX_CUPS];
 static size_t g_count;
+/* Select Team filter: with a list loaded only these club ids stay in its rows. */
+static uint32_t g_teams[4096];
+static size_t g_team_count;
+/* Which menu is asking for rows. The catalog can name itself ("menu copa") and every row can
+   say where it must not appear ("hide=copa,liga"). 0 = no filter, 1 = copa, 2 = liga, 4 = ml. */
+static unsigned g_menu_mask = 1;
+static const struct { const char* name; unsigned bit; } MENUS[] = {
+  { "copa", 1 }, { "liga", 2 }, { "ml", 4 }, { "all", 7 },
+};
 static char g_log_path[MAX_PATH];
 static char g_catalog_path[MAX_PATH];
 static char g_log[65536];
@@ -123,6 +132,24 @@ static int append_cups(cup_vector* v)
   return (int)missing;
 }
 
+static unsigned menu_bit(const char* name, size_t n)
+{
+  for (size_t i = 0; i < sizeof MENUS / sizeof MENUS[0]; i++)
+    if (strlen(MENUS[i].name) == n && !strncmp(MENUS[i].name, name, n)) return MENUS[i].bit;
+  return 0;
+}
+
+static int hidden_for_menu(const char* p, const char* end)
+{
+  while (p < end) {
+    const char* q = p;
+    while (q < end && *q != ',') q++;
+    if (menu_bit(p, (size_t)(q - p)) & g_menu_mask) return 1;
+    p = q < end ? q + 1 : end;
+  }
+  return 0;
+}
+
 static int load_catalog(void)
 {
   HANDLE file = CreateFileA(g_catalog_path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
@@ -150,12 +177,31 @@ static int load_catalog(void)
   char* p = text;
   while (*p) {
     while (*p == ' ' || *p == '\t' || *p == '\r') p++;
+    if (!strncmp(p, "menu", 4) && (p[4] == ' ' || p[4] == '\t')) {
+      char* q = p + 5;
+      while (*q == ' ' || *q == '\t') q++;
+      char* e = q;
+      while (*e && *e != ' ' && *e != '\t' && *e != '\r' && *e != '\n') e++;
+      unsigned bit = menu_bit(q, (size_t)(e - q));
+      if (bit) g_menu_mask = bit;
+    }
     if (!strncmp(p, "cup", 3) && (p[3] == ' ' || p[3] == '\t')) {
       char* q = p + 4;
       unsigned long cid = strtoul(q, &q, 10);
       while (*q == ' ' || *q == '\t') q++;
       unsigned long reg = strtoul(q, &q, 10);
-      if (cid > 0 && cid < 4096 && reg <= 65534 && count < MAX_CUPS) {
+      const char* hide = strstr(p, "hide=");
+      int skip = 0;
+      if (hide) {
+        const char* hs = hide + 5;
+        const char* he = hs;
+        while (*he && *he != ' ' && *he != '\t' && *he != '\r' && *he != '\n') he++;
+        skip = hidden_for_menu(hs, he);
+      }
+      if (skip) {
+        if (g_count < MAX_CUPS) log_line("catalog: cid %lu hidden for this menu", cid);
+      }
+      else if (cid > 0 && cid < 4096 && reg <= 65534 && count < MAX_CUPS) {
         g_cids[count] = (uint16_t)cid;
         g_regs[count] = (uint16_t)reg;
         count++;
@@ -212,6 +258,16 @@ __declspec(dllexport) int fl26_cup_configure(const uint16_t* ids, const uint16_t
     }
   log_line("catalog: %u unique competition ids", (unsigned)g_count);
   return (int)g_count;
+}
+
+__declspec(dllexport) int fl26_team_filter(const uint32_t* ids, int count)
+{
+  if (count < 0 || count > (int)(sizeof g_teams / sizeof g_teams[0])) return -1;
+  g_team_count = 0;
+  for (int i = 0; i < count; i++)
+    if (ids[i]) g_teams[g_team_count++] = ids[i];
+  log_line("teams: %u club(s) allowed in the Select Team rows", (unsigned)g_team_count);
+  return (int)g_team_count;
 }
 
 __declspec(dllexport) int fl26_cup_log(char* out, int capacity)
@@ -276,11 +332,16 @@ static int patch_destructor(void)
 #define POST_RVA       0xb31330
 #define DECIDE_RVA     0xb302b0
 #define CONFIRM_RVA    0xb30610
+#define TSC_DECIDE_RVA 0xc95a10
+#define TSC_INIT_RVA   0xc95420
+#define TSC_INSERT_RVA 0xc934f0
 
 typedef uint16_t (*phkind_fn2)(int*, int);
 typedef void (*probe_fn)(void*, uint64_t);
 
 static volatile unsigned char g_skip_original;
+static volatile uint64_t g_hook_ret;
+static volatile uint64_t g_hook_stack;
 
 static void probe_state(const char* where, void* self, uint64_t flag)
 {
@@ -376,6 +437,74 @@ static void probe_decide(void* self, uint64_t flag)
   probe_state("decide", self, flag);
 }
 
+static void probe_team_row(void* self, uint64_t row_arg)
+{
+  (void)self;
+  if (!g_team_count) return;
+  unsigned char* row = (unsigned char*)(uintptr_t)row_arg;
+  if (!row || !readable(row + 8, 0x18)) return;
+  unsigned char* begin = *(unsigned char**)(row + 8);
+  unsigned char* end = *(unsigned char**)(row + 0x10);
+  if (!begin || !end || end < begin || (size_t)(end - begin) % 0x50) return;
+  size_t n = (size_t)(end - begin) / 0x50, kept = 0;
+  for (size_t i = 0; i < n; i++) {
+    unsigned char* entry = begin + i * 0x50;
+    uint32_t id = *(uint32_t*)entry;
+    int ok = 0;
+    for (size_t k = 0; k < g_team_count; k++) if (g_teams[k] == id) { ok = 1; break; }
+    if (!ok) continue;
+    if (kept != i) memmove(begin + kept * 0x50, entry, 0x50);
+    kept++;
+  }
+  if (kept == n) return;
+  *(unsigned char**)(row + 0x10) = begin + kept * 0x50;
+  if (n && !kept) {
+    /* the whole league is outside the list: drop the row itself */
+    g_skip_original = 1;
+  }
+  log_line("teams: row keeps %u of %u club(s)", (unsigned)kept, (unsigned)n);
+}
+
+static void probe_tsc_init(void* self, uint64_t flag)
+{
+  (void)flag;
+  uint64_t ret = g_hook_ret;
+  uint64_t stack = g_hook_stack;
+  char chain[256]; size_t q = 0;
+  int shown = 0;
+  for (int i = 1; i < 48 && shown < 8 && stack; i++) {
+    uint64_t v = 0;
+    if (!readable((void*)(stack + i * 8), 8)) break;
+    v = *(uint64_t*)(stack + i * 8);
+    if (v >= 0x140001000ULL && v < 0x142000000ULL) {
+      q += (size_t)snprintf(chain + q, sizeof chain - q, " %llx", (unsigned long long)(v - g_base));
+      shown++;
+    }
+  }
+  log_line("probe tscinit: self=%p ret=%llx chain:%s",
+           self, (unsigned long long)(ret ? ret - g_base : 0), chain);
+}
+
+static void probe_tsc(void* self, uint64_t flag)
+{
+  uint64_t ret = g_hook_ret;
+  uint64_t stack = g_hook_stack;
+  char chain[256]; size_t q = 0;
+  int shown = 0;
+  for (int i = 1; i < 48 && shown < 8 && stack; i++) {
+    uint64_t v = 0;
+    if (!readable((void*)(stack + i * 8), 8)) break;
+    v = *(uint64_t*)(stack + i * 8);
+    if (v >= 0x140001000ULL && v < 0x142000000ULL) {
+      q += (size_t)snprintf(chain + q, sizeof chain - q, " %llx", (unsigned long long)(v - g_base));
+      shown++;
+    }
+  }
+  log_line("probe tsc: self=%p flag=%llu ret=%llx stack=%p chain:%s",
+           self, (unsigned long long)flag, (unsigned long long)(ret ? ret - g_base : 0),
+           (void*)stack, chain);
+}
+
 static void probe_confirm(void* self, uint64_t flag)
 {
   probe_state("confirm", self, flag);
@@ -420,6 +549,12 @@ static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, pr
   size_t n = 0;
   static const unsigned char pushes[11] = { 0x50,0x51,0x52,0x41,0x50,0x41,0x51,0x41,0x52,0x41,0x53 };
   memcpy(cave + n, pushes, sizeof pushes); n += sizeof pushes;
+  cave[n++] = 0x48; cave[n++] = 0x8d; cave[n++] = 0x44; cave[n++] = 0x24; cave[n++] = 0x38;
+  cave[n++] = 0x48; cave[n++] = 0xa3;
+  *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_hook_stack; n += 8;
+  cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x44; cave[n++] = 0x24; cave[n++] = 0x38;
+  cave[n++] = 0x48; cave[n++] = 0xa3;
+  *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)&g_hook_ret; n += 8;
   cave[n++] = 0x48; cave[n++] = 0x83; cave[n++] = 0xec; cave[n++] = 0x20;
   cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x4c; cave[n++] = 0x24; cave[n++] = 0x48;
   cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x54; cave[n++] = 0x24; cave[n++] = 0x40;
@@ -496,6 +631,12 @@ __declspec(dllexport) int fl26_cup_install(void)
   probe_hook(DECIDE_RVA, 6, decide_head, probe_decide, "decide");
   static const unsigned char confirm_head[6] = { 0x40,0x53,0x48,0x83,0xec,0x30 };
   probe_hook(CONFIRM_RVA, 6, confirm_head, probe_confirm, "confirm");
+  static const unsigned char tsc_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x40 };
+  probe_hook(TSC_DECIDE_RVA, 6, tsc_head, probe_tsc, "tsc");
+  static const unsigned char tscinit_head[10] = { 0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c,0x24,0x10 };
+  probe_hook(TSC_INIT_RVA, 10, tscinit_head, probe_tsc_init, "tscinit");
+  static const unsigned char insert_head[6] = { 0x40,0x55,0x56,0x57,0x41,0x54 };
+  probe_hook(TSC_INSERT_RVA, 6, insert_head, probe_team_row, "insert");
   return 0;
 }
 
