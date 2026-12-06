@@ -267,6 +267,106 @@ static int patch_destructor(void)
   return 0;
 }
 
+/* ---- probe: what the Cup menu's draw builder reads from the world ---- */
+#define OWNER_RVA      0x3705e10
+#define PHKIND_RVA     0x150af30
+#define DRAW_RVA       0xb31840
+#define ENTRANTS_RVA   0xb2ecc0
+#define ROWINFO_RVA    0xb1cda0
+
+typedef uint16_t (*phkind_fn2)(int*, int);
+typedef void (*probe_fn)(void*, uint64_t);
+
+static void probe_state(const char* where, void* self, uint64_t flag)
+{
+  uint64_t owner = *(uint64_t*)(g_base + OWNER_RVA);
+  uint64_t block = 0;
+  uint32_t count = 0, comp = 0;
+  uint16_t g2 = 0xffff, k3 = 0xffff;
+  if (owner && readable((void*)(owner + 0x48), 8)) block = *(uint64_t*)(owner + 0x48);
+  /* fl26caps moves the regulation array and its count; the live displacement of the
+     patched count load at 0x140a9b35f is the offset the engine itself uses. */
+  if (block && readable((void*)(g_base + 0xa9b35f), 7)) {
+    int32_t moved = *(int32_t*)(g_base + 0xa9b35f + 3);
+    if (moved > 0 && readable((void*)(block + (uint32_t)moved), 4))
+      count = *(uint32_t*)(block + (uint32_t)moved);
+  }
+  if (block && readable((void*)(block + 0xd0bcf4), 4)) {
+    if (!count && readable((void*)(block + 0xd0bcf4), 4)) count = *(uint32_t*)(block + 0xd0bcf4);
+    if (readable((void*)(block + 0x1787b5c), 4)) comp = *(uint32_t*)(block + 0x1787b5c);
+    if (readable((void*)(block + 0xc12e9c), 0x314)) {
+      phkind_fn2 pk = (phkind_fn2)(g_base + PHKIND_RVA);
+      g2 = pk((int*)&comp, 2);
+      k3 = pk((int*)&comp, 3);
+    }
+  }
+  uint32_t e0 = 0, e4 = 0;
+  if (readable((char*)self + 0xe0, 8)) {
+    e0 = *(uint32_t*)((char*)self + 0xe0);
+    e4 = *(uint32_t*)((char*)self + 0xe4);
+  }
+  log_line("probe %s: self=%p flag=%llu owner=%p block=%p count=%u comp=%u g2=%u k3=%u e0=%u e4=%u d8=%02x d9=%02x",
+           where, self, (unsigned long long)flag, (void*)owner, (void*)block, count, comp,
+           (unsigned)g2, (unsigned)k3, e0, e4,
+           readable((char*)self + 0xd8, 1) ? *(unsigned char*)((char*)self + 0xd8) : 0xff,
+           readable((char*)self + 0xd9, 1) ? *(unsigned char*)((char*)self + 0xd9) : 0xff);
+}
+
+static void probe_draw(void* self, uint64_t flag)
+{
+  probe_state("draw", self, flag);
+}
+
+static void probe_entrants(void* self, uint64_t flag)
+{
+  probe_state("entrants", self, flag);
+}
+
+/* Enter a probe function with the hook's two arguments, keep every register the original
+   bytes expect, then run those bytes and return to the next instruction. */
+static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, probe_fn fn, const char* name)
+{
+  unsigned char* site = (unsigned char*)(g_base + rva);
+  if (!readable(site, copy)) return -1;
+  if (memcmp(site, expected, (size_t)copy)) {
+    char seen[64]; size_t q = 0;
+    for (int i = 0; i < copy && q + 3 < sizeof seen; i++)
+      q += (size_t)snprintf(seen + q, sizeof seen - q, "%02x", site[i]);
+    log_line("probe: %s refused -- site has %s", name, seen);
+    return -4;
+  }
+  unsigned char* cave = NULL;
+  for (uintptr_t off = 0x20000000; off < 0x70000000; off += 0x04000000) {
+    cave = VirtualAlloc((void*)(g_base + off), 128, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (cave) break;
+  }
+  if (!cave) return -2;
+  size_t n = 0;
+  static const unsigned char pushes[11] = { 0x50,0x51,0x52,0x41,0x50,0x41,0x51,0x41,0x52,0x41,0x53 };
+  memcpy(cave + n, pushes, sizeof pushes); n += sizeof pushes;
+  cave[n++] = 0x48; cave[n++] = 0x83; cave[n++] = 0xec; cave[n++] = 0x20;
+  cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x4c; cave[n++] = 0x24; cave[n++] = 0x48;
+  cave[n++] = 0x48; cave[n++] = 0x8b; cave[n++] = 0x54; cave[n++] = 0x24; cave[n++] = 0x40;
+  cave[n++] = 0x48; cave[n++] = 0xb8;
+  *(uint64_t*)(cave + n) = (uint64_t)(uintptr_t)fn; n += 8;
+  cave[n++] = 0xff; cave[n++] = 0xd0;
+  cave[n++] = 0x48; cave[n++] = 0x83; cave[n++] = 0xc4; cave[n++] = 0x20;
+  static const unsigned char pops[11] = { 0x41,0x5b,0x41,0x5a,0x41,0x59,0x41,0x58,0x5a,0x59,0x58 };
+  memcpy(cave + n, pops, sizeof pops); n += sizeof pops;
+  memcpy(cave + n, site, (size_t)copy); n += (size_t)copy;
+  cave[n++] = 0xe9;
+  *(int32_t*)(cave + n) = (int32_t)((site + copy) - (cave + n + 4)); n += 4;
+  DWORD old;
+  if (!VirtualProtect(site, (SIZE_T)copy, PAGE_EXECUTE_READWRITE, &old)) return -3;
+  site[0] = 0xe9;
+  *(int32_t*)(site + 1) = (int32_t)(cave - (site + 5));
+  for (int i = 5; i < copy; i++) site[i] = 0x90;
+  VirtualProtect(site, (SIZE_T)copy, old, &old);
+  FlushInstructionCache(GetCurrentProcess(), site, (SIZE_T)copy);
+  log_line("probe: %s at %p (cave %p, %d bytes)", name, (void*)site, (void*)cave, copy);
+  return 0;
+}
+
 __declspec(dllexport) int fl26_cup_install(void)
 {
   if (g_installed) return 0;
@@ -303,6 +403,10 @@ __declspec(dllexport) int fl26_cup_install(void)
   g_installed = 1;
   log_line("install: FL27 CupSelect %p -> %p; all cups, native init, pool=2",
            (void*)previous, (void*)cup_handler);
+  static const unsigned char draw_head[6] = { 0x48,0x89,0x4c,0x24,0x08,0x55 };
+  static const unsigned char entrants_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x60 };
+  probe_hook(DRAW_RVA, 6, draw_head, probe_draw, "draw");
+  probe_hook(ENTRANTS_RVA, 6, entrants_head, probe_entrants, "entrants");
   return 0;
 }
 
