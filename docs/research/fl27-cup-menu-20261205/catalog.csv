@@ -1,0 +1,888 @@
+cid,name,regulations,kinds,sources
+1,FIFA Club World Cup,1,3,database-cup-phase
+2,UEFA Champions League,"2,1026,2050,3074,4098,5122,6146,7170,8194,3,1027,4,256,63009,2304,3328,4352,5376,6400,7424,8448,9472,63010,11520,12544,13568,14592,15616,16640,257,63011,2305,3329,4353,5377,6401,7425,8449,9473,63012,11521,12545,13569,14593,15617,16641,258,63013,2306,3330,4354,5378,6402,7426,8450","1,2,3",database-cup-phase
+3,UEFA Europa League,"5,1029,6,188,1212,2236,3260,4284,5308,6332,7356,8380,259,63014,2307,3331,4355,5379,6403,7427,8451,260,63015,2308,3332,4356,5380,6404,7428,8452,261,63016,2309,3333,4357,5381,6405,7429,8453,9477,63017,11525,12549,13573,14597,15621,16645,262,63018,2310,3334,4358,5382,6406,7430,8454,9478,63019,11526,12550,13574,14598,15622,16646","1,2,3",database-cup-phase
+4,UEFA Super Cup,7,3,database-cup-phase
+5,Copa Libertadores,"8,1032,2056,3080,4104,9,1033,2057,3081,4105,5129,6153,7177,8201,10","1,2,3",database-cup-phase
+8,AFC Champions League,"15,1039,2063,3087,4111,5135,6159,7183,8207,16","2,3",database-cup-phase
+15,FA Cup,23,3,"database-cup-phase,league-cup"
+16,Coppa Italia,24,3,"database-cup-phase,league-cup"
+17,Copa del Rey,25,3,"database-cup-phase,league-cup"
+18,Coupe de France,26,3,"database-cup-phase,league-cup"
+19,KNVB Cup,27,3,"database-cup-phase,league-cup"
+20,Taça de Portugal,28,3,"database-cup-phase,league-cup"
+24,Copa do Brasil,31,3,"ccup,database-cup-phase"
+27,Mundial 2026,"34,1058,2082,3106,4130,5154,6178,7202,8226,9250,63020,11298,12322,35","2,3","ccup,database-cup-phase"
+28,유럽 지역 예선,"36,1060,2084,3108,4132,5156,6180,7204,8228",2,database-cup-phase
+29,북중미 지역 예선,"37,1061,63021",2,database-cup-phase
+30,남미 지역 예선,"38,1062",2,database-cup-phase
+31,아시아-오세아니아 지역 예선,"39,1063,2087",2,database-cup-phase
+32,아프리카 지역 예선,"40,1064,2088",2,database-cup-phase
+33,UEFA EURO 2028,"41,1065,2089,3113,4137,5161,6185,42","2,3","ccup,database-cup-phase"
+34,Copa America 2027,"43,104,1128,2152,3176,4200","2,3","ccup,database-cup-phase"
+35,AFC Asian Cup,"44,1068,2092,3116,4140,45,5164,6188","2,3","ccup,database-cup-phase"
+36,Africa Cup of Nations 2027,"46,2220,3244,4268,5292,6316,7340,8364","2,3","ccup,database-cup-phase"
+37,Cup,"47,1071,2095,3119,4143,5167,6191,7215,8239,48","2,3",database-cup-phase
+42,DFB Pokal,53,3,"database-cup-phase,league-cup"
+43,US Open Cup,54,3,"database-cup-phase,league-cup"
+44,The Emperor's Cup,55,3,"database-cup-phase,league-cup"
+49,Copa Argentina AXION,59,3,"database-cup-phase,league-cup"
+56,Copa Chile,68,3,"database-cup-phase,league-cup"
+70,English Promotion Play-off,83,3,database-cup-phase
+71,Spanish 2nd Division Playoffs,84,3,database-cup-phase
+72,Italian Promotion Play-off,85,3,database-cup-phase
+73,FA Community Shield,86,3,database-cup-phase
+74,Supercopa de España,87,3,database-cup-phase
+75,Trophée des Champions,88,3,database-cup-phase
+76,Supercoppa Italiana,89,3,database-cup-phase
+77,Johan Cruyff Shield,90,3,database-cup-phase
+78,Supertaça Cândido de Oliveira,91,3,database-cup-phase
+79,Supercopa Argentina,92,3,database-cup-phase
+82,DFL Supercup,95,3,database-cup-phase
+84,Fuji Xerox Super Cup,97,3,database-cup-phase
+103,World Selection Challenge,108,3,database-cup-phase
+112,Belgian Croky Cup,122,3,"database-cup-phase,league-cup"
+113,Pro League Supercup,128,3,database-cup-phase
+115,Russian Cup,123,3,"database-cup-phase,league-cup"
+116,Russian Supercup,129,3,database-cup-phase
+118,Kypello Elladas,124,3,"database-cup-phase,league-cup"
+120,Turkish Cup,125,3,"database-cup-phase,league-cup"
+121,TFF Süper Kupa,130,3,database-cup-phase
+122,Liga BetPlay DIMAYOR I Playoffs,"119,160,161,168,169","3,4,5",database-cup-phase
+123,Copa BetPlay Dimayor,126,3,"database-cup-phase,league-cup"
+124,Superliga BetPlay,131,3,database-cup-phase
+126,Chinese FA Cup,127,3,"database-cup-phase,league-cup"
+127,Chinese FA Super Cup,132,3,database-cup-phase
+128,European Playoffs,"141,147,148,149,150,151,175","3,4,9",database-cup-phase
+129,Danish Cup,142,3,"database-cup-phase,league-cup"
+138,Scottish Cup,137,3,"database-cup-phase,league-cup"
+140,King's Cup,164,3,"database-cup-phase,league-cup"
+141,Saudi Super  Cup,165,3,database-cup-phase
+174,UEFA Conference League,"186,1210,187,189,1213,2237,3261,4285,5309,6333,7357,8381,263,63158,2311,3335,4359,5383,6407,7431,8455,9479,63159,11527,12551,13575,14599,15623,16647,17671,18695,19719,20743,21767,22791,23815,24839,25863,26887,27911,28935,29959,30983,32007,264,63160,2312,3336,4360,5384,6408,7432,8456,9480,63161,11528,12552,13576,14600,15624,16648,17672,18696,19720,20744,265,63162,2313,3337,4361,5385,6409,7433,8457,9481,63163,11529,12553,13577,14601,15625,16649,17673,18697,19721,20745,536,63164,2584,3608,4632,5656,6680,7704,8728,9752,63165,11800,12824,13848,14872,15896,16920,17944,18968,19992,21016,22040,23064,24088,25112,26136,27160,28184,29208,30232,31256,32280","1,2,3",database-cup-phase
+255,Regionalliga Ost (AUT) Play-off,757,3,database-cup-phase
+340,Australia Cup,906,3,database-cup-phase
+341,Bahraini King's Cup,908,3,database-cup-phase
+342,Bahraini Super Cup,909,3,database-cup-phase
+343,Federation Cup,910,3,database-cup-phase
+344,Hun Sen Cup,912,3,database-cup-phase
+345,Hong Kong FA Cup,914,3,database-cup-phase
+346,AIFF Super Cup,916,3,"database-cup-phase,league-cup"
+347,Piala Indonesia,918,3,"database-cup-phase,league-cup"
+348,Hazfi Cup,1024,3,"database-cup-phase,league-cup"
+349,Iranian Super Cup,1025,3,database-cup-phase
+350,Iraq FA Cup,1028,3,"database-cup-phase,league-cup"
+351,Iraqi Super Cup,1030,3,database-cup-phase
+352,Jordan FA Cup,1031,3,database-cup-phase
+353,Jordan Super Cup,1034,3,database-cup-phase
+354,Republic Day Cup,1035,3,"database-cup-phase,league-cup"
+355,Kuwait Emir Cup,1037,3,database-cup-phase
+356,Kuwait Super Cup,1038,3,database-cup-phase
+357,Kyrgyzstan Cup,1040,3,"database-cup-phase,league-cup"
+358,Kyrgyzstan Super Cup,1041,3,database-cup-phase
+359,Lebanese FA Cup,1042,3,"database-cup-phase,league-cup"
+360,Lebanese Super Cup,1043,3,database-cup-phase
+361,Taça de Macau,1044,3,"database-cup-phase,league-cup"
+362,Piala FA,1046,3,"database-cup-phase,league-cup"
+363,Piala Sumbangsih,1047,3,database-cup-phase
+364,General Aung San Shield,1048,3,database-cup-phase
+365,Sultan Qaboos Cup,1050,3,database-cup-phase
+366,Oman Super Cup,1051,3,database-cup-phase
+367,Emir of Qatar Cup,1052,3,"database-cup-phase,league-cup"
+368,Korea Cup,1054,3,"database-cup-phase,league-cup"
+369,Singapore Cup,1056,3,database-cup-phase
+370,Singapore Community Shield,1057,3,database-cup-phase
+371,Syrian Cup,1059,3,database-cup-phase
+372,Syrian Super Cup,1066,3,database-cup-phase
+373,Tajikistan Cup,1067,3,"database-cup-phase,league-cup"
+374,Tajikistan Super Cup,1069,3,database-cup-phase
+375,Thai FA Cup,1070,3,"database-cup-phase,league-cup"
+376,Thailand Champions Cup,1072,3,database-cup-phase
+377,Turkmenistan Cup,1073,3,"database-cup-phase,league-cup"
+378,Turkmenistan Super Cup,1074,3,database-cup-phase
+379,UAE President's Cup,1075,3,"database-cup-phase,league-cup"
+380,UAE Super Cup,1076,3,database-cup-phase
+381,Uzbekistan Cup,1077,3,"database-cup-phase,league-cup"
+382,Uzbekistan Super Cup,1078,3,database-cup-phase
+383,Vietnamese Cup,1079,3,"database-cup-phase,league-cup"
+384,Vietnamese Super Cup,1080,3,database-cup-phase
+385,Coupe d'Algérie,1081,3,"database-cup-phase,league-cup"
+386,Supercoupe d'Algérie,1082,3,database-cup-phase
+387,Taça de Angola,1083,3,database-cup-phase
+388,Supertaça de Angola,1084,3,database-cup-phase
+389,Botswana FA Cup,1085,3,database-cup-phase
+390,Coupe du Faso,1087,3,database-cup-phase
+391,Super Coupe du Faso,1088,3,database-cup-phase
+392,Coupe du Cameroun,1089,3,"database-cup-phase,league-cup"
+393,Coupe de Côte d'Ivoire,1091,3,database-cup-phase
+394,Super Coupe Félix Houphouët-Boigny,1092,3,database-cup-phase
+395,Coupe du Congo,1093,3,database-cup-phase
+396,Super Coupe du Congo,1094,3,database-cup-phase
+397,Egypt Cup,1095,3,"database-cup-phase,league-cup"
+398,Egyptian Super Cup,1096,3,database-cup-phase
+399,Ingwenyama Cup,1435,3,database-cup-phase
+400,Ethiopian Cup,1097,3,"database-cup-phase,league-cup"
+401,Ghanaian FA Cup,1099,3,database-cup-phase
+402,FKF Cup,1101,3,"database-cup-phase,league-cup"
+403,Libyan Cup,1103,3,database-cup-phase
+404,Libyan Super Cup,1104,3,database-cup-phase
+405,Coupe du Trône,1105,3,"database-cup-phase,league-cup"
+406,Taça de Moçambique,1107,3,"database-cup-phase,league-cup"
+407,Supertaça de Moçambique,1108,3,database-cup-phase
+408,President Federation Cup,1109,3,"database-cup-phase,league-cup"
+409,Rwanda Peace Cup,1111,3,database-cup-phase
+410,Rwanda Super Cup,1112,3,database-cup-phase
+411,Coupe du Sénégal,1113,3,database-cup-phase
+412,Trophée des Champions du Sénégal,1114,3,database-cup-phase
+413,Nedbank Cup,1115,3,"database-cup-phase,league-cup"
+414,CRDB Bank Federation Cup,1117,3,"database-cup-phase,league-cup"
+415,Community Shield Tanzania,1118,3,database-cup-phase
+416,Coupe de Tunisie,1119,3,"database-cup-phase,league-cup"
+417,Supercoupe de Tunisie,1120,3,database-cup-phase
+418,Uganda Cup,1121,3,database-cup-phase
+419,Zambian Cup,1123,3,database-cup-phase
+420,Zambian Charity Shield,1124,3,database-cup-phase
+421,Chibuku Super Cup,1125,3,"database-cup-phase,league-cup"
+422,AFA President's Cup,1127,3,database-cup-phase
+423,Canadian Championship,1130,3,"database-cup-phase,league-cup"
+424,Copa de Costa Rica,1132,3,"database-cup-phase,league-cup"
+425,Supercopa de Costa Rica,1133,3,database-cup-phase
+426,Copa Dominicana de Fútbol,1134,3,"database-cup-phase,league-cup"
+427,Copa Presidente,1136,3,"database-cup-phase,league-cup"
+428,Copa de Guatemala,1138,3,"database-cup-phase,league-cup"
+429,Copa de Honduras,1140,3,database-cup-phase
+430,JFF Champions Cup,1142,3,"database-cup-phase,league-cup"
+431,Copa MX,1144,3,"database-cup-phase,league-cup"
+432,Campeón de Campeones,1145,3,database-cup-phase
+433,Copa de Nicaragua,1146,3,"database-cup-phase,league-cup"
+435,Trinidad and Tobago FA Trophy,1150,3,database-cup-phase
+436,Copa Bolivia,1152,3,"database-cup-phase,league-cup"
+437,Copa Ecuador,1154,3,"database-cup-phase,league-cup"
+438,Supercopa Ecuador,1155,3,database-cup-phase
+439,Copa Paraguay,1156,3,"database-cup-phase,league-cup"
+440,Supercopa Paraguay,1157,3,database-cup-phase
+441,Copa de la Liga Perú,1158,3,"database-cup-phase,league-cup"
+442,Copa AUF Uruguay,1160,3,"database-cup-phase,league-cup"
+443,Supercopa Uruguaya,1161,3,database-cup-phase
+444,Copa Venezuela,1162,3,"database-cup-phase,league-cup"
+445,Fiji FA Cup,1164,3,"database-cup-phase,league-cup"
+446,Concacaf Gold Cup,"2090,3114,4138,5162,6186,2093","2,3","ccup,database-cup-phase"
+447,Kupa e Shqipërisë,1166,3,"database-cup-phase,league-cup"
+448,Superkupa e Shqipërisë,1167,3,database-cup-phase
+449,Copa Constitució,1168,3,database-cup-phase
+450,Supercopa d'Andorra,1169,3,database-cup-phase
+451,Armenian Cup,1170,3,"database-cup-phase,league-cup"
+452,Armenian Supercup,1171,3,database-cup-phase
+453,ÖFB-Cup,1172,3,"database-cup-phase,league-cup"
+454,Azerbaijan Cup,1174,3,database-cup-phase
+455,Belarusian Cup,1176,3,"database-cup-phase,league-cup"
+456,Belarusian Super Cup,1177,3,database-cup-phase
+457,Kup Bosne i Hercegovine,1178,3,"database-cup-phase,league-cup"
+458,Kupa na Bulgaria,1180,3,"database-cup-phase,league-cup"
+459,Superkupa na Bulgaria,1181,3,database-cup-phase
+460,Hrvatski nogometni kup,1182,3,"database-cup-phase,league-cup"
+461,Kypello Kyprou,1184,3,"database-cup-phase,league-cup"
+462,Cypriot Super Cup,1185,3,database-cup-phase
+463,MOL Cup,1186,3,"database-cup-phase,league-cup"
+464,Estonian Cup,1188,3,"database-cup-phase,league-cup"
+465,Estonian Supercup,1189,3,database-cup-phase
+466,Løgmanssteypið,1190,3,"database-cup-phase,league-cup"
+467,Faroe Islands Super Cup,1191,3,database-cup-phase
+468,Suomen Cup,1192,3,"database-cup-phase,league-cup"
+469,David Kipiani Cup,1194,3,"database-cup-phase,league-cup"
+470,Georgian Super Cup,1195,3,database-cup-phase
+471,Rock Cup,1196,3,database-cup-phase
+472,Pepe Reyes Cup,1197,3,database-cup-phase
+473,Magyar Kupa,1198,3,"database-cup-phase,league-cup"
+474,Icelandic Cup,1200,3,"database-cup-phase,league-cup"
+475,Icelandic Super Cup,1201,3,database-cup-phase
+476,FAI Cup,1202,3,"database-cup-phase,league-cup"
+477,President of Ireland's Cup,1203,3,database-cup-phase
+478,Israel State Cup,1204,3,"database-cup-phase,league-cup"
+479,Israel Super Cup,1205,3,database-cup-phase
+480,Kazakhstan Cup,1206,3,"database-cup-phase,league-cup"
+481,Kazakhstan Super Cup,1207,3,database-cup-phase
+482,Kupa e Kosovës,1208,3,"database-cup-phase,league-cup"
+483,Superkupa e Kosovës,1209,3,database-cup-phase
+484,Latvian Cup,1211,3,"database-cup-phase,league-cup"
+485,LFF Cup,1215,3,"database-cup-phase,league-cup"
+486,LFF Supercup,1216,3,database-cup-phase
+487,Coupe de Luxembourg,1217,3,"database-cup-phase,league-cup"
+488,FA Trophy,1219,3,"database-cup-phase,league-cup"
+489,Maltese Super Cup,1220,3,database-cup-phase
+490,Moldovan Cup,1221,3,database-cup-phase
+491,Moldovan Super Cup,1222,3,database-cup-phase
+492,Montenegrin Cup,1223,3,database-cup-phase
+493,Macedonian Football Cup,1225,3,database-cup-phase
+494,Irish Cup,1227,3,"database-cup-phase,league-cup"
+495,Norwegian Cup,1229,3,"database-cup-phase,league-cup"
+496,Puchar Polski,1231,3,"database-cup-phase,league-cup"
+497,Superpuchar Polski,1232,3,database-cup-phase
+498,Cupa României,1233,3,"database-cup-phase,league-cup"
+499,Supercupa României,1234,3,database-cup-phase
+500,Coppa Titano,1235,3,database-cup-phase
+501,Supercoppa Sammarinese,1236,3,database-cup-phase
+502,Kup Srbije,1237,3,"database-cup-phase,league-cup"
+503,Slovnaft Cup,1239,3,"database-cup-phase,league-cup"
+504,Pokal Slovenije,1241,3,"database-cup-phase,league-cup"
+505,Svenska Cupen,1243,3,"database-cup-phase,league-cup"
+506,Schweizer Cup,1245,3,"database-cup-phase,league-cup"
+507,Ukrainian Cup,1247,3,"database-cup-phase,league-cup"
+508,Ukrainian Super Cup,1248,3,database-cup-phase
+509,Welsh Cup,1249,3,"database-cup-phase,league-cup"
+510,Supercopa do Brasil,1987,3,"database-cup-phase,gsuper"
+511,Supercopa de Chile,1988,3,"database-cup-phase,gsuper"
+512,Copa Sudamericana,"2048,3072,4096,5120,6144,7168,8192,9216,10240,11264,12288,13312,14336,15360,16384,17408,18432",1,database-cup-phase
+513,CAF Champions League,"2053,3077,4101,5125,6149,7173,8197,9221,10245,2054,58190","2,3","ccup,database-cup-phase"
+514,CAF Confederation Cup,"2055,3079,4103,5127,6151,7175,8199,9223,10247,2058,58191","2,3","ccup,database-cup-phase"
+515,AFC Champions League Two,"2059,3083,4107,5131,6155,7179,8203,9227,10251,2060","2,3","ccup,database-cup-phase,tcup"
+516,Copa Sudamericana,"2061,3085,4109,5133,6157,7181,8205,9229,10253,2062","2,3","ccup,database-cup-phase"
+517,CONCACAF Champions Cup,2064,3,"ccup,database-cup-phase"
+518,OFC Champions League,"2065,3089,4113,5137,6161,2066,58194","2,3","ccup,database-cup-phase"
+519,AFC Challenge League,"2067,3091,4115,5139,6163,7187,8211,9235,10259,2068","2,3","ccup,database-cup-phase"
+520,CAF Super Cup,2076,3,"ccup,database-cup-phase"
+521,Recopa Sudamericana,2077,3,"ccup,database-cup-phase"
+525,A-League Men Super Cup,907,3,database-cup-phase
+533,Irish League Cup,2105,3,"ccup,database-cup-phase"
+534,Welsh League Cup,2107,3,"ccup,database-cup-phase"
+535,Taça da Liga,2142,3,"ccup,database-cup-phase"
+536,Scottish League Cup,2144,3,"ccup,database-cup-phase"
+537,Regionalliga Nord Promotion Play-off,2182,3,"ccup,database-cup-phase"
+538,Primera Fed. Grupo 1 Prom. Play-off,2194,3,"ccup,database-cup-phase"
+539,Primera Fed. Grupo 2 Prom. Play-off,2195,3,"ccup,database-cup-phase"
+540,Copa Sudamericana,"2079,3103,4127,5151,6175,7199,8223,9247,10271",1,database-cup-phase
+541,Pre-Libertadores,"2081,3105,4129,5153,2085,3109,4133,5157,6181,7205,8229,9253,10277",1,database-cup-phase
+566,Somalia Cup,1271,3,database-cup-phase
+640,Coupe du Togo,1251,3,database-cup-phase
+641,Coupe du Mali,1253,3,database-cup-phase
+642,Sudan Cup,1255,3,"database-cup-phase,league-cup"
+643,Coupe de Guinée,1257,3,database-cup-phase
+644,Coupe du Bénin,1259,3,"database-cup-phase,league-cup"
+645,Coupe de Mauritanie,1261,3,database-cup-phase
+646,GFA Cup,1263,3,database-cup-phase
+647,Coupe du Gabon,1265,3,database-cup-phase
+648,South Sudan National Cup,1267,3,"database-cup-phase,league-cup"
+649,Coupe du Burundi,1269,3,database-cup-phase
+650,Azadegan League Relegation Play-off,2168,3,"ccup,database-cup-phase"
+651,Taça da Guiné-Bissau,1273,3,database-cup-phase
+652,Seychelles FA Cup,1275,3,database-cup-phase
+653,Mauritian Cup,1277,3,database-cup-phase
+654,Palestine Cup,1279,3,database-cup-phase
+655,Copa Paulino Alcantara,1345,3,database-cup-phase
+656,Maldives FA Cup,1347,3,database-cup-phase
+657,Taça 12 de Novembro,1349,3,"database-cup-phase,league-cup"
+658,MFF Cup,1351,3,database-cup-phase
+659,Lao FF Cup,1353,3,database-cup-phase
+660,Brunei FA Cup,1357,3,database-cup-phase
+661,Coupe de Nouvelle-Calédonie,1363,3,"database-cup-phase,league-cup"
+662,Coupe de Tahiti,1365,3,"database-cup-phase,league-cup"
+663,Copa de Guinea Ecuatorial,1369,3,"database-cup-phase,league-cup"
+664,Namibia FA Cup,1371,3,database-cup-phase
+665,Lesotho Cup,1373,3,database-cup-phase
+666,FAM Cup,1375,3,"database-cup-phase,league-cup"
+667,Liberian FA Cup,1377,3,database-cup-phase
+668,Sierra Leone FA Cup,1379,3,database-cup-phase
+669,Coupe du Niger,1381,3,database-cup-phase
+670,Coupe de la République du Congo,1383,3,database-cup-phase
+671,Coupe de Centrafrique,1385,3,database-cup-phase
+672,Coupe de Madagascar,1387,3,database-cup-phase
+673,Coupe du Tchad,1389,3,"database-cup-phase,league-cup"
+674,Taça de Cabo Verde,1391,3,database-cup-phase
+675,Coupe des Comores,1393,3,database-cup-phase
+676,Taça Nacional de São Tomé e Príncipe,1395,3,"database-cup-phase,league-cup"
+677,CTFA Cup,1397,3,database-cup-phase
+678,Yemeni President Cup,1401,3,database-cup-phase
+679,PFF National Challenge Cup,1403,3,database-cup-phase
+680,Antigua and Barbuda FA Cup,1407,3,database-cup-phase
+681,Beker van Suriname,1409,3,database-cup-phase
+682,SKNFA FA Cup,1415,3,database-cup-phase
+683,Dominica Nations Cup,1417,3,"database-cup-phase,league-cup"
+684,Copa Betico Croes,1421,3,database-cup-phase
+685,SVGFF Knock-out Cup,1423,3,"database-cup-phase,league-cup"
+686,SLFA FA Cup,1427,3,"database-cup-phase,league-cup"
+687,Samoa Cup,1429,3,"database-cup-phase,league-cup"
+688,FFAS President's Cup,1431,3,"database-cup-phase,league-cup"
+689,VFF Bred Cup,1433,3,database-cup-phase
+690,Motsepe Championship Rel. Play-off,2170,3,"ccup,database-cup-phase"
+691,Kategoria e Parë Promotion Play-off,2172,3,"ccup,database-cup-phase"
+692,Primera B de Chile Promotion Play-off,2171,3,"ccup,database-cup-phase"
+693,EFL League One Promotion Play-off,2175,3,"ccup,database-cup-phase"
+694,EFL League Two Promotion Play-off,2176,3,"ccup,database-cup-phase"
+695,National League Promotion Play-off,2177,3,"ccup,database-cup-phase"
+696,Ligue 3 Relegation Play-off,2179,3,"ccup,database-cup-phase"
+697,2. Bundesliga Relegation Play-off,2180,3,"ccup,database-cup-phase"
+698,3. Liga Relegation Play-off,2181,3,"ccup,database-cup-phase"
+699,NB II Relegation Play-off,2183,3,"ccup,database-cup-phase"
+700,Eerste Divisie Relegation Play-off,2186,3,"ccup,database-cup-phase"
+701,I liga Promotion Play-off,2188,3,"ccup,database-cup-phase"
+702,II liga Promotion Play-off,2189,3,"ccup,database-cup-phase"
+704,Liga 3 Relegation Play-off,2191,3,"ccup,database-cup-phase"
+705,Challenge League Relegation Play-off,2198,3,"ccup,database-cup-phase"
+706,TFF 1. Lig Promotion Play-off,2199,3,"ccup,database-cup-phase"
+707,NIFL Championship Relegation Play-off,2206,3,"ccup,database-cup-phase"
+708,2. liga Slovakia Relegation Play-off,2208,3,"ccup,database-cup-phase"
+709,Thai League 2 Promotion Play-off,2209,3,"ccup,database-cup-phase"
+710,Lengjudeild karla Promotion Play-off,2184,3,"ccup,database-cup-phase"
+711,LOI First Division Rel. Play-off,2185,3,"ccup,database-cup-phase"
+723,Liga FPD Apertura Playoffs,2146,3,"ccup,database-cup-phase"
+724,Liga FPD Clausura Playoffs,2147,3,"ccup,database-cup-phase"
+725,El Salvador Apertura Playoffs,2148,3,"ccup,database-cup-phase"
+726,El Salvador Clausura Playoffs,2149,3,"ccup,database-cup-phase"
+727,Guatemala Apertura Playoffs,2150,3,"ccup,database-cup-phase"
+728,Guatemala Clausura Playoffs,2151,3,"ccup,database-cup-phase"
+729,Honduras Apertura Playoffs,2153,3,"ccup,database-cup-phase"
+730,Honduras Clausura Playoffs,2154,3,"ccup,database-cup-phase"
+731,Liga MX Apertura Playoffs,2155,3,"ccup,database-cup-phase"
+732,Liga MX Clausura Playoffs,2156,3,"ccup,database-cup-phase"
+733,Liga de Expansión MX Apertura Playoffs,2157,3,"ccup,database-cup-phase"
+734,Liga de Expansión MX Clausura Playoffs,2158,3,"ccup,database-cup-phase"
+735,Nicaragua Apertura Playoffs,2159,3,"ccup,database-cup-phase"
+736,Nicaragua Clausura Playoffs,2160,3,"ccup,database-cup-phase"
+737,Liga Puerto Rico Apertura Playoffs,2161,3,"ccup,database-cup-phase"
+738,Liga Puerto Rico Clausura Playoffs,2162,3,"ccup,database-cup-phase"
+739,Championship Indonesia Prom. Play-off,2167,3,"ccup,database-cup-phase"
+740,National League North Prom. Play-off,2178,3,"ccup,database-cup-phase"
+741,Liga Portugal 2 Relegation Play-off,2190,3,"ccup,database-cup-phase"
+742,TFF 2. Lig Beyaz Prom. Play-off,2200,3,"ccup,database-cup-phase"
+743,NB III Északkelet Promotion Play-off,2203,3,"ccup,database-cup-phase"
+744,NB III Északnyugat Promotion Play-off,2204,3,"ccup,database-cup-phase"
+745,TFF 2. Lig Kırmızı Prom. Play-off,2210,3,"ccup,database-cup-phase"
+746,TFF 3. Lig 1. Grup Promotion Play-off,2211,3,"ccup,database-cup-phase"
+747,TFF 3. Lig 2. Grup Promotion Play-off,2212,3,"ccup,database-cup-phase"
+748,TFF 3. Lig 3. Grup Promotion Play-off,2213,3,"ccup,database-cup-phase"
+749,Regionalliga West (AUT) Play-off,2214,3,"ccup,database-cup-phase"
+750,National League South Prom. Play-off,2215,3,"ccup,database-cup-phase"
+754,Botola Pro 2 Relegation Play-off,2169,3,"ccup,database-cup-phase"
+755,Scottish Championship Rel. Play-off,2192,3,"ccup,database-cup-phase"
+756,Scottish League One Rel. Play-off,2193,3,"ccup,database-cup-phase"
+757,Ukrainian First League Rel. Play-off,2201,3,"ccup,database-cup-phase"
+758,Scottish League Two Rel. Play-off,2205,3,"ccup,database-cup-phase"
+759,Liga e Parë Relegation Play-off,2207,3,"ccup,database-cup-phase"
+760,1. divisjon Relegation Play-off,2187,3,"ccup,database-cup-phase"
+761,Superettan Relegation Play-off,2196,3,"ccup,database-cup-phase"
+762,Copa Simón Bolívar Rel. Play-off,2202,3,"ccup,database-cup-phase"
+763,CAF Champions League,"2049,3073,4097,5121,6145,7169,8193,9217,10241,11265,12289,13313,14337,15361,16385,17409,18433",1,database-cup-phase
+764,CAF Confederation Cup,"2051,3075,4099,5123,6147,7171,8195,9219,10243,11267,12291,13315,14339,15363,16387,17411,18435",1,database-cup-phase
+765,CONCACAF Champions Cup,"2052,3076,4100,5124,6148,7172,8196,9220,10244,11268,12292,13316",1,database-cup-phase
+766,Challenger Pro League Prom. Play-off,2174,3,"ccup,database-cup-phase"
+767,Ettan Relegation Play-off,2197,3,"ccup,database-cup-phase"
+768,UEFA Nations League A,"2096,3120,4144,5168,6192,2099","2,3","ccup,database-cup-phase"
+774,Bangladesh Premier League Super Cup,911,3,database-cup-phase
+776,Cambodian Premier League Super Cup,913,3,database-cup-phase
+801,Hong Kong Premier League Super Cup,915,3,database-cup-phase
+824,Indian Super League Super Cup,917,3,database-cup-phase
+826,Super League Indonesia Super Cup,919,3,database-cup-phase
+827,DPR Korea Premier Football League Super Cup,1036,3,database-cup-phase
+828,Liga de Elite Super Cup,1045,3,database-cup-phase
+831,Myanmar National League Super Cup,1049,3,database-cup-phase
+832,Qatar Stars League Super Cup,1053,3,database-cup-phase
+833,K League 1 Super Cup,1055,3,database-cup-phase
+855,Botswana Premier League Super Cup,1086,3,database-cup-phase
+856,Elite One Super Cup,1090,3,database-cup-phase
+857,Ethiopian Premier League Super Cup,1098,3,database-cup-phase
+858,Ghana Premier League Super Cup,1100,3,database-cup-phase
+859,Kenyan Premier League Super Cup,1102,3,database-cup-phase
+860,Botola Pro Super Cup,1106,3,database-cup-phase
+861,Nigeria Premier Football League Super Cup,1110,3,database-cup-phase
+862,South African Premiership Super Cup,1116,3,database-cup-phase
+863,Uganda Premier League Super Cup,1122,3,database-cup-phase
+864,Zimbabwe Premier Soccer League Super Cup,1126,3,database-cup-phase
+865,AFA Senior Male League Super Cup,1129,3,database-cup-phase
+866,Canadian Premier League Super Cup,1131,3,database-cup-phase
+867,Liga Dominicana de Fútbol Super Cup,1135,3,database-cup-phase
+868,Primera División de El Salvador Super Cup,1137,3,database-cup-phase
+869,Liga Nacional de Guatemala Super Cup,1139,3,database-cup-phase
+870,Liga Nacional de Honduras Super Cup,1141,3,database-cup-phase
+871,Jamaica Premier League Super Cup,1143,3,database-cup-phase
+873,Liga Primera de Nicaragua Super Cup,1147,3,database-cup-phase
+900,FIFA Club World Cup,"2224,3248,4272,5296,6320,7344,8368,9392,10416,177","2,3","ccup,database-cup-phase"
+1023,Liga Panameña de Fútbol Cup,1148,3,"database-cup-phase,league-cup"
+1268,OFC Pro League Finals,"1797,2746,2747,2748,58195","3,4","database-cup-phase,tcup"
+1279,Liga Panameña de Fútbol Super Cup,1149,3,database-cup-phase
+1316,TT Premier League Super Cup,1151,3,database-cup-phase
+1317,División Profesional Super Cup,1153,3,database-cup-phase
+1396,Liga 1 Perú Super Cup,1159,3,database-cup-phase
+1397,Liga FUTVE Super Cup,1163,3,database-cup-phase
+1398,Fiji Premier League Super Cup,1165,3,database-cup-phase
+1399,Österreichische Bundesliga Super Cup,1173,3,database-cup-phase
+1400,Azerbaijan Premier League Super Cup,1175,3,database-cup-phase
+1401,Premijer liga BiH Super Cup,1179,3,database-cup-phase
+1402,SuperSport HNL Super Cup,1183,3,database-cup-phase
+1403,Czech First League Super Cup,1187,3,database-cup-phase
+1404,Veikkausliiga Super Cup,1193,3,database-cup-phase
+1405,NB I Super Cup,1199,3,database-cup-phase
+1406,Virslīga Super Cup,1214,3,database-cup-phase
+1407,Luxembourg National Division Super Cup,1218,3,database-cup-phase
+1408,Prva crnogorska liga Super Cup,1224,3,database-cup-phase
+1409,Prva Makedonska Liga Super Cup,1226,3,database-cup-phase
+1410,NIFL Premiership Super Cup,1228,3,database-cup-phase
+1411,Eliteserien Super Cup,1230,3,database-cup-phase
+1412,SuperLiga Srbije Super Cup,1238,3,database-cup-phase
+1413,Niké liga Super Cup,1240,3,database-cup-phase
+1414,PrvaLiga Super Cup,1242,3,database-cup-phase
+1415,Allsvenskan Super Cup,1244,3,database-cup-phase
+1416,Swiss Super League Super Cup,1246,3,database-cup-phase
+1417,Cymru Premier Super Cup,1250,3,database-cup-phase
+1418,Championnat National du Togo Super Cup,1252,3,database-cup-phase
+1419,Ligue 1 Mali Super Cup,1254,3,database-cup-phase
+1420,Sudan Premier League Super Cup,1256,3,database-cup-phase
+1421,Ligue 1 Pro Guinée Super Cup,1258,3,database-cup-phase
+1422,Ligue 1 du Bénin Super Cup,1260,3,database-cup-phase
+1423,Super D1 Mauritanie Super Cup,1262,3,database-cup-phase
+1424,GFA League First Division Super Cup,1264,3,database-cup-phase
+1425,National Foot 1 Super Cup,1266,3,database-cup-phase
+1426,South Sudan Premier League Super Cup,1268,3,database-cup-phase
+1427,Primus Ligue Super Cup,1270,3,database-cup-phase
+1428,Somali National League Super Cup,1272,3,database-cup-phase
+1429,Campeonato Nacional da Guiné-Bissau Super Cup,1274,3,database-cup-phase
+1430,Seychelles Premier League Super Cup,1276,3,database-cup-phase
+1431,Mauritian Premier League Super Cup,1278,3,database-cup-phase
+1432,West Bank Premier League Super Cup,1344,3,database-cup-phase
+1433,Philippines Football League Super Cup,1346,3,database-cup-phase
+1434,Dhivehi Premier League Super Cup,1348,3,database-cup-phase
+1435,Liga Futebol Timor-Leste Super Cup,1350,3,database-cup-phase
+1436,Mongolian Premier League Super Cup,1352,3,database-cup-phase
+1437,Lao League 1 Super Cup,1354,3,database-cup-phase
+1438,Bhutan Premier League Cup,1355,3,"database-cup-phase,league-cup"
+1439,Bhutan Premier League Super Cup,1356,3,database-cup-phase
+1440,Brunei Super League Super Cup,1358,3,database-cup-phase
+1441,Ligue Haïtienne Cup,1359,3,database-cup-phase
+1442,Ligue Haïtienne Super Cup,1360,3,database-cup-phase
+1443,Liga Puerto Rico Cup,1361,3,database-cup-phase
+1444,Liga Puerto Rico Super Cup,1362,3,database-cup-phase
+1445,Super Ligue de Nouvelle-Calédonie Super Cup,1364,3,database-cup-phase
+1446,Ligue 1 Tahiti Super Cup,1366,3,database-cup-phase
+1447,Solomon Islands S-League Cup,1367,3,"database-cup-phase,league-cup"
+1448,Solomon Islands S-League Super Cup,1368,3,database-cup-phase
+1449,Liga Nacional de Guinea Ecuatorial Super Cup,1370,3,database-cup-phase
+1450,Namibia Premiership Super Cup,1372,3,database-cup-phase
+1451,Lesotho Premier League Super Cup,1374,3,database-cup-phase
+1452,Super League of Malawi Super Cup,1376,3,database-cup-phase
+1453,Liberian First Division Super Cup,1378,3,database-cup-phase
+1454,Sierra Leone Premier League Super Cup,1380,3,database-cup-phase
+1455,Super Ligue du Niger Super Cup,1382,3,database-cup-phase
+1456,Ligue 1 Congo Super Cup,1384,3,database-cup-phase
+1457,Ligue 1 Centrafrique Super Cup,1386,3,database-cup-phase
+1458,Pro League Madagascar Super Cup,1388,3,database-cup-phase
+1459,Championnat du Tchad Super Cup,1390,3,database-cup-phase
+1460,Campeonato Nacional de Cabo Verde Super Cup,1392,3,database-cup-phase
+1461,Championnat des Comores Super Cup,1394,3,database-cup-phase
+1462,Campeonato de São Tomé e Príncipe Super Cup,1396,3,database-cup-phase
+1463,Taiwan Football Premier League Super Cup,1398,3,database-cup-phase
+1464,Nepal National League Cup,1399,3,"database-cup-phase,league-cup"
+1465,Nepal National League Super Cup,1400,3,database-cup-phase
+1466,Yemeni League Super Cup,1402,3,database-cup-phase
+1467,Pakistan Premier League Super Cup,1404,3,database-cup-phase
+1468,GFF Elite League Cup,1405,3,"database-cup-phase,league-cup"
+1469,GFF Elite League Super Cup,1406,3,database-cup-phase
+1470,Antigua and Barbuda Premier Division Super Cup,1408,3,database-cup-phase
+1471,Suriname Major League Super Cup,1410,3,database-cup-phase
+1472,Premier League of Belize Cup,1411,3,database-cup-phase
+1473,Premier League of Belize Super Cup,1412,3,database-cup-phase
+1474,Promé Divishon Cup,1413,3,database-cup-phase
+1475,Promé Divishon Super Cup,1414,3,database-cup-phase
+1476,SKNFA Premier League Super Cup,1416,3,database-cup-phase
+1477,Dominica Premier League Super Cup,1418,3,database-cup-phase
+1478,GFA Premier Division Cup,1419,3,database-cup-phase
+1479,GFA Premier Division Super Cup,1420,3,database-cup-phase
+1480,Division di Honor Super Cup,1422,3,database-cup-phase
+1481,SVGFF Premier Division Super Cup,1424,3,database-cup-phase
+1482,Barbados Premier League Cup,1425,3,"database-cup-phase,league-cup"
+1483,Barbados Premier League Super Cup,1426,3,database-cup-phase
+1484,SLFA First Division Super Cup,1428,3,database-cup-phase
+1485,Samoa National League Super Cup,1430,3,database-cup-phase
+1486,FFAS Senior League Super Cup,1432,3,database-cup-phase
+1487,Vanuatu National Super League Super Cup,1434,3,database-cup-phase
+1488,Premier League of Eswatini Super Cup,1436,3,database-cup-phase
+1489,Afghanistan Premier League Cup,1437,3,"database-cup-phase,league-cup"
+1490,Afghanistan Premier League Super Cup,1438,3,database-cup-phase
+1491,Sri Lanka Super League Cup,1439,3,"database-cup-phase,league-cup"
+1492,Sri Lanka Super League Super Cup,1440,3,database-cup-phase
+1493,Djibouti Premier League Cup,1441,3,"database-cup-phase,league-cup"
+1494,Djibouti Premier League Super Cup,1442,3,database-cup-phase
+1495,Eritrean Premier League Cup,1443,3,"database-cup-phase,league-cup"
+1496,Eritrean Premier League Super Cup,1444,3,database-cup-phase
+1497,Bahamas Premier League Cup,1445,3,"database-cup-phase,league-cup"
+1498,Bahamas Premier League Super Cup,1446,3,database-cup-phase
+1499,Bermuda Premier Division Cup,1447,3,"database-cup-phase,league-cup"
+1500,Bermuda Premier Division Super Cup,1448,3,database-cup-phase
+1501,Cayman Islands Premier League Cup,1449,3,"database-cup-phase,league-cup"
+1502,Cayman Islands Premier League Super Cup,1450,3,database-cup-phase
+1503,Cuban Premier League Cup,1451,3,"database-cup-phase,league-cup"
+1504,Cuban Premier League Super Cup,1452,3,database-cup-phase
+1505,Montserrat Championship Cup,1453,3,"database-cup-phase,league-cup"
+1506,Montserrat Championship Super Cup,1454,3,database-cup-phase
+1507,Turks and Caicos Premier League Cup,1455,3,"database-cup-phase,league-cup"
+1508,Turks and Caicos Premier League Super Cup,1456,3,database-cup-phase
+1509,BVIFA National League Cup,1457,3,"database-cup-phase,league-cup"
+1510,BVIFA National League Super Cup,1458,3,database-cup-phase
+1511,US Virgin Islands Premier League Cup,1459,3,"database-cup-phase,league-cup"
+1512,US Virgin Islands Premier League Super Cup,1460,3,database-cup-phase
+1513,Cook Islands Round Cup Cup,1461,3,"database-cup-phase,league-cup"
+1514,Cook Islands Round Cup Super Cup,1462,3,database-cup-phase
+1515,PNG National Soccer League Cup,1463,3,"database-cup-phase,league-cup"
+1516,PNG National Soccer League Super Cup,1464,3,database-cup-phase
+1517,Tonga Major League Cup,1465,3,"database-cup-phase,league-cup"
+1518,Tonga Major League Super Cup,1466,3,database-cup-phase
+1519,Guam Soccer League Cup,1467,3,"database-cup-phase,league-cup"
+1520,Guam Soccer League Super Cup,1468,3,database-cup-phase
+1521,Palau Soccer League Cup,1469,3,"database-cup-phase,league-cup"
+1522,Palau Soccer League Super Cup,1470,3,database-cup-phase
+1523,Liechtenstein Super League Cup,1471,3,database-cup-phase
+1524,Liechtenstein Super League Super Cup,1472,3,database-cup-phase
+1525,Monaco Premier League Cup,1473,3,database-cup-phase
+1526,Monaco Premier League Super Cup,1474,3,database-cup-phase
+1527,FA Youth Cup,1475,3,database-cup-phase
+1528,U18 Community Shield,1476,3,database-cup-phase
+1529,DFB-Pokal U18,1477,3,database-cup-phase
+1530,DFL-Supercup U18,1478,3,database-cup-phase
+1531,Copa del Rey Juvenil U18,1479,3,database-cup-phase
+1532,Supercopa de España U18,1480,3,database-cup-phase
+1533,Coppa Italia Primavera U18,1481,3,database-cup-phase
+1534,Supercoppa Primavera U18,1482,3,database-cup-phase
+1535,Coupe Gambardella U18,1483,3,database-cup-phase
+1536,Trophée des Champions U18,1484,3,database-cup-phase
+1537,Taça de Portugal U17,1485,3,database-cup-phase
+1538,Supertaça Cândido de Oliveira U17,1486,3,database-cup-phase
+1539,KNVB Beker U18,1487,3,database-cup-phase
+1540,Johan Cruijff Schaal U18,1488,3,database-cup-phase
+1541,Beker van België U18,1489,3,database-cup-phase
+1542,Belgische Supercup U18,1490,3,database-cup-phase
+1543,Ziraat Türkiye Kupası U17,1491,3,database-cup-phase
+1544,Turkcell Süper Kupa U17,1492,3,database-cup-phase
+1545,Κύπελλο Super League K19 U17,1493,3,database-cup-phase
+1546,Copa do Brasil U17,1494,3,"database-cup-phase,league-cup"
+1547,Supercopa do Brasil U17,1495,3,database-cup-phase
+1548,Copa Argentina U17,1496,3,"database-cup-phase,league-cup"
+1549,Supercopa Argentina U17,1497,3,database-cup-phase
+1550,Copa BetPlay U17,1498,3,"database-cup-phase,league-cup"
+1551,Superliga BetPlay U17,1499,3,database-cup-phase
+1552,Copa MX U17,1500,3,database-cup-phase
+1553,Campeón de Campeones U17,1501,3,database-cup-phase
+1554,Lamar Hunt U.S. Open Cup,1502,3,database-cup-phase
+1555,Lamar Hunt U.S. Open Cup,1503,3,"database-cup-phase,league-cup"
+1556,J Youth Cup U17,1504,3,"database-cup-phase,league-cup"
+1557,J Youth Super Cup,1505,3,database-cup-phase
+1558,Copa AUF Juvenil Sub-17,1506,3,database-cup-phase
+1559,Supercopa Juvenil AUF,1507,3,database-cup-phase
+1560,Hrvatski U17 Kup,1508,3,database-cup-phase
+1561,ÖFB U17 Jugend Cup,1509,3,database-cup-phase
+1562,SAFA U17 Cup,1510,3,database-cup-phase
+1563,FA Youth Cup U19,1511,3,database-cup-phase
+1564,Premier League U19 Super Cup,1512,3,database-cup-phase
+1565,Coupe Gambardella U19,1513,3,database-cup-phase
+1566,Trophée des Champions U19,1514,3,database-cup-phase
+1567,DFB-Pokal der Junioren U19,1515,3,database-cup-phase
+1568,Deutscher U19 Supercup,1516,3,database-cup-phase
+1569,Coppa Italia Primavera,1517,3,database-cup-phase
+1570,Supercoppa Primavera,1518,3,database-cup-phase
+1571,Copa del Rey Juvenil,1519,3,database-cup-phase
+1572,Supercopa Juvenil,1520,3,database-cup-phase
+1573,ÖFB U17 Jugend Cup,1521,3,database-cup-phase
+1574,Beker van België U19,1522,3,database-cup-phase
+1575,Belgische Supercup U19,1523,3,database-cup-phase
+1576,Hrvatski U17 Kup,1944,3,database-cup-phase
+1577,Κύπελλο Super League K19 U19,1945,3,database-cup-phase
+1578,KNVB Beker U19,1946,3,database-cup-phase
+1579,Johan Cruijff Schaal U19,1947,3,database-cup-phase
+1580,Taça de Portugal U19,1948,3,database-cup-phase
+1581,Supertaça Cândido de Oliveira U19,1949,3,database-cup-phase
+1582,Ziraat Türkiye Kupası U19,1950,3,database-cup-phase
+1583,Turkcell Süper Kupa U19,1951,3,database-cup-phase
+1584,J Youth Cup U19,1952,3,database-cup-phase
+1585,J Youth Super Cup,1953,3,database-cup-phase
+1586,Copa Argentina U19,1954,3,"database-cup-phase,league-cup"
+1587,Supercopa Argentina U19,1955,3,database-cup-phase
+1588,Copa do Brasil U19,1956,3,"database-cup-phase,league-cup"
+1589,Supercopa do Brasil U19,1957,3,database-cup-phase
+1590,Copa BetPlay U19,1958,3,"database-cup-phase,league-cup"
+1591,Superliga BetPlay U19,1959,3,database-cup-phase
+1592,Copa AUF Juvenil Sub-19,1960,3,database-cup-phase
+1593,Supercopa Juvenil AUF,1961,3,database-cup-phase
+1594,SAFA U19 Cup,1962,3,database-cup-phase
+1595,Copa MX U19,1963,3,database-cup-phase
+1596,Campeón de Campeones U19,1964,3,database-cup-phase
+1597,Lamar Hunt U.S. Open Cup,1965,3,"database-cup-phase,league-cup"
+1598,Lamar Hunt U.S. Open Cup,1966,3,"database-cup-phase,league-cup"
+1599,Scottish Youth Cup,1967,3,database-cup-phase
+1600,Scottish Youth Super Cup,1968,3,database-cup-phase
+1601,Scottish FA Youth Cup,1969,3,database-cup-phase
+1602,Scottish Youth Super Cup,1970,3,database-cup-phase
+1603,Egyptian FA Youth Cup,1971,3,database-cup-phase
+1604,Egyptian Youth Super Cup,1972,3,database-cup-phase
+1605,Egyptian FA Youth Cup,1973,3,database-cup-phase
+1606,Egyptian Youth League Cup,1974,3,database-cup-phase
+1607,Coupe du Trône des Jeunes,1975,3,database-cup-phase
+1608,Supercoupe des Jeunes,1976,3,database-cup-phase
+1609,Coupe du Trône des Jeunes,1977,3,database-cup-phase
+1610,Supercoupe des Jeunes,1978,3,database-cup-phase
+1611,Canada Soccer Cup,1979,3,database-cup-phase
+1612,Canada Soccer Cup,1980,3,database-cup-phase
+1613,Canada Soccer  Cup,1981,3,database-cup-phase
+1614,Canadian Youth Super Cup,1982,3,database-cup-phase
+1615,Chatham Cup,1983,3,"database-cup-phase,league-cup"
+1616,Copa Constitució,1984,3,database-cup-phase
+1617,Supercopa d'Andorra,1985,3,database-cup-phase
+1618,Scotland Super Cup,1986,3,"database-cup-phase,gsuper"
+1619,Usa Super Cup,1989,3,"database-cup-phase,gsuper"
+1620,Greece Super Cup,1990,3,"database-cup-phase,gsuper"
+1621,CFU Club Shield,2069,3,database-cup-phase
+1622,Leagues Cup,"2070,3094,4118,5142,6166,7190,8214,9238,10262,2071","2,3","ccup,database-cup-phase"
+1623,Caribbean Cup,"2072,3096,4120,5144,6168,2073","2,3","ccup,database-cup-phase"
+1624,Central American Cup,"2074,3098,4122,5146,6170,2075","2,3","ccup,database-cup-phase"
+1625,Hong Kong Senior Challenge Shield,2078,3,"ccup,database-cup-phase"
+1626,Jordan Shield Cup,2080,3,"ccup,database-cup-phase"
+1627,Kuwait Crown Prince Cup,2083,3,"ccup,database-cup-phase"
+1628,Lebanese Elite Cup,2086,3,"ccup,database-cup-phase"
+1629,Malaysia Cup,2091,3,"ccup,database-cup-phase"
+1630,QSL Cup,2094,3,"ccup,database-cup-phase"
+1631,Thai League Cup,2097,3,"ccup,database-cup-phase"
+1632,UAE League Cup,2098,3,"ccup,database-cup-phase"
+1633,Egyptian League Cup,2100,3,"ccup,database-cup-phase"
+1634,Carling Knockout,2102,3,"ccup,database-cup-phase"
+1635,Toto Cup,2103,3,"ccup,database-cup-phase"
+1636,U18 Premier League Cup,2108,3,"ccup,database-cup-phase"
+1637,Nachwuchspokal U18,2110,3,"ccup,database-cup-phase"
+1638,Copa LaLiga U18,2112,3,"ccup,database-cup-phase"
+1639,Coppa Lega U18,2114,3,"ccup,database-cup-phase"
+1640,Trophée des Champions U18,2116,3,"ccup,database-cup-phase"
+1641,Taça da Liga U17,2118,3,"ccup,database-cup-phase"
+1642,PSL Development League Cup,2120,3,"ccup,database-cup-phase"
+1643,Premier League U19 Cup,2121,3,"ccup,database-cup-phase"
+1644,Coupe de la Ligue U19,2123,3,"ccup,database-cup-phase"
+1645,Bundesliga U19 Pokal,2125,3,"ccup,database-cup-phase"
+1646,Coppa Primavera U19,2127,3,"ccup,database-cup-phase"
+1647,Copa de la Liga Juvenil,2129,3,"ccup,database-cup-phase"
+1648,Taça da Liga U19,2131,3,"ccup,database-cup-phase"
+1649,PSL Development League Cup,2133,3,"ccup,database-cup-phase"
+1650,Scottish Academy League Cup,2134,3,"ccup,database-cup-phase"
+1651,Scottish Academy League Cup,2136,3,"ccup,database-cup-phase"
+1652,Egyptian Youth League Cup,2138,3,"ccup,database-cup-phase"
+1653,Egyptian Youth Super Cup,2140,3,"ccup,database-cup-phase"
+1654,National U17 Apertura Playoffs,2163,3,"ccup,database-cup-phase"
+1655,National U17 Clausura Playoffs,2164,3,"ccup,database-cup-phase"
+1656,National U19 Apertura Playoffs,2165,3,"ccup,database-cup-phase"
+1657,National U19 Clausura Playoffs,2166,3,"ccup,database-cup-phase"
+1658,Regionalliga Ost (AUT) Play-off,2173,3,"ccup,database-cup-phase"
+1659,Concacaf Nations League A,"2101,3125,4149,2104","2,3","ccup,database-cup-phase"
+1660,ASEAN Cup,"2106,3130,4154,2109","2,3",database-cup-phase
+1661,OFC Nations Cup,"2111,3135,4159,2113","2,3","ccup,database-cup-phase"
+1662,Finalissima,2115,3,"ccup,database-cup-phase"
+1663,Copa do Nordeste,"2117,3141,4165,5189,6213,2119","2,3","ccup,database-cup-phase"
+1664,Copa Paulista,"2122,3146,4170,2124","2,3","ccup,database-cup-phase"
+1665,Copa Rio,"2126,3150,4174,2128","2,3","ccup,database-cup-phase"
+1666,Copa Mineiro,"2130,3154,4178,2132","2,3","ccup,database-cup-phase"
+1667,Copa Paraná,"2135,3159,4183,2137","2,3","ccup,database-cup-phase"
+1668,Copa Santa Catarina,"2139,3163,4187,2141","2,3","ccup,database-cup-phase"
+1669,Copa do Rio Grande do Sul,"2143,3167,4191,2145","2,3","ccup,database-cup-phase"
+1670,Copa Pernambuco,"2216,3240,4264,2217","2,3","ccup,database-cup-phase"
+1671,Copa Fares Lopes,"2218,3242,4266,2219","2,3","ccup,database-cup-phase"
+2064,CONCACAF Champions Cup,"10412,905,1929,2953,3977,5001,6025,7049,8073,9097,10121,11145,12169","1,4",database-cup-phase
+3002,Leagues Cup Third Place,1854,3,"ccup,database-cup-phase"
+3003,Caribbean Cup Third Place,1919,3,"ccup,database-cup-phase"
+3004,Central American SF Losers,1920,3,"ccup,database-cup-phase"
+3005,Central American Play-in A,1921,3,"ccup,database-cup-phase"
+3006,Central American Play-in B,1922,3,"ccup,database-cup-phase"
+3007,MLS Cup,1923,3,"ccup,database-cup-phase"
+3008,UEFA EURO 2028 Qualifying,"2722,3746,4770,5794,6818,7842,8866,9890,10914,11938,12962,13986,15010",2,"ccup,database-cup-phase"
+3009,UEFA EURO 2028 Play-off A,2000,3,"ccup,database-cup-phase"
+3010,UEFA EURO 2028 Play-off B,2001,3,"ccup,database-cup-phase"
+3011,UEFA EURO 2028 Play-off C,2002,3,"ccup,database-cup-phase"
+3012,UEFA EURO 2028 Play-off D,2003,3,"ccup,database-cup-phase"
+3013,AFCON 2027 Qualifying,"2723,3747,4771,5795,6819,7843,8867,9891,10915,11939,12963,13987,15011",2,"ccup,database-cup-phase"
+3014,UEFA World Cup 2026 Qualifying,"2724,3748,4772,5796,6820,7844,8868,9892,10916,11940,12964,13988,15012",2,"ccup,database-cup-phase"
+3015,UEFA World Cup 2026 Play-off A,2004,3,"ccup,database-cup-phase"
+3016,UEFA World Cup 2026 Play-off B,2005,3,"ccup,database-cup-phase"
+3017,UEFA World Cup 2026 Play-off C,2006,3,"ccup,database-cup-phase"
+3018,UEFA World Cup 2026 Play-off D,2007,3,"ccup,database-cup-phase"
+3019,CAF World Cup 2026 Qualifying,"2725,3749,4773,5797,6821,7845,8869,9893,10917,11941",2,"ccup,database-cup-phase"
+3020,AFC World Cup 2026 Third Round,"2726,3750,4774,5798",2,"ccup,database-cup-phase"
+3021,AFC World Cup 2026 Fourth Round,"2727,3751,4775",2,"ccup,database-cup-phase"
+3022,AFC World Cup 2026 Fifth Round,58184,3,"database-cup-phase,tcup"
+3023,OFC World Cup 2026 First Round,2729,3,"ccup,database-cup-phase"
+3024,OFC World Cup 2026 Second Round,"58186,2728,3752,4776","2,3","ccup,database-cup-phase"
+3025,CONCACAF World Cup 2026 First Round,58187,3,"database-cup-phase,tcup"
+3026,CONCACAF World Cup 2026 Second Round Group F,"2730,3754,2731,3755,2732,3756,2733,3757,2734,3758,2735,3759",2,"ccup,database-cup-phase"
+3027,CONCACAF World Cup 2026 Third Round,"2742,3766,4790,5814",2,"ccup,database-cup-phase"
+3028,FIFA Intercontinental Cup,58188,3,"database-cup-phase,tcup"
+3029,Campeones Cup,58189,3,"database-cup-phase,tcup"
+3030,FIFA Arab Cup,"2743,3767,4791,5815,6839,58192","2,3","ccup,database-cup-phase"
+3031,FIFA Arab Cup Third Place,58193,3,"ccup,database-cup-phase"
+3033,AFC Asian Cup 2027 Qualifying,"2744,3768,4792,5816,6840,7864,8888",2,"ccup,database-cup-phase"
+3034,OFC Nations Cup 2028 Qualifying,"2745,3769",2,"ccup,database-cup-phase"
+3035,Copa Acre,"2750,3774,4798,58200","2,3","ccup,database-cup-phase"
+3036,Copa Alagoas,"2754,3778,4802,58201","2,3","ccup,database-cup-phase"
+3037,Copa Amapá,"2758,3782,4806,58202","2,3","ccup,database-cup-phase"
+3038,Copa Amazonas,"2762,3786,4810,58203","2,3","ccup,database-cup-phase"
+3039,Copa Bahia,"2766,3790,4814,58204","2,3","ccup,database-cup-phase"
+3040,Copa Brasília,"2770,3794,4818,58205","2,3","ccup,database-cup-phase"
+3041,Copa Espírito Santo,"2774,3798,4822,58206","2,3","ccup,database-cup-phase"
+3042,Copa Goiás,"2778,3802,4826,58207","2,3","ccup,database-cup-phase"
+3043,Copa Maranhão,"2782,3806,4830,58208","2,3","ccup,database-cup-phase"
+3044,Copa Mato Grosso,"2786,3810,4834,58209","2,3","ccup,database-cup-phase"
+3045,Copa Mato Grosso do Sul,"2790,3814,4838,58210","2,3","ccup,database-cup-phase"
+3046,Copa Minas Gerais,"2794,3818,4842,58211","2,3","ccup,database-cup-phase"
+3047,Copa Pará,"2798,3822,4846,58212","2,3","ccup,database-cup-phase"
+3048,Copa Paraíba,"2802,3826,4850,58213","2,3","ccup,database-cup-phase"
+3049,Copa Paraná,"2806,3830,4854,58214","2,3","ccup,database-cup-phase"
+3050,Copa Pernambuco,"2810,3834,4858,58215","2,3","ccup,database-cup-phase"
+3051,Copa Piauí,"2814,3838,4862,58216","2,3","ccup,database-cup-phase"
+3052,Copa Rio Grande do Norte,"2818,3842,4866,58217","2,3","ccup,database-cup-phase"
+3053,Copa Rondônia,"2822,3846,4870,58218","2,3","ccup,database-cup-phase"
+3054,Copa Roraima,"2826,3850,4874,58219","2,3","ccup,database-cup-phase"
+3055,Copa FGF,"2830,3854,4878,58220","2,3","ccup,database-cup-phase"
+3056,Copa Santa Catarina,"2834,3858,4882,58221","2,3","ccup,database-cup-phase"
+3057,Copa Sergipe,"2838,3862,4886,58222","2,3","ccup,database-cup-phase"
+3058,Copa Tocantins,"2842,3866,4890,58223","2,3","ccup,database-cup-phase"
+3059,Copa Verde,"2900,3924,4948,5972,6996,58230","2,3","ccup,database-cup-phase"
+3060,Copa do Brasil - Fase Regional 1,266,3,"ccup,database-cup-phase"
+3061,Copa do Brasil - Fase Regional 2,267,3,"ccup,database-cup-phase"
+3062,Copa do Brasil - Fase Regional 3,268,3,"ccup,database-cup-phase"
+3063,Copa do Brasil - Fase Regional 4,269,3,"ccup,database-cup-phase"
+3064,Copa do Brasil - Fase Regional 5,270,3,"ccup,database-cup-phase"
+3065,Copa do Brasil - Fase Regional 6,271,3,"ccup,database-cup-phase"
+3066,Copa do Brasil - Fase Regional 7,272,3,"ccup,database-cup-phase"
+3067,Copa do Brasil - Fase Regional 8,273,3,"ccup,database-cup-phase"
+3068,Copa do Brasil - Fase Regional 9,274,3,"ccup,database-cup-phase"
+3069,Copa do Brasil - Fase Regional 10,275,3,"ccup,database-cup-phase"
+3070,Copa do Brasil - Fase Regional 11,276,3,"ccup,database-cup-phase"
+3071,Copa do Brasil - Fase Regional 12,277,3,"ccup,database-cup-phase"
+3171,CAF U-23 Africa Cup of Nations,"63001,64025,65049,63002","2,3","ccup,database-cup-phase"
+3172,Torneo de Esperanzas de Toulon,"63007,64031,65055,63008","2,3","ccup,database-cup-phase"
+3184,CFU Club Shield,63071,3,database-cup-phase
+3185,CFU Club Shield,"58000,59024,60048,61072,62096,58001","2,3","ccup,database-cup-phase"
+3187,Copa del Rey,58004,3,database-cup-phase
+3188,Supercopa de España,58005,3,"ccup,database-cup-phase"
+3189,Shopee Cup,"58006,59030,60054,58007","2,3","ccup,database-cup-phase"
+3190,ASEAN Hyundai Cup,"58008,59032,60056,58009","2,3","ccup,database-cup-phase"
+3191,Concacaf Nations League B,"58012,59036,60060,61084,62108,58013","2,3","ccup,database-cup-phase"
+3192,Concacaf Nations League C,"58014,59038,60062,61086,58015","2,3","ccup,database-cup-phase"
+3193,UEFA Nations League B,"58016,59040,60064,61088,62112",2,"ccup,database-cup-phase"
+3194,UEFA Nations League C,"58017,59041,60065,61089,62113",2,"ccup,database-cup-phase"
+3195,UEFA Nations League D,"58018,59042,60066",2,"ccup,database-cup-phase"
+3196,Mundial Sub-15 - Categoría A,58030,3,"ccup,database-cup-phase"
+3197,Mundial Sub-15 - Categoría B,58031,3,"ccup,database-cup-phase"
+3198,Mundial Sub-15 - Categoría C,58032,3,"ccup,database-cup-phase"
+3199,Mundial Sub-15 - Categoría D,58033,3,"ccup,database-cup-phase"
+3200,Mundial Sub-15 - Categoría E,58034,3,"ccup,database-cup-phase"
+3201,Mundial Sub-15 - Categoría F,58035,3,"ccup,database-cup-phase"
+3202,Mundial Sub-15 - Clasificación 1,"10111,11135,12159,13183,14207,15231,16255,17279,18303",2,"ccup,database-cup-phase"
+3203,Mundial Sub-15 - Clasificación 2,"10112,11136,12160,13184,14208,15232,16256,17280,18304",2,"ccup,database-cup-phase"
+3204,Mundial Sub-15 - Clasificación 3,"10116,11140,12164,13188,14212,15236,16260,17284,18308",2,"ccup,database-cup-phase"
+3205,Mundial Sub-15 - Clasificación 4,"10117,11141,12165,13189,14213,15237",2,"ccup,database-cup-phase"
+3206,Mundial Sub-15 - Clasificación 5,"10118,11142,12166,13190",2,"ccup,database-cup-phase"
+3207,Play-offs UEFA A/B,58042,3,"database-cup-phase,tcup"
+3208,Play-offs UEFA B/C,58043,3,"database-cup-phase,tcup"
+3209,Play-offs UEFA C/D,58044,3,"database-cup-phase,tcup"
+3210,CONCACAF Nations League Play-In,58045,3,"database-cup-phase,tcup"
+3211,Mundial Sub-15 - Categoría A 5.º-8.º,58046,3,"ccup,database-cup-phase"
+3212,Mundial Sub-15 - Categoría A 7.º-8.º,58047,3,"ccup,database-cup-phase"
+3213,Mundial Sub-15 - Categoría B 5.º-8.º,58048,3,"ccup,database-cup-phase"
+3214,Mundial Sub-15 - Categoría B 7.º-8.º,58049,3,"ccup,database-cup-phase"
+3215,Mundial Sub-15 - Categoría C 5.º-8.º,58050,3,"ccup,database-cup-phase"
+3216,Mundial Sub-15 - Categoría C 7.º-8.º,58051,3,"ccup,database-cup-phase"
+3217,Mundial Sub-15 - Categoría D 5.º-8.º,58052,3,"ccup,database-cup-phase"
+3218,Mundial Sub-15 - Categoría D 7.º-8.º,58053,3,"ccup,database-cup-phase"
+3219,Mundial Sub-15 - Categoría E 5.º-8.º,58054,3,"ccup,database-cup-phase"
+3220,Mundial Sub-15 - Categoría E 7.º-8.º,58055,3,"ccup,database-cup-phase"
+3221,Mundial Sub-15 - Categoría F 5.º-8.º,58056,3,"ccup,database-cup-phase"
+3222,Mundial Sub-15 - Categoría F 7.º-8.º,58057,3,"ccup,database-cup-phase"
+3223,UEFA Nations League 2028-29 A,"58058,59082,60106,61130,58059","2,3","ccup,database-cup-phase"
+3224,UEFA Nations League 2028-29 B,"58060,59084,60108,61132",2,"ccup,database-cup-phase"
+3225,UEFA Nations League 2028-29 C,"58062,59086,60110,61134",2,"ccup,database-cup-phase"
+3226,Concacaf Gold Cup Prelims,58063,3,"database-cup-phase,tcup"
+3227,FIFA ASEAN Cup,"58064,59088,60112,58067,58068","2,3","ccup,database-cup-phase,tcup"
+3228,FIFA ASEAN Challenge Cup,"58069,59093,60117,58072","2,3","ccup,database-cup-phase"
+3229,Mundial Sub-20,"1927,2951,3975,4999,6023,7047,8071,9095,10119,11143,12167,13191,14215,58074,58077","2,3","ccup,database-cup-phase,tcup"
+3230,Mundial Sub-17,"1928,2952,3976,5000,6024,7048,8072,9096,10120,11144,12168,13192,14216,58076,58078,58171","2,3","ccup,database-cup-phase,tcup"
+3231,Mundial Sub-15 - Categoría A 9.º-16.º,58080,3,"ccup,database-cup-phase"
+3232,Mundial Sub-15 - Categoría A 11.º-12.º,58081,3,"ccup,database-cup-phase"
+3233,Mundial Sub-15 - Categoría A 13.º-16.º,58082,3,"ccup,database-cup-phase"
+3234,Mundial Sub-15 - Categoría A 15.º-16.º,58083,3,"ccup,database-cup-phase"
+3235,Mundial Sub-15 - Categoría B 9.º-16.º,58084,3,"ccup,database-cup-phase"
+3236,Mundial Sub-15 - Categoría B 11.º-12.º,58085,3,"ccup,database-cup-phase"
+3237,Mundial Sub-15 - Categoría B 13.º-16.º,58086,3,"ccup,database-cup-phase"
+3238,Mundial Sub-15 - Categoría B 15.º-16.º,58087,3,"ccup,database-cup-phase"
+3239,Mundial Sub-15 - Categoría C 9.º-16.º,58088,3,"ccup,database-cup-phase"
+3240,Mundial Sub-15 - Categoría C 11.º-12.º,58089,3,"ccup,database-cup-phase"
+3241,Mundial Sub-15 - Categoría C 13.º-16.º,58090,3,"ccup,database-cup-phase"
+3242,Mundial Sub-15 - Categoría C 15.º-16.º,58091,3,"ccup,database-cup-phase"
+3243,Mundial Sub-15 - Categoría D 9.º-16.º,58092,3,"ccup,database-cup-phase"
+3244,Mundial Sub-15 - Categoría D 11.º-12.º,58093,3,"ccup,database-cup-phase"
+3245,Mundial Sub-15 - Categoría D 13.º-16.º,58094,3,"ccup,database-cup-phase"
+3246,Mundial Sub-15 - Categoría D 15.º-16.º,58095,3,"ccup,database-cup-phase"
+3247,Mundial Sub-15 - Categoría E 9.º-16.º,58096,3,"ccup,database-cup-phase"
+3248,Mundial Sub-15 - Categoría E 11.º-12.º,58097,3,"ccup,database-cup-phase"
+3249,Mundial Sub-15 - Categoría E 13.º-16.º,58098,3,"ccup,database-cup-phase"
+3250,Mundial Sub-15 - Categoría E 15.º-16.º,58099,3,"ccup,database-cup-phase"
+3251,Mundial Sub-15 - Categoría F 9.º-16.º,58100,3,"ccup,database-cup-phase"
+3252,Mundial Sub-15 - Categoría F 11.º-12.º,58101,3,"ccup,database-cup-phase"
+3253,Mundial Sub-15 - Categoría F 13.º-16.º,58102,3,"ccup,database-cup-phase"
+3254,Mundial Sub-15 - Categoría F 15.º-16.º,58103,3,"ccup,database-cup-phase"
+3255,Mundial Sub-15 - Categoría A 17.º-32.º,58104,3,"ccup,database-cup-phase"
+3256,Mundial Sub-15 - Categoría A 17.º-24.º,58105,3,"ccup,database-cup-phase"
+3257,Mundial Sub-15 - Categoría A 19.º-20.º,58106,3,"ccup,database-cup-phase"
+3258,Mundial Sub-15 - Categoría A 21.º-24.º,58107,3,"ccup,database-cup-phase"
+3259,Mundial Sub-15 - Categoría A 23.º-24.º,58108,3,"ccup,database-cup-phase"
+3260,Mundial Sub-15 - Categoría A 25.º-32.º,58109,3,"ccup,database-cup-phase"
+3261,Mundial Sub-15 - Categoría A 27.º-28.º,58110,3,"ccup,database-cup-phase"
+3262,Mundial Sub-15 - Categoría A 29.º-32.º,58111,3,"ccup,database-cup-phase"
+3263,Mundial Sub-15 - Categoría A 31.º-32.º,58112,3,"ccup,database-cup-phase"
+3264,Mundial Sub-15 - Categoría B 17.º-32.º,58113,3,"ccup,database-cup-phase"
+3265,Mundial Sub-15 - Categoría B 17.º-24.º,58114,3,"ccup,database-cup-phase"
+3266,Mundial Sub-15 - Categoría B 19.º-20.º,58115,3,"ccup,database-cup-phase"
+3267,Mundial Sub-15 - Categoría B 21.º-24.º,58116,3,"ccup,database-cup-phase"
+3268,Mundial Sub-15 - Categoría B 23.º-24.º,58117,3,"ccup,database-cup-phase"
+3269,Mundial Sub-15 - Categoría B 25.º-32.º,58118,3,"ccup,database-cup-phase"
+3270,Mundial Sub-15 - Categoría B 27.º-28.º,58119,3,"ccup,database-cup-phase"
+3271,Mundial Sub-15 - Categoría B 29.º-32.º,58120,3,"ccup,database-cup-phase"
+3272,Mundial Sub-15 - Categoría B 31.º-32.º,58121,3,"ccup,database-cup-phase"
+3273,Mundial Sub-15 - Categoría C 17.º-32.º,58122,3,"ccup,database-cup-phase"
+3274,Mundial Sub-15 - Categoría C 17.º-24.º,58123,3,"ccup,database-cup-phase"
+3275,Mundial Sub-15 - Categoría C 19.º-20.º,58124,3,"ccup,database-cup-phase"
+3276,Mundial Sub-15 - Categoría C 21.º-24.º,58125,3,"ccup,database-cup-phase"
+3277,Mundial Sub-15 - Categoría C 23.º-24.º,58126,3,"ccup,database-cup-phase"
+3278,Mundial Sub-15 - Categoría C 25.º-32.º,58127,3,"ccup,database-cup-phase"
+3279,Mundial Sub-15 - Categoría C 27.º-28.º,58128,3,"ccup,database-cup-phase"
+3280,Mundial Sub-15 - Categoría C 29.º-32.º,58129,3,"ccup,database-cup-phase"
+3281,Mundial Sub-15 - Categoría C 31.º-32.º,58130,3,"ccup,database-cup-phase"
+3282,Mundial Sub-15 - Categoría D 17.º-32.º,58131,3,"ccup,database-cup-phase"
+3283,Mundial Sub-15 - Categoría D 17.º-24.º,58132,3,"ccup,database-cup-phase"
+3284,Mundial Sub-15 - Categoría D 19.º-20.º,58133,3,"ccup,database-cup-phase"
+3285,Mundial Sub-15 - Categoría D 21.º-24.º,58134,3,"ccup,database-cup-phase"
+3286,Mundial Sub-15 - Categoría D 23.º-24.º,58135,3,"ccup,database-cup-phase"
+3287,Mundial Sub-15 - Categoría D 25.º-32.º,58136,3,"ccup,database-cup-phase"
+3288,Mundial Sub-15 - Categoría D 27.º-28.º,58137,3,"ccup,database-cup-phase"
+3289,Mundial Sub-15 - Categoría D 29.º-32.º,58138,3,"ccup,database-cup-phase"
+3290,Mundial Sub-15 - Categoría D 31.º-32.º,58139,3,"ccup,database-cup-phase"
+3291,Mundial Sub-15 - Categoría E 17.º-32.º,58140,3,"ccup,database-cup-phase"
+3292,Mundial Sub-15 - Categoría E 17.º-24.º,58141,3,"ccup,database-cup-phase"
+3293,Mundial Sub-15 - Categoría E 19.º-20.º,58142,3,"ccup,database-cup-phase"
+3294,Mundial Sub-15 - Categoría E 21.º-24.º,58143,3,"ccup,database-cup-phase"
+3295,Mundial Sub-15 - Categoría E 23.º-24.º,58144,3,"ccup,database-cup-phase"
+3296,Mundial Sub-15 - Categoría E 25.º-32.º,58145,3,"ccup,database-cup-phase"
+3297,Mundial Sub-15 - Categoría E 27.º-28.º,58146,3,"ccup,database-cup-phase"
+3298,Mundial Sub-15 - Categoría E 29.º-32.º,58147,3,"ccup,database-cup-phase"
+3299,Mundial Sub-15 - Categoría E 31.º-32.º,58148,3,"ccup,database-cup-phase"
+3300,Mundial Sub-15 - Categoría F 17.º-32.º,58149,3,"ccup,database-cup-phase"
+3301,Mundial Sub-15 - Categoría F 17.º-24.º,58150,3,"ccup,database-cup-phase"
+3302,Mundial Sub-15 - Categoría F 19.º-20.º,58151,3,"ccup,database-cup-phase"
+3303,Mundial Sub-15 - Categoría F 21.º-24.º,58152,3,"ccup,database-cup-phase"
+3304,Mundial Sub-15 - Categoría F 23.º-24.º,58153,3,"ccup,database-cup-phase"
+3305,Mundial Sub-15 - Categoría F 25.º-32.º,58154,3,"ccup,database-cup-phase"
+3306,Mundial Sub-15 - Categoría F 27.º-28.º,58155,3,"ccup,database-cup-phase"
+3307,Mundial Sub-15 - Categoría F 29.º-32.º,58156,3,"ccup,database-cup-phase"
+3308,Mundial Sub-15 - Categoría F 31.º-32.º,58157,3,"ccup,database-cup-phase"
+3309,UEFA U17 Championship,"58158,59182,60206,61230,62254",2,"ccup,database-cup-phase"
+3310,AFC U17 Asian Cup,"58159,59183,60207,61231,62255",2,"ccup,database-cup-phase"
+3311,UEFA U19 Championship,"58160,59184,60208",2,"ccup,database-cup-phase"
+3312,AFC U20 Asian Cup,"58161,59185,60209,61233,62257,58173","2,3","ccup,database-cup-phase,tcup"
+3313,CAF U17 Africa Cup of Nations,"58162,59186,60210,61234,62258,58179","2,3","ccup,database-cup-phase,tcup"
+3314,Concacaf U17 Championship,"58163,59187,60211,61235,62259",2,"ccup,database-cup-phase"
+3315,CONMEBOL U17 Championship,"58164,59188,60212",2,"ccup,database-cup-phase"
+3316,OFC U17 Championship,"58165,59189,60213,58176,58177,58178","2,3","ccup,database-cup-phase,tcup"
+3317,CAF U20 Africa Cup of Nations,"58166,59190,60214,61238,62262,58174","2,3","ccup,database-cup-phase,tcup"
+3318,Concacaf U20 Championship,"58167,59191,60215,61239,62263,58175","2,3","ccup,database-cup-phase,tcup"
+3319,CONMEBOL U20 Championship,"58168,59192,60216",2,"ccup,database-cup-phase"
+3320,OFC U19 Championship,"58169,59193,60217,58172","2,3","ccup,database-cup-phase,tcup"
+3321,Repechaje intercontinental 2026,"58180,58181,58182",3,"database-cup-phase,tcup"
+3322,Clasificatorias CONMEBOL 2026,"58183,59207,60231",3,database-cup-phase
