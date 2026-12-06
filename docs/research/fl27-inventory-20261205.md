@@ -1,13 +1,13 @@
 # FL27 - inventario de copas (2026-12-05)
 
 Fuente: `fl26world.txt` lineas `ccup` + `Competition`/`CompetitionRegulation`. 
-CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (323 lineas).
+CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (336 lineas).
 
 ## Resumen
 
-- **323 copas `ccup`** en el mundo actual.
+- **336 copas `ccup`** en el mundo actual.
 - **131 nativas** en el inventario del 2026-12-03.
-- **194 lineas nuevas/creadas** desde entonces.
+- **207 lineas nuevas/creadas** desde entonces.
 - **2 lineas antiguas sustituidas**: CFU Club Shield, ASEAN Cup.
 - **8 copas `tcup` creadas**: repechaje 58180-58182, AFC quinta 58184, CONCACAF primera 58187, Intercontinental 58188, Campeones Cup 58189 y finales de la Pro League 58195.
 - **1 `tcup` nativa**: Finalissima 2115.
@@ -42,7 +42,7 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (323 lineas).
 - Copas domesticas, copas de liga, play-offs de ascenso/descenso y copas U17/U18/U19 (Premier League U19, Bundesliga U19, Primavera, PSL Development, etc.).
 - Lista completa en `docs/research/fl27-inventory-20261205/ccups.csv`.
 
-## Creado (`ccup`, 194)
+## Creado (`ccup`, 207)
 
 ### AFC / ASEAN (4)
 
@@ -74,6 +74,22 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (323 lineas).
 ### Copa America 2027 (1)
 
 - Copa America 2027 (`104`)
+
+### Copa do Brasil 126 (13)
+
+- Copa do Brasil (`31`)
+- Copa do Brasil - Fase Regional 1 (`266`)
+- Copa do Brasil - Fase Regional 10 (`275`)
+- Copa do Brasil - Fase Regional 11 (`276`)
+- Copa do Brasil - Fase Regional 12 (`277`)
+- Copa do Brasil - Fase Regional 2 (`267`)
+- Copa do Brasil - Fase Regional 3 (`268`)
+- Copa do Brasil - Fase Regional 4 (`269`)
+- Copa do Brasil - Fase Regional 5 (`270`)
+- Copa do Brasil - Fase Regional 6 (`271`)
+- Copa do Brasil - Fase Regional 7 (`272`)
+- Copa do Brasil - Fase Regional 8 (`273`)
+- Copa do Brasil - Fase Regional 9 (`274`)
 
 ### Copas estatales/regionales Brasil (25)
 
@@ -316,6 +332,7 @@ CSV completo: `docs/research/fl27-inventory-20261205/ccups.csv` (323 lineas).
 - OFC Champions League 2026: 8 clubes, 2 grupos, KO de 4; sin plaza FIFA.
 - OFC Pro League 2027: 8 franquicias, split/finales, plaza ICC/CWC; 4 copias borradas.
 - Copas estatales/regionales de Brasil: 25 (24 estatales de 8 clubes, 2 grupos y KO de 4; Copa Verde de 16 clubes, 4 grupos).
+- Copa do Brasil 2026/27: 126 equipos en dos fases, 12 copas regionales (106 clubes: 10 de 9 y 2 de 8, KO a partido unico) y una final de 32 (20 de la Serie A + los 12 campeones regionales).
 - Mundial 2026: 48 equipos, clasificatorios, repechaje y deduplicacion de paths.
 
 ## Pendientes de este inventario
