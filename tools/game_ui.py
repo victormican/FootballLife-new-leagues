@@ -368,8 +368,24 @@ def dismiss_update():
     return False
 
 
+def dismiss_gpu_warning():
+    """The game's VRAM warning is a small window that waits for Omitir."""
+    for hwnd, title, rect in windows():
+        if title.strip().lower() != "sp football life 2027":
+            continue
+        if rect[2] - rect[0] >= 600 or rect[3] - rect[1] >= 300:
+            continue
+        focus(hwnd)
+        key("tab")
+        key("tab")
+        key("enter")
+        print("dismissed GPU warning:", rect)
+        return True
+    return False
+
+
 def auto_start(timeout=180):
-    """Start the elevated launcher, dismiss its update prompt and wait for the game."""
+    """Start the elevated launcher, dismiss its prompts and wait for the real game window."""
     if not os.path.exists(START):
         raise SystemExit("missing launcher: " + START)
     try:
@@ -394,10 +410,14 @@ def auto_start(timeout=180):
     end = time.time() + timeout
     while time.time() < end:
         dismiss_update()
+        dismiss_gpu_warning()
         found = find_game()
         if found:
-            print("game window:", found[1], found[2])
-            return found[0]
+            width = found[2][2] - found[2][0]
+            height = found[2][3] - found[2][1]
+            if width >= 600 or height >= 300:
+                print("game window:", found[1], found[2])
+                return found[0]
         time.sleep(2)
     raise SystemExit("game window did not appear in %ds" % timeout)
 
