@@ -522,6 +522,13 @@ static void probe_cupsel_rules(void* self, uint64_t index)
   g_selected_cid = cid;
   log_line("rules: self=%p index=%u cid=%u reg=%u", self, g_selected_index, cid,
            (unsigned)rows->begin[index].reg);
+  /* What the phase resolver answers for a native cup and for ours, with the world loaded:
+     0x14150af30 takes a pointer to the cid and a role (2 groups, 3 knockout). */
+  phkind_fn2 pk = (phkind_fn2)(g_base + PHKIND_RVA);
+  int native = 8, mine = 3035;
+  log_line("phkind: cid 8 g2=%u k3=%u | cid 3035 g2=%u k3=%u",
+           (unsigned)pk(&native, 2), (unsigned)pk(&native, 3),
+           (unsigned)pk(&mine, 2), (unsigned)pk(&mine, 3));
 }
 
 static void probe_cupsel_decide(void* self, uint64_t flag)
