@@ -280,19 +280,23 @@ static uint8_t* volatile g_rix_base;
 static volatile LONG g_rix_count = -1, g_rix_ok, g_rix_lock;
 static volatile LONG64 g_reg_calls, g_reg_hits, g_kind_calls, g_kind_hits, g_rix_resets;
 
-/* the array changed size or place: do its ids rise strictly (each once, and in the order a
-   binary search needs)? */
+/* the array changed size or place: keep the first record of each id.  The game's own
+   lookup walks the array and answers with that first record, so the index is exact even when
+   the ids are not in binary-search order (the worlds after 2026-11 are not: two records can
+   share an id and a later cup row can sit before an earlier one).  Building it costs one pass
+   over the array; refusing it, as the old strict-rise check did, made every id question walk
+   the whole array and turned the player scan into a ten-minute load. */
 static void rix_look(uint8_t* base, uint8_t* regs, uint32_t count)
 {
   if (InterlockedCompareExchange(&g_rix_lock, 1, 0) != 0) return;     /* another thread is at it */
   InterlockedExchange(&g_rix_ok, 0);
   memset(g_rix, 0, sizeof g_rix);
-  int ok = 1;
-  int32_t last = -1;
-  for (uint32_t i = 0; i < count; i++) {
-    uint16_t id = *(uint16_t*)(regs + (uint64_t)i * REC);
-    if ((int32_t)id <= last || id == 0xffff) { ok = 0; break; }
-    last = id;
+  int ok = count <= 0xffff;
+  if (ok) {
+    for (uint32_t i = 0; i < count; i++) {
+      uint16_t id = *(uint16_t*)(regs + (uint64_t)i * REC);
+      if (id != 0xffff && !g_rix[id]) g_rix[id] = (uint16_t)(i + 1);
+    }
   }
   g_rix_base = base;
   InterlockedExchange(&g_rix_count, (LONG)count);
@@ -310,8 +314,6 @@ static inline uint8_t* rix_hit(uint8_t* base, uint8_t* regs, uint32_t count, uin
   if (!k || k > count || k > limit) return 0;
   uint8_t* r = regs + (uint64_t)(k - 1) * REC;
   if (*(uint16_t*)r != id) return 0;
-  if (k > 1 && *(uint16_t*)(r - REC) >= id) return 0;            /* its neighbours still in order */
-  if (k < count && *(uint16_t*)(r + REC) <= id) return 0;
   return r;
 }
 
@@ -331,7 +333,7 @@ static void reg_stats(void)
   char b[240];
   snprintf(b, sizeof b, "regulation by id: %lld questions, %lld from the index; kind of a regulation: %lld, %lld from the index; "
            "the array looked over %lld times, ids %s", (long long)g_reg_calls, (long long)g_reg_hits, (long long)g_kind_calls,
-           (long long)g_kind_hits, (long long)g_rix_resets, g_rix_ok ? "rising" : "NOT rising (index off)");
+           (long long)g_kind_hits, (long long)g_rix_resets, g_rix_ok ? "first occurrence" : "index off");
   filelog(b);
 }
 
