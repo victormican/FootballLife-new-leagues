@@ -43,6 +43,7 @@
 
 #include "fl26savedir.h"
 #include "fl26swiss_table.h"
+#include "fl26swiss16_table.h"
 #include "fl26leagues_table.h"
 #include "fl26swiss_draw.h"
 
@@ -372,9 +373,12 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
 
   int six = id == UECL_ROW;
   int leagues = is_leagues_phase((uint16_t)id);
-  const fl26_pair_t* table = leagues ? FL26_LEAGUES : six ? FL26_SWISS6 : FL26_SWISS36;
-  int npairs = leagues ? FL26_LEAGUES_PAIRS : six ? FL26_SWISS6_PAIRS : FL26_SWISS36_PAIRS;
-  int nmd = leagues ? FL26_LEAGUES_MATCHDAYS : six ? FL26_SWISS6_MATCHDAYS : FL26_SWISS36_MATCHDAYS;
+  /* a regional league phase (AFC Champions League Elite: two regions of sixteen, eight
+     rounds) uses the sixteen-club draw; 36 stays for the UEFA phases */
+  int sixteen = !leagues && !six && nclubs == FL26_SWISS16_CLUBS;
+  const fl26_pair_t* table = leagues ? FL26_LEAGUES : six ? FL26_SWISS6 : sixteen ? FL26_SWISS16 : FL26_SWISS36;
+  int npairs = leagues ? FL26_LEAGUES_PAIRS : six ? FL26_SWISS6_PAIRS : sixteen ? FL26_SWISS16_PAIRS : FL26_SWISS36_PAIRS;
+  int nmd = leagues ? FL26_LEAGUES_MATCHDAYS : six ? FL26_SWISS6_MATCHDAYS : sixteen ? FL26_SWISS16_MATCHDAYS : FL26_SWISS36_MATCHDAYS;
   int rejected = 0, skipped = 0;
   /* Which club sits on which place of the draw: the table is by list position, so on its own it
      pairs whoever the positions hold, two clubs of one league included (Evo-Web, 2026-09-28:
@@ -384,7 +388,7 @@ char gen_handler(void* ctx, uint64_t reg, uint64_t flag)
     for (int i = 0; i < FL26_SWISS36_CLUBS; i++) perm[i] = (uint8_t)i;
   else
     spread_leagues((const uint32_t*)clubs->b, nclubs < FL26_SWISS36_CLUBS ? (int)nclubs : FL26_SWISS36_CLUBS, table, npairs,
-                   six ? 6 : 9, perm, id);
+                   six ? 6 : sixteen ? FL26_SWISS16_CLUBS / 4 : 9, perm, id);
   for (int k = 0; k < npairs; k++) {
     const fl26_pair_t* p = &table[k];
     if (p->home >= nclubs || p->away >= nclubs) { skipped++; continue; }
