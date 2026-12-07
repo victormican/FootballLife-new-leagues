@@ -49,13 +49,17 @@ static uint32_t g_selected_index = UINT32_MAX;
 static uint32_t g_selected_cid = UINT32_MAX;
 static uint32_t g_pending_cid = UINT32_MAX;
 
+static void arm_cup(uint32_t cid);
+
 static void log_line(const char* fmt, ...)
 {
   char line[512];
   va_list args;
+  int n = snprintf(line, sizeof line - 1, "[%llu] ", (unsigned long long)GetTickCount64());
   va_start(args, fmt);
-  int n = vsnprintf(line, sizeof line - 1, fmt, args);
+  int m = vsnprintf(line + n, sizeof line - 1 - n, fmt, args);
   va_end(args);
+  if (m > 0) n += m;
   if (n <= 0) return;
   if (n >= (int)sizeof line - 1) n = sizeof line - 2;
   line[n++] = '\n';
@@ -545,8 +549,10 @@ static void probe_cupsel_decide(void* self, uint64_t flag)
     log_line("cupsel-decide: stale rules index=%u native=%d", g_selected_index, index);
     return;
   }
-  if (g_selected_cid >= 1000 && g_selected_cid < MAX_CUPS)
+  if (g_selected_cid < MAX_CUPS) {
     g_pending_cid = g_selected_cid;
+    arm_cup(g_selected_cid);
+  }
   log_line("cupsel-decide: index=%u cid=%u pending=%u", g_selected_index,
            g_selected_cid, g_pending_cid);
 }
@@ -569,6 +575,356 @@ static void probe_tsc(void* self, uint64_t flag)
   log_line("probe tsc: self=%p flag=%llu ret=%llx stack=%p chain:%s",
            self, (unsigned long long)flag, (unsigned long long)(ret ? ret - g_base : 0),
            (void*)stack, chain);
+}
+
+/* ---- S1: let the Cup mode find an added cup's phase regulation ----
+
+   When a cup is confirmed, 0x140c6bdd0 stores it in the mode object and asks
+   0x1415177e0 for a phase regulation of that competition.  The search walks the
+   regulation array at block+<reg base> (block = [owner+0x48]) and accepts a
+   group-stage row (kind 2) only when bit 8 of its dword at +0x304 is set.  The
+   mode loader sets that bit on a native cup's rows; an added cup's rows keep it
+   clear, so the search finds nothing and the season is never opened.
+
+   So right before the original decide runs, set that single bit on the selected
+   competition's group-stage rows and ask the same search what it answers now.
+   Nothing else is modified, and only rows whose cid is the selection are touched. */
+#define REG_BASE_IMM_RVA   0x154681Fu
+#define REG_COUNT_IMM_RVA  0x1546814u
+#define PHASE_SEARCH_RVA   0x15177E0u
+#define REG_STRIDE         0x314u
+
+/* The ten competitions the Cup menu already ships with: they need no help and are left
+   exactly as the game has them.  Everything else (our cups and the game's own hidden ones)
+   is armed. */
+static const uint32_t NATIVE_CUPS[] = { 33, 2, 3, 5, 8, 27, 36, 34, 35, 37 };
+
+static uint32_t read_disp32(uintptr_t rva, const unsigned char* prefix, size_t n)
+{
+  unsigned char buf[8];
+  if (!readable((void*)(g_base + rva), n + 4)) return 0;
+  memcpy(buf, (void*)(g_base + rva), n + 4);
+  if (memcmp(buf, prefix, n) != 0) return 0;
+  uint32_t value;
+  memcpy(&value, buf + n, 4);
+  return value;
+}
+
+typedef uint16_t (*phase_search_fn)(uint32_t* cid, unsigned char* flag);
+static volatile LONG g_registered_cid = -1;
+static volatile LONG g_armed_cid = -1;
+static uint16_t g_our_ids[64];
+static int g_our_count;
+
+static void arm_cup(uint32_t cid)
+{
+  for (size_t i = 0; i < sizeof NATIVE_CUPS / sizeof NATIVE_CUPS[0]; i++)
+    if (NATIVE_CUPS[i] == cid) return;
+  uint64_t owner = *(uint64_t*)(g_base + OWNER_RVA);
+  if (!owner || !readable((void*)(owner + 0x48), 8)) return;
+  uint64_t block = *(uint64_t*)(owner + 0x48);
+  if (!block) return;
+  uint32_t reg_base = read_disp32(REG_BASE_IMM_RVA, (const unsigned char*)"\x49\x8d\x80", 3);
+  uint32_t count_off = read_disp32(REG_COUNT_IMM_RVA, (const unsigned char*)"\x41\x8b\x88", 3);
+  if (!reg_base || !count_off) { log_line("arm: cid=%u layout not recognised", cid); return; }
+  if (!readable((void*)(block + count_off), 4) || !readable((void*)(block + reg_base), REG_STRIDE)) {
+    log_line("arm: cid=%u block not readable", cid);
+    return;
+  }
+  uint32_t count = *(uint32_t*)(block + count_off);
+  if (count == 0 || count > 65536) { log_line("arm: cid=%u count=%u not usable", cid, count); return; }
+  uint32_t seen = 0, marked = 0;
+  int register_rows = (uint32_t)g_registered_cid != cid;
+  for (uint32_t i = 0; i < count; i++) {
+    unsigned char* row = (unsigned char*)(block + reg_base + (uint64_t)i * REG_STRIDE);
+    if (!readable(row, 0x308)) break;
+    if (*(uint32_t*)(row + 0x80) != cid) continue;
+    seen++;
+    if (*(uint32_t*)(row + 0x84) == 2 && !(*(uint32_t*)(row + 0x304) & 0x100)) {
+      *(uint32_t*)(row + 0x304) |= 0x100;
+      marked++;
+    }
+    if (register_rows && g_our_count < (int)(sizeof g_our_ids / sizeof g_our_ids[0]))
+      g_our_ids[g_our_count++] = *(uint16_t*)row;
+  }
+  if (register_rows) {
+    InterlockedExchange(&g_registered_cid, (LONG)cid);
+    InterlockedExchange(&g_armed_cid, (LONG)cid);
+  }
+  unsigned char flag = 0;
+  uint32_t c = cid;
+  phase_search_fn search = (phase_search_fn)(g_base + PHASE_SEARCH_RVA);
+  uint16_t phase = search(&c, &flag);
+  log_line("arm: cid=%u rows=%u marked=%u phase=%u", cid, seen, marked, (unsigned)phase);
+}
+
+#if 0
+static volatile LONG g_alloc_logs;
+
+/* The season opener, seen from its three writes: 0x158f350 hands out a free phase table,
+   0x158f9b0 files a regulation under a season slot and 0x1414fd580 initialises a header
+   entry.  Logging their arguments and call chains shows the step that runs for a native cup
+   and is skipped for an added one. */
+static void probe_chain(const char* name, void* a, void* b, uint64_t c)
+{
+  uint64_t ret = g_hook_ret;
+  uint64_t stack = g_hook_stack;
+  char chain[256]; size_t q = 0;
+  int shown = 0;
+  for (int i = 1; i < 48 && shown < 8 && stack; i++) {
+    uint64_t v = 0;
+    if (!readable((void*)(stack + i * 8), 8)) break;
+    v = *(uint64_t*)(stack + i * 8);
+    if (v >= 0x140001000ULL && v < 0x142000000ULL) {
+      q += (size_t)snprintf(chain + q, sizeof chain - q, " %llx", (unsigned long long)(v - g_base));
+      shown++;
+    }
+  }
+  if (!shown) return;
+  log_line("%s: a=%p b=%p c=%llx ret=%llx chain:%s", name, a, b,
+           (unsigned long long)c,
+           (unsigned long long)(ret >= g_base ? ret - g_base : ret), chain);
+}
+
+static void probe_alloc(void* a, uint64_t b)
+{
+  if (g_alloc_logs >= 600) return;
+  InterlockedIncrement(&g_alloc_logs);
+  probe_chain("alloc-table", a, (void*)(uintptr_t)b, 0);
+}
+
+static void probe_slot(void* a, uint64_t b)
+{
+  if (g_alloc_logs >= 600) return;
+  InterlockedIncrement(&g_alloc_logs);
+  probe_chain("slot-insert", a, (void*)(uintptr_t)b, 0);
+}
+
+static void probe_hdrinit(void* a, uint64_t b)
+{
+  if (g_alloc_logs >= 600) return;
+  InterlockedIncrement(&g_alloc_logs);
+  probe_chain("header-init", a, (void*)(uintptr_t)b, 0);
+}
+
+#endif
+static volatile LONG g_phkind_logs;
+
+/* 0x14150af30: the phase resolver, PHKIND(cid_ptr, role) -- role 2 asks for the group stage
+   regulation, 3 for the knockout.  Every caller is logged with its return chain: it shows
+   which competition ids the Cup mode actually asks about while it builds a career.  Calls
+   made by this module come from the DLL, so their chain holds no game address and is skipped. */
+static void probe_phkind(void* selfp, uint64_t role)
+{
+  if (g_phkind_logs >= 400) return;
+  uint64_t ret = g_hook_ret;
+  uint64_t stack = g_hook_stack;
+  char chain[256]; size_t q = 0;
+  int shown = 0;
+  for (int i = 1; i < 48 && shown < 8 && stack; i++) {
+    uint64_t v = 0;
+    if (!readable((void*)(stack + i * 8), 8)) break;
+    v = *(uint64_t*)(stack + i * 8);
+    if (v >= 0x140001000ULL && v < 0x142000000ULL) {
+      q += (size_t)snprintf(chain + q, sizeof chain - q, " %llx", (unsigned long long)(v - g_base));
+      shown++;
+    }
+  }
+  if (!shown) return;
+  int cid = -1;
+  if (readable(selfp, 4)) cid = *(int*)selfp;
+  InterlockedIncrement(&g_phkind_logs);
+  log_line("phkind: cid=%d role=%llu ret=%llx chain:%s", cid,
+           (unsigned long long)role,
+           (unsigned long long)(ret >= g_base ? ret - g_base : ret), chain);
+}
+
+static volatile LONG g_pool_logs;
+
+/* 0x14b6cf0 installs an image into the block: it copies [obj+0x80] to [obj+0x48] in
+   0x80-byte steps.  Logging the first record's identity of every install shows which
+   image goes into the block and when (the full world, or one cup's rows). */
+static void probe_block_copy(void* obj, uint64_t unused)
+{
+  (void)unused;
+  if (g_pool_logs >= 400) return;
+  if (!readable(obj, 0x88)) return;
+  uint64_t src = *(uint64_t*)((char*)obj + 0x80);
+  uint64_t dst = *(uint64_t*)((char*)obj + 0x48);
+  uint16_t id = 0xffff;
+  uint32_t cid = 0xffffffff, kind = 0xffffffff;
+  if (src && readable((void*)src, 0x90)) {
+    id = *(uint16_t*)src;
+    cid = *(uint32_t*)(src + 0x80);
+    kind = *(uint32_t*)(src + 0x84);
+  }
+  InterlockedIncrement(&g_pool_logs);
+  log_line("copy: obj=%p src=%p dst=%p id=%u cid=%u kind=%u",
+           obj, (void*)src, (void*)dst, (unsigned)id, cid, kind);
+}
+
+/* 0x13ac170: the per-regulation registration step.  It looks the row up in the block by
+   id and refuses it unless bit 8 of +0x304 is set; the Cup mode sets that bit only for
+   the competitions it knows.  So for the cup the user confirmed, set it just in time. */
+/* 0x1518dd0: the Cup season switch reads the selected cid and only has cases for the
+   native ids 2..37.  For one of our cups (cid >= 1000) the case is remapped to cid 2's
+   index, which shares the generic branch (0x15190f6) that walks the block's entries.
+   Only eax is touched; every other register is the game's own. */
+static int hook_cup_switch(void)
+{
+  unsigned char* site = (unsigned char*)(g_base + 0x1518dd0);
+  unsigned char expected[7];
+  if (!readable(site, sizeof expected)) return -1;
+  memcpy(expected, site, sizeof expected);
+  if (expected[0] != 0x41 || expected[1] != 0x8b || expected[2] != 0x87) {
+    log_line("switch: unexpected site %02x %02x %02x", expected[0], expected[1], expected[2]);
+    return -4;
+  }
+  log_line("switch: live load disp %#x", *(uint32_t*)(expected + 3));
+  unsigned char* cave = NULL;
+  for (uintptr_t off = 0x20000000; off < 0x70000000; off += 0x04000000) {
+    cave = VirtualAlloc((void*)(g_base + off), 64, MEM_COMMIT | MEM_RESERVE, PAGE_EXECUTE_READWRITE);
+    if (cave) break;
+  }
+  if (!cave) return -2;
+  size_t n = 0;
+  memcpy(cave + n, expected, sizeof expected); n += sizeof expected;
+  cave[n++] = 0x3d; *(uint32_t*)(cave + n) = 0x1000; n += 4;   /* cmp eax, 0x1000 */
+  cave[n++] = 0x72; cave[n++] = 0x05;                          /* jb +5 */
+  cave[n++] = 0xb8; *(uint32_t*)(cave + n) = 2; n += 4;        /* mov eax, 2 */
+  cave[n++] = 0xe9;
+  *(int32_t*)(cave + n) = (int32_t)((g_base + 0x1518dd7) - (uintptr_t)(cave + n + 4)); n += 4;
+  DWORD old;
+  if (!VirtualProtect(site, sizeof expected, PAGE_EXECUTE_READWRITE, &old)) return -3;
+  site[0] = 0xe9;
+  *(int32_t*)(site + 1) = (int32_t)(cave - (site + 5));
+  for (int i = 5; i < (int)sizeof expected; i++) site[i] = 0x90;
+  VirtualProtect(site, sizeof expected, old, &old);
+  FlushInstructionCache(GetCurrentProcess(), cave, n);
+  FlushInstructionCache(GetCurrentProcess(), site, sizeof expected);
+  log_line("switch: cid remap installed at %p (cave %p)", site, cave);
+  return 0;
+}
+
+static volatile LONG g_regone_logs;
+
+/* 0x1343af0: the generic season-registration helper League Master uses (it ends in
+   0x1590420 -> 0x158f420).  Logging its arguments shows what the working mode passes. */
+static void probe_lm_register(void* a, uint64_t b)
+{
+  if (g_regone_logs >= 300) return;
+  InterlockedIncrement(&g_regone_logs);
+  log_line("lm-register: a=%p b=%llx", a, (unsigned long long)b);
+}
+
+static void probe_register_one(void* self, uint64_t id_arg)
+{
+  (void)self;
+  uint16_t id = (uint16_t)id_arg;
+  int armed = (int)g_armed_cid;
+  uint64_t owner = *(uint64_t*)(g_base + OWNER_RVA);
+  if (!owner) return;
+  uint64_t block = *(uint64_t*)(owner + 0x48);
+  if (!block) return;
+  uint32_t reg_base = read_disp32(REG_BASE_IMM_RVA, (const unsigned char*)"\x49\x8d\x80", 3);
+  uint32_t count_off = read_disp32(REG_COUNT_IMM_RVA, (const unsigned char*)"\x41\x8b\x88", 3);
+  if (!reg_base || !count_off) return;
+  uint32_t count = *(uint32_t*)(block + count_off);
+  if (count > 65536) return;
+  if (g_regone_logs < 200) {
+    InterlockedIncrement(&g_regone_logs);
+    log_line("register-one: id=%u block_count=%u armed=%d", (unsigned)id, count, armed);
+  }
+  if (armed < 0 || !g_our_count) return;
+  int mine = 0;
+  for (int i = 0; i < g_our_count; i++)
+    if (g_our_ids[i] == id) { mine = 1; break; }
+  if (!mine) return;
+  for (uint32_t i = 0; i < count; i++) {
+    unsigned char* row = (unsigned char*)(block + reg_base + (uint64_t)i * REG_STRIDE);
+    if (!readable(row, 0x308)) break;
+    if (*(uint16_t*)row != id) continue;
+    if (!(*(uint32_t*)(row + 0x304) & 0x100)) {
+      *(uint32_t*)(row + 0x304) |= 0x100;
+      log_line("register-one: id=%u cid=%d bit8 set (index %u)", (unsigned)id, armed, (unsigned)i);
+    }
+    break;
+  }
+}
+
+/* 0x14d62c0(obj, type) is the count of a typed pool and 0x14d6290(obj, type, i) its i-th
+   id.  The Cup season case gathers entrants through them: logging both shows which pool
+   object the case reads (r14) and how many entries it has for each type. */
+static void probe_pool_count(void* obj, uint64_t type)
+{
+  static void* last_obj;
+  static uint16_t last_count[0x7b];
+  static unsigned char have[0x7b];
+  if (type >= 0x7b) return;
+  unsigned count = 0xffff;
+  if (obj && readable((char*)obj + 0x5a168 + type * 2, 2))
+    count = *(uint16_t*)((char*)obj + 0x5a168 + type * 2);
+  if (obj != last_obj) {
+    last_obj = obj;
+    for (int i = 0; i < 0x7b; i++) have[i] = 0;
+  }
+  if (have[type] && last_count[type] == count) return;
+  have[type] = 1;
+  last_count[type] = (uint16_t)count;
+  if (g_pool_logs >= 800) return;
+  InterlockedIncrement(&g_pool_logs);
+  log_line("pool: count obj=%p type=%llu -> %u", obj, (unsigned long long)type, count);
+}
+
+static void probe_pool_get(void* obj, uint64_t type)
+{
+  (void)obj;
+  (void)type;
+}
+
+static volatile LONG g_wrap_logs;
+
+/* 0x140e43450: the page wrapper.  It takes the page object in rcx, calls [vtable + 0xd8] and,
+   when that answers yes, walks on through [self + 0x88].  Logging the object, its vtable and
+   the caller tells the hub's page sequence apart from the one a native cup runs. */
+static void probe_wrap(void* self, uint64_t unused)
+{
+  (void)unused;
+  if (g_wrap_logs >= 300) return;
+  uint64_t ret = g_hook_ret;
+  uint64_t stack = g_hook_stack;
+  char chain[256]; size_t q = 0;
+  int shown = 0;
+  for (int i = 1; i < 48 && shown < 8 && stack; i++) {
+    uint64_t v = 0;
+    if (!readable((void*)(stack + i * 8), 8)) break;
+    v = *(uint64_t*)(stack + i * 8);
+    if (v >= 0x140001000ULL && v < 0x142000000ULL) {
+      q += (size_t)snprintf(chain + q, sizeof chain - q, " %llx", (unsigned long long)(v - g_base));
+      shown++;
+    }
+  }
+  if (!shown) return;
+  uint64_t vt = readable(self, 8) ? *(uint64_t*)self : 0;
+  InterlockedIncrement(&g_wrap_logs);
+  log_line("wrap: self=%p vt=%llx ret=%llx chain:%s", self,
+           (unsigned long long)(vt >= g_base ? vt - g_base : vt),
+           (unsigned long long)(ret >= g_base ? ret - g_base : ret), chain);
+}
+
+static volatile LONG g_regwalk_logs;
+
+/* 0x14158f420: the season header's registration walk.  The competition id arrives in CX
+   (16 bits), the flag in DL; the function looks for the competition's slot in the 1024-entry
+   header, or a free one.  Logging the cid shows which competitions a season registers. */
+static void probe_regwalk(void* selfp, uint64_t flag)
+{
+  if (g_regwalk_logs >= 4000) return;
+  uint16_t cid = (uint16_t)(uintptr_t)selfp;
+  InterlockedIncrement(&g_regwalk_logs);
+  log_line("regwalk: cid=%u flag=%llu ret=%llx", (unsigned)cid,
+           (unsigned long long)(flag & 0xff),
+           (unsigned long long)(g_hook_ret >= g_base ? g_hook_ret - g_base : g_hook_ret));
 }
 
 static volatile LONG g_page_logs;
@@ -630,6 +986,10 @@ static int probe_hook(uintptr_t rva, int copy, const unsigned char* expected, pr
       int32_t rel = 0;
       memcpy(&rel, site + 1, sizeof rel);
       chain_target = (uintptr_t)(site + 5 + rel);
+      log_line("probe: %s chaining after %p", name, (void*)chain_target);
+    } else if (site[0] == 0xff && site[1] == 0x25 && copy >= 6) {
+      /* another module already detours here: ff 25 00000000 + absolute target */
+      memcpy(&chain_target, site + 6, sizeof chain_target);
       log_line("probe: %s chaining after %p", name, (void*)chain_target);
     } else {
       char seen[64]; size_t q = 0;
@@ -762,6 +1122,12 @@ __declspec(dllexport) int fl26_cup_install(void)
      instructions and skip the 5-byte jump it patches at the entry. */
   static const unsigned char page_head[11] = { 0x48,0x8b,0xc4,0x57,0x48,0x81,0xec,0x30,0x01,0x00,0x00 };
   probe_hook(0x1fa0f90, 11, page_head, probe_page, "page");
+  static const unsigned char regwalk_head[5] = { 0x44,0x88,0x44,0x24,0x18 };
+  probe_hook(0x158f420, 5, regwalk_head, probe_regwalk, "regwalk");
+  static const unsigned char phkind_head[9] = { 0x89,0x54,0x24,0x10,0x48,0x89,0x4c,0x24,0x08 };
+  probe_hook(0x150af30, 9, phkind_head, probe_phkind, "phkind");
+  static const unsigned char wrap_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x20 };
+  probe_hook(0xe43450, 6, wrap_head, probe_wrap, "wrap");
   static const unsigned char tsc_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x40 };
   probe_hook(TSC_DECIDE_RVA, 6, tsc_head, probe_tsc, "tsc");
   static const unsigned char tscinit_head[10] = { 0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c,0x24,0x10 };
@@ -772,6 +1138,17 @@ __declspec(dllexport) int fl26_cup_install(void)
   probe_hook(CUPSEL_DECIDE_RVA, 6, cupsel_decide_head, probe_cupsel_decide, "cupsel-decide");
   static const unsigned char rules_head[6] = { 0x40,0x55,0x56,0x57,0x41,0x56 };
   probe_hook(CUPSEL_RULES_RVA, 6, rules_head, probe_cupsel_rules, "rules");
+  static const unsigned char pool_count_head[6] = { 0x33,0xc0,0x83,0xfa,0x7b,0x73 };
+  probe_hook(0x14d62c0, 6, pool_count_head, probe_pool_count, "pool-count");
+  static const unsigned char pool_get_head[6] = { 0x83,0xfa,0x7b,0x73,0x20,0x8b };
+  probe_hook(0x14d6290, 6, pool_get_head, probe_pool_get, "pool-get");
+  static const unsigned char block_copy_head[6] = { 0x40,0x53,0x48,0x83,0xec,0x20 };
+  probe_hook(0x14b6cf0, 6, block_copy_head, probe_block_copy, "block-copy");
+  static const unsigned char register_one_head[6] = { 0x48,0x8b,0xc4,0x56,0x57,0x41 };
+  probe_hook(0x13ac170, 6, register_one_head, probe_register_one, "register-one");
+  if (hook_cup_switch()) log_line("switch: remap not installed");
+  static const unsigned char lm_register_head[5] = { 0x48,0x89,0x5c,0x24,0x08 };
+  probe_hook(0x1343af0, 5, lm_register_head, probe_lm_register, "lm-register");
   return 0;
 }
 
