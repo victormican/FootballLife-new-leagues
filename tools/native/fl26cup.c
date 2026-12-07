@@ -564,6 +564,32 @@ static void probe_tsc(void* self, uint64_t flag)
            (void*)stack, chain);
 }
 
+static volatile LONG g_page_logs;
+
+/* 0x141fa0f90: the competition page's sub-page dispatcher.  It takes the page object in rcx,
+   reads its request at [self+0x78] and switches on the id at +0x54 (16 cases).  Logging that
+   id shows which sub-page a competition asks for: the group page is the one that never comes
+   for the added cups.  The prologue is mov rax,rsp; push rdi (4 whole bytes). */
+static void probe_page(void* selfp, uint64_t unused)
+{
+  (void)unused;
+  uintptr_t self = (uintptr_t)selfp;
+  if (g_page_logs >= 2000) return;
+  if (!readable((void*)self, 0x80)) return;
+  uintptr_t req = *(uintptr_t*)(self + 0x78);
+  uint32_t id = 0xffffffffu, ready = 0xffffffffu;
+  if (req && readable((void*)req, 0x58)) {
+    id = *(uint32_t*)(req + 0x54);
+    ready = *(uint32_t*)(req + 0x50);
+  }
+  uintptr_t vt = *(uintptr_t*)self;
+  if (id == 10 || id == 13) return;   /* the team selector's own pages: noise */
+  InterlockedIncrement(&g_page_logs);
+  log_line("page: self=%p vt=%llx req=%p id=%u ready=%08x ret=%llx", (void*)self,
+           (unsigned long long)(vt >= g_base ? vt - g_base : vt), (void*)req, id, ready,
+           (unsigned long long)(g_hook_ret >= g_base ? g_hook_ret - g_base : g_hook_ret));
+}
+
 static char group_init_handler(void* self, uint64_t a, uint64_t b, uint64_t c)
 {
   char result = g_group_init(self, a, b, c);
@@ -725,6 +751,10 @@ __declspec(dllexport) int fl26_cup_install(void)
   static const unsigned char decide_head[5] = { 0x48,0x89,0x5c,0x24,0x08 };
   probe_hook(DECIDE_RVA, 5, decide_head, probe_decide, "decide");
   if (hook_group_init()) return 7;
+  /* mov rax,rsp; push rdi; sub rsp,0x130 -- 11 whole bytes: the cave must run whole
+     instructions and skip the 5-byte jump it patches at the entry. */
+  static const unsigned char page_head[11] = { 0x48,0x8b,0xc4,0x57,0x48,0x81,0xec,0x30,0x01,0x00,0x00 };
+  probe_hook(0x1fa0f90, 11, page_head, probe_page, "page");
   static const unsigned char tsc_head[6] = { 0x40,0x57,0x48,0x83,0xec,0x40 };
   probe_hook(TSC_DECIDE_RVA, 6, tsc_head, probe_tsc, "tsc");
   static const unsigned char tscinit_head[10] = { 0x48,0x89,0x5c,0x24,0x08,0x48,0x89,0x6c,0x24,0x10 };
