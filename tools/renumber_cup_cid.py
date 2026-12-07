@@ -28,6 +28,8 @@ def main():
     ap.add_argument("--apply", action="store_true")
     args = ap.parse_args()
 
+    # The active world carries the cidwide caps (ids past 255): write the high byte too.
+    M.CID_WIDE = True
     comp = M.load(str(args.db), "Competition.bin")
     regs = M.load(str(args.db), "CompetitionRegulation.bin")
     ents = M.load(str(args.db), "CompetitionEntry.bin")
