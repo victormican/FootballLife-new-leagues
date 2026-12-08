@@ -1151,22 +1151,13 @@ def apply(pl, root, base, log=print):
     lines.append("confsubnames " + "|".join(folds))
     log("Select Team folders: %d, %d league(s) in them" % (len(folds), len(fsub)))
 
-    # ---- write: our lines replace the earlier ones of the same kinds (a world built again keeps none twice)
-    keys = (
-        "lphase",
-        "lpname",
-        "sline",
-        "jline",
-        "confsub",
-        "confsubnames",
-    )  # (our uefa lines: their comp 3 / 4)
+    # ---- write: our lines are added to the earlier modules' ones (a world built again
+    # keeps none twice: exact duplicates go, the other countries' lines stay)
     path = os.path.join(root, B.MARK)
     old = [
         l
         for l in open(path, encoding="utf-8").read().splitlines()
-        if l.split(" ", 1)[0] not in keys
-        and not re.match(r"^uefa \d+ \d+ [34] \d+$", l)
-        and l not in lines
+        if l not in lines
     ]  # (our season line: once)
     old = [sud_field(l) for l in old]
     open(path, "w", encoding="utf-8").write("\n".join(old + lines) + "\n")
