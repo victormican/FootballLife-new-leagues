@@ -322,7 +322,14 @@ TOP_SLOT = {}
 # of ours (320..499, 920..1022); 500..919 are the bases of some of our cups, so the engine may
 # read a stage-1 record as the next season of that cup: the risk of this experimental band.
 # Needs a 2048-byte date stub, 949 Select Team slots and DLLs widened to 2048 ids.
-WIDE_BASES = tuple(range(256, 320)) + tuple(range(500, 920))
+WIDE_BASES = (
+    tuple(range(256, 320))
+    + tuple(range(500, 920))
+    + tuple(range(920, 1023))  # 2026-12-07: the top band's bases too, for room to spare
+    + tuple(
+        range(320, 500)
+    )  # and the league band's: 50 spare leagues of 20 clubs after every build
+)
 WIDE_IDS = tuple(1024 + b for b in WIDE_BASES)
 WIDE_SLOT_FROM = 465
 WIDE_SLOT_MAX = 2048  # mkslots.py 2048 --big 2600 (30.11.2026)
