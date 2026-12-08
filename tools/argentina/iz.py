@@ -12,8 +12,8 @@ HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 PN, PNB, PC, PCB = (
     "Primera Nacional Zona A",
     "Primera Nacional Zona B",
-    "Primera C Metropolitana",
-    "Primera C Zona B",
+    "Primera C Metropolitana Zona A",
+    "Primera C Metropolitana Zona B",
 )
 C_RIVALS = {
     "Argentino de Rosario": ["Yupanqui", "Atlas", "Central Córdoba"],

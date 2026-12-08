@@ -27,7 +27,7 @@ Argentina's cups on Mod Studio 0.4.0 (lab, 23/11/2026; GUIA-ARGENTINA-FL27.md 3.
 
 PN, PNB = "Primera Nacional Zona A", "Primera Nacional Zona B"
 BM = "Primera B Metropolitana"
-PC, PCB = "Primera C Metropolitana", "Primera C Zona B"
+PC, PCB = "Primera C Metropolitana Zona A", "Primera C Metropolitana Zona B"
 FA1, FA2, FA3, FA4 = (
     "Torneo Federal A",
     "Torneo Federal A Zona 2",

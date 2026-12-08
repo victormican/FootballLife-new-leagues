@@ -41,7 +41,7 @@ se crea solo lo ausente real, con el espacio ya calculado dentro de los caps act
 - Ethiopian Higher League Group C  ->  Ethiopian Higher League (unica, sin grupos)
 ### CONMEBOL - Argentina
 
-- Primera C Metropolitana  ->  RENOMBRAR la Zona A a Primera C Metropolitana en el proximo build (decision del usuario 2026-12-08; el resto de alias se quedan como estan)
+- Primera C Metropolitana  ->  RENOMBRAR las zonas a Primera C Metropolitana Zona A y Primera C Metropolitana Zona B en el proximo build (decision del usuario 2026-12-08; el resto de alias se quedan como estan)
 ### CONMEBOL - Paraguay
 
 - Primera División C  ->  Primera C Paraguay
