@@ -65,6 +65,47 @@ NATIONS = [
     ("Bougainville", "Bougainville", 299, 7),
     ("Ciudad del Vaticano", "Vatican City", 300, 7),
     ("Islas Åland", "Åland Islands", 301, 7),
+    ("Agro Pontino FA", "Agro Pontino FA", 321, 8),
+    ("Cumann Sacair Gaeilge", "Irish Travellers", 322, 8),
+    ("Rouet-Provenza", "Rouet-Provence", 323, 8),
+    ("Carnia", "Carnia", 324, 8),
+    ("Mariya", "Mariya", 325, 8),
+    ("Cachemira", "Kashmir", 326, 8),
+    ("Girl Power FA", "Girl Power FA", 327, 8),
+    ("Hmong", "Hmong", 328, 8),
+    ("Khalistan FA", "Khalistan FA", 329, 8),
+    ("Iniciativa de fútbol para refugiados palestinos", "Palestine Refugees Football Initiative", 330, 8),
+    ("Panjab", "Punjab", 331, 8),
+    ("Rojava", "Rojava", 332, 8),
+    ("Turquestán Oriental", "East Turkestan", 333, 8),
+    ("Coreanos en Japón", "Koreans in Japan", 334, 8),
+    ("Karen", "Karen", 335, 8),
+    ("Lazistán", "Lazistan", 336, 8),
+    ("Pakistán All Stars", "Pakistan All Stars", 337, 8),
+    ("Pueblo Arameo", "Aramean People", 338, 8),
+    ("Pueblo Lezguino", "Lezgian People", 339, 8),
+    ("Pueblo Rohinyá", "Rohingya People", 340, 8),
+    ("Cabilia", "Kabylia", 341, 8),
+    ("Ni-Wakati Sports FC", "Ni-Wakati Sports FC", 342, 8),
+    ("Barotselandia", "Barotseland", 343, 8),
+    ("Barāwe", "Barawe", 344, 8),
+    ("Biafra", "Biafra", 345, 8),
+    ("Darfur", "Darfur", 346, 8),
+    ("Katanga", "Katanga", 347, 8),
+    ("Somalilandia", "Somaliland", 348, 8),
+    ("Sotho", "Sotho", 349, 8),
+    ("Yoruba", "Yoruba", 350, 8),
+    ("Consejo de Deportes Indígenas de Alberta", "Alberta Indigenous Sports Council", 351, 8),
+    ("SNBM (Balompié Mexicano)", "SNBM", 352, 8),
+    ("Pueblo Guna", "Guna People", 353, 8),
+    ("Aimara", "Aymara", 354, 8),
+    ("São Paulo", "São Paulo", 355, 8),
+    ("Comunidad Armenia Argentina", "Argentinian Armenian Community", 356, 8),
+    ("Maule Sur", "Maule Sur", 357, 8),
+    ("Surrey", "Surrey", 358, 12),
+    ("All Black FC Hong Kong", "All Black FC Hong Kong", 359, 12),
+    ("California", "California", 360, 12),
+    ("Kuskatan", "Kuskatan", 361, 12),
 ]
 
 GROUPS = {
@@ -74,8 +115,9 @@ GROUPS = {
     9: ("Regionales e históricas", "Regional and historic", 856, 229),
     10: ("Selecciones Sub", "Youth teams", 857, 230),
     11: ("Clubes No-FIFA", "Non-FIFA Clubs", 858, 231),
+    12: ("WUFA", "WUFA", 859, 232),
 }
-GROUP_FID = {6: 401, 7: 402, 8: 403, 9: 404, 10: 405, 11: 406}
+GROUP_FID = {6: 401, 7: 402, 8: 403, 9: 404, 10: 405, 11: 406, 12: 320}
 
 SPANISH_COLORS = {
     261: ("#AA151B", "#F1BF00", "#AA151B"),
@@ -92,6 +134,67 @@ SPANISH_COLORS = {
     272: ("#C60B1E", "#F1BF00", "#C60B1E"),
     273: ("#C60B1E", "#F1BF00", "#C60B1E"),
     274: ("#C60B1E", "#F1BF00", "#C60B1E"),
+    321: ("#87CEEB", "#FFFFFF", "#87CEEB"),
+    322: ("#169B62", "#FFFFFF", "#169B62"),
+    323: ("#C60B1E", "#F1BF00", "#C60B1E"),
+    324: ("#009246", "#FFFFFF", "#CE2B37"),
+    325: ("#FFFFFF", "#D21034", "#FFFFFF"),
+    326: ("#046A38", "#FFFFFF", "#046A38"),
+    327: ("#000000", "#FFFFFF", "#007A3D"),
+    328: ("#CE1126", "#FFFFFF", "#002654"),
+    329: ("#F4C300", "#FF671F", "#F4C300"),
+    330: ("#007A3D", "#FFFFFF", "#000000"),
+    331: ("#FF671F", "#FFFFFF", "#046A38"),
+    332: ("#FEBD00", "#CE1126", "#078930"),
+    333: ("#29ABA4", "#FFFFFF", "#29ABA4"),
+    334: ("#FFFFFF", "#CD2E3A", "#FFFFFF"),
+    335: ("#BE1622", "#FFFFFF", "#BE1622"),
+    336: ("#FFFFFF", "#007A3D", "#FFFFFF"),
+    337: ("#01411C", "#FFFFFF", "#01411C"),
+    338: ("#C8102E", "#FFFFFF", "#C8102E"),
+    339: ("#009B77", "#FFFFFF", "#009B77"),
+    340: ("#007A3D", "#FEBD00", "#007A3D"),
+    341: ("#006233", "#FFFFFF", "#D21034"),
+    342: ("#FCDD09", "#CE1126", "#FCDD09"),
+    343: ("#198A00", "#FFCC00", "#DC143C"),
+    344: ("#4189DD", "#FFFFFF", "#4189DD"),
+    345: ("#FCDD09", "#000000", "#FCDD09"),
+    346: ("#CE1126", "#FFFFFF", "#007A3D"),
+    347: ("#007FFF", "#FCDD09", "#007FFF"),
+    348: ("#5E9C3C", "#FFFFFF", "#5E9C3C"),
+    349: ("#009A44", "#FFFFFF", "#009A44"),
+    350: ("#FCDD09", "#009A44", "#FCDD09"),
+    351: ("#FF0000", "#FFFFFF", "#FF0000"),
+    352: ("#006847", "#FFFFFF", "#CE1126"),
+    353: ("#ED1C24", "#FCDD09", "#ED1C24"),
+    354: ("#D52B1E", "#FCDD09", "#003893"),
+    355: ("#FFFFFF", "#DA291C", "#FFFFFF"),
+    356: ("#FCDD09", "#74ACDF", "#FCDD09"),
+    357: ("#007A3D", "#F9E814", "#007A3D"),
+    358: ("#231F20", "#FFFFFF", "#231F20"),
+    359: ("#CE1148", "#FCD116", "#CE1148"),
+    360: ("#FFFFFF", "#BF0D3E", "#FFFFFF"),
+    361: ("#0047AB", "#FFFFFF", "#0047AB"),
+}
+CONTINENT_LEVEL = {
+    321: ("Europa", 3), 322: ("Europa", 3), 323: ("Europa", 3), 324: ("Europa", 3),
+    325: ("Europa", 3), 326: ("Asia", 3), 327: ("Asia", 3), 328: ("Asia", 3),
+    329: ("Asia", 3), 330: ("Asia", 3), 331: ("Asia", 3), 332: ("Asia", 3),
+    333: ("Asia", 3), 334: ("Asia", 3), 335: ("Asia", 3), 336: ("Asia", 3),
+    337: ("Asia", 3), 338: ("Asia", 3), 339: ("Asia", 3), 340: ("Asia", 3),
+    341: ("Africa", 3), 342: ("Africa", 3), 343: ("Africa", 3), 344: ("Africa", 3),
+    345: ("Africa", 3), 346: ("Africa", 3), 347: ("Africa", 3), 348: ("Africa", 1),
+    349: ("Africa", 3), 350: ("Africa", 3), 351: ("Norteamerica", 3), 352: ("Norteamerica", 3),
+    353: ("Norteamerica", 3), 354: ("Sudamerica", 3), 355: ("Sudamerica", 3),
+    356: ("Sudamerica", 3), 357: ("Sudamerica", 3), 358: ("Europa", 3),
+    359: ("Asia", 3), 360: ("Norteamerica", 3), 361: ("Norteamerica", 3),
+}
+TEMPLATE_PARENT = {
+    ("Europa", 1): "France", ("Europa", 2): "Ireland", ("Europa", 3): "Malta",
+    ("Asia", 1): "Japan", ("Asia", 3): "Pakistan",
+    ("Africa", 1): "Senegal", ("Africa", 3): "Kenya",
+    ("Norteamerica", 3): "Guatemala", ("Sudamerica", 3): "Bolivia",
+    ("Oceania", 3): "Vanuatu",
 }
 YOUTH = (
     ("Sub-15", "U15", 15),
@@ -364,8 +467,24 @@ def apply(staging, base, log=print):
     for fid, (_en, _es, tid, o) in fifa.items():
         template_o[tid] = o
     fallback_o = next(iter(template_o.values()))
+    parent_by_name = {}
+    for part in confnames.split("|"):
+        if ":" in part:
+            kk, vv = part.split(":", 1)
+            if kk.strip().isdigit():
+                for side in vv.split("/"):
+                    parent_by_name.setdefault(side.strip().lower(), int(kk))
+
+    def parent_o_for(fid):
+        cl = CONTINENT_LEVEL.get(fid)
+        if not cl:
+            return fallback_o
+        pfid = parent_by_name.get((TEMPLATE_PARENT.get(cl) or "").lower())
+        ptid = fifa.get(pfid, (None, None, None, None))[2] if pfid else None
+        return template_o.get(ptid, fallback_o)
+
     for es, en, fid, group in NATIONS:
-        clone(es, en, fid, group, None, fallback_o)
+        clone(es, en, fid, group, None, parent_o_for(fid))
     for fid, (en, es, tid, _o) in sorted(fifa.items()):
         for es_y, en_y, age in YOUTH:
             yfid = fid
