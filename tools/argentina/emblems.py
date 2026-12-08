@@ -177,12 +177,12 @@ def tint(im, rgb):
     return out
 
 
-def write(root, emb, log=print):
-    """emb: {competition id: picture file in data/logos}"""
+def write(root, emb, log=print, src_dir=None):
+    """emb: {competition id: picture file in data/logos (or in src_dir: another country's)}"""
     out = os.path.join(root, "common", "render", "symbol", "emblemLc")
     os.makedirs(out, exist_ok=True)
     for cid, f in sorted(emb.items()):
-        im = Image.open(os.path.join(HERE, f)).convert("RGBA")
+        im = Image.open(os.path.join(src_dir or HERE, f)).convert("RGBA")
         im = square(disc(im, *SHAPE[f]) if f in SHAPE else clear(im))
         if f in SCALE:
             im = fit(im, SCALE[f])
