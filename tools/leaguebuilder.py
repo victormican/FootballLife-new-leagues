@@ -386,6 +386,8 @@ SQUAD_BASE, SQUAD_MAX = (
 )  # World options > Players per new club (mato 27.10.: up to 35, not 40 --
 # 40 is the game's own wall for one club and leaves no room to sign anyone)
 SQUAD_FIT = 30  # only a world with more new clubs than 30 each leave room for takes
+# 2026-12-08 (usuario): las plantillas clasicas/por defecto de los clubes de ligas nuevas se arman a 40 jugadores
+# (relleno post-build); el generador de clubes nuevos topa en SQUAD_MAX=35 por el muro del juego.
 # fewer, down to this (0.2.2/0.2.3 gave every world 22: not agreed, 14.10.2026)
 TEAM_CAP = 2400  # clubs in all, shipped ones included (1536 up to 0.2.1)
 # the two above for the caps set each game gets (shipped_source): FL26 0.3.0's, FL 2027's limits set.
