@@ -393,7 +393,8 @@ def cups(by, sizes, zones):
             rtie=[],
         )
     )
-    # Primera C is left to the world as it is (the user, 2026-12-07: reviewed later)
+    # ---- Primera C: the Fase final, seven phases
+    out.append(c_final(by, sizes, zones))
     return out
 
 
@@ -503,7 +504,7 @@ def apply(pl, root, base, log=print):
     # the game's league as three "leagues" of the kit: the whole season (119), the first tournament (168) and the second (169), one competition
     for n, rid in ((LI, RID_LI), (LI1, RID_LI1), (LI2, RID_LI2)):
         by[n] = {"name": n, "rid": rid, "cid": CID_LI, "region": -1, "slot": 255}
-    for n in [TB]:
+    for n in [TB, C1] + CG:
         if n not in by:
             raise B.BuildError("colombia: the recipe has no %r" % n)
     cs = cups(by, sizes, zones)
@@ -583,10 +584,28 @@ def apply(pl, root, base, log=print):
         L.append("lphase %d %d 4" % (tbr, h))
         L.append("lpname %d %s" % (0xBF00 + h, nm))
     L.append("lpname %d Reclasificacion" % tbr)
+    # the C's groups: one popup, the zone in each name
+    g0 = by[CG[0]]["rid"]
+    L.append("lpname %d Grupo 1" % g0)
+    for k in range(1, 27):
+        L.append("lphase %d %d 3" % (g0, by[CG[k]]["rid"]))
+        L.append("lpname %d Grupo %d" % (by[CG[k]]["rid"], k + 1))
 
     # ---- Select Team folders (ids from 301 up; Bolivia's 301-)
     folds, fsub, folder = kit.folders(401)
     folder("Torneo BetPlay", [TB])
+    folder("Primera C1", [C1])
+    pc = folder("Primera C", [])
+    for z, nm in (
+        ("Centro", "Centro"),
+        ("Caribe", "Caribe"),
+        ("Santanderes", "Santanderes"),
+    ):
+        folder(
+            "Primera C - %s" % nm,
+            [CG[g - 1] for g in sorted(sizes) if zones[g] == z],
+            pc,
+        )
 
     # ---- the New Year (fl26join's regional mover): the Liga BetPlay (a league of the game's, RGF_EXT) by promedio, the Torneo BetPlay's two up
     groups_, flags_ = [], []
@@ -606,9 +625,34 @@ def apply(pl, root, base, log=print):
         0,
         0,
         by[TB]["slot"],
-    ]
+    ]  # the B keeps its 16: no direct down to the C1
     flags_ += [tbr, 16]
+    c1 = by[C1]["rid"]
+    groups_ += [
+        c1,
+        3,
+        30,
+        0,
+        15,
+        by[C1]["slot"],
+    ]  # the C1: 30 clubs, 15 down to the C's groups (the 15 in from them: the tier stays 30), none up to the B
+    flags_ += [c1, 2]  # RGF_EMPTY: it has no clubs until the New Year of 2027
     homes_ = []
+    for n in CG:
+        groups_ += [
+            by[n]["rid"],
+            4,
+            0,
+            0,
+            0,
+            by[n]["slot"],
+        ]  # the C's groups are tier 4 from the start: tier 3 is the C1's
+        flags_ += [
+            by[n]["rid"],
+            1 | 16,
+        ]  # RGF_HOME: a club comes back to its own group; RGF_SIZE
+        for t in by[n].get("teams") or []:
+            homes_ += [t, by[n]["rid"]]
     ties_ = []
     for c in cs:
         for tie, win, lose, *par in c["rtie"]:
@@ -627,12 +671,23 @@ def apply(pl, root, base, log=print):
             rows_ += [t, 2024, p24, pj24, 0]
         if pj25:
             rows_ += [t, 2025, p25, pj25, 0]
-
+    ent = kit.ent_of()
+    sleep_ids = ent.get(by[C1]["cid"], [])
+    ccf = rid_of["CCF"]
+    inv = [
+        x for yr in range(2027, 2034) for x in (ccf, 15, 3, yr)
+    ]  # 30/11/2026: the season is the one CLOSING (fl26join): the C1 is filled
+    # in 2026 by the pyramid (its 30, tier 3 short of 30); from the turn that closes 2027 on, the C's 2 finalists go up. Before, "30 in 2027"
+    # came one turn late and put 30 more in a full C1 (54 -- the mover then sent 24 of its own clubs down)
     # 05/12/2026 (the user): the game's own playoffs of the Liga I and II (160, 161) never enter a season -- ours (CLI, CLQ/CLF) decide
     # the halves; they played beside ours, two champions a half (fl26join rblock: enter_season answered false)
     extra = [
         "jline fl26_join_rblock 160 161",
         "jline fl26_join_rdown %d 2026 0 %d 2027 0" % (tbr, tbr),
+        "jline fl26_join_rshape %d 2028 30 1" % c1,
+        "jline fl26_join_rsleep %d %d %s"
+        % (c1, len(sleep_ids), " ".join(str(x) for x in sleep_ids)),
+        "jline fl26_join_rinvite " + " ".join(str(x) for x in inv),
         "jline fl26_join_rtotal %d %d %d" % (RID_LI, RID_LI1, RID_LI2),
         "jline fl26_join_rprom2 %d 2 3 2 0 %d %s"
         % (RID_LI, len(rows_) // 5, " ".join(str(x) for x in rows_)),
