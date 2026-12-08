@@ -71,7 +71,7 @@ class Kit:
         used_r = {int.from_bytes(x[M.R_ID:M.R_ID + 2], "little") for x in rows}
         used_c = {M.comp_cid(x) for x in crow}
         top = max(L["cid"] for L in pl["leagues"])
-        self.free_r = (x for x in range(300, 2000) if x not in used_r and x not in RESERVED_R)
+        self.free_r = (x for x in range(300, 4096) if x not in used_r and x not in RESERVED_R)
         self.free_c = (x for x in range(1, M.CID_LIMIT) if x not in used_c and x > top and x not in RESERVED_C)
         self.src = next(x for x in rows if int.from_bytes(x[M.R_ID:M.R_ID + 2], "little") == E.LIB_QUAL)
         self.libc = next(x for x in crow if M.comp_cid(x) == E.LIB_CID)
@@ -152,7 +152,8 @@ class Kit:
         if high:
             used = {int.from_bytes(x[M.R_ID:M.R_ID + 2], "little") for x in self.rows}
             used |= {int.from_bytes(self.new_r[i + M.R_ID:i + M.R_ID + 2], "little") for i in range(0, len(self.new_r), M.REG)}
-            r = next(x for x in range(1999, 1500, -1) if x not in used)
+            cand = list(range(4095, 1999, -1)) + list(range(1999, 299, -1))
+            r = next(x for x in cand if x not in used)
             usedc = {M.comp_cid(x) for x in self.crow} | {M.comp_cid(self.new_c[i:i + M.COMP]) for i in range(0, len(self.new_c), M.COMP)}
             cid = next(x for x in range(M.CID_LIMIT - 1, 0, -1) if x not in usedc)   # the competition id from the top too
             row, g = self._row(cid, r, name, host)
