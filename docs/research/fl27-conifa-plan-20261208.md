@@ -134,3 +134,39 @@ la plantilla elegida por continente y nivel. Propuesta (ranking/actuaciones CONI
 - Artsaj/Osetia del Sur/Lazistan/Armenia Occidental: continente Asia por geografia;
   si CONIFA los tenia en Europa, mover de carpeta es solo un fid de menu, sin rehacer nada.
 - Sotho != Lesoto (FIFA): crear Sotho aparte (sudafricano/lesotense).
+
+## 7. Actualizacion 2026-12-08: dudas resueltas y seccion WUFA
+
+Fuentes: es.wikipedia.org/wiki/ConIFA y es.wikipedia.org/wiki/World_Unity_Football_Alliance
+(revisadas 2026-12-08).
+
+- SNBM: Seleccion Nacional de Balompie Mexicano (Mexico, Norteamerica). En juego:
+  ES "SNBM (Balompie Mexicano)", EN "SNBM". Se crea (estaba ausente).
+- Ni-Wakati Sports FC: seleccion de Africa en la lista CONIFA actual. Se crea (N3).
+- Mariya: seleccion ex-miembro en la lista CONIFA (entre Mapuche y Matabelelandia).
+  Se crea en Europa (N3), nombre en juego "Mariya"; grafia del pueblo (Mari, Rusia)
+  editable sin rehacer el equipo (solo confnames).
+- Sahara/Sicilia/Yoruba: sin cambio (Sicilia ya es el equipo del Pais Siculo;
+  Yoruba una sola vez).
+
+### WUFA (World Unity Football Alliance), confederacion aparte
+
+19 miembros actuales, hoy inactiva como organizacion. Seccion propia en el menu
+(grupo nuevo tras Clubes No-FIFA, carpetas por continente como CONIFA/Sub, region 222).
+Un solo registro de equipo por seleccion: los duales CONIFA+WUFA conservan su equipo
+y se documentan con etiqueta WUFA; la seccion WUFA muestra los 4 exclusivos y, si el
+loader admite doble referencia de slot sin duplicar equipo, los 19 (verificar en ejecucion).
+
+- Europa (3): Parroquias de Jersey*, Surrey (NUEVA), Yorkshire*
+- Asia (5): All Black FC Hong Kong (NUEVA), Cachemira*, Karen*, Papua Occidental*, Tamil Eelam*
+- Africa (5): Barawe*, Darfur*, Islas Chagos*, Matabelelandia*, Sahara Occidental*
+- Norteamerica (2): California (NUEVA), Kuskatan (NUEVA)
+- Sudamerica (4): Comunidad Armenia Argentina*, Mapuche*, Rapa Nui*, Sao Paulo*
+(* = dual CONIFA+WUFA, ya contado en las 36 de CONIFA: presentes o por crear alli.)
+
+Exclusivas WUFA a crear (4): Surrey (Europa, N3), All Black FC Hong Kong (Asia, N3;
+nombre tal cual en juego), California (Norteamerica, N3), Kuskatan (Norteamerica, N3;
+diapsora salvadorena).
+
+Total a crear tras el mundo completo: 36 CONIFA + 4 WUFA exclusivas = 40 selecciones.
+Seccion WUFA final: 19 (15 duales + 4 nuevas).
