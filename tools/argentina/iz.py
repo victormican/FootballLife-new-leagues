@@ -66,7 +66,9 @@ def team_finder(by, leagues):
     """name -> team id among the clubs of those leagues (exact, then one containing the other)"""
     pool = []
     for lg in leagues:
-        L = by[lg]
+        L = by.get(lg)
+        if not L:  # a league this world does not have (a merged world may name fewer)
+            continue
         for nm, tid in zip(L.get("club_names") or [], L.get("teams") or []):
             pool.append((norm(nm), tid, nm))
 
@@ -89,9 +91,12 @@ def team_finder(by, leagues):
             t for n, t, _ in pool if k and (k in n or n in k)
         ]
         if len(set(hit)) != 1:
-            raise SystemExit(
-                "interzonal: %r -> %d club(s) of %s" % (name, len(set(hit)), leagues)
+            # a merged world may name the club differently: skip the pairing, never stop the build
+            print(
+                "interzonal: %r -> %d club(s) of %s (pair skipped)"
+                % (name, len(set(hit)), leagues)
             )
+            return None
         return hit[0]
 
     return find
@@ -132,6 +137,7 @@ def cups(by):
     # one match a round, in date order: the first half's (the first named at home), then the same pairs the other
     # way round in the second half [adaptação: who is at home first]
     pairs = [(fpn(a), fpn(b)) for a, b in data["primera_nacional"]["interzonal"]]
+    pairs = [(a, b) for a, b in pairs if a is not None and b is not None]
     pn_ties = [(0, team(a), team(b)) for a, b in pairs] + [
         (1, team(b), team(a)) for a, b in pairs
     ]
@@ -142,14 +148,13 @@ def cups(by):
         "Central Córdoba (R)": "Central Córdoba",
         "Fenix": "Fénix",
     }
-    pc_ties = [
-        (
-            fechas.index(x["fecha"]),
-            team(fpc(alias_c.get(x["home"], x["home"]))),
-            team(fpc(alias_c.get(x["away"], x["away"]))),
-        )
-        for x in fx
-    ]
+    pc_pairs = []
+    for x in fx:
+        a = fpc(alias_c.get(x["home"], x["home"]))
+        b = fpc(alias_c.get(x["away"], x["away"]))
+        if a is not None and b is not None:
+            pc_pairs.append((fechas.index(x["fecha"]), a, b))
+    pc_ties = [(rnd, team(a), team(b)) for rnd, a, b in pc_pairs]
     return [
         dict(
             code="PN-IZ",

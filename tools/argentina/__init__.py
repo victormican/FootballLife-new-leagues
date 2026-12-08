@@ -687,15 +687,23 @@ def apply(pl, root, base, log=print):
                 if nm:
                     tid_of.setdefault(nm, tid)
             miss = []
+            good = []
             for pr in pairs:
+                ok = True
                 for nm in pr:
                     try:
                         _tid_for(nm)
                     except KeyError:
                         miss.append(nm)
+                        ok = False
+                if ok:
+                    good.append(pr)
+            pairs = good
             if miss:
-                raise SystemExit(
-                    "%s %d: club(s) not in this world: %s" % (c["code"], yr, miss)
+                # a merged world may name a club differently: skip that pairing, never stop the build
+                print(
+                    "%s %d: club(s) not in this world: %s (pairing skipped)"
+                    % (c["code"], yr, miss)
                 )
             y = [c["rid"], yr, len(pairs)] + [
                 0x50000000 | _tid_for(nm) for pr in pairs for nm in pr
