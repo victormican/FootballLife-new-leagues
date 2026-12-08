@@ -323,7 +323,7 @@ sider.log after a start and says, module by module, whether the world file was t
 """
 
 import bigjson
-import contextlib, copy, glob, io, json, os, re, shutil, struct, sys, time
+import contextlib, copy, glob, importlib, io, json, os, re, shutil, struct, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -11146,14 +11146,11 @@ def build(
     # 23.11.2026: a country's own rules, on the tables and the world file just written (tools/argentina: the
     # Argentine pyramid's knockouts, phases and New Year mover, its cups, Competition Info's and Select Team's levels)
     for rules in (pl.get("settings") or {}).get("country_rules") or []:
-        if rules == "argentina":
-            import argentina
-
-            argentina.apply(pl, tmp, base, log)
-        else:
-            raise BuildError(
-                "country_rules: %r -- the rules known are argentina" % (rules,)
-            )
+        try:
+            module = importlib.import_module(rules)
+        except ImportError as exc:
+            raise BuildError("country_rules: %r -- %s" % (rules, exc))
+        module.apply(pl, tmp, base, log)
     pl.pop("prev_club_keys", None), pl.pop("id_spent", None)
     # 27.11.2026: without indent, json's C encoder writes it (the Python one took 36 s of the GigaPack's)
     with open(os.path.join(tmp, "leaguebuilder-plan.json"), "w", encoding="utf-8") as f:
