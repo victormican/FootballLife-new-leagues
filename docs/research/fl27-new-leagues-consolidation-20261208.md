@@ -325,6 +325,7 @@ se crea solo lo ausente real, con el espacio ya calculado dentro de los caps act
 
 ## Regla de plantillas (declarada 2026-12-08)
 
-- Las plantillas clasicas/por defecto de los clubes de ligas nuevas: **40 jugadores**, por relleno post-build
+- Ligas nuevas ausentes (112 reales + 2 del estable): creacion por tandas, plantillas de **30 jugadores**.
+- **40 jugadores solo para los clubes clasicos** (plantillas clasicas por defecto, por relleno post-build);
   (el generador de clubes nuevos topa en 35 por el muro del juego). Selecciones: 26. Resto de clubes nuevos del mundo: 30 (minimo de ajuste).
 
