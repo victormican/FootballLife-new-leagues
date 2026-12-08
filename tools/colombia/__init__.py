@@ -623,9 +623,9 @@ def apply(pl, root, base, log=print):
         2,
         16,
         0,
-        0,
+        2,
         by[TB]["slot"],
-    ]  # the B keeps its 16: no direct down to the C1
+    ]  # the B sends 2 down to the C1 (and takes 2 up from it)
     flags_ += [tbr, 16]
     c1 = by[C1]["rid"]
     groups_ += [
