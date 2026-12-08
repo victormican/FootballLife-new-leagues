@@ -2174,6 +2174,7 @@ def has_edits(r):
             or r.get("editable_kits")
             or r.get("squad")
             or r.get("country_order")
+            or r.get("country_rules")
             or r.get("conmebol")
             or r.get("continental_emblems")
             or r.get("confederation_logos")
@@ -2377,6 +2378,7 @@ RECIPE_SETTINGS = (
     "caf_super_cup_logo",
     "cup_draw",
     "country_order",
+    "country_rules",
     "game_seasons",
     "saudi_august",
     "newlife_ids",

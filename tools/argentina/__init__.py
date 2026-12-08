@@ -445,10 +445,31 @@ def apply(pl, root, base, log=print):
         for h in sorted(hosts)
         if name_of.get(h, "").startswith(("Regional ", "Torneo Argentino del Interior"))
     ]
-    rz = [len(sets)]
+    rz = [0]
     for h in sets:
         zs = [h] + sorted(r for r, (hh, _z) in zone_of.items() if hh == h)
+        # 02/12/2026 (SF4): the Litoral Sur's Santa Fe zones (1-4, the leagues' champions) kept even
+        # among themselves, apart from Entre Rios's (5-7)
+        sf_z = [
+            by[regional.zone_name("Litoral Sur", "Zona %d" % z)]["rid"]
+            for z in range(1, 5)
+            if regional.zone_name("Litoral Sur", "Zona %d" % z) in by
+        ]
+        if (
+            name_of.get(h) == regional.zone_name("Litoral Sur", "Zona 1")
+            and len(sf_z) == 4
+            and any(
+                n in by
+                for n in __import__("argentina.santafe", fromlist=["LIGAS"]).LIGAS
+            )
+        ):
+            for part in (sf_z, [r for r in zs if r not in sf_z]):
+                if len(part) > 1:
+                    rz += [len(part)] + part
+                    rz[0] += 1
+            continue
         rz += [len(zs)] + zs
+        rz[0] += 1
     lines.append("jline fl26_join_rzones " + " ".join(str(x) for x in rz))
 
     # ---- 2. the knockouts (and the interzonal matches, whose pairs are team ids of this build)
@@ -775,6 +796,33 @@ def apply(pl, root, base, log=print):
             "REGIONAL entry comp %3d reg %3d over %d region(s): %s"
             % (cid, r, len(hosts_rg), ", ".join(hosts_rg))
         )
+    # 02/12/2026 (GUIA-SANTAFE-LIGAS SF1-SF6): the 19 leagues of the Federacion Santafesina behind one entry,
+    # "Ligas de Santa Fe", as the Regional's regions (lvmenu)
+    from . import santafe as _sf
+
+    sf_lgs = [n for n in _sf.LIGAS if n in by]
+    sf_entry_cid = 0
+    if sf_lgs:
+        cid, r = next(free_c), next(free_r)
+        hc = next(x for x in crow if M.comp_cid(x) == by[sf_lgs[0]]["cid"])
+        row = bytearray(libc)
+        M.set_comp_cid(row, cid)
+        M.put(row, M.CODE_OFF, "FL_ARG_LIGASSF", M.COMP - M.CODE_OFF)
+        row[M.REGION_OFF] = hc[M.REGION_OFF]
+        row[6] = (row[6] & ~7) | (hc[6] & 7)
+        g = bytearray(src)
+        g[M.R_ID : M.R_ID + 2] = r.to_bytes(2, "little")
+        M.set_reg_cid(g, cid)
+        M.put_names(g, 0, "Ligas de Santa Fe")
+        g[M.R_TEAMS] &= ~0x3F
+        new_c += row
+        new_r += g
+        lines.append(
+            "sline fl26_swiss_lvmenu %d %d %s"
+            % (r, len(sf_lgs), " ".join(str(by[h]["rid"]) for h in sf_lgs))
+        )
+        sf_entry_cid = cid
+        log("SANTA FE entry comp %3d reg %3d over %d league(s)" % (cid, r, len(sf_lgs)))
     if own_cids:  # the game's cups played as tcups: no entries of their own (the tcup puts the clubs in)
         ents = b"".join(
             ents[i * M.ENT : (i + 1) * M.ENT]
@@ -1082,6 +1130,8 @@ def apply(pl, root, base, log=print):
     rg = folder("Regionais", 0, rg_entry_cid, [])
     for h in hosts_rg:
         folder(h, rg, 0, zones_of(h))
+    if sf_lgs:
+        folder("Ligas de Santa Fe", 0, sf_entry_cid, sf_lgs)
     lines.append("confsub slots=" + ",".join(fsub))
     lines.append("confsubnames " + "|".join(folds))
     log("Select Team folders: %d, %d league(s) in them" % (len(folds), len(fsub)))
@@ -1113,3 +1163,8 @@ def apply(pl, root, base, log=print):
     if rg_entry_cid:
         emb[rg_entry_cid] = emblems.REGIONAL
     emblems.write(root, emb, log)
+    from . import (
+        santafe,
+    )  # 30/11/2026: the Copa Federacion and the Copa Santa Fe (Federacion Santafesina)
+
+    santafe.apply(pl, root, base, log)
