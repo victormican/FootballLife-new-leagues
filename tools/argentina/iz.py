@@ -86,10 +86,14 @@ def team_finder(by, leagues):
     }
 
     def find(name):
-        k = norm(alias.get(name, name))
-        hit = [t for n, t, _ in pool if n == k] or [
-            t for n, t, _ in pool if k and (k in n or n in k)
-        ]
+        hit = []
+        for cand in (name, alias.get(name, name)):
+            k = norm(cand)
+            hit += [t for n, t, _ in pool if n == k]
+        if not hit:
+            for cand in (name, alias.get(name, name)):
+                k = norm(cand)
+                hit += [t for n, t, _ in pool if k and (k in n or n in k)]
         if len(set(hit)) != 1:
             # a merged world may name the club differently: skip the pairing, never stop the build
             print(

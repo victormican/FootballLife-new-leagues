@@ -496,15 +496,22 @@ def apply(pl, root, base, log=print):
     }
 
     def _tid_for(name):
-        name = alias.get(name, name)
-        if name in lpf_tid:
-            return lpf_tid[name]
-        for tid, nm in gnames.items():
-            if nm == name:
-                return tid
-        for tid, nm in gnames.items():
-            if nm and (name in nm or nm in name):
-                return tid
+        def one(nm):
+            if nm in lpf_tid:
+                return lpf_tid[nm]
+            for tid, x in gnames.items():
+                if x == nm:
+                    return tid
+            for tid, x in gnames.items():
+                if x and (nm in x or x in nm):
+                    return tid
+            return None
+
+        rev = {v: k for k, v in alias.items()}
+        for cand in (name, alias.get(name, name), rev.get(name, name)):
+            t = one(cand)
+            if t is not None:
+                return t
         raise KeyError(name)
 
     cl = [
