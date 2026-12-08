@@ -36,8 +36,8 @@ LI, LI1, LI2 = (
 )  # the game's league: the whole season (119), the Liga I (168), the Liga II (169)
 RID_LI, RID_LI1, RID_LI2, CID_LI = 119, 168, 169, 122
 TB = "Torneo BetPlay"
-C1 = "Primera C1"
-CG = ["Primera C Grupo %d" % i for i in range(1, 28)]
+C1 = "Primera C Especial"
+CG = ["Primera C %02d" % i for i in range(1, 28)]
 HB1, HB2 = (
     7,
     8,
@@ -594,7 +594,7 @@ def apply(pl, root, base, log=print):
     # ---- Select Team folders (ids from 301 up; Bolivia's 301-)
     folds, fsub, folder = kit.folders(401)
     folder("Torneo BetPlay", [TB])
-    folder("Primera C1", [C1])
+    folder("Primera C Especial", [C1])
     pc = folder("Primera C", [])
     for z, nm in (
         ("Centro", "Centro"),
