@@ -632,10 +632,10 @@ def apply(pl, root, base, log=print):
         c1,
         3,
         30,
-        0,
+        2,
         15,
         by[C1]["slot"],
-    ]  # the C1: 30 clubs, 15 down to the C's groups (the 15 in from them: the tier stays 30), none up to the B
+    ]  # the C1: 30 clubs, 2 up to the B, 15 down to the C's groups (the rest in from them: the tier stays 30)
     flags_ += [c1, 2]  # RGF_EMPTY: it has no clubs until the New Year of 2027
     homes_ = []
     for n in CG:
