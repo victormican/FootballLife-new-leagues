@@ -190,7 +190,7 @@ CONTINENT_LEVEL = {
     359: ("Asia", 3), 360: ("Norteamerica", 3), 361: ("Norteamerica", 3),
 }
 TEMPLATE_PARENT = {
-    ("Europa", 1): "France", ("Europa", 2): "Ireland", ("Europa", 3): "Malta",
+    ("Europa", 1): "France", ("Europa", 2): "Republic of Ireland", ("Europa", 3): "Malta",
     ("Asia", 1): "Japan", ("Asia", 3): "Pakistan",
     ("Africa", 1): "Senegal", ("Africa", 3): "Kenya",
     ("Norteamerica", 3): "Guatemala", ("Sudamerica", 3): "Bolivia",

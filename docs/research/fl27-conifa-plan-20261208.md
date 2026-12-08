@@ -49,8 +49,8 @@ Pakistan All Stars, Pueblo Arameo, Pueblo guna, Pueblo Lezguino, Pueblo Rohinya,
 Somalilandia, Sotho (el equipo Lesoto FIFA NO es Sotho), Yoruba.
 Yoruba NFF = duplicado de Yoruba (sale una sola vez).
 
-### Totales unicos a crear: 36 selecciones
-17 actuales + 19 anteriores (20 menos el duplicado Yoruba NFF).
+### Totales unicos a crear: 37 selecciones
+17 actuales + 20 anteriores unicos (Sotho cuenta como ausente; Yoruba NFF es duplicado de Yoruba).
 Por continente a crear: Europa 4 (Agro Pontino, Cumann Sacair, Rouet-Provenza, Carnia)
 + Mariya por identificar; Asia 15 (8 actuales + Coreanos, Karen, Lazistan, Pakistannegro,
 Arameo, Lezguino, Rohinya); Africa 10 (Cabilia, Ni-Wakati, Barotselandia, Barawe,
@@ -168,5 +168,5 @@ Exclusivas WUFA a crear (4): Surrey (Europa, N3), All Black FC Hong Kong (Asia, 
 nombre tal cual en juego), California (Norteamerica, N3), Kuskatan (Norteamerica, N3;
 diapsora salvadorena).
 
-Total a crear tras el mundo completo: 36 CONIFA + 4 WUFA exclusivas = 40 selecciones.
+Total a crear tras el mundo completo: 37 CONIFA + 4 WUFA exclusivas = 41 selecciones.
 Seccion WUFA final: 19 (15 duales + 4 nuevas).
