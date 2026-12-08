@@ -25,7 +25,7 @@ HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 PN, PNB = "Primera Nacional Zona A", "Primera Nacional Zona B"
 BM = "Primera B Metropolitana"
-PC, PCB = "Primera C (Argentina)", "Primera C Zona B"
+PC, PCB = "Primera C Metropolitana", "Primera C Zona B"
 PR, PRB = "Torneo Promocional Amateur", "Torneo Promocional Amateur Zona B"
 FA = "Torneo Federal A"
 TI = "Torneo Argentino del Interior"

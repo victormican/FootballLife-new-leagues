@@ -13,7 +13,7 @@ HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "logos")
 LEAGUES = {
     "Primera Nacional Zona A": "primera_nacional.png",
     "Primera B Metropolitana": "primera_b.png",
-    "Primera C (Argentina)": "primera_c.png",
+    "Primera C Metropolitana": "primera_c.png",
     "Torneo Federal A": "federal_a_oficial.jpg",
     "Torneo Promocional Amateur": "promocional.png",
     "Torneo Argentino del Interior": "interior.jpg",
