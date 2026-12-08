@@ -471,6 +471,14 @@ def main():
             if mc and mr and int(mc.group(1)) not in country_region:
                 country_region[int(mc.group(1))] = (int(mr.group(1)), int(mf.group(1)) if mf else 0)
 
+    def next_id(counter, used):
+        while counter[0] in used:
+            counter[0] += 1
+        got = counter[0]
+        used.add(got)
+        counter[0] += 1
+        return got
+
     created = []  # (slot, fid, section, continent, en, es)
     for idx, c in enumerate(creations):
         if c["src_tid"]:
