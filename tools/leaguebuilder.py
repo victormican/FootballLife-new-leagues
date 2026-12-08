@@ -385,7 +385,7 @@ SQUAD_BASE, SQUAD_MAX = (
     35,
 )  # World options > Players per new club (mato 27.10.: up to 35, not 40 --
 # 40 is the game's own wall for one club and leaves no room to sign anyone)
-SQUAD_FIT = 22  # only a world with more new clubs than 30 each leave room for takes
+SQUAD_FIT = 30  # only a world with more new clubs than 30 each leave room for takes
 # fewer, down to this (0.2.2/0.2.3 gave every world 22: not agreed, 14.10.2026)
 TEAM_CAP = 2400  # clubs in all, shipped ones included (1536 up to 0.2.1)
 # the two above for the caps set each game gets (shipped_source): FL26 0.3.0's, FL 2027's limits set.
@@ -394,7 +394,7 @@ TEAM_CAP = 2400  # clubs in all, shipped ones included (1536 up to 0.2.1)
 # players at most whatever the set reserves. That is the key's format, read off the code, not a
 # crash: the crashes of 2026-11-05 at 0x141333485 (87143 players at a new ML, 64873 in the first
 # season) were lower-tail operands tailscan.py dropped, see its reject()
-PLAYER_KEY_MAX = 65533
+PLAYER_KEY_MAX = 561739
 GAME_CAPS = {"fl26": (2400, 61905), "fl27": (4800, min(3598865, PLAYER_KEY_MAX))}
 
 
