@@ -250,6 +250,7 @@ def main():
 
     built_nat = {}
     built_fids_senior = set()
+    built_nat_senior_fids = set()
     built_fids_age = set()
     built_names = set()
     for o, tid, nm, fid, nat in team_rows(team):
@@ -261,6 +262,8 @@ def main():
             built_fids_senior.add(fid)
         else:
             built_fids_age.add((fid, age0))
+        if nat and age0 is None:
+            built_nat_senior_fids.add(fid)
         if nat:
             built_nat.setdefault(norm(nm), []).append((o, tid, nm, fid))
 
@@ -297,7 +300,7 @@ def main():
             age = age_of(nm)
             if age is not None:
                 continue
-            present = fid in built_fids_senior
+            present = fid in (built_nat_senior_fids if fid >= 256 else built_fids_senior)
             if present:
                 continue
             if keyn in PRESENT_CL:
