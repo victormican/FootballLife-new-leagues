@@ -20,10 +20,18 @@ docs/research/limits.md del commit 208ec0c (rama share-2026-12).
 
 ## Conclusion de compatibilidad
 
-El mundo grande CABE en el set de caps del estable (teams17300): equipos
-16.321 < 17.300, regulations 3.790 < 4.096, cids 3.236 < 4.096, slots
-1.407 < 2.048, jugadores muy por debajo. No hace falta el set de 24000
-para ESTE mundo; ese set era para el margen de las 50 ligas futuras.
+En numeros el mundo grande cabria en el set de caps del estable (teams17300):
+equipos 16.321 < 17.300, regulations 3.790 < 4.096, cids 3.236 < 4.096,
+slots 1.407 < 2.048, jugadores muy por debajo.
+
+CORRECCION (09/12/2026, vault 683): la prueba en la copia limpia (2) lo
+refuta. Con caps17300 (97ee018) el mundo fusionado (2.170 ligas) crashea
+BEX64 ucrtbase+0x11858 a los ~80-85 s en 4 sesiones, tambien sin fl26cup y
+con joindll/catlist ya arreglados. Con el set caps24000 (con el que se
+construyo el mundo) la sesion sigue viva pasados 150 s. El set de caps y el
+mundo forman un par: ESTE mundo exige teams24000/regulations4096. Que los
+conteos queden bajo los techos no basta para cambiar de set.
+Pendiente: sesion larga del usuario en la copia (2) antes de instalar en pruebas.
 
 Conflictos reales a la hora de fusionar:
 
@@ -47,9 +55,10 @@ Conflictos reales a la hora de fusionar:
 
 ## Receta de fusion (esto con eso)
 
-1. Base: D:/Fusion/world (el grande). Entorno: set del commit 97ee018
-   (ya restaurado en el juego) o caps regenerado a la medida si se supera
-   algun techo (regulations es el primero que se agota).
+1. Base: D:/Fusion/world (el grande). Entorno: set caps24000 (el de la
+   construccion del mundo; 17300 de 97ee018 descartado, ver correccion) o
+   caps regenerado a la medida si se supera algun techo (regulations es el
+   primero que se agota).
 2. Injertar solo lo exclusivo del estable: 32 ligas Sub-17 (clubes) en slots
    libres >= 362 con grupo 10, cids >= 256 libres, regs correlativos nuevos;
    y los 3 equipos variantes solo si no son renombres (DR Congo, Sportivo 2 de Mayo, U. Catolica del Ecuador).
