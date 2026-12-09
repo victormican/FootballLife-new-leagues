@@ -219,7 +219,11 @@ def main():
                     bits = part.split(":")
                     if len(bits) >= 2 and bits[0].isdigit():
                         src = int(bits[0])
-                        if src in s_rid_name and norm(s_rid_name[src]) not in t_name_rid and src >= 10000:
+                        if (
+                            src in s_rid_name
+                            and norm(s_rid_name[src]) not in t_name_rid
+                            and src >= 10000
+                        ):
                             bad += 1
             for tok in re.findall(r"\bclubs=([0-9,]+)", L):
                 for x in tok.split(","):
@@ -229,7 +233,9 @@ def main():
         print("dry run done (no files written)")
         return
 
-    M.CID_WIDE = True  # standalone run: cids past 255 (the build sets this via use_game)
+    M.CID_WIDE = (
+        True  # standalone run: cids past 255 (the build sets this via use_game)
+    )
     # ---------------- apply: replace misaligned CONCACAF cups, transplant the rest
     import mkleague as Mx
 
@@ -237,7 +243,9 @@ def main():
         if cc:
             return cc
         low = nm.lower()
-        if low.startswith(("central american", "caribbean", "cfu", "leagues cup", "concacaf")):
+        if low.startswith(
+            ("central american", "caribbean", "cfu", "leagues cup", "concacaf")
+        ):
             return 6
         if low.startswith(("shopee", "asean", "fifa asean")):
             return 3
@@ -246,7 +254,11 @@ def main():
     stamp = time.strftime("%Y%m%d-%H%M%S")
     backup = tw.parent / ("transplant-backup-" + stamp)
     backup.mkdir(exist_ok=True)
-    for name in ("Competition.bin", "CompetitionRegulation.bin", "CompetitionEntry.bin"):
+    for name in (
+        "Competition.bin",
+        "CompetitionRegulation.bin",
+        "CompetitionEntry.bin",
+    ):
         shutil.copy2(tdb / name, backup / name)
     shutil.copy2(tw / "fl26world.txt", backup / "fl26world.txt")
     print("backup:", backup)
@@ -260,7 +272,7 @@ def main():
 
     def reg_offset(regs, rid):
         for o in range(0, len(regs), Mx.REG):
-            if int.from_bytes(regs[o + Mx.R_ID:o + Mx.R_ID + 2], "little") == rid:
+            if int.from_bytes(regs[o + Mx.R_ID : o + Mx.R_ID + 2], "little") == rid:
                 return o
         return None
 
@@ -273,8 +285,10 @@ def main():
     # 1) remove target ccups slated for replacement (records zeroed, lines dropped below)
     reg_remap = {}
     taken_cids = {Mx.comp_cid(tcomp, o) for o in range(0, len(tcomp), Mx.COMP)}
-    taken_regs = {int.from_bytes(tregs[o + Mx.R_ID:o + Mx.R_ID + 2], "little")
-                  for o in range(0, len(tregs), Mx.REG)}
+    taken_regs = {
+        int.from_bytes(tregs[o + Mx.R_ID : o + Mx.R_ID + 2], "little")
+        for o in range(0, len(tregs), Mx.REG)
+    }
     removed_regs = set()
     for i2 in replace_idx:
         L = tlines[i2]
@@ -288,25 +302,33 @@ def main():
             cid = Mx.reg_cid(tregs, ro)
             co = comp_offset(tcomp, cid)
             if co is not None:
-                tcomp[co:co + Mx.COMP] = bytes(Mx.COMP)
+                tcomp[co : co + Mx.COMP] = bytes(Mx.COMP)
                 taken_cids.discard(cid)
-            tregs[ro:ro + Mx.REG] = bytes(Mx.REG)
+            tregs[ro : ro + Mx.REG] = bytes(Mx.REG)
             taken_regs.discard(rid)
             for eo in range(0, len(tents), Mx.ENT):
-                r = pesdb.entry_rows(tents[eo:eo + Mx.ENT])[0]
+                r = pesdb.entry_rows(tents[eo : eo + Mx.ENT])[0]
                 if r["comp"] == cid:
-                    tents[eo:eo + Mx.ENT] = pesdb.entry_pack(0xFFFFFFFF, r["rowid"], cid, 0)
+                    tents[eo : eo + Mx.ENT] = pesdb.entry_pack(
+                        0xFFFFFFFF, r["rowid"], cid, 0
+                    )
     print("removed target ccups:", len(removed_regs))
 
+    # 09/12/2026: never reuse the game's own competition band (ids 1..255) and hand regulations out
+    # above the highest one in use: a cid the builder had removed, brought back with different data,
+    # is what the menu's native switch trips on.
+    rid_next = [max(taken_regs) + 1 if taken_regs else 300]
+
     def free_rid():
-        r = 300
+        r = rid_next[0]
         while r in taken_regs:
             r += 1
         taken_regs.add(r)
+        rid_next[0] = r + 1
         return r
 
     def free_cid():
-        c = 1
+        c = 256
         while c in taken_cids:
             c += 1
         taken_cids.add(c)
@@ -315,7 +337,9 @@ def main():
     # stable reg -> cid
     s_reg_cid = {}
     for o in range(0, len(sregs), Mx.REG):
-        s_reg_cid[int.from_bytes(sregs[o + Mx.R_ID:o + Mx.R_ID + 2], "little")] = Mx.reg_cid(sregs, o)
+        s_reg_cid[int.from_bytes(sregs[o + Mx.R_ID : o + Mx.R_ID + 2], "little")] = (
+            Mx.reg_cid(sregs, o)
+        )
 
     def remap_entry_token(tok):
         parts = tok.split(":")
@@ -336,7 +360,12 @@ def main():
         return tok  # coded source: keep as-is
 
     # transplant order: feeders first (Leagues, Central, Caribbean, CFU, Shopee, ASEAN, WC qualifiers)
-    order = {"leagues cup": 0, "central american cup": 1, "caribbean cup": 2, "cfu club shield": 3}
+    order = {
+        "leagues cup": 0,
+        "central american cup": 1,
+        "caribbean cup": 2,
+        "cfu club shield": 3,
+    }
     selected_sorted = sorted(selected, key=lambda x: order.get(norm(x[1]), 5))
     new_lines = []
     skipped = []
@@ -351,6 +380,7 @@ def main():
         # remap entry/clubs/from tokens; bail (skip) if a league source is missing in target
         newline = L
         ok = True
+
         def sub_tokens(pattern, line):
             nonlocal ok
             mm = re.search(pattern, line)
@@ -366,7 +396,8 @@ def main():
                     ok = False
                     nt = tok
                 out.append(nt)
-            return line[:mm.start(1)] + ",".join(out) + line[mm.end(1):]
+            return line[: mm.start(1)] + ",".join(out) + line[mm.end(1) :]
+
         newline = sub_tokens(r"\bentry=([^\s]+)", newline)
         newline = sub_tokens(r"\bfrom=([^\s]+)", newline)
         # clubs= tids remap by fid
@@ -375,14 +406,15 @@ def main():
             tids = []
             for x in mc.group(1).split(","):
                 if not x.isdigit():
-                    tids.append(x); continue
+                    tids.append(x)
+                    continue
                 nt = remap_tid(int(x))
                 if nt is None:
                     ok = False
                     tids.append(x)
                 else:
                     tids.append(str(nt))
-            newline = newline[:mc.start(1)] + ",".join(tids) + newline[mc.end(1):]
+            newline = newline[: mc.start(1)] + ",".join(tids) + newline[mc.end(1) :]
         if not ok:
             skipped.append((nm, "unresolved source"))
             continue
@@ -393,8 +425,8 @@ def main():
         if sro is None:
             skipped.append((nm, "no stable reg record"))
             continue
-        grow = bytearray(sregs[sro:sro + Mx.REG])
-        grow[Mx.R_ID:Mx.R_ID + 2] = new_rid.to_bytes(2, "little")
+        grow = bytearray(sregs[sro : sro + Mx.REG])
+        grow[Mx.R_ID : Mx.R_ID + 2] = new_rid.to_bytes(2, "little")
         Mx.set_reg_cid(grow, new_cid)
         tregs.extend(grow)
         reg_remap[s_rid] = new_rid
@@ -402,7 +434,7 @@ def main():
         if s_cid is not None:
             sco = comp_offset(scomp, s_cid)
             if sco is not None:
-                crow = bytearray(scomp[sco:sco + Mx.COMP])
+                crow = bytearray(scomp[sco : sco + Mx.COMP])
                 Mx.set_comp_cid(crow, new_cid)
                 region = conf_region.get(conf_code)
                 if region is not None:
@@ -410,7 +442,7 @@ def main():
                 tcomp.extend(crow)
                 # entry rows for this comp, tids remapped by fid where known
                 for eo in range(0, len(sents), Mx.ENT):
-                    r = pesdb.entry_rows(sents[eo:eo + Mx.ENT])[0]
+                    r = pesdb.entry_rows(sents[eo : eo + Mx.ENT])[0]
                     if r["comp"] != s_cid:
                         continue
                     team_id = r["team"]
@@ -423,18 +455,25 @@ def main():
         newline = re.sub(r"^ccup \d+", "ccup %d" % new_rid, newline)
         mk = re.search(r"\bko=(\d+)", newline)
         if mk and int(mk.group(1)) != 0:
-            newline = newline[:mk.start(1)] + str(new_cid) + newline[mk.end(1):]
+            newline = newline[: mk.start(1)] + str(new_cid) + newline[mk.end(1) :]
         new_lines.append(newline)
     print("transplanted:", len(new_lines), "skipped:", len(skipped))
     for nm, why in skipped:
         print("   SKIP", nm, why)
 
     out_lines = [L for i2, L in enumerate(tlines) if i2 not in replace_idx] + new_lines
-    (tw / "fl26world.txt").write_text(chr(10).join(out_lines) + chr(10), encoding="utf-8")
-    for name, blob in (("Competition.bin", tcomp), ("CompetitionRegulation.bin", tregs), ("CompetitionEntry.bin", tents)):
+    (tw / "fl26world.txt").write_text(
+        chr(10).join(out_lines) + chr(10), encoding="utf-8"
+    )
+    for name, blob in (
+        ("Competition.bin", tcomp),
+        ("CompetitionRegulation.bin", tregs),
+        ("CompetitionEntry.bin", tents),
+    ):
         head = (tdb / name).read_bytes()[:3]
         (tdb / name).write_bytes(pesdb.wesys_pack(bytes(blob), head))
     print("written: world file + Competition/Regulation/Entry; backup:", backup)
+
 
 if __name__ == "__main__":
     main()

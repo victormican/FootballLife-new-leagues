@@ -146,7 +146,7 @@ def main():
     def entries_by_cid(ents):
         out = {}
         for o in range(0, len(ents), M.ENT):
-            r = pesdb.entry_rows(ents[o:o + M.ENT])[0]
+            r = pesdb.entry_rows(ents[o : o + M.ENT])[0]
             out.setdefault(r["comp"], []).append(r["team"])
         return out
 
@@ -203,8 +203,14 @@ def main():
     stamp = time.strftime("%Y%m%d-%H%M%S")
     backup = tw.parent / ("recover-backup-" + stamp)
     backup.mkdir(exist_ok=True)
-    for name in ("Team.bin", "Player.bin", "PlayerAssignment.bin",
-                 "Competition.bin", "CompetitionRegulation.bin", "CompetitionEntry.bin"):
+    for name in (
+        "Team.bin",
+        "Player.bin",
+        "PlayerAssignment.bin",
+        "Competition.bin",
+        "CompetitionRegulation.bin",
+        "CompetitionEntry.bin",
+    ):
         shutil.copy2(tdb / name, backup / name)
     shutil.copy2(tw / "fl26world.txt", backup / "fl26world.txt")
     print("backup:", backup)
@@ -212,20 +218,30 @@ def main():
     steam, splayer, sassign = S["Team.bin"], S["Player.bin"], S["PlayerAssignment.bin"]
     spids = {}
     for o in range(0, len(splayer), E.P_REC):
-        spids[int.from_bytes(splayer[o + E.P_ID:o + E.P_ID + 4], "little")] = o
+        spids[int.from_bytes(splayer[o + E.P_ID : o + E.P_ID + 4], "little")] = o
     smoves = {}
     for i2 in range(0, len(sassign), 16):
-        smoves.setdefault(int.from_bytes(sassign[i2 + 8:i2 + 12], "little"), []).append(i2)
+        smoves.setdefault(
+            int.from_bytes(sassign[i2 + 8 : i2 + 12], "little"), []
+        ).append(i2)
 
     used_tids = {tid for _o, tid, _n, _f, _nat in team_rows(team) if tid}
-    used_alts = {int.from_bytes(team[o:o + 4], "little") for o in range(0, len(team), E.T_REC)}
+    used_alts = {
+        int.from_bytes(team[o : o + 4], "little") for o in range(0, len(team), E.T_REC)
+    }
     tid_next = [max(used_tids) + 1]
     alt_next = [max(used_alts) + 1]
-    used_pids = {int.from_bytes(T["Player.bin"][o + E.P_ID:o + E.P_ID + 4], "little")
-                 for o in range(0, len(T["Player.bin"]), E.P_REC)}
+    used_pids = {
+        int.from_bytes(T["Player.bin"][o + E.P_ID : o + E.P_ID + 4], "little")
+        for o in range(0, len(T["Player.bin"]), E.P_REC)
+    }
     pid_next = [max(used_pids) + 1]
-    eid_next = [max(int.from_bytes(T["PlayerAssignment.bin"][i2:i2 + 4], "little")
-                     for i2 in range(0, len(T["PlayerAssignment.bin"]), 16))]
+    eid_next = [
+        max(
+            int.from_bytes(T["PlayerAssignment.bin"][i2 : i2 + 4], "little")
+            for i2 in range(0, len(T["PlayerAssignment.bin"]), 16)
+        )
+    ]
 
     def next_id(counter, used):
         while counter[0] in used:
@@ -249,22 +265,22 @@ def main():
     for o, stid, nm, fid, nat in missing_teams:
         tid = next_id(tid_next, used_tids)
         tid_map[stid] = tid
-        row = bytearray(steam[o:o + E.T_REC])
-        row[E.T_ID:E.T_ID + 4] = tid.to_bytes(4, "little")
+        row = bytearray(steam[o : o + E.T_REC])
+        row[E.T_ID : E.T_ID + 4] = tid.to_bytes(4, "little")
         row[0x0C:0x10] = next_id(alt_next, used_alts).to_bytes(4, "little")
         team.extend(row)
         for ai in smoves.get(stid, []):
             pid = next_id(pid_next, used_pids)
-            old_pid = int.from_bytes(sassign[ai + 4:ai + 8], "little")
+            old_pid = int.from_bytes(sassign[ai + 4 : ai + 8], "little")
             src = spids[old_pid]
-            a = bytearray(sassign[ai:ai + 16])
+            a = bytearray(sassign[ai : ai + 16])
             eid_next[0] += 1
             a[0:4] = eid_next[0].to_bytes(4, "little")
             a[4:8] = pid.to_bytes(4, "little")
             a[8:12] = tid.to_bytes(4, "little")
             T["PlayerAssignment.bin"].extend(a)
-            pr = bytearray(splayer[src:src + E.P_REC])
-            pr[E.P_ID:E.P_ID + 4] = pid.to_bytes(4, "little")
+            pr = bytearray(splayer[src : src + E.P_REC])
+            pr[E.P_ID : E.P_ID + 4] = pid.to_bytes(4, "little")
             T["Player.bin"].extend(pr)
     print("teams cloned:", len(tid_map))
 
@@ -275,8 +291,13 @@ def main():
         soff = s_row_off.get(stid)
         if soff is None:
             return None
-        snm = steam[soff + 0x170:soff + 0x170 + 70].split(b"\0")[0].decode("utf-8", "replace").strip()
-        sfid = (int.from_bytes(steam[soff + 0x46:soff + 0x48], "little") >> 2) & 0x1FF
+        snm = (
+            steam[soff + 0x170 : soff + 0x170 + 70]
+            .split(b"\0")[0]
+            .decode("utf-8", "replace")
+            .strip()
+        )
+        sfid = (int.from_bytes(steam[soff + 0x46 : soff + 0x48], "little") >> 2) & 0x1FF
         hit = built_tid_by_fid_age.get((sfid, age_of(snm)))
         if hit is not None:
             return hit
@@ -289,36 +310,47 @@ def main():
     sregs = S["CompetitionRegulation.bin"]
     sents = S["CompetitionEntry.bin"]
     taken_cids = {M.comp_cid(comp, o) for o in range(0, len(comp), M.COMP)}
-    taken_regs = {int.from_bytes(regs[o + M.R_ID:o + M.R_ID + 2], "little")
-                  for o in range(0, len(regs), M.REG)}
+    taken_regs = {
+        int.from_bytes(regs[o + M.R_ID : o + M.R_ID + 2], "little")
+        for o in range(0, len(regs), M.REG)
+    }
+
+    # 09/12/2026: keep out of the game's own competition band (ids 1..255); see transplant_cups.
     def free_cid():
-        c = 1
+        c = 256
         while c in taken_cids:
             c += 1
         taken_cids.add(c)
         return c
+
     def free_rid():
         r = 300
         while r in taken_regs:
             r += 1
         taken_regs.add(r)
         return r
+
     def comp_off(blob, cid):
         for o in range(0, len(blob), M.COMP):
             if M.comp_cid(blob, o) == cid:
                 return o
         return None
+
     def reg_off(blob, rid):
         for o in range(0, len(blob), M.REG):
-            if int.from_bytes(blob[o + M.R_ID:o + M.R_ID + 2], "little") == rid:
+            if int.from_bytes(blob[o + M.R_ID : o + M.R_ID + 2], "little") == rid:
                 return o
         return None
+
     s_reg_cid = {}
     for o in range(0, len(sregs), M.REG):
-        s_reg_cid[int.from_bytes(sregs[o + M.R_ID:o + M.R_ID + 2], "little")] = M.reg_cid(sregs, o)
+        s_reg_cid[int.from_bytes(sregs[o + M.R_ID : o + M.R_ID + 2], "little")] = (
+            M.reg_cid(sregs, o)
+        )
 
     # target region per conf (most common in target league lines)
     from collections import Counter as _Counter
+
     _cr = {}
     for L in tlines:
         if L.startswith("league "):
@@ -339,7 +371,14 @@ def main():
         s_cid = s_reg_cid.get(s_rid)
         conf_code = None
         low = nm.lower()
-        for pref, code in (("uefa", 2), ("afc", 3), ("concacaf", 6), ("caf", 5), ("conmebol", 4), ("ofc", 7)):
+        for pref, code in (
+            ("uefa", 2),
+            ("afc", 3),
+            ("concacaf", 6),
+            ("caf", 5),
+            ("conmebol", 4),
+            ("ofc", 7),
+        ):
             if low.startswith(pref):
                 conf_code = code
                 break
@@ -395,21 +434,21 @@ def main():
         sro = reg_off(sregs, s_rid)
         if sro is None:
             continue
-        grow = bytearray(sregs[sro:sro + M.REG])
-        grow[M.R_ID:M.R_ID + 2] = new_rid.to_bytes(2, "little")
+        grow = bytearray(sregs[sro : sro + M.REG])
+        grow[M.R_ID : M.R_ID + 2] = new_rid.to_bytes(2, "little")
         M.set_reg_cid(grow, new_cid)
         regs.extend(grow)
         if s_cid is not None:
             sco = comp_off(scomp, s_cid)
             if sco is not None:
-                crow = bytearray(scomp[sco:sco + M.COMP])
+                crow = bytearray(scomp[sco : sco + M.COMP])
                 M.set_comp_cid(crow, new_cid)
                 region = conf_region.get(conf_code) if conf_code else None
                 if region is not None:
                     crow[M.REGION_OFF] = M.enc_region(region)
                 comp.extend(crow)
                 for eo in range(0, len(sents), M.ENT):
-                    r = pesdb.entry_rows(sents[eo:eo + M.ENT])[0]
+                    r = pesdb.entry_rows(sents[eo : eo + M.ENT])[0]
                     if r["comp"] != s_cid:
                         continue
                     team_id = r["team"]
@@ -423,7 +462,7 @@ def main():
             mm = re.search(r"\b%s=([^\s]+)" % key, newline)
             if mm:
                 toks = [remap_rid_token(tok) for tok in mm.group(1).split(",")]
-                newline = newline[:mm.start(1)] + ",".join(toks) + newline[mm.end(1):]
+                newline = newline[: mm.start(1)] + ",".join(toks) + newline[mm.end(1) :]
         mc2 = re.search(r"\bclubs=([0-9,]+)", newline)
         if mc2:
             tids = []
@@ -433,10 +472,10 @@ def main():
                     tids.append(str(nt) if nt is not None else x)
                 else:
                     tids.append(x)
-            newline = newline[:mc2.start(1)] + ",".join(tids) + newline[mc2.end(1):]
+            newline = newline[: mc2.start(1)] + ",".join(tids) + newline[mc2.end(1) :]
         mk = re.search(r"\bko=(\d+)", newline)
         if mk and int(mk.group(1)) != 0:
-            newline = newline[:mk.start(1)] + str(new_cid) + newline[mk.end(1):]
+            newline = newline[: mk.start(1)] + str(new_cid) + newline[mk.end(1) :]
         new_ccup_lines.append(newline)
     print("ccups written:", len(new_ccup_lines))
 
@@ -448,15 +487,15 @@ def main():
         sco = comp_off(scomp, s_cid)
         if sro is None or sco is None:
             continue
-        grow = bytearray(sregs[sro:sro + M.REG])
-        grow[M.R_ID:M.R_ID + 2] = new_rid.to_bytes(2, "little")
+        grow = bytearray(sregs[sro : sro + M.REG])
+        grow[M.R_ID : M.R_ID + 2] = new_rid.to_bytes(2, "little")
         M.set_reg_cid(grow, new_cid)
         regs.extend(grow)
-        crow = bytearray(scomp[sco:sco + M.COMP])
+        crow = bytearray(scomp[sco : sco + M.COMP])
         M.set_comp_cid(crow, new_cid)
         comp.extend(crow)
         for eo in range(0, len(sents), M.ENT):
-            r = pesdb.entry_rows(sents[eo:eo + M.ENT])[0]
+            r = pesdb.entry_rows(sents[eo : eo + M.ENT])[0]
             if r["comp"] != s_cid:
                 continue
             team_id = r["team"]
@@ -473,25 +512,36 @@ def main():
             if mm:
                 v = int(mm.group(1))
                 nv = league_rid_map.get(v) or reg_remap.get(v) or 0
-                newline = newline[:mm.start(1)] + str(nv) + newline[mm.end(1):]
+                newline = newline[: mm.start(1)] + str(nv) + newline[mm.end(1) :]
         # drop builder group-set reference (host not transplanted)
         newline = re.sub(r"\bgroup=\d+\s*", "", newline)
         if "classic" in norm(nm):
             newline = re.sub(r"\bcountry=\d+", "country=0", newline, count=1)
             classic_slots.append(new_slot)
         new_league_lines.append(newline)
-    print("leagues written:", len(new_league_lines), "| classic league slots:", len(classic_slots))
+    print(
+        "leagues written:",
+        len(new_league_lines),
+        "| classic league slots:",
+        len(classic_slots),
+    )
 
     out_lines = tlines + new_ccup_lines + new_league_lines
     # confgroups: slots/countries pairs for transplanted leagues (group by region mapping; classics -> 12)
     conf_i = next(i2 for i2, L in enumerate(out_lines) if L.startswith("confgroups "))
     conf = out_lines[conf_i]
+
     def pairs_of(line, key):
         mm = re.search(r"\b%s=(\S*)" % key, line)
-        return [(int(a), int(b)) for a, b in re.findall(r"(\d+):(\d+)", mm.group(1))] if mm else []
+        return (
+            [(int(a), int(b)) for a, b in re.findall(r"(\d+):(\d+)", mm.group(1))]
+            if mm
+            else []
+        )
+
     regions_map = dict(pairs_of(conf, "regions"))
     slot_pairs, country_pairs = [], []
-    for (L0, nm, s_rid, s_cid, new_rid, new_cid, new_slot) in league_plan:
+    for L0, nm, s_rid, s_cid, new_rid, new_cid, new_slot in league_plan:
         if new_slot in classic_slots:
             g = 12
         else:
@@ -505,7 +555,7 @@ def main():
         mm = re.search(r"\b%s=(\S*)" % key, conf)
         pairs = [p for p in pairs_of(conf, key) if p[0] not in {n[0] for n in newpairs}]
         value = ",".join("%d:%d" % p for p in sorted(pairs + newpairs))
-        conf = conf[:mm.start(1)] + value + conf[mm.end(1):]
+        conf = conf[: mm.start(1)] + value + conf[mm.end(1) :]
     out_lines[conf_i] = conf
 
     # flags for cloned teams: copy stable flag files by old tid name to new tid name
@@ -521,18 +571,32 @@ def main():
                 copied_flags += 1
     print("flag files copied:", copied_flags)
 
-    for name, blob in (("Team.bin", team), ("Competition.bin", comp), ("CompetitionRegulation.bin", regs), ("CompetitionEntry.bin", ents)):
+    for name, blob in (
+        ("Team.bin", team),
+        ("Competition.bin", comp),
+        ("CompetitionRegulation.bin", regs),
+        ("CompetitionEntry.bin", ents),
+    ):
         head = (tdb / name).read_bytes()[:3]
         (tdb / name).write_bytes(pesdb.wesys_pack(bytes(blob), head))
     player = T["Player.bin"]
-    order = sorted(range(0, len(player), E.P_REC),
-                   key=lambda o: int.from_bytes(player[o + E.P_ID:o + E.P_ID + 4], "little"))
-    T["Player.bin"] = bytearray(b"".join(bytes(player[o:o + E.P_REC]) for o in order))
+    order = sorted(
+        range(0, len(player), E.P_REC),
+        key=lambda o: int.from_bytes(player[o + E.P_ID : o + E.P_ID + 4], "little"),
+    )
+    T["Player.bin"] = bytearray(b"".join(bytes(player[o : o + E.P_REC]) for o in order))
     (tdb / "Player.bin").write_bytes(pesdb.wesys_pack(bytes(T["Player.bin"])))
-    (tdb / "PlayerAssignment.bin").write_bytes(pesdb.wesys_pack(bytes(T["PlayerAssignment.bin"])))
-    (tw / "fl26world.txt").write_text(chr(10).join(out_lines) + chr(10), encoding="utf-8")
-    print("applied: teams +%d, leagues +%d, ccups +%d; backup %s"
-          % (len(tid_map), len(new_league_lines), len(new_ccup_lines), backup))
+    (tdb / "PlayerAssignment.bin").write_bytes(
+        pesdb.wesys_pack(bytes(T["PlayerAssignment.bin"]))
+    )
+    (tw / "fl26world.txt").write_text(
+        chr(10).join(out_lines) + chr(10), encoding="utf-8"
+    )
+    print(
+        "applied: teams +%d, leagues +%d, ccups +%d; backup %s"
+        % (len(tid_map), len(new_league_lines), len(new_ccup_lines), backup)
+    )
+
 
 if __name__ == "__main__":
     main()
