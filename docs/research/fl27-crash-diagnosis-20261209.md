@@ -1,0 +1,68 @@
+# FL27 — Diagnostico de los crashes del mundo fusionado (09/12/2026)
+
+Revision en frio (sin lanzar el juego) de logs de sider, eventos de Windows (Application 1000/1001),
+modulos instalados y tablas del mundo. Corrige las entradas 682 y 683 del vault.
+
+## Lo que el visor de eventos dice (09/12)
+
+| Hora | Carpeta | Firma |
+|---|---|---|
+| 09:17-09:33 (5) | copia (2) | BEX64 ucrtbase+0x11858, 0xc0000409 (caps17300 y luego DLL MAX_IDS 4096) |
+| 09:37, 09:40, 09:44 | copia (2) | BEX64 ucrtbase+0x11858 (ya con caps24000) |
+| 09:54, 09:58 | copia (2) | AV 0xc0000005 FL_2027.exe+0x159ecf0 |
+| 10:04 | copia (2) | BEX64 ucrtbase+0x11858 |
+| 10:10 | pruebas | BEX64 ucrtbase+0x11858 |
+| 10:17, 10:46 | pruebas | AV FL_2027.exe+0x159ecf0 |
+
+Conclusion: caps24000 NO estabiliza el mundo fusionado (vault 683 era una observacion de una sola
+sesion). Las dos firmas aparecen con los dos sets de caps.
+
+## Hechos verificados
+
+1. La DLL con MAX_IDS 4096 (D:/FL27-backups/fl26join-max4096.dll, 126976 B, sha 2a6fe2a5) NO esta
+   instalada: copia (2) y pruebas llevan fl26join.dll del 07/12 (180224 B, sha d45c554d), restaurada
+   a las 09:34 junto con el resto de modules-drift-backup. Por eso sider.log da
+   `fl26joindll: install FAILED (status 9)` en las ultimas sesiones de ambas carpetas.
+2. Los crashes NO dependen de fl26join: hay AV y BEX64 tanto con join vivo (09:24-09:54,
+   fl26join.log "2183 competition ids") como con join fallido (10:04 copia (2), 10:17/10:46 pruebas).
+3. Las dos firmas ocurren en el mismo punto: al entrar en Kick Off (ultimas lineas del log:
+   fl26slotnames "Kick Off -- 2108 league(s) ...", CommonLib lee CompetitionRegulation.bin,
+   kits.lua, fl26cup page/wrap, uniparam loaded). Unos 80 s tras arrancar = cuando se abre el menu.
+4. FL_2027.exe+0x159ecf0 es el bucle de la funcion 0x14159ecd0: busca una competicion por id en la
+   cabecera de standings (r11 = [[0x143705e10]+0x78], entradas de 0xb4, cota parcheada a 1024 por el
+   paso standings del set h1024). Con la cabecera dentro del objeto (0x2d000 B) la AV solo es posible
+   si el puntero del objeto standings es nulo o basura: el objeto no se asigno o el owner esta pisado.
+5. El set de caps instalado (teams24000, players=3598865) agranda el bloque de edicion de 0x1877068
+   (25 MB) a 0x6b69d268 (1,8 GB) y su copia de respaldo [owner+0x80] igual: ~3,6 GB reservados para
+   3,6 M jugadores (los del estable). El fusionado tiene 486.521 jugadores.
+
+## Descartado (existe tambien en mundos que funcionaron)
+
+- cids 4093-4095 (FL_ECU_PRV, FL_ECU_SEG, FL_BOL_DEP) y 88 competiciones huerfanas CONMEBOL
+  (regulacion playoff con 0 equipos, sin entradas, sin linea en fl26world.txt): el v1 1108 jugable
+  (prevfull-20261208-204218) ya tiene 71 y cid 4095; el rebuild pre-capas 74.
+- Aliasing de bases de regulacion (rid >> 12): el estable tiene 660 bases compartidas.
+- Ids de fases split 4090-4095: el estable usa el mismo rango.
+
+## Defectos del cambio MAX_IDS (3ce2f4ee) a corregir antes de reinstalar la DLL
+
+- ID_SLOTS sigue en 1024: g_moved_conf/g_door_yes/g_cal_shut ignoran ids >= 1024 (calendario doble
+  y segunda temporada perdida en ligas enero-diciembre, segun el propio comentario de fl26join.c).
+  La rama archivada usaba FL26_WIDE con MAX_IDS 2048 / ID_SLOTS 2048 / MAX_LIST 9216.
+- MAX_LIST 8192 con MAX_IDS 4096 deja solo 4096 para la lista del juego (join_pre).
+- Cabecera de standings h1024 < 2183 ids registrados: con join vivo, las competiciones que no caben
+  en la cabecera de la temporada se descartan sin aviso (fl26hdr255).
+
+## Hipotesis abierta (a confirmar con un volcado)
+
+Agotamiento/fallo de asignacion al entrar en Kick Off con un mundo de 2.138-2.170 ligas: una ruta
+aborta (BEX64, abort() de ucrtbase) y otra deja el objeto standings nulo (AV en 0x14159ecf0). Encaja
+con que v1 1108 y estable 1806 funcionen con el mismo entorno y el fusionado no.
+
+## Siguiente paso propuesto
+
+1. Activar volcados locales de WER para FL_2027.exe (LocalDumps) y reproducir una vez: la pila del
+   BEX64 dice que modulo llama a abort().
+2. Biseccion por capas en copia (2), un solo arranque por paso: mismo entorno + estable 1806; si no
+   crashea al entrar en Kick Off, el problema es el mundo (tamano), no el entorno.
+3. Set de caps a la medida del fusionado (jugadores reales, no 3,6 M) con tools/patchset.py.
