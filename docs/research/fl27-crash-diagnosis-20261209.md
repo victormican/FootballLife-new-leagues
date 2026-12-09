@@ -66,3 +66,10 @@ con que v1 1108 y estable 1806 funcionen con el mismo entorno y el fusionado no.
 2. Biseccion por capas en copia (2), un solo arranque por paso: mismo entorno + estable 1806; si no
    crashea al entrar en Kick Off, el problema es el mundo (tamano), no el entorno.
 3. Set de caps a la medida del fusionado (jugadores reales, no 3,6 M) con tools/patchset.py.
+
+## Volcados activados (09/12/2026)
+
+WER LocalDumps para FL_2027.exe en HKLM\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps\FL_2027.exe:
+DumpFolder D:\FL27-dumps, DumpType 0 con CustomDumpFlags 0x1925 (datos de modulos, hilos, handles y
+mapa de memoria completo, sin el heap entero), DumpCount 5. Scripts: D:\FL27-dumps\enable-dumps.ps1 y
+disable-dumps.ps1 (este ultimo, con elevacion, quita la clave).
