@@ -106,6 +106,7 @@ PRESENT_CL = {
     "yorkshire": ("Europa", 3),
     "zanzibar": ("Africa", 2),
     "szekelyfold": ("Europa", 2),
+    "south sudan": ("Africa", 2), "reunion": ("Africa", 2), "islas malvinas": ("Sudamerica", 3),
 }
 NOFIFA_CONT = {
     290: "Oceania",
