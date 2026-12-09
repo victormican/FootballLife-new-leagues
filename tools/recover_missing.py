@@ -40,6 +40,12 @@ def norm(s):
     return re.sub(r"[^a-z0-9 ]", " ", s).strip()
 
 
+def age_of(name):
+    n = norm(name)
+    m = re.search(r"(?:sub |u)(15|17|20|23)$", n)
+    return int(m.group(1)) if m else None
+
+
 def load_tables(world_dir):
     db = world_dir / "common/etc/pesdb"
     out = {}
