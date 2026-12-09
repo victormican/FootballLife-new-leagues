@@ -486,6 +486,7 @@ def main():
         counter[0] += 1
         return got
 
+    M.CID_WIDE = True  # standalone run: cids past 255 (the build sets this via use_game)
     created = []  # (slot, fid, section, continent, en, es)
     for idx, c in enumerate(creations):
         if c["src_tid"]:

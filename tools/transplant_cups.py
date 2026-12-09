@@ -229,6 +229,7 @@ def main():
         print("dry run done (no files written)")
         return
 
+    Mx.CID_WIDE = True  # standalone run: cids past 255 (the build sets this via use_game)
     # ---------------- apply: replace misaligned CONCACAF cups, transplant the rest
     import mkleague as Mx
 
