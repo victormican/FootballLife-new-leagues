@@ -56,7 +56,10 @@
 #define REG_STRIDE    0x314
 #define REG_CAP       lay_regcap() /* the caps set's rows: 600 (0.3.0), 1200 (limits set); unused rows carry id 0 */
 
-#define MAX_IDS   1024       /* our competitions (64 until the limits branch: a world of 75+ leagues;
+#define MAX_IDS   4096       /* our competitions (1024 until 09/12/2026: worlds of 1806+ leagues were
+                                rejected with status 9; 4096 covers the merged FL27 world (2170 leagues
+                                plus split phases) while MAX_LIST 8192 still bounds the merged list */
+/* (64 until the limits branch: a world of 75+ leagues;
                                 256 until the league band 320..499, ~250 leagues and their cups) */
 #define MAX_LIST  8192       /* merged include list: the shipped one and every id of ours (join_pre
                                 refuses a list longer than MAX_LIST - MAX_IDS). 2048 until the
