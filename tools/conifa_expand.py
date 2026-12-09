@@ -413,16 +413,23 @@ def main():
     for i2 in range(0, len(sassign), 16):
         smoves.setdefault(int.from_bytes(sassign[i2 + 8:i2 + 12], "little"), []).append(i2)
 
+    roster_cache = {}
+
     def roster_of(stid):
+        if stid in roster_cache:
+            return roster_cache[stid]
         rows = smoves.get(stid, [])
 
         def is_keeper(ai):
             pid0 = int.from_bytes(sassign[ai + 4:ai + 8], "little")
-            return E.getf(splayer[spids[pid0]:], "Registered Position") == 0
+            off = spids[pid0]
+            return E.getf(splayer[off:off + E.P_REC], "Registered Position") == 0
 
         keep = [ai for ai in rows if is_keeper(ai)][:KEEPERS]
         rest = [ai for ai in rows if ai not in keep]
-        return (keep + rest)[:NATION_SIZE]
+        out = (keep + rest)[:NATION_SIZE]
+        roster_cache[stid] = out
+        return out
 
     stable_senior_by_norm = {}
     for o, tid, nm, fid, nat in team_rows(steam):
