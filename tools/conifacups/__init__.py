@@ -35,7 +35,7 @@ for _es, _en, _fid, _g in N.NATIONS:
     if _g == 8:
         CONTINENT_OF_FID.setdefault(_fid, "Europa")
 for _n, (_c, _l) in PRESENT_CL.items():
-    CONTINENT_OF_FID.setdefault(_n, _c)
+    CONTINENT_OF_FID.setdefault(norm(_n), _c)
 
 
 def apply(pl, root, base, log=print):

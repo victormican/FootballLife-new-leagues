@@ -56,6 +56,14 @@ def bracket(entrants, prelim_name, final_date, step_days):
             "Semifinales",
             "Final",
         ],
+        64: [
+            "Treintaidosavos",
+            "Dieciseisavos",
+            "Octavos de final",
+            "Cuartos de final",
+            "Semifinales",
+            "Final",
+        ],
     }
     names32 = round_names.get(size, ["Final"])
     r = 1 if prelim else 0
